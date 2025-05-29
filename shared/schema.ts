@@ -1,17 +1,104 @@
-import { pgTable, text, serial, integer, boolean } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  varchar,
+  timestamp,
+  integer,
+  serial,
+  boolean,
+  json,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
+  username: varchar("username", { length: 100 }).notNull().unique(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
   password: text("password").notNull(),
+  isAuthenticated: boolean("is_authenticated").default(false),
+  preferences: json("preferences").$type<{
+    categories: string[];
+    countries: string[];
+    language: string;
+  }>(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const categories = pgTable("categories", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  nameAr: varchar("name_ar", { length: 100 }).notNull(),
+  description: text("description"),
+  icon: varchar("icon", { length: 50 }),
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const countries = pgTable("countries", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  nameAr: varchar("name_ar", { length: 100 }).notNull(),
+  code: varchar("code", { length: 3 }).notNull().unique(),
+  flag: varchar("flag", { length: 10 }),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const newsItems = pgTable("news_items", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 500 }).notNull(),
+  excerpt: text("excerpt"),
+  content: text("content"),
+  source: varchar("source", { length: 200 }),
+  sourceUrl: varchar("source_url", { length: 1000 }),
+  categoryId: integer("category_id").references(() => categories.id),
+  countryId: integer("country_id").references(() => countries.id),
+  imageUrl: varchar("image_url", { length: 1000 }),
+  publishedAt: timestamp("published_at"),
+  views: integer("views").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
+  email: true,
   password: true,
+});
+
+export const insertCategorySchema = createInsertSchema(categories).pick({
+  name: true,
+  nameAr: true,
+  description: true,
+  icon: true,
+});
+
+export const insertCountrySchema = createInsertSchema(countries).pick({
+  name: true,
+  nameAr: true,
+  code: true,
+  flag: true,
+});
+
+export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
+  title: true,
+  excerpt: true,
+  content: true,
+  source: true,
+  sourceUrl: true,
+  categoryId: true,
+  countryId: true,
+  imageUrl: true,
+  publishedAt: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type Category = typeof categories.$inferSelect;
+export type Country = typeof countries.$inferSelect;
+export type NewsItem = typeof newsItems.$inferSelect;
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type InsertCountry = z.infer<typeof insertCountrySchema>;
+export type InsertNewsItem = z.infer<typeof insertNewsItemSchema>;

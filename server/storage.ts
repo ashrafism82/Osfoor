@@ -1,23 +1,121 @@
-import { users, type User, type InsertUser } from "@shared/schema";
-
-// modify the interface with any CRUD methods
-// you might need
+import {
+  users,
+  categories,
+  countries,
+  newsItems,
+  type User,
+  type InsertUser,
+  type Category,
+  type Country,
+  type NewsItem,
+  type InsertCategory,
+  type InsertCountry,
+  type InsertNewsItem,
+} from "@shared/schema";
 
 export interface IStorage {
+  // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Category operations
+  getCategories(): Promise<Category[]>;
+  getCategoryById(id: number): Promise<Category | undefined>;
+  getCategoryByName(name: string): Promise<Category | undefined>;
+  createCategory(category: InsertCategory): Promise<Category>;
+  
+  // Country operations
+  getCountries(): Promise<Country[]>;
+  getCountryById(id: number): Promise<Country | undefined>;
+  getCountryByCode(code: string): Promise<Country | undefined>;
+  createCountry(country: InsertCountry): Promise<Country>;
+  
+  // News operations
+  getNewsItems(limit?: number, offset?: number): Promise<NewsItem[]>;
+  getNewsItemsByCategory(categoryId: number, limit?: number): Promise<NewsItem[]>;
+  getNewsItemsByCountry(countryId: number, limit?: number): Promise<NewsItem[]>;
+  getNewsItemById(id: number): Promise<NewsItem | undefined>;
+  createNewsItem(newsItem: InsertNewsItem): Promise<NewsItem>;
+  searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
-  currentId: number;
+  private categories: Map<number, Category>;
+  private countries: Map<number, Country>;
+  private newsItems: Map<number, NewsItem>;
+  private currentUserId: number;
+  private currentCategoryId: number;
+  private currentCountryId: number;
+  private currentNewsId: number;
 
   constructor() {
     this.users = new Map();
-    this.currentId = 1;
+    this.categories = new Map();
+    this.countries = new Map();
+    this.newsItems = new Map();
+    this.currentUserId = 1;
+    this.currentCategoryId = 1;
+    this.currentCountryId = 1;
+    this.currentNewsId = 1;
+    
+    this.initializeSampleData();
   }
 
+  private initializeSampleData() {
+    // Sample categories based on provided designs
+    const sampleCategories = [
+      { name: 'Breaking News', nameAr: 'أخبار عاجلة', description: 'Latest breaking news', icon: 'AlertCircle' },
+      { name: 'Sports', nameAr: 'رياضة', description: 'Sports news and updates', icon: 'Trophy' },
+      { name: 'Technology', nameAr: 'تكنولوجيا', description: 'Technology news', icon: 'Laptop' },
+      { name: 'Entertainment', nameAr: 'ترفيه', description: 'Entertainment news', icon: 'Film' },
+      { name: 'Business', nameAr: 'أعمال', description: 'Business news', icon: 'Briefcase' },
+      { name: 'Religion', nameAr: 'دين', description: 'Religious news', icon: 'BookOpen' },
+      { name: 'Science', nameAr: 'علوم', description: 'Science news', icon: 'FlaskConical' },
+      { name: 'Health', nameAr: 'صحة', description: 'Health news', icon: 'HeartPulse' },
+      { name: 'Culture', nameAr: 'ثقافة', description: 'Cultural news', icon: 'Palette' },
+    ];
+
+    sampleCategories.forEach((cat, index) => {
+      const category: Category = {
+        id: this.currentCategoryId++,
+        name: cat.name,
+        nameAr: cat.nameAr,
+        description: cat.description,
+        icon: cat.icon,
+        isActive: true,
+        sortOrder: index,
+        createdAt: new Date(),
+      };
+      this.categories.set(category.id, category);
+    });
+
+    // Sample countries from provided data
+    const sampleCountries = [
+      { name: 'Egypt', nameAr: 'مصر', code: 'EG', flag: '🇪🇬' },
+      { name: 'UAE', nameAr: 'الإمارات', code: 'AE', flag: '🇦🇪' },
+      { name: 'Saudi Arabia', nameAr: 'السعودية', code: 'SA', flag: '🇸🇦' },
+      { name: 'Jordan', nameAr: 'الأردن', code: 'JO', flag: '🇯🇴' },
+      { name: 'Kuwait', nameAr: 'الكويت', code: 'KW', flag: '🇰🇼' },
+      { name: 'Qatar', nameAr: 'قطر', code: 'QA', flag: '🇶🇦' },
+    ];
+
+    sampleCountries.forEach(country => {
+      const countryData: Country = {
+        id: this.currentCountryId++,
+        name: country.name,
+        nameAr: country.nameAr,
+        code: country.code,
+        flag: country.flag,
+        isActive: true,
+        createdAt: new Date(),
+      };
+      this.countries.set(countryData.id, countryData);
+    });
+  }
+
+  // User operations
   async getUser(id: number): Promise<User | undefined> {
     return this.users.get(id);
   }
@@ -29,10 +127,133 @@ export class MemStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentId++;
-    const user: User = { ...insertUser, id };
+    const id = this.currentUserId++;
+    const user: User = { 
+      ...insertUser, 
+      id,
+      isAuthenticated: false,
+      preferences: null,
+      createdAt: new Date(),
+    };
     this.users.set(id, user);
     return user;
+  }
+
+  // Category operations
+  async getCategories(): Promise<Category[]> {
+    return Array.from(this.categories.values()).sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+  async getCategoryById(id: number): Promise<Category | undefined> {
+    return this.categories.get(id);
+  }
+
+  async getCategoryByName(name: string): Promise<Category | undefined> {
+    for (const category of this.categories.values()) {
+      if (category.nameAr === name || category.name === name) {
+        return category;
+      }
+    }
+    return undefined;
+  }
+
+  async createCategory(insertCategory: InsertCategory): Promise<Category> {
+    const id = this.currentCategoryId++;
+    const category: Category = {
+      ...insertCategory,
+      id,
+      isActive: true,
+      sortOrder: 0,
+      createdAt: new Date(),
+    };
+    this.categories.set(id, category);
+    return category;
+  }
+
+  // Country operations
+  async getCountries(): Promise<Country[]> {
+    return Array.from(this.countries.values());
+  }
+
+  async getCountryById(id: number): Promise<Country | undefined> {
+    return this.countries.get(id);
+  }
+
+  async getCountryByCode(code: string): Promise<Country | undefined> {
+    for (const country of this.countries.values()) {
+      if (country.code === code) {
+        return country;
+      }
+    }
+    return undefined;
+  }
+
+  async createCountry(insertCountry: InsertCountry): Promise<Country> {
+    const id = this.currentCountryId++;
+    const country: Country = {
+      ...insertCountry,
+      id,
+      isActive: true,
+      createdAt: new Date(),
+    };
+    this.countries.set(id, country);
+    return country;
+  }
+
+  // News operations
+  async getNewsItems(limit = 50, offset = 0): Promise<NewsItem[]> {
+    const items = Array.from(this.newsItems.values())
+      .filter(item => item.isActive)
+      .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
+      .slice(offset, offset + limit);
+    return items;
+  }
+
+  async getNewsItemsByCategory(categoryId: number, limit = 20): Promise<NewsItem[]> {
+    const items = Array.from(this.newsItems.values())
+      .filter(item => item.isActive && item.categoryId === categoryId)
+      .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
+      .slice(0, limit);
+    return items;
+  }
+
+  async getNewsItemsByCountry(countryId: number, limit = 20): Promise<NewsItem[]> {
+    const items = Array.from(this.newsItems.values())
+      .filter(item => item.isActive && item.countryId === countryId)
+      .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
+      .slice(0, limit);
+    return items;
+  }
+
+  async getNewsItemById(id: number): Promise<NewsItem | undefined> {
+    return this.newsItems.get(id);
+  }
+
+  async createNewsItem(insertNewsItem: InsertNewsItem): Promise<NewsItem> {
+    const id = this.currentNewsId++;
+    const newsItem: NewsItem = {
+      ...insertNewsItem,
+      id,
+      views: 0,
+      isActive: true,
+      createdAt: new Date(),
+    };
+    this.newsItems.set(id, newsItem);
+    return newsItem;
+  }
+
+  async searchNewsItems(query: string, limit = 20): Promise<NewsItem[]> {
+    const searchTerm = query.toLowerCase();
+    const items = Array.from(this.newsItems.values())
+      .filter(item => 
+        item.isActive && 
+        (item.title.toLowerCase().includes(searchTerm) || 
+         item.excerpt?.toLowerCase().includes(searchTerm) ||
+         item.content?.toLowerCase().includes(searchTerm))
+      )
+      .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
+      .slice(0, limit);
+    return items;
   }
 }
 
