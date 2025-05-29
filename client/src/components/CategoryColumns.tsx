@@ -1,0 +1,239 @@
+import { 
+  AlertCircle, 
+  Trophy, 
+  Laptop, 
+  Film, 
+  Briefcase, 
+  BookOpen, 
+  FlaskConical, 
+  HeartPulse, 
+  Palette, 
+  Play, 
+  MessageCircle, 
+  Tag 
+} from "lucide-react";
+
+const newsCategories = [
+  {
+    id: 'breaking',
+    name: 'أخبار عاجلة',
+    icon: AlertCircle,
+    articles: [
+      { title: 'قمة عربية تناقش التحديات الاقتصادية في المنطقة', source: 'الجزيرة' },
+      { title: 'اتفاقية جديدة للتعاون التجاري بين دول الخليج', source: 'العربية' },
+      { title: 'تطورات جديدة في محادثات السلام بالشرق الأوسط', source: 'رويترز' }
+    ]
+  },
+  {
+    id: 'sports',
+    name: 'رياضة',
+    icon: Trophy,
+    articles: [
+      { title: 'الأهلي يفوز في مباراة حاسمة ويتأهل للنهائي', source: 'كورة' },
+      { title: 'لاعب عربي جديد ينضم إلى صفوف برشلونة', source: 'جول' },
+      { title: 'استعدادات مكثفة لبطولة كأس العرب القادمة', source: 'بي إن سبورت' }
+    ]
+  },
+  {
+    id: 'technology',
+    name: 'تكنولوجيا',
+    icon: Laptop,
+    articles: [
+      { title: 'إطلاق هاتف ذكي جديد بتقنيات متطورة في الأسواق العربية', source: 'تك عربي' },
+      { title: 'شركات التكنولوجيا العربية تجذب استثمارات بمليارات الدولارات', source: 'وادي السيليكون' },
+      { title: 'تطبيق جديد يساعد في تعلم اللغة العربية باستخدام الذكاء الاصطناعي', source: 'آي تي نيوز' }
+    ]
+  },
+  {
+    id: 'entertainment',
+    name: 'ترفيه',
+    icon: Film,
+    articles: [
+      { title: 'فيلم عربي يفوز بجائزة مهرجان كان السينمائي', source: 'روتانا' },
+      { title: 'مسلسل رمضاني جديد يحقق نسب مشاهدة قياسية', source: 'ام بي سي' },
+      { title: 'نجم الغناء العربي يطلق ألبوماً جديداً الشهر المقبل', source: 'نغم' }
+    ]
+  },
+  {
+    id: 'business',
+    name: 'أعمال',
+    icon: Briefcase,
+    articles: [
+      { title: 'البورصات العربية تسجل ارتفاعاً ملحوظاً هذا الأسبوع', source: 'CNBC عربية' },
+      { title: 'شركة نفط سعودية تعلن عن استثمارات جديدة في الطاقة المتجددة', source: 'الاقتصادية' },
+      { title: 'افتتاح منطقة تجارية حرة جديدة في الإمارات', source: 'فوربس الشرق الأوسط' }
+    ]
+  },
+  {
+    id: 'religion',
+    name: 'دين',
+    icon: BookOpen,
+    articles: [
+      { title: 'برامج توعوية خاصة في شهر رمضان المبارك', source: 'الأزهر الشريف' },
+      { title: 'افتتاح مركز إسلامي جديد للدراسات والبحوث', source: 'دار الإفتاء' },
+      { title: 'مؤتمر دولي حول التسامح الديني في العالم العربي', source: 'رابطة العالم الإسلامي' }
+    ]
+  },
+  {
+    id: 'science',
+    name: 'علوم',
+    icon: FlaskConical,
+    articles: [
+      { title: 'علماء عرب يطورون تقنية جديدة للطاقة المستدامة', source: 'مجلة العلوم العربية' },
+      { title: 'اكتشاف علمي مهم في مجال الطب الجزيئي', source: 'أكاديمية البحث العلمي' },
+      { title: 'مرصد فلكي جديد يفتتح في الصحراء العربية', source: 'وكالة الفضاء العربية' }
+    ]
+  },
+  {
+    id: 'health',
+    name: 'صحة',
+    icon: HeartPulse,
+    articles: [
+      { title: 'حملة توعية صحية في العالم العربي', source: 'منظمة الصحة العربية' },
+      { title: 'افتتاح مستشفى متخصص للأبحاث الطبية', source: 'وزارة الصحة' },
+      { title: 'دراسة جديدة حول النظام الغذائي الصحي', source: 'مجلة الطب العربي' }
+    ]
+  },
+  {
+    id: 'culture',
+    name: 'ثقافة',
+    icon: Palette,
+    articles: [
+      { title: 'معرض الكتاب العربي يستقطب آلاف الزوار', source: 'المجلة الثقافية' },
+      { title: 'إطلاق مبادرة لدعم المواهب الأدبية الشابة', source: 'اتحاد الكتاب العرب' },
+      { title: 'افتتاح متحف جديد للفن العربي المعاصر', source: 'الثقافة العربية' }
+    ]
+  },
+  {
+    id: 'youtube',
+    name: 'يوتيوب',
+    icon: Play,
+    videos: [
+      { 
+        title: 'رحلة استكشافية في صحراء الربع الخالي', 
+        channel: 'عيش المغامرة', 
+        views: '2.1M مشاهدة',
+        thumbnail: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=300&h=150&fit=crop'
+      },
+      { 
+        title: 'وصفات رمضانية تقليدية من كل الدول العربية', 
+        channel: 'مطبخ الشرق', 
+        views: '1.8M مشاهدة',
+        thumbnail: 'https://images.unsplash.com/photo-1576867757603-05b134ebc379?w=300&h=150&fit=crop'
+      }
+    ]
+  },
+  {
+    id: 'twitter',
+    name: 'تويتر',
+    icon: MessageCircle,
+    tweets: [
+      {
+        author: '@ArabCreators',
+        name: 'مبدعون عرب',
+        text: 'نحو مستقبل مشرق بسواعد شبابنا العربي 🌟 #العرب_يبدعون',
+        engagement: '50K تفاعل',
+        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=50&h=50&fit=crop'
+      },
+      {
+        author: '@GreenArabia',
+        name: 'البيئة العربية',
+        text: 'معاً نحو بيئة أنظف 🌱 كل عمل صغير يصنع فرقاً كبيراً #البيئة_العربية',
+        engagement: '45K تفاعل',
+        avatar: 'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=50&h=50&fit=crop'
+      }
+    ]
+  },
+  {
+    id: 'deals',
+    name: 'عروض',
+    icon: Tag,
+    deals: [
+      {
+        title: 'خصم 50% على الإلكترونيات في جميع المتاجر الكبرى',
+        store: 'سوق.كوم',
+        originalPrice: '1999 ريال',
+        salePrice: '999 ريال',
+        expires: 'ينتهي في 3 أيام'
+      },
+      {
+        title: 'عروض رمضان - تخفيضات تصل إلى 70% على الأجهزة المنزلية',
+        store: 'جرير',
+        originalPrice: '3599 ريال',
+        salePrice: '1080 ريال',
+        expires: 'ينتهي في 5 أيام'
+      }
+    ]
+  }
+];
+
+export function CategoryColumns() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      {newsCategories.map((category) => {
+        const IconComponent = category.icon;
+        
+        return (
+          <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+            <div className="flex items-center mb-4">
+              <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
+              <h2 className="text-lg font-semibold text-gray-900">{category.name}</h2>
+            </div>
+            
+            <div className="space-y-3">
+              {/* Regular articles */}
+              {category.articles?.map((article, index) => (
+                <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                  <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
+                  <p className="text-xs text-gray-500">{article.source}</p>
+                </div>
+              ))}
+              
+              {/* YouTube videos */}
+              {category.videos?.map((video, index) => (
+                <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                  <img src={video.thumbnail} alt={video.title} className="w-full h-20 object-cover rounded mb-2" />
+                  <h3 className="text-sm font-medium text-gray-900 mb-1">{video.title}</h3>
+                  <p className="text-xs text-gray-500">{video.channel} • {video.views}</p>
+                </div>
+              ))}
+              
+              {/* Twitter posts */}
+              {category.tweets?.map((tweet, index) => (
+                <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                  <div className="flex items-start mb-2">
+                    <img src={tweet.avatar} alt={tweet.name} className="w-8 h-8 rounded-full" />
+                    <div className="mr-2">
+                      <h4 className="text-sm font-medium text-gray-900">{tweet.author}</h4>
+                      <p className="text-xs text-gray-600">{tweet.text}</p>
+                      <p className="text-xs text-gray-500 mt-1">{tweet.engagement}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              
+              {/* Deals */}
+              {category.deals?.map((deal, index) => (
+                <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                  <h3 className="text-sm font-medium text-gray-900 mb-1">{deal.title}</h3>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-gray-500">{deal.store}</span>
+                    <div className="flex items-center space-x-2 space-x-reverse">
+                      <span className="line-through text-gray-400">{deal.originalPrice}</span>
+                      <span className="text-green-600 font-medium">{deal.salePrice}</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-red-500 mt-1">{deal.expires}</p>
+                </div>
+              ))}
+            </div>
+            
+            <button className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium">
+              عرض المزيد ←
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

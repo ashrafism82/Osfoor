@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { Search, Menu, ChevronDown, Globe } from "lucide-react";
+
+interface HeaderProps {
+  onOpenAuth: () => void;
+}
+
+export function Header({ onOpenAuth }: HeaderProps) {
+  const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
+
+  return (
+    <header className="bg-white shadow-sm sticky top-0 z-40">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <div className="flex-shrink-0">
+            <img src="/osfoor.png" alt="عصفور" className="h-8 w-auto" />
+          </div>
+
+          {/* Navigation */}
+          <nav className="hidden md:flex space-x-8 space-x-reverse">
+            <a href="#" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
+            <a href="#" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">أخبار عاجلة</a>
+            <a href="#" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
+            <a href="#" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
+            <a href="#" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
+          </nav>
+
+          {/* Right side controls */}
+          <div className="flex items-center space-x-4 space-x-reverse">
+            {/* Country Dropdown */}
+            <div className="relative">
+              <button 
+                onClick={() => setIsCountryDropdownOpen(!isCountryDropdownOpen)}
+                className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#EC4E20]"
+              >
+                <Globe className="h-4 w-4" />
+                <span className="mr-2">الدول</span>
+                <ChevronDown className="h-4 w-4 mr-1" />
+              </button>
+              {isCountryDropdownOpen && (
+                <div className="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">🇪🇬 مصر</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">🇦🇪 الإمارات</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">🇸🇦 السعودية</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">🇯🇴 الأردن</a>
+                </div>
+              )}
+            </div>
+
+            {/* Search */}
+            <div className="relative">
+              <input 
+                type="text" 
+                placeholder="بحث..." 
+                className="w-64 px-4 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+              />
+              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            </div>
+
+            {/* Auth Button */}
+            <button 
+              onClick={onOpenAuth}
+              className="bg-[#EC4E20] text-white px-4 py-2 rounded-md hover:bg-[#FF9505] transition-colors text-sm font-medium"
+            >
+              تسجيل الدخول
+            </button>
+
+            {/* Mobile menu button */}
+            <button className="md:hidden text-gray-700 hover:text-[#EC4E20]">
+              <Menu className="h-6 w-6" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
