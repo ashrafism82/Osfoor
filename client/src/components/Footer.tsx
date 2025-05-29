@@ -8,7 +8,7 @@ export function Footer() {
           {/* Logo and Description */}
           <div>
             <div className="flex items-center mb-4">
-              <img src="/osfoor.png" alt="عصفور" className="h-8 w-auto filter brightness-0 invert" />
+              <h2 className="text-2xl font-bold text-white">عصفور</h2>
             </div>
             <p className="text-gray-300 text-sm">
               موقع إخباري شامل يوفر آخر الأخبار من العالم العربي في جميع المجالات
