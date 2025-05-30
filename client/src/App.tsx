@@ -33,6 +33,9 @@ function Router() {
       <Route path="/category/صحة" component={HealthPage} />
       <Route path="/category/ثقافة" component={CulturePage} />
       <Route path="/countries" component={CountriesPage} />
+      <Route path="/country/:country">
+        {(params) => <CountriesPage />}
+      </Route>
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}
       </Route>
