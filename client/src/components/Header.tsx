@@ -252,7 +252,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                 className="bg-white text-[#EC4E20] border border-[#EC4E20] px-6 py-2.5 rounded-lg hover:bg-[#EC4E20] hover:text-white transition-colors text-sm font-medium shadow-sm flex items-center"
               >
                 <User className="h-4 w-4 ml-2" />
-                تسجيل
+                تسجيل الدخول
               </button>
             ) : (
               <div className="relative">
