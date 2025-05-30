@@ -10,7 +10,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false); // This would come from context/state management
+  const [isAuthenticated, setIsAuthenticated] = useState(true); // This would come from context/state management
 
   return (
     <header className="bg-white shadow-sm sticky top-0 z-40">
