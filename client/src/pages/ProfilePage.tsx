@@ -17,7 +17,8 @@ import {
   Clock,
   Settings,
   Shield,
-  Bell
+  Bell,
+  Newspaper
 } from "lucide-react";
 
 interface UserProfile {
@@ -292,6 +293,13 @@ export default function ProfilePage() {
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">إجراءات سريعة</h3>
               <div className="space-y-3">
+                <a 
+                  href="/dashboard" 
+                  className="flex items-center p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  <Newspaper className="h-5 w-5 text-gray-400 ml-3" />
+                  <span className="text-sm text-gray-700">الأخبار الشخصية</span>
+                </a>
                 <a 
                   href="/settings" 
                   className="flex items-center p-3 rounded-lg hover:bg-gray-50 transition-colors"

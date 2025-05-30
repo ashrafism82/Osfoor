@@ -265,6 +265,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                     alt="الملف الشخصي"
                     className="w-8 h-8 rounded-full object-cover"
                   />
+                  <User className="h-4 w-4 text-gray-500" />
                   <span className="text-sm font-medium text-gray-700">الملف الشخصي</span>
                   <ChevronDown className="h-4 w-4 text-gray-500" />
                 </button>
