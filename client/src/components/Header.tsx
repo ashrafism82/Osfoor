@@ -237,12 +237,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                       </div>
                     )}
                     
-                    {!searchQuery && (
-                      <div className="p-4 text-center text-gray-500">
-                        <Search className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-                        <p className="text-sm">ابدأ بكتابة كلمة للبحث في الأخبار والمقالات</p>
-                      </div>
-                    )}
+
                   </div>
                 </div>
               )}
