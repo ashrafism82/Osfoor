@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Menu, ChevronDown, Globe, X, UserPlus } from "lucide-react";
+import { Search, Menu, ChevronDown, Globe, X, User } from "lucide-react";
 
 interface HeaderProps {
   onOpenAuth: () => void;
@@ -251,8 +251,8 @@ export function Header({ onOpenAuth }: HeaderProps) {
                 onClick={onOpenAuth}
                 className="bg-white text-[#EC4E20] border border-[#EC4E20] px-6 py-2.5 rounded-lg hover:bg-[#EC4E20] hover:text-white transition-colors text-sm font-medium shadow-sm flex items-center"
               >
-                <UserPlus className="h-4 w-4 ml-2" />
-                الملف الشخصي
+                <User className="h-4 w-4 ml-2" />
+                تسجيل
               </button>
             ) : (
               <div className="relative">
@@ -265,7 +265,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                     alt="الملف الشخصي"
                     className="w-8 h-8 rounded-full object-cover"
                   />
-                  <span className="text-sm font-medium text-gray-700">أحمد محمد</span>
+                  <span className="text-sm font-medium text-gray-700">الملف الشخصي</span>
                   <ChevronDown className="h-4 w-4 text-gray-500" />
                 </button>
                 
