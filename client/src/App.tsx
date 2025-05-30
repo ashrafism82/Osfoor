@@ -20,6 +20,9 @@ import CountriesPage from "@/pages/CountriesPage";
 import DashboardPage from "@/pages/DashboardPage";
 import UserSettingsPage from "@/pages/UserSettingsPage";
 import ProfilePage from "@/pages/ProfilePage";
+import ContactUsPage from "@/pages/ContactUsPage";
+import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
+import TermsOfServicePage from "@/pages/TermsOfServicePage";
 
 function Router() {
   return (
@@ -42,6 +45,9 @@ function Router() {
       <Route path="/dashboard" component={DashboardPage} />
       <Route path="/settings" component={UserSettingsPage} />
       <Route path="/profile" component={ProfilePage} />
+      <Route path="/contact" component={ContactUsPage} />
+      <Route path="/privacy" component={PrivacyPolicyPage} />
+      <Route path="/terms" component={TermsOfServicePage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}
       </Route>
