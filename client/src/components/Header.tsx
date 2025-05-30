@@ -19,28 +19,28 @@ export function Header({ onOpenAuth }: HeaderProps) {
 
           {/* Navigation */}
           <nav className="hidden md:flex space-x-6 space-x-reverse">
-            <a href="/" className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
-            <a href="/category/أخبار" className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium">أخبار</a>
-            <a href="/category/رياضة" className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
-            <a href="/category/تكنولوجيا" className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
-            <a href="/category/ترفيه" className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium">ترفيه</a>
-            <a href="/category/أعمال" className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
-            <a href="/category/يوتيوب" className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
-            <a href="/category/تويتر" className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
-            <a href="/category/عروض" className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium">عروض</a>
+            <a href="/" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
+            <a href="/category/أخبار" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أخبار</a>
+            <a href="/category/رياضة" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
+            <a href="/category/تكنولوجيا" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
+            <a href="/category/ترفيه" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">ترفيه</a>
+            <a href="/category/أعمال" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
+            <a href="/category/يوتيوب" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
+            <a href="/category/تويتر" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
+            <a href="/category/عروض" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">عروض</a>
             
             {/* More menu */}
             <div className="relative group">
-              <button className="text-[#EC4E20] hover:text-[#ff8c5a] px-3 py-2 rounded-md text-sm font-medium flex items-center">
+              <button className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium flex items-center">
                 المزيد
                 <ChevronDown className="mr-1 h-4 w-4" />
               </button>
               
               <div className="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                <a href="/category/دين" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">دين</a>
-                <a href="/category/علوم" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">علوم</a>
-                <a href="/category/صحة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">صحة</a>
-                <a href="/category/ثقافة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">ثقافة</a>
+                <a href="/category/دين" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">دين</a>
+                <a href="/category/علوم" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">علوم</a>
+                <a href="/category/صحة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">صحة</a>
+                <a href="/category/ثقافة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">ثقافة</a>
               </div>
             </div>
           </nav>
@@ -51,7 +51,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
             <div className="relative">
               <button 
                 onClick={() => setIsCountryDropdownOpen(!isCountryDropdownOpen)}
-                className="flex items-center px-3 py-2 text-sm font-medium text-[#EC4E20] hover:text-[#ff8c5a]"
+                className="flex items-center px-3 py-2 text-sm font-medium text-[#EC4E20] hover:text-[#FF9505]"
               >
                 <Globe className="h-4 w-4" />
                 <span className="mr-2">الدول</span>
@@ -59,28 +59,28 @@ export function Header({ onOpenAuth }: HeaderProps) {
               </button>
               {isCountryDropdownOpen && (
                 <div className="absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg py-1 z-50 max-h-96 overflow-y-auto">
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇪🇬 مصر</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇦🇪 الإمارات العربية المتحدة</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇸🇦 السعودية</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇯🇴 الأردن</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇰🇼 الكويت</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇶🇦 قطر</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇧🇭 البحرين</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇴🇲 عُمان</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇾🇪 اليمن</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇮🇶 العراق</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇸🇾 سوريا</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇱🇧 لبنان</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇵🇸 فلسطين</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇱🇾 ليبيا</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇹🇳 تونس</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇩🇿 الجزائر</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇲🇦 المغرب</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇲🇷 موريتانيا</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇸🇩 السودان</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇸🇴 الصومال</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇩🇯 جيبوتي</a>
-                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#ff8c5a] hover:bg-gray-100">🇰🇲 جزر القمر</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇪🇬 مصر</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇦🇪 الإمارات العربية المتحدة</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇸🇦 السعودية</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇯🇴 الأردن</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇰🇼 الكويت</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇶🇦 قطر</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇧🇭 البحرين</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇴🇲 عُمان</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇾🇪 اليمن</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇮🇶 العراق</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇸🇾 سوريا</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇱🇧 لبنان</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇵🇸 فلسطين</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇱🇾 ليبيا</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇹🇳 تونس</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇩🇿 الجزائر</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇲🇦 المغرب</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇲🇷 موريتانيا</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇸🇩 السودان</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇸🇴 الصومال</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇩🇯 جيبوتي</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">🇰🇲 جزر القمر</a>
                 </div>
               )}
             </div>
