@@ -21,11 +21,7 @@ export default function SportsPage() {
           <SportsColumns />
         </section>
 
-        {/* Country Cards Section */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">أخبار الدول العربية</h2>
-          <CountryCards />
-        </section>
+
       </main>
       
       <Footer />
