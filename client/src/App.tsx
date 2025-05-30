@@ -8,6 +8,7 @@ import NotFound from "@/pages/not-found";
 import SimpleCategoryPage from "@/pages/SimpleCategoryPage";
 import SportsPage from "@/pages/SportsPage";
 import TechnologyPage from "@/pages/TechnologyPage";
+import EntertainmentPage from "@/pages/EntertainmentPage";
 
 function Router() {
   return (
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={HomePage} />
       <Route path="/category/رياضة" component={SportsPage} />
       <Route path="/category/تكنولوجيا" component={TechnologyPage} />
+      <Route path="/category/ترفيه" component={EntertainmentPage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}
       </Route>
