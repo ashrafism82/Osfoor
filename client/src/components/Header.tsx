@@ -18,11 +18,30 @@ export function Header({ onOpenAuth }: HeaderProps) {
           </div>
 
           {/* Navigation */}
-          <nav className="hidden md:flex space-x-8 space-x-reverse">
-            <a href="/" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
-            <a href="/category/رياضة" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
-            <a href="/category/تكنولوجيا" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
-            <a href="/category/أعمال" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
+          <nav className="hidden md:flex space-x-6 space-x-reverse">
+            <a href="/" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
+            <a href="/category/أخبار" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">أخبار</a>
+            <a href="/category/رياضة" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
+            <a href="/category/تكنولوجيا" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
+            <a href="/category/ترفيه" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">ترفيه</a>
+            <a href="/category/أعمال" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
+            <a href="/category/يوتيوب" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
+            <a href="/category/تويتر" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
+            
+            {/* More menu */}
+            <div className="relative group">
+              <button className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium flex items-center">
+                المزيد
+                <ChevronDown className="mr-1 h-4 w-4" />
+              </button>
+              
+              <div className="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                <a href="/category/دين" className="block px-4 py-2 text-sm text-[#EC4E20] hover:bg-gray-100">دين</a>
+                <a href="/category/علوم" className="block px-4 py-2 text-sm text-[#EC4E20] hover:bg-gray-100">علوم</a>
+                <a href="/category/صحة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:bg-gray-100">صحة</a>
+                <a href="/category/ثقافة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:bg-gray-100">ثقافة</a>
+              </div>
+            </div>
           </nav>
 
           {/* Right side controls */}
