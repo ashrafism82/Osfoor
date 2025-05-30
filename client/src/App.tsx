@@ -24,6 +24,12 @@ import ContactUsPage from "@/pages/ContactUsPage";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import TermsOfServicePage from "@/pages/TermsOfServicePage";
 import SponsoredPage from "@/pages/SponsoredPage";
+import AdminMainPage from "@/pages/admin/AdminMainPage";
+import UsersManagementPage from "@/pages/admin/UsersManagementPage";
+import NewsManagementPage from "@/pages/admin/NewsManagementPage";
+import AnalyticsPage from "@/pages/admin/AnalyticsPage";
+import CategoriesManagementPage from "@/pages/admin/CategoriesManagementPage";
+import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 
 function Router() {
   return (
@@ -50,6 +56,12 @@ function Router() {
       <Route path="/privacy" component={PrivacyPolicyPage} />
       <Route path="/terms" component={TermsOfServicePage} />
       <Route path="/sponsored" component={SponsoredPage} />
+      <Route path="/admin" component={AdminMainPage} />
+      <Route path="/admin/users" component={UsersManagementPage} />
+      <Route path="/admin/news" component={NewsManagementPage} />
+      <Route path="/admin/analytics" component={AnalyticsPage} />
+      <Route path="/admin/categories" component={CategoriesManagementPage} />
+      <Route path="/admin/settings" component={AdminSettingsPage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}
       </Route>
