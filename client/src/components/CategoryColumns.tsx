@@ -219,8 +219,28 @@ export function CategoryColumns() {
                 </div>
               ))}
               
-              {/* Deals */}
-              {category.deals?.map((deal, index) => (
+              {/* Sponsored Ad */}
+              {category.id === 'sponsored' && (
+                <div className="relative bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-4 text-white overflow-hidden">
+                  <div className="absolute inset-0 bg-black bg-opacity-20"></div>
+                  <div className="relative z-10">
+                    <div className="flex items-center mb-2">
+                      <div className="w-3 h-3 bg-white rounded-full animate-pulse mr-2"></div>
+                      <span className="text-xs font-medium">إعلان ترويجي</span>
+                    </div>
+                    <h3 className="text-sm font-bold mb-2">عروض حصرية لفترة محدودة!</h3>
+                    <p className="text-xs mb-3 opacity-90">اكتشف أحدث المنتجات بأسعار لا تُقاوم</p>
+                    <button className="bg-white text-blue-600 px-3 py-1 rounded text-xs font-medium hover:bg-gray-100 transition-colors">
+                      اشتري الآن
+                    </button>
+                  </div>
+                  <div className="absolute -right-4 -bottom-4 w-16 h-16 bg-white bg-opacity-10 rounded-full animate-bounce"></div>
+                  <div className="absolute -left-2 -top-2 w-8 h-8 bg-white bg-opacity-10 rounded-full animate-ping"></div>
+                </div>
+              )}
+              
+              {/* Regular Deals (for non-sponsored categories) */}
+              {category.deals && category.id !== 'sponsored' && category.deals.map((deal, index) => (
                 <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
                   <h3 className="text-sm font-medium text-gray-900 mb-1">{deal.title}</h3>
                   <div className="flex items-center justify-between text-xs">
@@ -235,9 +255,11 @@ export function CategoryColumns() {
               ))}
             </div>
             
-            <button className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium">
-              عرض المزيد ←
-            </button>
+            {category.id !== 'sponsored' && (
+              <button className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium">
+                عرض المزيد ←
+              </button>
+            )}
           </div>
         );
       })}
