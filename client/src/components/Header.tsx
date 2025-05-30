@@ -20,7 +20,6 @@ export function Header({ onOpenAuth }: HeaderProps) {
           {/* Navigation */}
           <nav className="hidden md:flex space-x-8 space-x-reverse">
             <a href="/" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
-            <a href="/category/أخبار عاجلة" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">أخبار عاجلة</a>
             <a href="/category/رياضة" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
             <a href="/category/تكنولوجيا" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
             <a href="/category/أعمال" className="text-gray-700 hover:text-[#EC4E20] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
