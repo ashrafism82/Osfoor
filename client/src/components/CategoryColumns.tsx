@@ -8,10 +8,10 @@ import {
   FlaskConical, 
   HeartPulse, 
   Palette, 
-  Play, 
-  MessageCircle, 
   Tag 
 } from "lucide-react";
+import { SiYoutube } from "react-icons/si";
+import { RiTwitterXFill } from "react-icons/ri";
 
 const newsCategories = [
   {
@@ -107,7 +107,7 @@ const newsCategories = [
   {
     id: 'youtube',
     name: 'يوتيوب',
-    icon: Play,
+    icon: SiYoutube,
     videos: [
       { 
         title: 'رحلة استكشافية في صحراء الربع الخالي', 
@@ -126,7 +126,7 @@ const newsCategories = [
   {
     id: 'twitter',
     name: 'تويتر',
-    icon: MessageCircle,
+    icon: RiTwitterXFill,
     tweets: [
       {
         author: '@ArabCreators',
