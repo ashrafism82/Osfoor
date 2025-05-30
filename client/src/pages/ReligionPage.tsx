@@ -1,8 +1,13 @@
 import { ArrowRight, BookOpen, Star, Clock, Users } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { SignInModal } from "@/components/SignInModal";
+import { useState } from "react";
 
 export function ReligionPage() {
+  const [showSignIn, setShowSignIn] = useState(false);
   const religiousTopics = [
     {
       id: 'quran',
@@ -69,7 +74,9 @@ export function ReligionPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <>
+      <Header onOpenAuth={() => setShowSignIn(true)} />
+      <div className="min-h-screen bg-gray-50" dir="rtl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
@@ -187,7 +194,10 @@ export function ReligionPage() {
           </div>
         </div>
       </div>
-    </div>
+      
+      <Footer />
+      <SignInModal isOpen={showSignIn} onClose={() => setShowSignIn(false)} />
+    </>
   );
 }
 

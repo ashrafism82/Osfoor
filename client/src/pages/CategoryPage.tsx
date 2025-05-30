@@ -2,6 +2,10 @@ import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BookOpen, FlaskConical, HeartPulse, Palette } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { SignInModal } from "@/components/SignInModal";
+import { useState } from "react";
 import type { Category } from "@shared/schema";
 
 interface SubCategory {
@@ -144,41 +148,29 @@ interface CategoryPageProps {
 }
 
 export function CategoryPage({ category }: CategoryPageProps) {
-  const { data: categoryData, isLoading } = useQuery<Category>({
-    queryKey: ['/api/categories/name', category],
-  });
-
+  const [showSignIn, setShowSignIn] = useState(false);
   const subcategories = getCategorySubcategories(category);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#EC4E20] mx-auto mb-4"></div>
-          <p className="text-gray-600">جاري التحميل...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
-            <span>الرئيسية</span>
-            <ArrowRight className="h-4 w-4" />
-            <span className="text-[#EC4E20]">{categoryData?.nameAr || category}</span>
+    <>
+      <Header onOpenAuth={() => setShowSignIn(true)} />
+      <div className="min-h-screen bg-gray-50" dir="rtl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+          {/* Breadcrumb */}
+          <div className="mb-8">
+            <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+              <span>الرئيسية</span>
+              <ArrowRight className="h-4 w-4" />
+              <span className="text-[#EC4E20]">{category}</span>
+            </div>
+            
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              {category}
+            </h1>
+            <p className="text-gray-600 max-w-2xl">
+              أحدث الأخبار في مجال {category}
+            </p>
           </div>
-          
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            {categoryData?.nameAr || category}
-          </h1>
-          <p className="text-gray-600 max-w-2xl">
-            {categoryData?.description || `أحدث الأخبار في مجال ${category}`}
-          </p>
-        </div>
 
         {/* Subcategories Grid */}
         {subcategories.length > 0 && (
@@ -209,34 +201,37 @@ export function CategoryPage({ category }: CategoryPageProps) {
           </div>
         )}
 
-        {/* News Section */}
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">أحدث الأخبار</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Placeholder for news items */}
-            {[1, 2, 3, 4, 5, 6].map((item) => (
-              <Card key={item} className="group hover:shadow-lg transition-shadow cursor-pointer border-0 shadow-md">
-                <CardContent className="p-0">
-                  <div className="aspect-video bg-gray-200 rounded-t-lg mb-4"></div>
-                  <div className="p-4">
-                    <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-[#EC4E20] transition-colors">
-                      عنوان الخبر هنا - نص تجريبي لعرض شكل الخبر
-                    </h3>
-                    <p className="text-sm text-gray-600 mb-3 line-clamp-3">
-                      هذا نص تجريبي لعرض مقتطف من الخبر. يمكن أن يحتوي على معلومات مهمة حول الموضوع...
-                    </p>
-                    <div className="flex items-center justify-between text-xs text-gray-500">
-                      <span>المصدر</span>
-                      <span>منذ ساعتين</span>
+          {/* News Section */}
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">أحدث الأخبار</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <Card key={item} className="group hover:shadow-lg transition-shadow cursor-pointer border-0 shadow-md">
+                  <CardContent className="p-0">
+                    <div className="aspect-video bg-gray-200 rounded-t-lg mb-4"></div>
+                    <div className="p-4">
+                      <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-[#EC4E20] transition-colors">
+                        عنوان الخبر هنا - نص تجريبي لعرض شكل الخبر
+                      </h3>
+                      <p className="text-sm text-gray-600 mb-3 line-clamp-3">
+                        هذا نص تجريبي لعرض مقتطف من الخبر. يمكن أن يحتوي على معلومات مهمة حول الموضوع...
+                      </p>
+                      <div className="flex items-center justify-between text-xs text-gray-500">
+                        <span>المصدر</span>
+                        <span>منذ ساعتين</span>
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+      
+      <Footer />
+      <SignInModal isOpen={showSignIn} onClose={() => setShowSignIn(false)} />
+    </>
   );
 }
 
