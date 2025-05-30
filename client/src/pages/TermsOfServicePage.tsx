@@ -216,11 +216,8 @@ export default function TermsOfServicePage() {
             <p className="text-gray-700 mb-4">
               إذا كان لديكم أي أسئلة حول شروط الاستخدام هذه، يرجى 
               <a href="/contact" className="text-[#EC4E20] hover:text-[#FF9505] mx-1 underline">التواصل معنا</a>
-              عبر صفحة الاتصال.
+              عبر صفحة الاتصال. اختر "شروط الاستخدام" من قائمة نوع الاستفسار.
             </p>
-            <div className="space-y-2 text-gray-700">
-              <p><strong>البريد الإلكتروني:</strong> legal@osfoor.com</p>
-            </div>
           </section>
         </div>
       </main>

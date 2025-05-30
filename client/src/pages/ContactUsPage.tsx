@@ -33,10 +33,10 @@ export default function ContactUsPage() {
 
   const contactInfo = [
     {
-      icon: <Mail className="h-6 w-6" />,
-      title: 'البريد الإلكتروني',
-      value: 'info@osfoor.com',
-      description: 'راسلنا في أي وقت'
+      icon: <MessageCircle className="h-6 w-6" />,
+      title: 'تواصل معنا',
+      value: 'عبر النموذج أدناه',
+      description: 'استخدم النموذج لإرسال رسالتك'
     },
     {
       icon: <Clock className="h-6 w-6" />,

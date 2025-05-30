@@ -177,11 +177,8 @@ export default function PrivacyPolicyPage() {
             <p className="text-gray-700 mb-4">
               إذا كان لديك أي أسئلة حول سياسة الخصوصية هذه أو ممارسات الخصوصية لدينا، يرجى 
               <a href="/contact" className="text-[#EC4E20] hover:text-[#FF9505] mx-1 underline">التواصل معنا</a>
-              عبر صفحة الاتصال.
+              عبر صفحة الاتصال. اختر "سياسة الخصوصية" من قائمة نوع الاستفسار.
             </p>
-            <div className="space-y-2 text-gray-700">
-              <p><strong>البريد الإلكتروني:</strong> privacy@osfoor.com</p>
-            </div>
           </section>
         </div>
       </main>
