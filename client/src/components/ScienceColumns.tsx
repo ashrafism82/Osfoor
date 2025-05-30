@@ -14,7 +14,7 @@ const scienceCategories = [
     id: 'research',
     name: 'البحث العلمي',
     nameAr: 'البحث العلمي',
-    icon: Flask,
+    icon: TestTube,
     description: 'أحدث الأبحاث والدراسات العلمية',
     articles: [
       { title: 'دراسة جديدة تكشف عن علاج واعد لمرض الزهايمر', source: 'مجلة الطبيعة العلمية' },
