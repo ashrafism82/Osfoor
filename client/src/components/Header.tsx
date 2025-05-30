@@ -258,16 +258,11 @@ export function Header({ onOpenAuth }: HeaderProps) {
               <div className="relative">
                 <button 
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center space-x-2 space-x-reverse bg-gray-50 hover:bg-gray-100 px-3 py-2 rounded-lg transition-colors"
+                  className="flex items-center space-x-2 space-x-reverse px-3 py-2 rounded-lg transition-colors"
                 >
-                  <img 
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=32&h=32&fit=crop&crop=face"
-                    alt="الملف الشخصي"
-                    className="w-8 h-8 rounded-full object-cover"
-                  />
-                  <User className="h-4 w-4 text-gray-500" />
-                  <span className="text-sm font-medium text-gray-700">الملف الشخصي</span>
-                  <ChevronDown className="h-4 w-4 text-gray-500" />
+                  <User className="h-4 w-4 text-[#EC4E20] hover:text-[#FF9505]" />
+                  <span className="text-sm font-medium text-[#EC4E20] hover:text-[#FF9505]">الملف الشخصي</span>
+                  <ChevronDown className="h-4 w-4 text-[#EC4E20] hover:text-[#FF9505]" />
                 </button>
                 
                 {isUserMenuOpen && (
