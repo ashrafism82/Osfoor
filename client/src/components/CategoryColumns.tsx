@@ -8,7 +8,7 @@ import {
   FlaskConical, 
   HeartPulse, 
   Palette, 
-  Tag 
+  Megaphone 
 } from "lucide-react";
 import { SiYoutube } from "react-icons/si";
 import { RiTwitterXFill } from "react-icons/ri";
@@ -147,7 +147,7 @@ const newsCategories = [
   {
     id: 'sponsored',
     name: 'برعاية',
-    icon: Tag,
+    icon: Megaphone,
     deals: [
       {
         title: 'خصم 50% على الإلكترونيات في جميع المتاجر الكبرى',
