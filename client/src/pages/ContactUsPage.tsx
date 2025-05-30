@@ -39,22 +39,10 @@ export default function ContactUsPage() {
       description: 'راسلنا في أي وقت'
     },
     {
-      icon: <Phone className="h-6 w-6" />,
-      title: 'الهاتف',
-      value: '+966 11 123 4567',
-      description: 'الأحد - الخميس، 9 صباحاً - 6 مساءً'
-    },
-    {
-      icon: <MapPin className="h-6 w-6" />,
-      title: 'العنوان',
-      value: 'الرياض، المملكة العربية السعودية',
-      description: 'مركز الملك عبدالله المالي'
-    },
-    {
       icon: <Clock className="h-6 w-6" />,
-      title: 'ساعات العمل',
-      value: 'الأحد - الخميس',
-      description: '9:00 صباحاً - 6:00 مساءً'
+      title: 'الرد على الرسائل',
+      value: 'خلال 24 ساعة',
+      description: 'نرد على جميع الاستفسارات بأسرع وقت'
     }
   ];
 
@@ -65,6 +53,8 @@ export default function ContactUsPage() {
     'دعم تقني',
     'شراكة',
     'إعلان',
+    'سياسة الخصوصية',
+    'شروط الاستخدام',
     'أخرى'
   ];
 

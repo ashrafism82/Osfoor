@@ -175,12 +175,12 @@ export default function PrivacyPolicyPage() {
           <section className="bg-gray-50 p-6 rounded-lg">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">تواصل معنا</h2>
             <p className="text-gray-700 mb-4">
-              إذا كان لديك أي أسئلة حول سياسة الخصوصية هذه أو ممارسات الخصوصية لدينا، يرجى التواصل معنا:
+              إذا كان لديك أي أسئلة حول سياسة الخصوصية هذه أو ممارسات الخصوصية لدينا، يرجى 
+              <a href="/contact" className="text-[#EC4E20] hover:text-[#FF9505] mx-1 underline">التواصل معنا</a>
+              عبر صفحة الاتصال.
             </p>
             <div className="space-y-2 text-gray-700">
               <p><strong>البريد الإلكتروني:</strong> privacy@osfoor.com</p>
-              <p><strong>الهاتف:</strong> +966 11 123 4567</p>
-              <p><strong>العنوان:</strong> الرياض، المملكة العربية السعودية</p>
             </div>
           </section>
         </div>
