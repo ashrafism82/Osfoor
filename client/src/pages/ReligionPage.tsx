@@ -77,7 +77,7 @@ export function ReligionPage() {
     <>
       <Header onOpenAuth={() => setShowSignIn(true)} />
       <div className="min-h-screen bg-gray-50" dir="rtl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
           <span>الرئيسية</span>
@@ -192,6 +192,7 @@ export function ReligionPage() {
             </blockquote>
             <cite className="text-green-600 font-medium">سورة الطلاق - الآية 2-3</cite>
           </div>
+        </div>
         </div>
       </div>
       

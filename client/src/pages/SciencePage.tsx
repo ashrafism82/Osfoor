@@ -1,8 +1,13 @@
 import { ArrowRight, FlaskConical, Microscope, Atom, Telescope, Dna } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { SignInModal } from "@/components/SignInModal";
+import { useState } from "react";
 
 export function SciencePage() {
+  const [showSignIn, setShowSignIn] = useState(false);
   const scienceFields = [
     {
       id: 'physics',
@@ -66,7 +71,9 @@ export function SciencePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <>
+      <Header onOpenAuth={() => setShowSignIn(true)} />
+      <div className="min-h-screen bg-gray-50" dir="rtl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
