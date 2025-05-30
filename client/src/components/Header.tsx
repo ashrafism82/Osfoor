@@ -249,7 +249,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
             {!isAuthenticated ? (
               <button 
                 onClick={onOpenAuth}
-                className="bg-white text-[#EC4E20] border border-[#EC4E20] px-6 py-2.5 rounded-lg hover:text-[#FF9505] transition-colors text-sm font-medium shadow-sm flex items-center"
+                className="bg-white text-[#EC4E20] px-6 py-2.5 rounded-lg hover:text-[#FF9505] transition-colors text-sm font-medium shadow-sm flex items-center"
               >
                 <User className="h-4 w-4 ml-2" />
                 تسجيل الدخول
