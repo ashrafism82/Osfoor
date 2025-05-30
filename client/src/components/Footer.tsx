@@ -31,7 +31,6 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">روابط مهمة</h3>
             <ul className="space-y-2">
-              <li><a href="#" className="text-gray-300 hover:text-[#FF9505] text-sm">من نحن</a></li>
               <li><a href="#" className="text-gray-300 hover:text-[#FF9505] text-sm">اتصل بنا</a></li>
               <li><a href="#" className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
               <li><a href="#" className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
