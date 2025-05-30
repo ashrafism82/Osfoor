@@ -17,13 +17,13 @@ export default function SportsPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Sports Categories Grid */}
         <section className="mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">الأخبار الرياضية والفئات</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">الأخبار والفئات</h1>
           <SportsColumns />
         </section>
 
-        {/* Countries Section */}
+        {/* Country Cards Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">الأخبار حسب الدول العربية</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">أخبار الدول العربية</h2>
           <CountryCards />
         </section>
       </main>
