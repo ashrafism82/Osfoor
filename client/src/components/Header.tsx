@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Menu, ChevronDown, Globe } from "lucide-react";
+import { Search, Menu, ChevronDown, Globe, X } from "lucide-react";
 
 interface HeaderProps {
   onOpenAuth: () => void;
@@ -7,6 +7,8 @@ interface HeaderProps {
 
 export function Header({ onOpenAuth }: HeaderProps) {
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   return (
     <header className="bg-white shadow-sm sticky top-0 z-40">
@@ -154,12 +156,96 @@ export function Header({ onOpenAuth }: HeaderProps) {
 
             {/* Search */}
             <div className="relative">
-              <input 
-                type="text" 
-                placeholder="بحث..." 
-                className="w-64 px-4 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-              />
-              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              {!isSearchOpen ? (
+                <button 
+                  onClick={() => setIsSearchOpen(true)}
+                  className="p-2 text-[#EC4E20] hover:text-[#FF9505] transition-colors"
+                >
+                  <Search className="h-5 w-5" />
+                </button>
+              ) : (
+                <div className="fixed inset-0 bg-black bg-opacity-50 z-50" onClick={() => setIsSearchOpen(false)}>
+                  <div className="bg-white w-full max-w-2xl mx-auto mt-20 rounded-lg shadow-xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="p-4 border-b border-gray-200">
+                      <div className="relative">
+                        <input 
+                          type="text" 
+                          placeholder="البحث عن أخبار، مقالات، فعاليات..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="w-full px-4 py-3 pr-12 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-200 focus:border-gray-400 text-gray-900"
+                          autoFocus
+                        />
+                        <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <button 
+                          onClick={() => {
+                            setIsSearchOpen(false);
+                            setSearchQuery("");
+                          }}
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                        >
+                          <X className="h-5 w-5" />
+                        </button>
+                      </div>
+                    </div>
+                    
+                    {/* Live Search Results */}
+                    {searchQuery && (
+                      <div className="p-4 max-h-96 overflow-y-auto">
+                        <h3 className="text-sm font-medium text-gray-900 mb-3">نتائج البحث</h3>
+                        <div className="space-y-3">
+                          {/* Mock search results - in real app would use API */}
+                          <div className="p-3 hover:bg-gray-50 rounded-lg cursor-pointer border border-gray-100">
+                            <h4 className="text-sm font-medium text-gray-900 mb-1">
+                              {searchQuery.includes('رياضة') || searchQuery.includes('كرة') ? 
+                                'الدوري السعودي يشهد منافسة قوية هذا الموسم' :
+                                searchQuery.includes('تقنية') || searchQuery.includes('تكنولوجيا') ?
+                                'تطورات جديدة في تقنيات الذكاء الاصطناعي' :
+                                searchQuery.includes('صحة') ?
+                                'نصائح طبية مهمة للوقاية من الأمراض الموسمية' :
+                                `أخبار متعلقة بـ "${searchQuery}"`
+                              }
+                            </h4>
+                            <p className="text-xs text-gray-500">منذ ساعتين • الرياضة</p>
+                          </div>
+                          
+                          <div className="p-3 hover:bg-gray-50 rounded-lg cursor-pointer border border-gray-100">
+                            <h4 className="text-sm font-medium text-gray-900 mb-1">
+                              {searchQuery.includes('اقتصاد') || searchQuery.includes('أعمال') ?
+                                'نمو الاقتصاد العربي يسجل أرقاماً إيجابية' :
+                                searchQuery.includes('ثقافة') || searchQuery.includes('فن') ?
+                                'مهرجان ثقافي كبير يقام في العاصمة' :
+                                `مقال حول "${searchQuery}"`
+                              }
+                            </h4>
+                            <p className="text-xs text-gray-500">منذ 3 ساعات • أعمال</p>
+                          </div>
+                          
+                          <div className="p-3 hover:bg-gray-50 rounded-lg cursor-pointer border border-gray-100">
+                            <h4 className="text-sm font-medium text-gray-900 mb-1">
+                              فعالية متعلقة بـ "{searchQuery}"
+                            </h4>
+                            <p className="text-xs text-gray-500">منذ يوم • فعاليات</p>
+                          </div>
+                        </div>
+                        
+                        <div className="mt-4 pt-3 border-t border-gray-200">
+                          <button className="w-full text-center text-sm text-[#EC4E20] hover:text-[#FF9505] font-medium">
+                            عرض جميع النتائج ({searchQuery ? '25' : '0'})
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {!searchQuery && (
+                      <div className="p-4 text-center text-gray-500">
+                        <Search className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                        <p className="text-sm">ابدأ بكتابة كلمة للبحث في الأخبار والمقالات</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Auth Button */}
