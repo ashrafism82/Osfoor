@@ -15,6 +15,7 @@ import TwitterPage from "@/pages/TwitterPage";
 import ReligionPage from "@/pages/ReligionPage";
 import SciencePage from "@/pages/SciencePage";
 import HealthPage from "@/pages/HealthPage";
+import CulturePage from "@/pages/CulturePage";
 
 function Router() {
   return (
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/category/دين" component={ReligionPage} />
       <Route path="/category/علوم" component={SciencePage} />
       <Route path="/category/صحة" component={HealthPage} />
+      <Route path="/category/ثقافة" component={CulturePage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}
       </Route>
