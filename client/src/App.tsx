@@ -7,12 +7,14 @@ import HomePage from "@/components/HomePage";
 import NotFound from "@/pages/not-found";
 import SimpleCategoryPage from "@/pages/SimpleCategoryPage";
 import SportsPage from "@/pages/SportsPage";
+import TechnologyPage from "@/pages/TechnologyPage";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
       <Route path="/category/رياضة" component={SportsPage} />
+      <Route path="/category/تكنولوجيا" component={TechnologyPage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}
       </Route>
