@@ -271,6 +271,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                 
                 {isUserMenuOpen && (
                   <div className="absolute left-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50 border border-gray-200">
+                    <a href="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">الملف الشخصي</a>
                     <a href="/dashboard" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">لوحة التحكم</a>
                     <a href="/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">الإعدادات</a>
                     <div className="border-t border-gray-100 my-1"></div>
