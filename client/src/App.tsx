@@ -6,11 +6,13 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import HomePage from "@/components/HomePage";
 import NotFound from "@/pages/not-found";
 import SimpleCategoryPage from "@/pages/SimpleCategoryPage";
+import SportsPage from "@/pages/SportsPage";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
+      <Route path="/category/رياضة" component={SportsPage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}
       </Route>
