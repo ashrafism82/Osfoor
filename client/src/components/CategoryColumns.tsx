@@ -176,19 +176,62 @@ export function CategoryColumns() {
         const IconComponent = category.icon;
         
         return (
-          <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-center mb-4">
-              <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
-              <h2 className="text-lg font-semibold text-gray-900">{category.name}</h2>
-              {category.id === 'sponsored' && (
-                <span className="mr-2 px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-medium rounded-full">
-                  مدفوع
-                </span>
-              )}
-            </div>
+          <div key={category.id} className={`${category.id === 'sponsored' ? 'bg-transparent' : 'bg-white'} rounded-lg shadow-sm ${category.id === 'sponsored' ? 'p-0' : 'p-6'} hover:shadow-md transition-shadow`}>
+            {category.id !== 'sponsored' && (
+              <div className="flex items-center mb-4">
+                <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
+                <h2 className="text-lg font-semibold text-gray-900">{category.name}</h2>
+              </div>
+            )}
             
-            <div className="space-y-3">
-              {/* Regular articles */}
+            {category.id === 'sponsored' ? (
+              // Full-size sponsored ad
+              <div className="relative bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 rounded-lg h-full min-h-[300px] text-white overflow-hidden shadow-lg">
+                <div className="absolute inset-0 bg-black bg-opacity-20"></div>
+                <div className="relative z-10 p-6 h-full flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center">
+                        <Megaphone className="h-5 w-5 text-white ml-2" />
+                        <h2 className="text-lg font-semibold text-white">برعاية</h2>
+                      </div>
+                      <span className="px-2 py-1 bg-yellow-400 text-yellow-900 text-xs font-medium rounded-full">
+                        مدفوع
+                      </span>
+                    </div>
+                    
+                    <div className="flex items-center mb-3">
+                      <div className="w-3 h-3 bg-white rounded-full animate-pulse mr-2"></div>
+                      <span className="text-sm font-medium">إعلان ترويجي حصري</span>
+                    </div>
+                    
+                    <h3 className="text-xl font-bold mb-3">عروض لا تُفوت!</h3>
+                    <p className="text-sm mb-4 opacity-90 leading-relaxed">
+                      اكتشف أحدث المنتجات والخدمات بأسعار مذهلة. عروض محدودة الوقت تنتظرك الآن.
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <div className="bg-white bg-opacity-20 rounded-lg p-3 backdrop-blur-sm">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm">خصم يصل إلى</span>
+                        <span className="text-2xl font-bold">70%</span>
+                      </div>
+                    </div>
+                    
+                    <button className="w-full bg-white text-purple-600 py-3 rounded-lg text-sm font-bold hover:bg-gray-100 transition-colors animate-pulse">
+                      اشتري الآن - وفر أكثر!
+                    </button>
+                  </div>
+                </div>
+                
+                <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-white bg-opacity-10 rounded-full animate-bounce"></div>
+                <div className="absolute -left-4 -top-4 w-12 h-12 bg-white bg-opacity-10 rounded-full animate-ping"></div>
+                <div className="absolute top-1/2 -right-2 w-6 h-6 bg-yellow-400 bg-opacity-50 rounded-full animate-pulse"></div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {/* Regular articles */}
               {category.articles?.map((article, index) => (
                 <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
                   <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
@@ -253,7 +296,8 @@ export function CategoryColumns() {
                   <p className="text-xs text-red-500 mt-1">{deal.expires}</p>
                 </div>
               ))}
-            </div>
+              </div>
+            )}
             
             {category.id !== 'sponsored' && (
               <button className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium">
