@@ -145,8 +145,8 @@ const newsCategories = [
     ]
   },
   {
-    id: 'deals',
-    name: 'عروض',
+    id: 'sponsored',
+    name: 'برعاية',
     icon: Tag,
     deals: [
       {
@@ -154,14 +154,16 @@ const newsCategories = [
         store: 'سوق.كوم',
         originalPrice: '1999 ريال',
         salePrice: '999 ريال',
-        expires: 'ينتهي في 3 أيام'
+        expires: 'ينتهي في 3 أيام',
+        sponsored: true
       },
       {
         title: 'عروض رمضان - تخفيضات تصل إلى 70% على الأجهزة المنزلية',
         store: 'جرير',
         originalPrice: '3599 ريال',
         salePrice: '1080 ريال',
-        expires: 'ينتهي في 5 أيام'
+        expires: 'ينتهي في 5 أيام',
+        sponsored: true
       }
     ]
   }
@@ -178,6 +180,11 @@ export function CategoryColumns() {
             <div className="flex items-center mb-4">
               <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
               <h2 className="text-lg font-semibold text-gray-900">{category.name}</h2>
+              {category.id === 'sponsored' && (
+                <span className="mr-2 px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-medium rounded-full">
+                  مدفوع
+                </span>
+              )}
             </div>
             
             <div className="space-y-3">
