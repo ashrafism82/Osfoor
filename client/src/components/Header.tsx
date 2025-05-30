@@ -9,6 +9,8 @@ export function Header({ onOpenAuth }: HeaderProps) {
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false); // This would come from context/state management
 
   return (
     <header className="bg-white shadow-sm sticky top-0 z-40">
@@ -243,13 +245,44 @@ export function Header({ onOpenAuth }: HeaderProps) {
               )}
             </div>
 
-            {/* Auth Button */}
-            <button 
-              onClick={onOpenAuth}
-              className="bg-[#EC4E20] text-white px-6 py-2.5 rounded-lg hover:bg-[#FF9505] transition-colors text-sm font-medium shadow-sm"
-            >
-              تسجيل الدخول
-            </button>
+            {/* Auth/User Menu */}
+            {!isAuthenticated ? (
+              <button 
+                onClick={onOpenAuth}
+                className="bg-[#EC4E20] text-white px-6 py-2.5 rounded-lg hover:bg-[#FF9505] transition-colors text-sm font-medium shadow-sm border border-[#EC4E20] hover:shadow-md"
+              >
+                تسجيل الدخول
+              </button>
+            ) : (
+              <div className="relative">
+                <button 
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="flex items-center space-x-2 space-x-reverse bg-gray-50 hover:bg-gray-100 px-3 py-2 rounded-lg transition-colors"
+                >
+                  <img 
+                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=32&h=32&fit=crop&crop=face"
+                    alt="الملف الشخصي"
+                    className="w-8 h-8 rounded-full object-cover"
+                  />
+                  <span className="text-sm font-medium text-gray-700">أحمد محمد</span>
+                  <ChevronDown className="h-4 w-4 text-gray-500" />
+                </button>
+                
+                {isUserMenuOpen && (
+                  <div className="absolute left-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50 border border-gray-200">
+                    <a href="/dashboard" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">لوحة التحكم</a>
+                    <a href="/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">الإعدادات</a>
+                    <div className="border-t border-gray-100 my-1"></div>
+                    <button 
+                      onClick={() => setIsAuthenticated(false)}
+                      className="block w-full text-right px-4 py-2 text-sm text-red-600 hover:bg-gray-50"
+                    >
+                      تسجيل الخروج
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Mobile menu button */}
             <button className="md:hidden text-gray-700 hover:text-[#EC4E20]">

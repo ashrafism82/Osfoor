@@ -18,6 +18,7 @@ import HealthPage from "@/pages/HealthPage";
 import CulturePage from "@/pages/CulturePage";
 import CountriesPage from "@/pages/CountriesPage";
 import DashboardPage from "@/pages/DashboardPage";
+import UserSettingsPage from "@/pages/UserSettingsPage";
 
 function Router() {
   return (
@@ -38,6 +39,7 @@ function Router() {
         {(params) => <CountriesPage />}
       </Route>
       <Route path="/dashboard" component={DashboardPage} />
+      <Route path="/settings" component={UserSettingsPage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}
       </Route>
