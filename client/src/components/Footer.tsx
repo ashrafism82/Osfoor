@@ -63,7 +63,7 @@ export function Footer() {
 
         <div className="flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-300 text-sm">
-            © 2024 عصفور. جميع الحقوق محفوظة.
+            © 2025 عصفور. جميع الحقوق محفوظة.
           </p>
           <p className="text-gray-300 text-sm mt-2 md:mt-0">
             موقع إخباري شامل للعالم العربي
