@@ -246,7 +246,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
             {/* Auth Button */}
             <button 
               onClick={onOpenAuth}
-              className="bg-[#EC4E20] text-white px-4 py-2 rounded-md hover:bg-[#FF9505] transition-colors text-sm font-medium"
+              className="bg-[#EC4E20] text-white px-6 py-2.5 rounded-lg hover:bg-[#FF9505] transition-colors text-sm font-medium shadow-sm"
             >
               تسجيل الدخول
             </button>
