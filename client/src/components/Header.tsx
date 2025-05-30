@@ -27,6 +27,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
             <a href="/category/أعمال" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
             <a href="/category/يوتيوب" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
             <a href="/category/تويتر" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
+            <a href="/category/عروض" className="text-[#EC4E20] hover:text-[#d63d17] px-3 py-2 rounded-md text-sm font-medium">عروض</a>
             
             {/* More menu */}
             <div className="relative group">
