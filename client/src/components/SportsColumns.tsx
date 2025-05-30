@@ -100,10 +100,10 @@ export function SportsColumns() {
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
             {/* Category Header */}
-            <div className="bg-white p-4 text-[#EC4E20]">
+            <div className="bg-white p-4">
               <div className="flex items-center gap-3">
-                <IconComponent className="h-6 w-6" />
-                <h3 className="font-bold text-lg">{category.name}</h3>
+                <IconComponent className="h-6 w-6 text-[#EC4E20]" />
+                <h3 className="font-bold text-lg text-gray-900">{category.name}</h3>
               </div>
             </div>
             
