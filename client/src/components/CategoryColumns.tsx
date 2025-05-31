@@ -183,23 +183,23 @@ export function CategoryColumns() {
         
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-center mb-4">
-              <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
-              <h2 className="text-lg font-semibold text-gray-900">{category.name}</h2>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center">
+                <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
+                <h2 className="text-lg font-semibold text-gray-900">{category.name}</h2>
+              </div>
+              {category.id === 'sponsored' && (
+                <span className="text-xs bg-yellow-400 text-yellow-900 px-2 py-1 rounded-full font-medium">
+                  مدفوع
+                </span>
+              )}
             </div>
             
             <div className="space-y-3">
               {/* Regular articles */}
               {category.articles?.map((article, index) => (
                 <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                  <div className="flex items-start justify-between mb-1">
-                    <h3 className="text-sm font-medium text-gray-900 flex-1">{article.title}</h3>
-                    {category.id === 'sponsored' && (
-                      <span className="text-xs bg-yellow-400 text-yellow-900 px-2 py-1 rounded-full font-medium mr-2">
-                        مدفوع
-                      </span>
-                    )}
-                  </div>
+                  <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
                   <p className="text-xs text-gray-500">{article.source}</p>
                 </div>
               ))}
