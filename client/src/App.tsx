@@ -32,11 +32,24 @@ import CategoriesManagementPage from "@/pages/admin/CategoriesManagementPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdsManagementPage from "@/pages/admin/AdsManagementPage";
 import CountriesManagementPage from "@/pages/admin/CountriesManagementPage";
+import CategoryPage from "@/pages/CategoryPage";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
+      <Route path="/business" component={BusinessPage} />
+      <Route path="/sports" component={SportsPage} />
+      <Route path="/technology" component={TechnologyPage} />
+      <Route path="/entertainment" component={EntertainmentPage} />
+      <Route path="/science" component={SciencePage} />
+      <Route path="/health" component={HealthPage} />
+      <Route path="/culture" component={CulturePage} />
+      <Route path="/religion" component={ReligionPage} />
+      <Route path="/youtube" component={YouTubePage} />
+      <Route path="/twitter" component={TwitterPage} />
+      
+      {/* Legacy Arabic routes */}
       <Route path="/category/رياضة" component={SportsPage} />
       <Route path="/category/تكنولوجيا" component={TechnologyPage} />
       <Route path="/category/ترفيه" component={EntertainmentPage} />
@@ -48,8 +61,73 @@ function Router() {
       <Route path="/category/صحة" component={HealthPage} />
       <Route path="/category/ثقافة" component={CulturePage} />
       <Route path="/countries" component={CountriesPage} />
-      <Route path="/country/:country">
-        {(params) => <CountriesPage />}
+      
+      {/* All 22 Arab Countries */}
+      <Route path="/countries/saudi-arabia">
+        {() => <CategoryPage category="saudi-arabia" />}
+      </Route>
+      <Route path="/countries/uae">
+        {() => <CategoryPage category="uae" />}
+      </Route>
+      <Route path="/countries/egypt">
+        {() => <CategoryPage category="egypt" />}
+      </Route>
+      <Route path="/countries/qatar">
+        {() => <CategoryPage category="qatar" />}
+      </Route>
+      <Route path="/countries/kuwait">
+        {() => <CategoryPage category="kuwait" />}
+      </Route>
+      <Route path="/countries/bahrain">
+        {() => <CategoryPage category="bahrain" />}
+      </Route>
+      <Route path="/countries/oman">
+        {() => <CategoryPage category="oman" />}
+      </Route>
+      <Route path="/countries/jordan">
+        {() => <CategoryPage category="jordan" />}
+      </Route>
+      <Route path="/countries/lebanon">
+        {() => <CategoryPage category="lebanon" />}
+      </Route>
+      <Route path="/countries/syria">
+        {() => <CategoryPage category="syria" />}
+      </Route>
+      <Route path="/countries/palestine">
+        {() => <CategoryPage category="palestine" />}
+      </Route>
+      <Route path="/countries/iraq">
+        {() => <CategoryPage category="iraq" />}
+      </Route>
+      <Route path="/countries/libya">
+        {() => <CategoryPage category="libya" />}
+      </Route>
+      <Route path="/countries/tunisia">
+        {() => <CategoryPage category="tunisia" />}
+      </Route>
+      <Route path="/countries/algeria">
+        {() => <CategoryPage category="algeria" />}
+      </Route>
+      <Route path="/countries/morocco">
+        {() => <CategoryPage category="morocco" />}
+      </Route>
+      <Route path="/countries/sudan">
+        {() => <CategoryPage category="sudan" />}
+      </Route>
+      <Route path="/countries/somalia">
+        {() => <CategoryPage category="somalia" />}
+      </Route>
+      <Route path="/countries/djibouti">
+        {() => <CategoryPage category="djibouti" />}
+      </Route>
+      <Route path="/countries/comoros">
+        {() => <CategoryPage category="comoros" />}
+      </Route>
+      <Route path="/countries/mauritania">
+        {() => <CategoryPage category="mauritania" />}
+      </Route>
+      <Route path="/countries/yemen">
+        {() => <CategoryPage category="yemen" />}
       </Route>
       <Route path="/dashboard" component={DashboardPage} />
       <Route path="/settings" component={UserSettingsPage} />
