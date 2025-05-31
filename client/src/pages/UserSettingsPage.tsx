@@ -53,6 +53,7 @@ interface UserSettings {
 export default function UserSettingsPage() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('profile');
+  const { theme, setTheme } = useTheme();
   const [settings, setSettings] = useState<UserSettings>({
     name: 'أحمد محمد',
     email: 'ahmed@example.com',
@@ -109,7 +110,7 @@ export default function UserSettingsPage() {
   ];
 
   return (
-    <div className="bg-gray-100 min-h-screen" dir="rtl">
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
       
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -418,9 +419,9 @@ export default function UserSettingsPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-4">المظهر</label>
                       <div className="grid grid-cols-3 gap-4">
                         <button
-                          onClick={() => setSettings({...settings, theme: 'light'})}
-                          className={`p-4 border-2 rounded-lg flex flex-col items-center ${
-                            settings.theme === 'light' ? 'border-[#EC4E20] bg-orange-50' : 'border-gray-200'
+                          onClick={() => setTheme('light')}
+                          className={`p-4 border-2 rounded-lg flex flex-col items-center transition-colors ${
+                            theme === 'light' ? 'border-[#EC4E20] bg-orange-50' : 'border-gray-200 hover:border-gray-300'
                           }`}
                         >
                           <Sun className="h-6 w-6 mb-2" />
@@ -428,9 +429,9 @@ export default function UserSettingsPage() {
                         </button>
                         
                         <button
-                          onClick={() => setSettings({...settings, theme: 'dark'})}
-                          className={`p-4 border-2 rounded-lg flex flex-col items-center ${
-                            settings.theme === 'dark' ? 'border-[#EC4E20] bg-orange-50' : 'border-gray-200'
+                          onClick={() => setTheme('dark')}
+                          className={`p-4 border-2 rounded-lg flex flex-col items-center transition-colors ${
+                            theme === 'dark' ? 'border-[#EC4E20] bg-orange-50' : 'border-gray-200 hover:border-gray-300'
                           }`}
                         >
                           <Moon className="h-6 w-6 mb-2" />
@@ -438,9 +439,9 @@ export default function UserSettingsPage() {
                         </button>
                         
                         <button
-                          onClick={() => setSettings({...settings, theme: 'system'})}
-                          className={`p-4 border-2 rounded-lg flex flex-col items-center ${
-                            settings.theme === 'system' ? 'border-[#EC4E20] bg-orange-50' : 'border-gray-200'
+                          onClick={() => setTheme('system')}
+                          className={`p-4 border-2 rounded-lg flex flex-col items-center transition-colors ${
+                            theme === 'system' ? 'border-[#EC4E20] bg-orange-50' : 'border-gray-200 hover:border-gray-300'
                           }`}
                         >
                           <Monitor className="h-6 w-6 mb-2" />
