@@ -224,7 +224,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                       الملف الشخصي
                     </a>
                     <a href="/dashboard" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">
-                      لوحة التحكم الشخصية
+                      لوحتي الشخصية
                     </a>
                     <a href="/settings" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">
                       الإعدادات
