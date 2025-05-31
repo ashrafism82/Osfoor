@@ -42,72 +42,82 @@ export default function NewsManagementPage() {
   };
 
   const handleSelectAll = () => {
-    if (selectedArticles.length === articles.length) {
+    if (selectedArticles.length === aggregatedNews.length) {
       setSelectedArticles([]);
     } else {
-      setSelectedArticles(articles.map(article => article.id));
+      setSelectedArticles(aggregatedNews.map(article => article.id));
     }
   };
 
-  const articles = [
+  const aggregatedNews = [
     {
       id: 1,
       title: "تطورات جديدة في قطاع التكنولوجيا المالية",
       category: "تكنولوجيا",
-      author: "سارة أحمد",
-      status: "منشور",
+      source: "الجزيرة نت",
+      sourceUrl: "https://aljazeera.net",
+      status: "تم التجميع",
       publishDate: "20/01/2024",
       views: "12.5K",
+      originalLink: "https://aljazeera.net/technology/2024/01/20/fintech-developments",
       image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=100&h=60&fit=crop"
     },
     {
       id: 2,
       title: "البطولة العربية لكرة القدم تشهد منافسة قوية",
       category: "رياضة",
-      author: "محمد علي",
-      status: "مسودة",
+      source: "العربية",
+      sourceUrl: "https://alarabiya.net",
+      status: "تم التجميع",
       publishDate: "19/01/2024",
       views: "8.7K",
+      originalLink: "https://alarabiya.net/sports/2024/01/19/arab-football-championship",
       image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=100&h=60&fit=crop"
     },
     {
       id: 3,
       title: "اكتشافات طبية جديدة في علاج السرطان",
       category: "صحة",
-      author: "د. فاطمة سالم",
-      status: "قيد المراجعة",
+      source: "BBC العربية",
+      sourceUrl: "https://bbc.com/arabic",
+      status: "تم التجميع",
       publishDate: "18/01/2024",
       views: "15.2K",
+      originalLink: "https://bbc.com/arabic/health/2024/01/18/cancer-treatment-breakthrough",
       image: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=100&h=60&fit=crop"
     },
     {
       id: 4,
       title: "أسواق الأسهم العربية تحقق مكاسب قوية",
       category: "أعمال",
-      author: "خالد يوسف",
-      status: "منشور",
+      source: "الشرق الأوسط",
+      sourceUrl: "https://aawsat.com",
+      status: "تم التجميع",
       publishDate: "17/01/2024",
       views: "9.8K",
+      originalLink: "https://aawsat.com/business/2024/01/17/arab-stock-markets-gains",
       image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=100&h=60&fit=crop"
     },
     {
       id: 5,
       title: "معرض الفنون المعاصرة يفتتح أبوابه في دبي",
       category: "ثقافة",
-      author: "أميرة محمد",
-      status: "منشور",
+      source: "الإمارات اليوم",
+      sourceUrl: "https://emaratalyoum.com",
+      status: "تم التجميع",
       publishDate: "16/01/2024",
       views: "6.4K",
+      originalLink: "https://emaratalyoum.com/culture/2024/01/16/contemporary-art-exhibition-dubai",
       image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=100&h=60&fit=crop"
     }
   ];
 
   const categories = ["all", "تكنولوجيا", "رياضة", "صحة", "أعمال", "ثقافة"];
-  const statuses = ["all", "منشور", "مسودة", "قيد المراجعة"];
+  const statuses = ["all", "تم التجميع", "قيد المعالجة", "خطأ في التجميع"];
 
-  const filteredArticles = articles.filter(article => {
+  const filteredArticles = aggregatedNews.filter(article => {
     const matchesSearch = article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         article.author.toLowerCase().includes(searchTerm.toLowerCase());
+                         article.source.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = filterCategory === "all" || article.category === filterCategory;
     const matchesStatus = filterStatus === "all" || article.status === filterStatus;
     return matchesSearch && matchesCategory && matchesStatus;
@@ -118,11 +128,16 @@ export default function NewsManagementPage() {
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">إدارة الأخبار</h1>
-          <button className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center">
-            <Plus className="h-4 w-4 ml-2" />
-            إضافة مقال جديد
-          </button>
+          <h1 className="text-2xl font-bold text-gray-900">إدارة مصادر الأخبار</h1>
+          <div className="flex space-x-3 space-x-reverse">
+            <button className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center">
+              <Plus className="h-4 w-4 ml-2" />
+              إضافة مصدر جديد
+            </button>
+            <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+              تحديث المحتوى
+            </button>
+          </div>
         </div>
 
         {/* Search and Filter */}
@@ -178,9 +193,9 @@ export default function NewsManagementPage() {
               <div className="p-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                    article.status === 'منشور' ? 'bg-green-100 text-green-800' :
-                    article.status === 'مسودة' ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-blue-100 text-blue-800'
+                    article.status === 'تم التجميع' ? 'bg-green-100 text-green-800' :
+                    article.status === 'قيد المعالجة' ? 'bg-yellow-100 text-yellow-800' :
+                    'bg-red-100 text-red-800'
                   }`}>
                     {article.status}
                   </span>
@@ -195,7 +210,14 @@ export default function NewsManagementPage() {
                 </h3>
                 
                 <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
-                  <span>بواسطة {article.author}</span>
+                  <a 
+                    href={article.sourceUrl} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:text-blue-800"
+                  >
+                    المصدر: {article.source}
+                  </a>
                   <span className="flex items-center">
                     <Calendar className="h-3 w-3 ml-1" />
                     {article.publishDate}
@@ -205,24 +227,26 @@ export default function NewsManagementPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-500">{article.views} مشاهدة</span>
                   <div className="flex items-center space-x-2 space-x-reverse">
-                    <button 
-                      onClick={() => handleViewArticle(article.id)}
+                    <a 
+                      href={article.originalLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-blue-600 hover:text-blue-800"
-                      title="عرض المقال"
+                      title="المقال الأصلي"
                     >
                       <Eye className="h-4 w-4" />
-                    </button>
+                    </a>
                     <button 
                       onClick={() => handleEditArticle(article.id)}
                       className="text-yellow-600 hover:text-yellow-800"
-                      title="تعديل المقال"
+                      title="تعديل إعدادات التجميع"
                     >
                       <Edit className="h-4 w-4" />
                     </button>
                     <button 
                       onClick={() => handleDeleteArticle(article.id)}
                       className="text-red-600 hover:text-red-800"
-                      title="حذف المقال"
+                      title="إزالة من التجميع"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -240,7 +264,7 @@ export default function NewsManagementPage() {
               <input 
                 type="checkbox" 
                 className="rounded"
-                checked={selectedArticles.length === articles.length}
+                checked={selectedArticles.length === aggregatedNews.length}
                 onChange={handleSelectAll}
               />
               <span className="text-sm text-gray-600">تحديد الكل</span>
