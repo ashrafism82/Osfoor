@@ -173,11 +173,71 @@ export default function AnalyticsPage() {
   ];
 
   const trafficSources = [
-    { source: "البحث المباشر", percentage: 45, visitors: "18,456" },
-    { source: "وسائل التواصل الاجتماعي", percentage: 28, visitors: "11,475" },
-    { source: "الروابط المرجعية", percentage: 15, visitors: "6,147" },
-    { source: "البريد الإلكتروني", percentage: 8, visitors: "3,278" },
-    { source: "أخرى", percentage: 4, visitors: "1,639" }
+    { source: "البحث المباشر", percentage: 45, visitors: "18,456", growth: "+12.3%", avgSession: "4:23" },
+    { source: "وسائل التواصل الاجتماعي", percentage: 28, visitors: "11,475", growth: "+8.7%", avgSession: "3:15" },
+    { source: "الروابط المرجعية", percentage: 15, visitors: "6,147", growth: "+5.2%", avgSession: "6:42" },
+    { source: "البريد الإلكتروني", percentage: 8, visitors: "3,278", growth: "+15.8%", avgSession: "7:18" },
+    { source: "أخرى", percentage: 4, visitors: "1,639", growth: "-2.1%", avgSession: "2:45" }
+  ];
+
+  // Enhanced traffic analytics
+  const hourlyTraffic = [
+    { hour: "00:00", visitors: 1240, pageViews: 3420 },
+    { hour: "01:00", visitors: 980, pageViews: 2890 },
+    { hour: "02:00", visitors: 760, pageViews: 2156 },
+    { hour: "03:00", visitors: 620, pageViews: 1823 },
+    { hour: "04:00", visitors: 580, pageViews: 1654 },
+    { hour: "05:00", visitors: 720, pageViews: 2089 },
+    { hour: "06:00", visitors: 1340, pageViews: 4012 },
+    { hour: "07:00", visitors: 2180, pageViews: 6540 },
+    { hour: "08:00", visitors: 3420, pageViews: 9876 },
+    { hour: "09:00", visitors: 4560, pageViews: 12450 },
+    { hour: "10:00", visitors: 5240, pageViews: 14320 },
+    { hour: "11:00", visitors: 5680, pageViews: 15890 },
+    { hour: "12:00", visitors: 6120, pageViews: 17240 },
+    { hour: "13:00", visitors: 5890, pageViews: 16780 },
+    { hour: "14:00", visitors: 6340, pageViews: 18450 },
+    { hour: "15:00", visitors: 6890, pageViews: 19670 },
+    { hour: "16:00", visitors: 7120, pageViews: 20340 },
+    { hour: "17:00", visitors: 6780, pageViews: 19230 },
+    { hour: "18:00", visitors: 6450, pageViews: 18120 },
+    { hour: "19:00", visitors: 5940, pageViews: 16780 },
+    { hour: "20:00", visitors: 5320, pageViews: 15230 },
+    { hour: "21:00", visitors: 4680, pageViews: 13450 },
+    { hour: "22:00", visitors: 3240, pageViews: 9870 },
+    { hour: "23:00", visitors: 2180, pageViews: 6540 }
+  ];
+
+  const browserStats = [
+    { browser: "Chrome", percentage: 68.5, visitors: "28,156", trend: "+2.1%" },
+    { browser: "Safari", percentage: 18.3, visitors: "7,523", trend: "+1.8%" },
+    { browser: "Firefox", percentage: 8.7, visitors: "3,578", trend: "-0.5%" },
+    { browser: "Edge", percentage: 3.2, visitors: "1,316", trend: "+0.8%" },
+    { browser: "أخرى", percentage: 1.3, visitors: "535", trend: "-0.2%" }
+  ];
+
+  const pagePerformance = [
+    { page: "/", views: "45,234", bounceRate: "28.5%", avgTime: "4:23", exitRate: "32.1%" },
+    { page: "/category/تكنولوجيا", views: "32,156", bounceRate: "22.8%", avgTime: "6:45", exitRate: "25.3%" },
+    { page: "/category/رياضة", views: "28,943", bounceRate: "31.2%", avgTime: "3:52", exitRate: "38.7%" },
+    { page: "/category/أعمال", views: "25,678", bounceRate: "19.7%", avgTime: "7:18", exitRate: "21.4%" },
+    { page: "/category/صحة", views: "22,445", bounceRate: "26.3%", avgTime: "5:34", exitRate: "29.8%" }
+  ];
+
+  const conversionFunnels = [
+    { step: "زيارة الصفحة الرئيسية", visitors: 100000, percentage: 100, conversionRate: "100%" },
+    { step: "تصفح المقالات", visitors: 75000, percentage: 75, conversionRate: "75%" },
+    { step: "قراءة المقال كاملاً", visitors: 45000, percentage: 45, conversionRate: "60%" },
+    { step: "التفاعل (إعجاب/مشاركة)", visitors: 18000, percentage: 18, conversionRate: "40%" },
+    { step: "الاشتراك في النشرة", visitors: 5400, percentage: 5.4, conversionRate: "30%" }
+  ];
+
+  const userJourney = [
+    { from: "الصفحة الرئيسية", to: "تكنولوجيا", percentage: 35.2, users: "14,280" },
+    { from: "الصفحة الرئيسية", to: "رياضة", percentage: 28.7, users: "11,650" },
+    { from: "تكنولوجيا", to: "أعمال", percentage: 22.4, users: "9,080" },
+    { from: "رياضة", to: "ترفيه", percentage: 18.9, users: "7,670" },
+    { from: "أعمال", to: "صحة", percentage: 15.6, users: "6,330" }
   ];
 
   const deviceStats = [
@@ -249,6 +309,16 @@ export default function AnalyticsPage() {
                 }`}
               >
                 التفاعل
+              </button>
+              <button
+                onClick={() => setActiveTab('traffic')}
+                className={`py-4 px-6 text-sm font-medium border-b-2 ${
+                  activeTab === 'traffic'
+                    ? 'border-[#EC4E20] text-[#EC4E20]'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                تحليل الزيارات
               </button>
               <button
                 onClick={() => setActiveTab('sponsors')}
@@ -341,6 +411,7 @@ export default function AnalyticsPage() {
                       <div className="text-right">
                         <div className="text-sm font-semibold text-gray-900">{source.percentage}%</div>
                         <div className="text-xs text-gray-500">{source.visitors}</div>
+                        <div className="text-xs text-green-600">{source.growth}</div>
                       </div>
                     </div>
                   ))}
@@ -566,6 +637,146 @@ export default function AnalyticsPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* Traffic Analytics Tab */}
+        {activeTab === 'traffic' && (
+          <div className="space-y-6">
+            {/* Hourly Traffic Pattern */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">نمط الزيارات خلال اليوم</h2>
+              <div className="space-y-4">
+                <div className="grid grid-cols-12 gap-2">
+                  {hourlyTraffic.map((hour, index) => (
+                    <div key={index} className="text-center">
+                      <div className="bg-gray-200 rounded h-20 flex items-end justify-center p-1">
+                        <div 
+                          className="bg-[#EC4E20] rounded w-full"
+                          style={{ height: `${(hour.visitors / 7120) * 100}%` }}
+                        ></div>
+                      </div>
+                      <div className="text-xs text-gray-500 mt-1">{hour.hour.slice(0, 2)}</div>
+                      <div className="text-xs font-medium text-gray-900">{hour.visitors}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="text-center text-sm text-gray-600">
+                  ذروة الزيارات: 16:00 (7,120 زائر) | أقل الزيارات: 04:00 (580 زائر)
+                </div>
+              </div>
+            </div>
+
+            {/* Browser Statistics & Page Performance */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Browser Statistics */}
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">إحصائيات المتصفحات</h2>
+                <div className="space-y-4">
+                  {browserStats.map((browser, index) => (
+                    <div key={index} className="flex items-center justify-between">
+                      <div className="flex items-center flex-1">
+                        <div className="text-sm text-gray-900 w-20">{browser.browser}</div>
+                        <div className="flex-1 mx-3">
+                          <div className="bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-blue-500 h-2 rounded-full"
+                              style={{ width: `${browser.percentage}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-semibold text-gray-900">{browser.percentage}%</div>
+                        <div className="text-xs text-gray-500">{browser.visitors}</div>
+                        <div className={`text-xs ${browser.trend.startsWith('+') ? 'text-green-600' : 'text-red-600'}`}>
+                          {browser.trend}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Page Performance */}
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">أداء الصفحات</h2>
+                <div className="space-y-3">
+                  {pagePerformance.map((page, index) => (
+                    <div key={index} className="border border-gray-200 rounded-lg p-3">
+                      <div className="text-sm font-medium text-gray-900 mb-2">{page.page}</div>
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                          <span className="text-gray-500">المشاهدات:</span>
+                          <span className="font-semibold text-gray-900 mr-1">{page.views}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">معدل الارتداد:</span>
+                          <span className="font-semibold text-red-600 mr-1">{page.bounceRate}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">متوسط الوقت:</span>
+                          <span className="font-semibold text-blue-600 mr-1">{page.avgTime}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">معدل الخروج:</span>
+                          <span className="font-semibold text-orange-600 mr-1">{page.exitRate}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Conversion Funnel */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">قمع التحويل</h2>
+              <div className="space-y-4">
+                {conversionFunnels.map((step, index) => (
+                  <div key={index} className="flex items-center space-x-4 space-x-reverse">
+                    <div className="w-8 h-8 bg-[#EC4E20] text-white rounded-full flex items-center justify-center text-sm font-bold">
+                      {index + 1}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="text-sm font-medium text-gray-900">{step.step}</span>
+                        <span className="text-sm text-gray-600">{step.visitors.toLocaleString()} زائر</span>
+                      </div>
+                      <div className="bg-gray-200 rounded-full h-3">
+                        <div 
+                          className="bg-gradient-to-r from-[#EC4E20] to-[#FF9505] h-3 rounded-full"
+                          style={{ width: `${step.percentage}%` }}
+                        ></div>
+                      </div>
+                      <div className="text-xs text-gray-500 mt-1">
+                        معدل التحويل: {step.conversionRate}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* User Journey */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">رحلة المستخدم</h2>
+              <div className="space-y-3">
+                {userJourney.map((journey, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center space-x-3 space-x-reverse">
+                      <span className="text-sm text-gray-900">{journey.from}</span>
+                      <ArrowUp className="h-4 w-4 text-gray-400 rotate-90" />
+                      <span className="text-sm font-medium text-[#EC4E20]">{journey.to}</span>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-semibold text-gray-900">{journey.percentage}%</div>
+                      <div className="text-xs text-gray-500">{journey.users} مستخدم</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
