@@ -20,7 +20,7 @@ interface Category {
 
 export default function CategoriesManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedPage, setSelectedPage] = useState("business");
+  const [selectedPage, setSelectedPage] = useState("news");
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -433,6 +433,428 @@ export default function CategoriesManagementPage() {
       createdAt: "2024-01-15",
       order: 4,
       parentCategory: "entertainment"
+    },
+
+    // Science subcategories
+    {
+      id: "physics",
+      name: "الفيزياء",
+      nameEn: "Physics",
+      slug: "science/physics",
+      articlesCount: 78,
+      description: "اكتشافات وأبحاث الفيزياء الحديثة",
+      isActive: true,
+      icon: "⚛️",
+      color: "#3B82F6",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "science"
+    },
+    {
+      id: "biology",
+      name: "الأحياء",
+      nameEn: "Biology",
+      slug: "science/biology",
+      articlesCount: 92,
+      description: "علوم الأحياء والطب الحيوي",
+      isActive: true,
+      icon: "🧬",
+      color: "#10B981",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "science"
+    },
+    {
+      id: "chemistry",
+      name: "الكيمياء",
+      nameEn: "Chemistry",
+      slug: "science/chemistry",
+      articlesCount: 65,
+      description: "الأبحاث والاكتشافات الكيميائية",
+      isActive: true,
+      icon: "⚗️",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "science"
+    },
+    {
+      id: "space",
+      name: "علوم الفضاء",
+      nameEn: "Space Science",
+      slug: "science/space",
+      articlesCount: 54,
+      description: "استكشاف الفضاء والفلك",
+      isActive: true,
+      icon: "🚀",
+      color: "#8B5CF6",
+      createdAt: "2024-01-15",
+      order: 4,
+      parentCategory: "science"
+    },
+
+    // Health subcategories
+    {
+      id: "medicine",
+      name: "الطب",
+      nameEn: "Medicine",
+      slug: "health/medicine",
+      articlesCount: 156,
+      description: "الأخبار الطبية والعلاجات الجديدة",
+      isActive: true,
+      icon: "💊",
+      color: "#EF4444",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "health"
+    },
+    {
+      id: "nutrition",
+      name: "التغذية",
+      nameEn: "Nutrition",
+      slug: "health/nutrition",
+      articlesCount: 89,
+      description: "نصائح التغذية والحمية الصحية",
+      isActive: true,
+      icon: "🥗",
+      color: "#10B981",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "health"
+    },
+    {
+      id: "fitness",
+      name: "اللياقة البدنية",
+      nameEn: "Fitness",
+      slug: "health/fitness",
+      articlesCount: 67,
+      description: "التمارين والرياضة والصحة البدنية",
+      isActive: true,
+      icon: "💪",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "health"
+    },
+    {
+      id: "mental-health",
+      name: "الصحة النفسية",
+      nameEn: "Mental Health",
+      slug: "health/mental-health",
+      articlesCount: 45,
+      description: "الصحة النفسية والعلاج النفسي",
+      isActive: true,
+      icon: "🧠",
+      color: "#8B5CF6",
+      createdAt: "2024-01-15",
+      order: 4,
+      parentCategory: "health"
+    },
+
+    // Culture subcategories
+    {
+      id: "literature",
+      name: "الأدب",
+      nameEn: "Literature",
+      slug: "culture/literature",
+      articlesCount: 123,
+      description: "الأدب العربي والعالمي",
+      isActive: true,
+      icon: "📚",
+      color: "#8B5CF6",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "culture"
+    },
+    {
+      id: "arts",
+      name: "الفنون",
+      nameEn: "Arts",
+      slug: "culture/arts",
+      articlesCount: 98,
+      description: "الفنون التشكيلية والإبداعية",
+      isActive: true,
+      icon: "🎨",
+      color: "#EC4899",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "culture"
+    },
+    {
+      id: "heritage",
+      name: "التراث",
+      nameEn: "Heritage",
+      slug: "culture/heritage",
+      articlesCount: 76,
+      description: "التراث العربي والثقافة الشعبية",
+      isActive: true,
+      icon: "🏺",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "culture"
+    },
+    {
+      id: "festivals",
+      name: "المهرجانات",
+      nameEn: "Festivals",
+      slug: "culture/festivals",
+      articlesCount: 54,
+      description: "المهرجانات الثقافية والفنية",
+      isActive: true,
+      icon: "🎭",
+      color: "#06B6D4",
+      createdAt: "2024-01-15",
+      order: 4,
+      parentCategory: "culture"
+    },
+
+    // Religion subcategories
+    {
+      id: "quran",
+      name: "القرآن الكريم",
+      nameEn: "Quran",
+      slug: "religion/quran",
+      articlesCount: 134,
+      description: "تفسير القرآن والتلاوات",
+      isActive: true,
+      icon: "📖",
+      color: "#059669",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "religion"
+    },
+    {
+      id: "hadith",
+      name: "الحديث الشريف",
+      nameEn: "Hadith",
+      slug: "religion/hadith",
+      articlesCount: 87,
+      description: "الأحاديث النبوية الشريفة",
+      isActive: true,
+      icon: "📜",
+      color: "#10B981",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "religion"
+    },
+    {
+      id: "fiqh",
+      name: "الفقه",
+      nameEn: "Islamic Jurisprudence",
+      slug: "religion/fiqh",
+      articlesCount: 65,
+      description: "أحكام الفقه والفتاوى",
+      isActive: true,
+      icon: "⚖️",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "religion"
+    },
+    {
+      id: "islamic-history",
+      name: "التاريخ الإسلامي",
+      nameEn: "Islamic History",
+      slug: "religion/islamic-history",
+      articlesCount: 43,
+      description: "التاريخ الإسلامي والسيرة النبوية",
+      isActive: true,
+      icon: "🕌",
+      color: "#8B5CF6",
+      createdAt: "2024-01-15",
+      order: 4,
+      parentCategory: "religion"
+    },
+
+    // News/Home page subcategories
+    {
+      id: "breaking-news",
+      name: "أخبار عاجلة",
+      nameEn: "Breaking News",
+      slug: "news/breaking",
+      articlesCount: 245,
+      description: "الأخبار العاجلة والمستجدات اليومية",
+      isActive: true,
+      icon: "⚡",
+      color: "#EF4444",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "news"
+    },
+    {
+      id: "politics",
+      name: "السياسة",
+      nameEn: "Politics",
+      slug: "news/politics",
+      articlesCount: 189,
+      description: "الأخبار السياسية والدبلوماسية",
+      isActive: true,
+      icon: "🏛️",
+      color: "#3B82F6",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "news"
+    },
+    {
+      id: "world-news",
+      name: "أخبار العالم",
+      nameEn: "World News",
+      slug: "news/world",
+      articlesCount: 156,
+      description: "الأخبار العالمية والدولية",
+      isActive: true,
+      icon: "🌍",
+      color: "#10B981",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "news"
+    },
+    {
+      id: "local-news",
+      name: "أخبار محلية",
+      nameEn: "Local News",
+      slug: "news/local",
+      articlesCount: 134,
+      description: "الأخبار المحلية والإقليمية",
+      isActive: true,
+      icon: "🏠",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 4,
+      parentCategory: "news"
+    },
+
+    // Saudi Arabia
+    {
+      id: "saudi-politics",
+      name: "السياسة السعودية",
+      nameEn: "Saudi Politics",
+      slug: "countries/saudi-arabia/politics",
+      articlesCount: 134,
+      description: "الأخبار السياسية في المملكة العربية السعودية",
+      isActive: true,
+      icon: "🏛️",
+      color: "#059669",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "saudi-arabia"
+    },
+    {
+      id: "saudi-economy",
+      name: "الاقتصاد السعودي",
+      nameEn: "Saudi Economy",
+      slug: "countries/saudi-arabia/economy",
+      articlesCount: 189,
+      description: "الأخبار الاقتصادية والتجارية في السعودية",
+      isActive: true,
+      icon: "💰",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "saudi-arabia"
+    },
+    {
+      id: "saudi-society",
+      name: "المجتمع السعودي",
+      nameEn: "Saudi Society",
+      slug: "countries/saudi-arabia/society",
+      articlesCount: 156,
+      description: "الأخبار الاجتماعية والثقافية في السعودية",
+      isActive: true,
+      icon: "👥",
+      color: "#8B5CF6",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "saudi-arabia"
+    },
+
+    // UAE
+    {
+      id: "uae-politics",
+      name: "السياسة الإماراتية",
+      nameEn: "UAE Politics",
+      slug: "countries/uae/politics",
+      articlesCount: 98,
+      description: "الأخبار السياسية في دولة الإمارات العربية المتحدة",
+      isActive: true,
+      icon: "🏛️",
+      color: "#3B82F6",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "uae"
+    },
+    {
+      id: "uae-economy",
+      name: "الاقتصاد الإماراتي",
+      nameEn: "UAE Economy",
+      slug: "countries/uae/economy",
+      articlesCount: 145,
+      description: "الأخبار الاقتصادية والتجارية في الإمارات",
+      isActive: true,
+      icon: "💰",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "uae"
+    },
+    {
+      id: "uae-society",
+      name: "المجتمع الإماراتي",
+      nameEn: "UAE Society",
+      slug: "countries/uae/society",
+      articlesCount: 87,
+      description: "الأخبار الاجتماعية والثقافية في الإمارات",
+      isActive: true,
+      icon: "👥",
+      color: "#10B981",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "uae"
+    },
+
+    // Egypt
+    {
+      id: "egypt-politics",
+      name: "السياسة المصرية",
+      nameEn: "Egypt Politics",
+      slug: "countries/egypt/politics",
+      articlesCount: 167,
+      description: "الأخبار السياسية في جمهورية مصر العربية",
+      isActive: true,
+      icon: "🏛️",
+      color: "#EF4444",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "egypt"
+    },
+    {
+      id: "egypt-economy",
+      name: "الاقتصاد المصري",
+      nameEn: "Egypt Economy",
+      slug: "countries/egypt/economy",
+      articlesCount: 123,
+      description: "الأخبار الاقتصادية والتجارية في مصر",
+      isActive: true,
+      icon: "💰",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "egypt"
+    },
+    {
+      id: "egypt-society",
+      name: "المجتمع المصري",
+      nameEn: "Egypt Society",
+      slug: "countries/egypt/society",
+      articlesCount: 198,
+      description: "الأخبار الاجتماعية والثقافية في مصر",
+      isActive: true,
+      icon: "👥",
+      color: "#8B5CF6",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "egypt"
     }
   ]);
 
@@ -440,6 +862,7 @@ export default function CategoriesManagementPage() {
   const categories = allCategories.filter(cat => cat.parentCategory === selectedPage);
 
   const pageInfo = {
+    news: { name: "الأخبار", slug: "", icon: "📰" },
     business: { name: "الأعمال", slug: "business", icon: "💼" },
     sports: { name: "الرياضة", slug: "sports", icon: "⚽" },
     technology: { name: "التكنولوجيا", slug: "technology", icon: "💻" },
@@ -447,7 +870,29 @@ export default function CategoriesManagementPage() {
     science: { name: "العلوم", slug: "science", icon: "🔬" },
     health: { name: "الصحة", slug: "health", icon: "🏥" },
     culture: { name: "الثقافة", slug: "culture", icon: "🎭" },
-    religion: { name: "الدين", slug: "religion", icon: "🕌" }
+    religion: { name: "الدين", slug: "religion", icon: "🕌" },
+    "saudi-arabia": { name: "السعودية", slug: "countries/saudi-arabia", icon: "🇸🇦" },
+    "uae": { name: "الإمارات", slug: "countries/uae", icon: "🇦🇪" },
+    "egypt": { name: "مصر", slug: "countries/egypt", icon: "🇪🇬" },
+    "qatar": { name: "قطر", slug: "countries/qatar", icon: "🇶🇦" },
+    "kuwait": { name: "الكويت", slug: "countries/kuwait", icon: "🇰🇼" },
+    "bahrain": { name: "البحرين", slug: "countries/bahrain", icon: "🇧🇭" },
+    "oman": { name: "عُمان", slug: "countries/oman", icon: "🇴🇲" },
+    "jordan": { name: "الأردن", slug: "countries/jordan", icon: "🇯🇴" },
+    "lebanon": { name: "لبنان", slug: "countries/lebanon", icon: "🇱🇧" },
+    "syria": { name: "سوريا", slug: "countries/syria", icon: "🇸🇾" },
+    "palestine": { name: "فلسطين", slug: "countries/palestine", icon: "🇵🇸" },
+    "iraq": { name: "العراق", slug: "countries/iraq", icon: "🇮🇶" },
+    "libya": { name: "ليبيا", slug: "countries/libya", icon: "🇱🇾" },
+    "tunisia": { name: "تونس", slug: "countries/tunisia", icon: "🇹🇳" },
+    "algeria": { name: "الجزائر", slug: "countries/algeria", icon: "🇩🇿" },
+    "morocco": { name: "المغرب", slug: "countries/morocco", icon: "🇲🇦" },
+    "sudan": { name: "السودان", slug: "countries/sudan", icon: "🇸🇩" },
+    "somalia": { name: "الصومال", slug: "countries/somalia", icon: "🇸🇴" },
+    "djibouti": { name: "جيبوتي", slug: "countries/djibouti", icon: "🇩🇯" },
+    "comoros": { name: "جزر القمر", slug: "countries/comoros", icon: "🇰🇲" },
+    "mauritania": { name: "موريتانيا", slug: "countries/mauritania", icon: "🇲🇷" },
+    "yemen": { name: "اليمن", slug: "countries/yemen", icon: "🇾🇪" }
   };
 
   const filteredCategories = categories.filter(category =>
@@ -488,24 +933,66 @@ export default function CategoriesManagementPage() {
         {/* Page Selector */}
         <div className="bg-white rounded-lg shadow-sm p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">اختر الصفحة لإدارة تصنيفاتها</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-            {Object.entries(pageInfo).map(([key, page]) => (
-              <button
-                key={key}
-                onClick={() => setSelectedPage(key)}
-                className={`p-4 rounded-lg border-2 transition-all ${
-                  selectedPage === key
-                    ? 'border-[#EC4E20] bg-[#EC4E20] bg-opacity-10 text-[#EC4E20]'
-                    : 'border-gray-200 hover:border-gray-300 text-gray-700'
-                }`}
-              >
-                <div className="text-2xl mb-2">{page.icon}</div>
-                <div className="text-sm font-medium">{page.name}</div>
-                <div className="text-xs text-gray-500 mt-1">
-                  ({allCategories.filter(cat => cat.parentCategory === key).length} تصنيف)
-                </div>
-              </button>
-            ))}
+          
+          {/* Main Pages */}
+          <div className="mb-6">
+            <h3 className="text-md font-medium text-gray-700 mb-3">الصفحات الرئيسية</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {Object.entries(pageInfo).filter(([key]) => 
+                !key.includes('-') || key === 'saudi-arabia' || key === 'uae'
+              ).slice(0, 9).map(([key, page]) => {
+                const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => setSelectedPage(key)}
+                    className={`p-4 rounded-lg border-2 transition-all ${
+                      selectedPage === key
+                        ? 'border-[#EC4E20] bg-[#EC4E20] bg-opacity-10 text-[#EC4E20]'
+                        : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                    }`}
+                  >
+                    <div className="text-2xl mb-2">{page.icon}</div>
+                    <div className="text-sm font-medium">{page.name}</div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      ({categoryCount || 0} تصنيف)
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Countries */}
+          <div>
+            <h3 className="text-md font-medium text-gray-700 mb-3">الدول العربية</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+              {Object.entries(pageInfo).filter(([key]) => 
+                key.includes('-') && key !== 'saudi-arabia' && key !== 'uae'
+              ).concat([
+                ['saudi-arabia', pageInfo['saudi-arabia']], 
+                ['uae', pageInfo['uae']]
+              ]).map(([key, page]) => {
+                const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => setSelectedPage(key)}
+                    className={`p-3 rounded-lg border-2 transition-all ${
+                      selectedPage === key
+                        ? 'border-[#EC4E20] bg-[#EC4E20] bg-opacity-10 text-[#EC4E20]'
+                        : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                    }`}
+                  >
+                    <div className="text-xl mb-1">{page.icon}</div>
+                    <div className="text-xs font-medium">{page.name}</div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      ({categoryCount || 0})
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
