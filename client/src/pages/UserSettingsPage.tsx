@@ -416,36 +416,42 @@ export default function UserSettingsPage() {
                   
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-4">المظهر</label>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">المظهر</label>
                       <div className="grid grid-cols-3 gap-4">
                         <button
                           onClick={() => setTheme('light')}
                           className={`p-4 border-2 rounded-lg flex flex-col items-center transition-colors ${
-                            theme === 'light' ? 'border-[#EC4E20] bg-orange-50' : 'border-gray-200 hover:border-gray-300'
+                            theme === 'light' 
+                              ? 'border-[#EC4E20] bg-orange-50 dark:bg-orange-900/20' 
+                              : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 bg-white dark:bg-gray-700'
                           }`}
                         >
-                          <Sun className="h-6 w-6 mb-2" />
-                          <span className="text-sm">فاتح</span>
+                          <Sun className="h-6 w-6 mb-2 text-gray-700 dark:text-gray-300" />
+                          <span className="text-sm text-gray-700 dark:text-gray-300">فاتح</span>
                         </button>
                         
                         <button
                           onClick={() => setTheme('dark')}
                           className={`p-4 border-2 rounded-lg flex flex-col items-center transition-colors ${
-                            theme === 'dark' ? 'border-[#EC4E20] bg-orange-50' : 'border-gray-200 hover:border-gray-300'
+                            theme === 'dark' 
+                              ? 'border-[#EC4E20] bg-orange-50 dark:bg-orange-900/20' 
+                              : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 bg-white dark:bg-gray-700'
                           }`}
                         >
-                          <Moon className="h-6 w-6 mb-2" />
-                          <span className="text-sm">داكن</span>
+                          <Moon className="h-6 w-6 mb-2 text-gray-700 dark:text-gray-300" />
+                          <span className="text-sm text-gray-700 dark:text-gray-300">داكن</span>
                         </button>
                         
                         <button
                           onClick={() => setTheme('system')}
                           className={`p-4 border-2 rounded-lg flex flex-col items-center transition-colors ${
-                            theme === 'system' ? 'border-[#EC4E20] bg-orange-50' : 'border-gray-200 hover:border-gray-300'
+                            theme === 'system' 
+                              ? 'border-[#EC4E20] bg-orange-50 dark:bg-orange-900/20' 
+                              : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 bg-white dark:bg-gray-700'
                           }`}
                         >
-                          <Monitor className="h-6 w-6 mb-2" />
-                          <span className="text-sm">النظام</span>
+                          <Monitor className="h-6 w-6 mb-2 text-gray-700 dark:text-gray-300" />
+                          <span className="text-sm text-gray-700 dark:text-gray-300">النظام</span>
                         </button>
                       </div>
                     </div>
