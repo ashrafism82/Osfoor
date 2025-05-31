@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Search, Filter, Plus, Edit, Trash2, ExternalLink, Calendar, Tag, MessageCircle, Heart, Repeat2 } from "lucide-react";
+import { Search, Filter, Plus, Edit, Trash2, ExternalLink, Calendar, Tag, MessageCircle, Heart, Repeat2, X } from "lucide-react";
 import { useState } from "react";
 
 export default function TwitterManagementPage() {
@@ -7,6 +7,80 @@ export default function TwitterManagementPage() {
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [selectedTweets, setSelectedTweets] = useState<number[]>([]);
+  const [isAddProfileModalOpen, setIsAddProfileModalOpen] = useState(false);
+  const [newProfile, setNewProfile] = useState({
+    profileName: "",
+    username: "",
+    profileUrl: "",
+    category: "تكنولوجيا",
+    description: ""
+  });
+
+  // Add Profile functionality
+  const handleOpenAddProfileModal = () => {
+    setIsAddProfileModalOpen(true);
+  };
+
+  const handleCloseAddProfileModal = () => {
+    setIsAddProfileModalOpen(false);
+    setNewProfile({
+      profileName: "",
+      username: "",
+      profileUrl: "",
+      category: "تكنولوجيا",
+      description: ""
+    });
+  };
+
+  const handleProfileInputChange = (field: string, value: string) => {
+    setNewProfile(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleSubmitNewProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validation
+    if (!newProfile.profileName.trim() || !newProfile.username.trim()) {
+      alert('يرجى ملء اسم الحساب واسم المستخدم');
+      return;
+    }
+
+    // Username validation (must start with @)
+    const username = newProfile.username.startsWith('@') ? newProfile.username : '@' + newProfile.username;
+    
+    // Twitter URL validation
+    const twitterUrl = newProfile.profileUrl.trim() || `https://twitter.com/${username.substring(1)}`;
+    const twitterUrlRegex = /^https?:\/\/(www\.)?(twitter\.com\/|x\.com\/)/;
+    if (!twitterUrlRegex.test(twitterUrl)) {
+      alert('يرجى إدخال رابط تويتر صحيح');
+      return;
+    }
+
+    const newProfileData = {
+      id: Date.now(),
+      name: newProfile.profileName.trim(),
+      username: username,
+      profileUrl: twitterUrl,
+      category: newProfile.category,
+      description: newProfile.description.trim(),
+      status: "تم التجميع",
+      addedDate: new Date().toLocaleDateString('ar-SA'),
+      tweetsCount: 0,
+      followers: "غير محدد"
+    };
+
+    // Add profile to the list (in a real app, this would be an API call to Twitter API)
+    console.log('إضافة حساب تويتر جديد:', newProfileData);
+    
+    // Close modal and reset form
+    handleCloseAddProfileModal();
+    
+    // Show success message
+    alert('تم إضافة الحساب بنجاح');
+  };
 
   // Button handlers
   const handleEditTweet = (tweetId: number) => {
@@ -127,7 +201,10 @@ export default function TwitterManagementPage() {
             <p className="text-sm text-gray-600 mt-1">التغريدات والحسابات المتداولة من تويتر مع روابط للمحتوى الأصلي</p>
           </div>
           <div className="flex space-x-3 space-x-reverse">
-            <button className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center">
+            <button 
+              onClick={handleOpenAddProfileModal}
+              className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
+            >
               <Plus className="h-4 w-4 ml-2" />
               إضافة حساب جديد
             </button>
@@ -306,6 +383,128 @@ export default function TwitterManagementPage() {
             </div>
           </div>
         </div>
+
+        {/* Add Profile Modal */}
+        {isAddProfileModalOpen && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">إضافة حساب تويتر جديد</h2>
+                <button
+                  onClick={handleCloseAddProfileModal}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-6 w-6" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmitNewProfile}>
+                <div className="space-y-4">
+                  {/* Profile Name Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      اسم الحساب <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={newProfile.profileName}
+                      onChange={(e) => handleProfileInputChange('profileName', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="مثال: الأخبار العربية"
+                      required
+                    />
+                  </div>
+
+                  {/* Username Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      اسم المستخدم <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={newProfile.username}
+                      onChange={(e) => handleProfileInputChange('username', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="@username أو username"
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      يمكن كتابة @ أو بدونها
+                    </p>
+                  </div>
+
+                  {/* Profile URL Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      رابط الحساب (اختياري)
+                    </label>
+                    <input
+                      type="url"
+                      value={newProfile.profileUrl}
+                      onChange={(e) => handleProfileInputChange('profileUrl', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="https://twitter.com/username"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      سيتم إنشاء الرابط تلقائياً إذا تُرك فارغاً
+                    </p>
+                  </div>
+
+                  {/* Category Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الفئة
+                    </label>
+                    <select
+                      value={newProfile.category}
+                      onChange={(e) => handleProfileInputChange('category', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    >
+                      <option value="تكنولوجيا">تكنولوجيا</option>
+                      <option value="رياضة">رياضة</option>
+                      <option value="صحة">صحة</option>
+                      <option value="أعمال">أعمال</option>
+                      <option value="ثقافة">ثقافة</option>
+                      <option value="أخبار">أخبار</option>
+                      <option value="سياسة">سياسة</option>
+                    </select>
+                  </div>
+
+                  {/* Description Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      وصف الحساب (اختياري)
+                    </label>
+                    <textarea
+                      value={newProfile.description}
+                      onChange={(e) => handleProfileInputChange('description', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="وصف مختصر عن نوع المحتوى"
+                      rows={3}
+                    />
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex items-center justify-end space-x-3 space-x-reverse mt-6">
+                  <button
+                    type="button"
+                    onClick={handleCloseAddProfileModal}
+                    className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors"
+                  >
+                    إضافة الحساب
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </AdminDashboard>
   );
