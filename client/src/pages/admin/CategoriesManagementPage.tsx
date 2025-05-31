@@ -912,86 +912,129 @@ export default function CategoriesManagementPage() {
             <h1 className="text-2xl font-bold text-gray-900">إدارة التصنيفات</h1>
             <p className="text-gray-600">إدارة التصنيفات الفرعية لجميع صفحات الموقع وإعادة ترتيبها</p>
           </div>
-          <div className="flex gap-3">
-            <button 
-              onClick={() => window.open(`/${pageInfo[selectedPage as keyof typeof pageInfo]?.slug}`, '_blank')}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
-            >
-              <ExternalLink className="h-4 w-4 ml-2" />
-              معاينة الصفحة
-            </button>
-            <button 
-              onClick={handleAddNewCategory}
-              className="bg-[#EC4E20] text-white px-6 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
-            >
-              <Plus className="h-4 w-4 ml-2" />
-              إضافة تصنيف جديد
-            </button>
-          </div>
+          <button 
+            onClick={handleAddNewCategory}
+            className="bg-[#EC4E20] text-white px-6 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
+          >
+            <Plus className="h-4 w-4 ml-2" />
+            إضافة تصنيف جديد
+          </button>
         </div>
 
         {/* Page Selector */}
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">اختر الصفحة لإدارة تصنيفاتها</h2>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-semibold text-gray-900">اختر الصفحة لإدارة تصنيفاتها</h2>
+            <button 
+              onClick={() => {
+                const slug = pageInfo[selectedPage as keyof typeof pageInfo]?.slug;
+                window.open(slug ? `/${slug}` : '/', '_blank');
+              }}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
+            >
+              <Eye className="h-4 w-4 ml-2" />
+              معاينة
+            </button>
+          </div>
           
-          {/* Main Pages */}
-          <div className="mb-6">
-            <h3 className="text-md font-medium text-gray-700 mb-3">الصفحات الرئيسية</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
-              {Object.entries(pageInfo).filter(([key]) => 
-                !key.includes('-') || key === 'saudi-arabia' || key === 'uae'
-              ).slice(0, 9).map(([key, page]) => {
-                const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
-                return (
-                  <button
-                    key={key}
-                    onClick={() => setSelectedPage(key)}
-                    className={`p-4 rounded-lg border-2 transition-all ${
-                      selectedPage === key
-                        ? 'border-[#EC4E20] bg-[#EC4E20] bg-opacity-10 text-[#EC4E20]'
-                        : 'border-gray-200 hover:border-gray-300 text-gray-700'
-                    }`}
-                  >
-                    <div className="text-2xl mb-2">{page.icon}</div>
-                    <div className="text-sm font-medium">{page.name}</div>
-                    <div className="text-xs text-gray-500 mt-1">
-                      ({categoryCount || 0} تصنيف)
-                    </div>
-                  </button>
-                );
-              })}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Category Pages Dropdown */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">الصفحات الرئيسية</label>
+              <select
+                value={selectedPage}
+                onChange={(e) => setSelectedPage(e.target.value)}
+                className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+              >
+                <optgroup label="صفحات المحتوى">
+                  {Object.entries(pageInfo).filter(([key]) => 
+                    ['news', 'business', 'sports', 'technology', 'entertainment', 'science', 'health', 'culture', 'religion'].includes(key)
+                  ).map(([key, page]) => {
+                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                    return (
+                      <option key={key} value={key}>
+                        {page.name} ({categoryCount || 0} تصنيف)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              </select>
+            </div>
+
+            {/* Countries Dropdown */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">الدول العربية</label>
+              <select
+                value={selectedPage}
+                onChange={(e) => setSelectedPage(e.target.value)}
+                className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+              >
+                <optgroup label="دول الخليج العربي">
+                  {Object.entries(pageInfo).filter(([key]) => 
+                    ['saudi-arabia', 'uae', 'qatar', 'kuwait', 'bahrain', 'oman'].includes(key)
+                  ).map(([key, page]) => {
+                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                    return (
+                      <option key={key} value={key}>
+                        {page.name} ({categoryCount || 0} تصنيف)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+                <optgroup label="بلاد الشام">
+                  {Object.entries(pageInfo).filter(([key]) => 
+                    ['jordan', 'lebanon', 'syria', 'palestine'].includes(key)
+                  ).map(([key, page]) => {
+                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                    return (
+                      <option key={key} value={key}>
+                        {page.name} ({categoryCount || 0} تصنيف)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+                <optgroup label="شمال أفريقيا">
+                  {Object.entries(pageInfo).filter(([key]) => 
+                    ['egypt', 'libya', 'tunisia', 'algeria', 'morocco'].includes(key)
+                  ).map(([key, page]) => {
+                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                    return (
+                      <option key={key} value={key}>
+                        {page.name} ({categoryCount || 0} تصنيف)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+                <optgroup label="الشرق الأوسط وأفريقيا">
+                  {Object.entries(pageInfo).filter(([key]) => 
+                    ['iraq', 'yemen', 'sudan', 'somalia', 'djibouti', 'comoros', 'mauritania'].includes(key)
+                  ).map(([key, page]) => {
+                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                    return (
+                      <option key={key} value={key}>
+                        {page.name} ({categoryCount || 0} تصنيف)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              </select>
             </div>
           </div>
 
-          {/* Countries */}
-          <div>
-            <h3 className="text-md font-medium text-gray-700 mb-3">الدول العربية</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-              {Object.entries(pageInfo).filter(([key]) => 
-                key.includes('-') && key !== 'saudi-arabia' && key !== 'uae'
-              ).concat([
-                ['saudi-arabia', pageInfo['saudi-arabia']], 
-                ['uae', pageInfo['uae']]
-              ]).map(([key, page]) => {
-                const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
-                return (
-                  <button
-                    key={key}
-                    onClick={() => setSelectedPage(key)}
-                    className={`p-3 rounded-lg border-2 transition-all ${
-                      selectedPage === key
-                        ? 'border-[#EC4E20] bg-[#EC4E20] bg-opacity-10 text-[#EC4E20]'
-                        : 'border-gray-200 hover:border-gray-300 text-gray-700'
-                    }`}
-                  >
-                    <div className="text-xl mb-1">{page.icon}</div>
-                    <div className="text-xs font-medium">{page.name}</div>
-                    <div className="text-xs text-gray-500 mt-1">
-                      ({categoryCount || 0})
-                    </div>
-                  </button>
-                );
-              })}
+          {/* Current Selection Info */}
+          <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+            <div className="flex items-center">
+              <div className="text-2xl ml-3">
+                {pageInfo[selectedPage as keyof typeof pageInfo]?.icon}
+              </div>
+              <div>
+                <h3 className="font-medium text-gray-900">
+                  {pageInfo[selectedPage as keyof typeof pageInfo]?.name}
+                </h3>
+                <p className="text-sm text-gray-600">
+                  {categories.length} تصنيف فرعي متاح
+                </p>
+              </div>
             </div>
           </div>
         </div>
