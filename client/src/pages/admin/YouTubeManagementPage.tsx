@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Search, Filter, Plus, Edit, Trash2, ExternalLink, Calendar, Tag, Play } from "lucide-react";
+import { Search, Filter, Plus, Edit, Trash2, ExternalLink, Calendar, Tag, Play, X } from "lucide-react";
 import { useState } from "react";
 
 export default function YouTubeManagementPage() {
@@ -7,6 +7,73 @@ export default function YouTubeManagementPage() {
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [selectedVideos, setSelectedVideos] = useState<number[]>([]);
+  const [isAddChannelModalOpen, setIsAddChannelModalOpen] = useState(false);
+  const [newChannel, setNewChannel] = useState({
+    channelName: "",
+    channelUrl: "",
+    category: "تكنولوجيا",
+    description: ""
+  });
+
+  // Add Channel functionality
+  const handleOpenAddChannelModal = () => {
+    setIsAddChannelModalOpen(true);
+  };
+
+  const handleCloseAddChannelModal = () => {
+    setIsAddChannelModalOpen(false);
+    setNewChannel({
+      channelName: "",
+      channelUrl: "",
+      category: "تكنولوجيا",
+      description: ""
+    });
+  };
+
+  const handleChannelInputChange = (field: string, value: string) => {
+    setNewChannel(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleSubmitNewChannel = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validation
+    if (!newChannel.channelName.trim() || !newChannel.channelUrl.trim()) {
+      alert('يرجى ملء اسم القناة والرابط');
+      return;
+    }
+
+    // YouTube URL validation
+    const youtubeUrlRegex = /^https?:\/\/(www\.)?(youtube\.com\/@|youtube\.com\/channel\/|youtube\.com\/c\/|youtube\.com\/user\/)/;
+    if (!youtubeUrlRegex.test(newChannel.channelUrl)) {
+      alert('يرجى إدخال رابط قناة يوتيوب صحيح');
+      return;
+    }
+
+    const newChannelData = {
+      id: Date.now(),
+      name: newChannel.channelName.trim(),
+      url: newChannel.channelUrl.trim(),
+      category: newChannel.category,
+      description: newChannel.description.trim(),
+      status: "تم التجميع",
+      addedDate: new Date().toLocaleDateString('ar-SA'),
+      videosCount: 0,
+      subscribers: "غير محدد"
+    };
+
+    // Add channel to the list (in a real app, this would be an API call to YouTube API)
+    console.log('إضافة قناة جديدة:', newChannelData);
+    
+    // Close modal and reset form
+    handleCloseAddChannelModal();
+    
+    // Show success message
+    alert('تم إضافة القناة بنجاح');
+  };
 
   // Button handlers
   const handleEditVideo = (videoId: number) => {
@@ -120,7 +187,10 @@ export default function YouTubeManagementPage() {
             <p className="text-sm text-gray-600 mt-1">الفيديوهات والقنوات المتداولة من اليوتيوب مع روابط للمحتوى الأصلي</p>
           </div>
           <div className="flex space-x-3 space-x-reverse">
-            <button className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center">
+            <button 
+              onClick={handleOpenAddChannelModal}
+              className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
+            >
               <Plus className="h-4 w-4 ml-2" />
               إضافة قناة جديدة
             </button>
@@ -287,6 +357,111 @@ export default function YouTubeManagementPage() {
             </div>
           </div>
         </div>
+
+        {/* Add Channel Modal */}
+        {isAddChannelModalOpen && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">إضافة قناة يوتيوب جديدة</h2>
+                <button
+                  onClick={handleCloseAddChannelModal}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-6 w-6" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmitNewChannel}>
+                <div className="space-y-4">
+                  {/* Channel Name Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      اسم القناة <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={newChannel.channelName}
+                      onChange={(e) => handleChannelInputChange('channelName', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="مثال: قناة الجزيرة"
+                      required
+                    />
+                  </div>
+
+                  {/* Channel URL Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      رابط القناة <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="url"
+                      value={newChannel.channelUrl}
+                      onChange={(e) => handleChannelInputChange('channelUrl', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="https://youtube.com/@channelname"
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      مثال: https://youtube.com/@aljazeerachannel
+                    </p>
+                  </div>
+
+                  {/* Category Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الفئة
+                    </label>
+                    <select
+                      value={newChannel.category}
+                      onChange={(e) => handleChannelInputChange('category', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    >
+                      <option value="تكنولوجيا">تكنولوجيا</option>
+                      <option value="رياضة">رياضة</option>
+                      <option value="صحة">صحة</option>
+                      <option value="أعمال">أعمال</option>
+                      <option value="ثقافة">ثقافة</option>
+                      <option value="أخبار">أخبار</option>
+                      <option value="ترفيه">ترفيه</option>
+                    </select>
+                  </div>
+
+                  {/* Description Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      وصف القناة (اختياري)
+                    </label>
+                    <textarea
+                      value={newChannel.description}
+                      onChange={(e) => handleChannelInputChange('description', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="وصف مختصر عن محتوى القناة"
+                      rows={3}
+                    />
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex items-center justify-end space-x-3 space-x-reverse mt-6">
+                  <button
+                    type="button"
+                    onClick={handleCloseAddChannelModal}
+                    className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors"
+                  >
+                    إضافة القناة
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </AdminDashboard>
   );
