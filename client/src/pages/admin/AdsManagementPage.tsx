@@ -30,6 +30,27 @@ export default function AdsManagementPage() {
   const [activeTab, setActiveTab] = useState<'banners' | 'sponsored'>('banners');
   const [showAddBanner, setShowAddBanner] = useState(false);
   const [showAddSponsored, setShowAddSponsored] = useState(false);
+  const [editingBanner, setEditingBanner] = useState<AdBanner | null>(null);
+  const [editingSponsored, setEditingSponsored] = useState<SponsoredNews | null>(null);
+
+  // Form states
+  const [bannerForm, setBannerForm] = useState({
+    title: '',
+    description: '',
+    imageUrl: '',
+    targetUrl: '',
+    position: ''
+  });
+
+  const [sponsoredForm, setSponsoredForm] = useState({
+    title: '',
+    description: '',
+    imageUrl: '',
+    sponsor: '',
+    category: '',
+    readTime: '',
+    views: ''
+  });
 
   const [adBanners, setAdBanners] = useState<AdBanner[]>([
     // Homepage banners
@@ -434,6 +455,137 @@ export default function AdsManagementPage() {
     }
   };
 
+  const handleEditBanner = (banner: AdBanner) => {
+    setEditingBanner(banner);
+    setBannerForm({
+      title: banner.title,
+      description: banner.description,
+      imageUrl: banner.imageUrl,
+      targetUrl: banner.targetUrl,
+      position: banner.position
+    });
+    setShowAddBanner(true);
+  };
+
+  const handleEditSponsored = (news: SponsoredNews) => {
+    setEditingSponsored(news);
+    setSponsoredForm({
+      title: news.title,
+      description: news.description,
+      imageUrl: news.imageUrl,
+      sponsor: news.sponsor,
+      category: news.category,
+      readTime: news.readTime,
+      views: news.views
+    });
+    setShowAddSponsored(true);
+  };
+
+  const handleSaveBanner = () => {
+    if (!bannerForm.title || !bannerForm.description || !bannerForm.position) {
+      alert('يرجى ملء جميع الحقول المطلوبة');
+      return;
+    }
+
+    if (editingBanner) {
+      // Update existing banner
+      setAdBanners(prev => prev.map(banner => 
+        banner.id === editingBanner.id 
+          ? { ...banner, ...bannerForm }
+          : banner
+      ));
+    } else {
+      // Add new banner
+      const newBanner: AdBanner = {
+        id: Math.max(...adBanners.map(b => b.id)) + 1,
+        ...bannerForm,
+        isActive: true,
+        createdAt: new Date().toLocaleDateString('ar-SA', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        })
+      };
+      setAdBanners(prev => [...prev, newBanner]);
+    }
+
+    // Reset form
+    setBannerForm({
+      title: '',
+      description: '',
+      imageUrl: '',
+      targetUrl: '',
+      position: ''
+    });
+    setEditingBanner(null);
+    setShowAddBanner(false);
+  };
+
+  const handleSaveSponsored = () => {
+    if (!sponsoredForm.title || !sponsoredForm.description || !sponsoredForm.sponsor) {
+      alert('يرجى ملء جميع الحقول المطلوبة');
+      return;
+    }
+
+    if (editingSponsored) {
+      // Update existing sponsored news
+      setSponsoredNews(prev => prev.map(news => 
+        news.id === editingSponsored.id 
+          ? { ...news, ...sponsoredForm, publishedAt: news.publishedAt }
+          : news
+      ));
+    } else {
+      // Add new sponsored news
+      const newSponsored: SponsoredNews = {
+        id: Math.max(...sponsoredNews.map(s => s.id)) + 1,
+        ...sponsoredForm,
+        publishedAt: new Date().toLocaleDateString('ar-SA', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        }),
+        isActive: true
+      };
+      setSponsoredNews(prev => [...prev, newSponsored]);
+    }
+
+    // Reset form
+    setSponsoredForm({
+      title: '',
+      description: '',
+      imageUrl: '',
+      sponsor: '',
+      category: '',
+      readTime: '',
+      views: ''
+    });
+    setEditingSponsored(null);
+    setShowAddSponsored(false);
+  };
+
+  const handleCancelForm = () => {
+    setBannerForm({
+      title: '',
+      description: '',
+      imageUrl: '',
+      targetUrl: '',
+      position: ''
+    });
+    setSponsoredForm({
+      title: '',
+      description: '',
+      imageUrl: '',
+      sponsor: '',
+      category: '',
+      readTime: '',
+      views: ''
+    });
+    setEditingBanner(null);
+    setEditingSponsored(null);
+    setShowAddBanner(false);
+    setShowAddSponsored(false);
+  };
+
   return (
     <AdminDashboard>
       <div className="space-y-6">
@@ -621,6 +773,219 @@ export default function AdsManagementPage() {
             )}
           </div>
         </div>
+
+        {/* Add/Edit Banner Modal */}
+        {showAddBanner && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <h3 className="text-lg font-semibold mb-4">
+                {editingBanner ? 'تعديل الإعلان' : 'إضافة إعلان جديد'}
+              </h3>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">العنوان *</label>
+                  <input
+                    type="text"
+                    value={bannerForm.title}
+                    onChange={(e) => setBannerForm(prev => ({ ...prev, title: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="عنوان الإعلان"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الوصف *</label>
+                  <textarea
+                    value={bannerForm.description}
+                    onChange={(e) => setBannerForm(prev => ({ ...prev, description: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    rows={3}
+                    placeholder="وصف الإعلان"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">رابط الصورة</label>
+                  <input
+                    type="url"
+                    value={bannerForm.imageUrl}
+                    onChange={(e) => setBannerForm(prev => ({ ...prev, imageUrl: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="https://example.com/image.jpg"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الرابط المستهدف</label>
+                  <input
+                    type="url"
+                    value={bannerForm.targetUrl}
+                    onChange={(e) => setBannerForm(prev => ({ ...prev, targetUrl: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="https://example.com"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">موقع العرض *</label>
+                  <select
+                    value={bannerForm.position}
+                    onChange={(e) => setBannerForm(prev => ({ ...prev, position: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                  >
+                    <option value="">اختر الموقع</option>
+                    <option value="الصفحة الرئيسية">الصفحة الرئيسية</option>
+                    <option value="صفحة التكنولوجيا">صفحة التكنولوجيا</option>
+                    <option value="صفحة الرياضة">صفحة الرياضة</option>
+                    <option value="صفحة الأعمال">صفحة الأعمال</option>
+                    <option value="صفحة الصحة">صفحة الصحة</option>
+                    <option value="صفحة الثقافة">صفحة الثقافة</option>
+                    <option value="صفحة السعودية">صفحة السعودية</option>
+                    <option value="صفحة الإمارات">صفحة الإمارات</option>
+                    <option value="صفحة مصر">صفحة مصر</option>
+                    <option value="صفحة الأردن">صفحة الأردن</option>
+                    <option value="صفحة لبنان">صفحة لبنان</option>
+                    <option value="صفحة المغرب">صفحة المغرب</option>
+                    <option value="صفحة تونس">صفحة تونس</option>
+                    <option value="صفحة الكويت">صفحة الكويت</option>
+                    <option value="صفحة قطر">صفحة قطر</option>
+                    <option value="صفحة البحرين">صفحة البحرين</option>
+                    <option value="صفحة عُمان">صفحة عُمان</option>
+                    <option value="صفحة العراق">صفحة العراق</option>
+                    <option value="صفحة سوريا">صفحة سوريا</option>
+                    <option value="صفحة اليمن">صفحة اليمن</option>
+                    <option value="صفحة فلسطين">صفحة فلسطين</option>
+                    <option value="صفحة ليبيا">صفحة ليبيا</option>
+                    <option value="صفحة الجزائر">صفحة الجزائر</option>
+                    <option value="صفحة السودان">صفحة السودان</option>
+                    <option value="صفحة الصومال">صفحة الصومال</option>
+                    <option value="صفحة جيبوتي">صفحة جيبوتي</option>
+                    <option value="صفحة جزر القمر">صفحة جزر القمر</option>
+                    <option value="صفحة موريتانيا">صفحة موريتانيا</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div className="flex gap-3 mt-6">
+                <Button onClick={handleSaveBanner} className="flex-1">
+                  {editingBanner ? 'حفظ التعديلات' : 'إضافة الإعلان'}
+                </Button>
+                <Button variant="outline" onClick={handleCancelForm} className="flex-1">
+                  إلغاء
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Add/Edit Sponsored News Modal */}
+        {showAddSponsored && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <h3 className="text-lg font-semibold mb-4">
+                {editingSponsored ? 'تعديل المحتوى الممول' : 'إضافة محتوى ممول جديد'}
+              </h3>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">العنوان *</label>
+                  <input
+                    type="text"
+                    value={sponsoredForm.title}
+                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, title: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="عنوان المحتوى"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الوصف *</label>
+                  <textarea
+                    value={sponsoredForm.description}
+                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, description: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    rows={3}
+                    placeholder="وصف المحتوى"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">رابط الصورة</label>
+                  <input
+                    type="url"
+                    value={sponsoredForm.imageUrl}
+                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, imageUrl: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="https://example.com/image.jpg"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الراعي *</label>
+                  <input
+                    type="text"
+                    value={sponsoredForm.sponsor}
+                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, sponsor: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="اسم الشركة الراعية"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">التصنيف</label>
+                  <select
+                    value={sponsoredForm.category}
+                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, category: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                  >
+                    <option value="">اختر التصنيف</option>
+                    <option value="تكنولوجيا">تكنولوجيا</option>
+                    <option value="أعمال">أعمال</option>
+                    <option value="صحة">صحة</option>
+                    <option value="تعليم">تعليم</option>
+                    <option value="عقارات">عقارات</option>
+                    <option value="سياحة">سياحة</option>
+                    <option value="رياضة">رياضة</option>
+                  </select>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium mb-1">وقت القراءة</label>
+                    <input
+                      type="text"
+                      value={sponsoredForm.readTime}
+                      onChange={(e) => setSponsoredForm(prev => ({ ...prev, readTime: e.target.value }))}
+                      className="w-full p-2 border border-gray-300 rounded-md"
+                      placeholder="3 دقائق"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium mb-1">المشاهدات</label>
+                    <input
+                      type="text"
+                      value={sponsoredForm.views}
+                      onChange={(e) => setSponsoredForm(prev => ({ ...prev, views: e.target.value }))}
+                      className="w-full p-2 border border-gray-300 rounded-md"
+                      placeholder="12.5K"
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex gap-3 mt-6">
+                <Button onClick={handleSaveSponsored} className="flex-1">
+                  {editingSponsored ? 'حفظ التعديلات' : 'إضافة المحتوى'}
+                </Button>
+                <Button variant="outline" onClick={handleCancelForm} className="flex-1">
+                  إلغاء
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </AdminDashboard>
   );
