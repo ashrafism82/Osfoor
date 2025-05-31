@@ -148,23 +148,10 @@ const newsCategories = [
     id: 'sponsored',
     name: 'برعاية',
     icon: Megaphone,
-    deals: [
-      {
-        title: 'خصم 50% على الإلكترونيات في جميع المتاجر الكبرى',
-        store: 'سوق.كوم',
-        originalPrice: '1999 ريال',
-        salePrice: '999 ريال',
-        expires: 'ينتهي في 3 أيام',
-        sponsored: true
-      },
-      {
-        title: 'عروض رمضان - تخفيضات تصل إلى 70% على الأجهزة المنزلية',
-        store: 'جرير',
-        originalPrice: '3599 ريال',
-        salePrice: '1080 ريال',
-        expires: 'ينتهي في 5 أيام',
-        sponsored: true
-      }
+    articles: [
+      { title: 'شراكة استراتيجية جديدة بين شركات التكنولوجيا العربية', source: 'تك عربي' },
+      { title: 'إطلاق منصة إلكترونية جديدة لخدمة المستهلكين العرب', source: 'الاقتصادية' },
+      { title: 'استثمارات ضخمة في قطاع التجارة الإلكترونية بالمنطقة', source: 'فوربس الشرق الأوسط' }
     ]
   }
 ];
@@ -182,73 +169,27 @@ export function CategoryColumns() {
       'health': '/category/صحة',
       'culture': '/category/ثقافة',
       'youtube': '/category/يوتيوب',
-      'twitter': '/category/تويتر'
+      'twitter': '/category/تويتر',
+      'sponsored': '/sponsored'
     };
     
     return categoryUrlMap[categoryId] || '/';
   };
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       {newsCategories.map((category) => {
         const IconComponent = category.icon;
         
         return (
-          <div key={category.id} className={`${category.id === 'sponsored' ? 'bg-transparent' : 'bg-white'} rounded-lg shadow-sm ${category.id === 'sponsored' ? 'p-0' : 'p-6'} hover:shadow-md transition-shadow`}>
-            {category.id !== 'sponsored' && (
-              <div className="flex items-center mb-4">
-                <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
-                <h2 className="text-lg font-semibold text-gray-900">{category.name}</h2>
-              </div>
-            )}
+          <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+            <div className="flex items-center mb-4">
+              <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
+              <h2 className="text-lg font-semibold text-gray-900">{category.name}</h2>
+            </div>
             
-            {category.id === 'sponsored' ? (
-              // Full-size sponsored ad
-              <div className="relative bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 rounded-lg h-full min-h-[300px] text-white overflow-hidden shadow-lg">
-                <div className="absolute inset-0 bg-black bg-opacity-20"></div>
-                <div className="relative z-10 p-6 h-full flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center">
-                        <Megaphone className="h-5 w-5 text-white ml-2" />
-                        <h2 className="text-lg font-semibold text-white">برعاية</h2>
-                      </div>
-                      <span className="px-2 py-1 bg-yellow-400 text-yellow-900 text-xs font-medium rounded-full">
-                        مدفوع
-                      </span>
-                    </div>
-                    
-                    <div className="flex items-center mb-3">
-                      <div className="w-3 h-3 bg-white rounded-full animate-pulse mr-2"></div>
-                      <span className="text-sm font-medium">إعلان ترويجي حصري</span>
-                    </div>
-                    
-                    <h3 className="text-xl font-bold mb-3">عروض لا تُفوت!</h3>
-                    <p className="text-sm mb-4 opacity-90 leading-relaxed">
-                      اكتشف أحدث المنتجات والخدمات بأسعار مذهلة. عروض محدودة الوقت تنتظرك الآن.
-                    </p>
-                  </div>
-                  
-                  <div className="space-y-3">
-                    <div className="bg-white bg-opacity-20 rounded-lg p-3 backdrop-blur-sm">
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm">خصم يصل إلى</span>
-                        <span className="text-2xl font-bold">70%</span>
-                      </div>
-                    </div>
-                    
-                    <button className="w-full bg-white text-purple-600 py-3 rounded-lg text-sm font-bold hover:bg-gray-100 transition-colors animate-pulse">
-                      اشتري الآن - وفر أكثر!
-                    </button>
-                  </div>
-                </div>
-                
-                <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-white bg-opacity-10 rounded-full animate-bounce"></div>
-                <div className="absolute -left-4 -top-4 w-12 h-12 bg-white bg-opacity-10 rounded-full animate-ping"></div>
-                <div className="absolute top-1/2 -right-2 w-6 h-6 bg-yellow-400 bg-opacity-50 rounded-full animate-pulse"></div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {/* Regular articles */}
+            <div className="space-y-3">
+              {/* Regular articles */}
               {category.articles?.map((article, index) => (
                 <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
                   <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
@@ -278,52 +219,14 @@ export function CategoryColumns() {
                   </div>
                 </div>
               ))}
-              
-              {/* Sponsored Ad */}
-              {category.id === 'sponsored' && (
-                <div className="relative bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-4 text-white overflow-hidden">
-                  <div className="absolute inset-0 bg-black bg-opacity-20"></div>
-                  <div className="relative z-10">
-                    <div className="flex items-center mb-2">
-                      <div className="w-3 h-3 bg-white rounded-full animate-pulse mr-2"></div>
-                      <span className="text-xs font-medium">إعلان ترويجي</span>
-                    </div>
-                    <h3 className="text-sm font-bold mb-2">عروض حصرية لفترة محدودة!</h3>
-                    <p className="text-xs mb-3 opacity-90">اكتشف أحدث المنتجات بأسعار لا تُقاوم</p>
-                    <button className="bg-white text-blue-600 px-3 py-1 rounded text-xs font-medium hover:bg-gray-100 transition-colors">
-                      اشتري الآن
-                    </button>
-                  </div>
-                  <div className="absolute -right-4 -bottom-4 w-16 h-16 bg-white bg-opacity-10 rounded-full animate-bounce"></div>
-                  <div className="absolute -left-2 -top-2 w-8 h-8 bg-white bg-opacity-10 rounded-full animate-ping"></div>
-                </div>
-              )}
-              
-              {/* Regular Deals (for non-sponsored categories) */}
-              {category.deals && category.id !== 'sponsored' && category.deals.map((deal, index) => (
-                <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                  <h3 className="text-sm font-medium text-gray-900 mb-1">{deal.title}</h3>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500">{deal.store}</span>
-                    <div className="flex items-center space-x-2 space-x-reverse">
-                      <span className="line-through text-gray-400">{deal.originalPrice}</span>
-                      <span className="text-green-600 font-medium">{deal.salePrice}</span>
-                    </div>
-                  </div>
-                  <p className="text-xs text-red-500 mt-1">{deal.expires}</p>
-                </div>
-              ))}
-              </div>
-            )}
+            </div>
             
-            {category.id !== 'sponsored' && (
-              <a 
-                href={getCategoryUrl(category.id)} 
-                className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium inline-block"
-              >
-                عرض المزيد ←
-              </a>
-            )}
+            <a 
+              href={getCategoryUrl(category.id)} 
+              className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium inline-block"
+            >
+              عرض المزيد ←
+            </a>
           </div>
         );
       })}
