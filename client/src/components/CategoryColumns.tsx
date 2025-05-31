@@ -170,6 +170,23 @@ const newsCategories = [
 ];
 
 export function CategoryColumns() {
+  const getCategoryUrl = (categoryId: string): string => {
+    const categoryUrlMap: Record<string, string> = {
+      'breaking': '/',
+      'sports': '/category/رياضة',
+      'technology': '/category/تكنولوجيا',
+      'entertainment': '/category/ترفيه',
+      'business': '/category/أعمال',
+      'religion': '/category/دين',
+      'science': '/category/علوم',
+      'health': '/category/صحة',
+      'culture': '/category/ثقافة',
+      'youtube': '/category/يوتيوب',
+      'twitter': '/category/تويتر'
+    };
+    
+    return categoryUrlMap[categoryId] || '/';
+  };
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       {newsCategories.map((category) => {
@@ -300,9 +317,12 @@ export function CategoryColumns() {
             )}
             
             {category.id !== 'sponsored' && (
-              <button className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium">
+              <a 
+                href={getCategoryUrl(category.id)} 
+                className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium inline-block"
+              >
                 عرض المزيد ←
-              </button>
+              </a>
             )}
           </div>
         );
