@@ -6,7 +6,9 @@ import {
   Settings, 
   BarChart3, 
   Globe,
-  MonitorSpeaker
+  MonitorSpeaker,
+  Youtube,
+  Twitter
 } from 'lucide-react';
 
 export function AdminSidebar() {
@@ -25,6 +27,16 @@ export function AdminSidebar() {
       icon: Newspaper,
       label: 'الأخبار',
       path: '/admin/news'
+    },
+    {
+      icon: Youtube,
+      label: 'اليوتيوب',
+      path: '/admin/youtube'
+    },
+    {
+      icon: Twitter,
+      label: 'تويتر',
+      path: '/admin/twitter'
     },
     {
       icon: Folder,

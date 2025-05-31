@@ -128,7 +128,10 @@ export default function NewsManagementPage() {
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">إدارة مصادر الأخبار</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">إدارة مصادر الأخبار</h1>
+            <p className="text-sm text-gray-600 mt-1">الأخبار المجمعة من المصادر العربية الموثوقة مع روابط للمقالات الأصلية</p>
+          </div>
           <div className="flex space-x-3 space-x-reverse">
             <button className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center">
               <Plus className="h-4 w-4 ml-2" />
@@ -147,7 +150,7 @@ export default function NewsManagementPage() {
               <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <input
                 type="text"
-                placeholder="البحث في المقالات..."
+                placeholder="البحث في الأخبار المجمعة والمصادر..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
@@ -275,21 +278,21 @@ export default function NewsManagementPage() {
                 disabled={selectedArticles.length === 0}
                 className="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 disabled:opacity-50"
               >
-                نشر المحدد
+                عرض المحدد
               </button>
               <button 
                 onClick={handleArchiveSelected}
                 disabled={selectedArticles.length === 0}
                 className="px-3 py-1 bg-yellow-600 text-white rounded text-sm hover:bg-yellow-700 disabled:opacity-50"
               >
-                أرشفة المحدد
+                إعادة تجميع المحدد
               </button>
               <button 
                 onClick={handleDeleteSelected}
                 disabled={selectedArticles.length === 0}
                 className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 disabled:opacity-50"
               >
-                حذف المحدد
+                إزالة المحدد
               </button>
             </div>
           </div>
