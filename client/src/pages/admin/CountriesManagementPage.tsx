@@ -106,10 +106,164 @@ export default function CountriesManagementPage() {
       newsCount: 520,
       isActive: true,
       createdAt: "15/01/2025"
+    },
+    {
+      id: 9,
+      name: "قطر",
+      nameEn: "Qatar",
+      code: "QA",
+      flag: "🇶🇦",
+      region: "الخليج العربي",
+      newsCount: 480,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 10,
+      name: "البحرين",
+      nameEn: "Bahrain",
+      code: "BH",
+      flag: "🇧🇭",
+      region: "الخليج العربي",
+      newsCount: 320,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 11,
+      name: "عُمان",
+      nameEn: "Oman",
+      code: "OM",
+      flag: "🇴🇲",
+      region: "الخليج العربي",
+      newsCount: 380,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 12,
+      name: "العراق",
+      nameEn: "Iraq",
+      code: "IQ",
+      flag: "🇮🇶",
+      region: "الشرق الأوسط",
+      newsCount: 850,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 13,
+      name: "سوريا",
+      nameEn: "Syria",
+      code: "SY",
+      flag: "🇸🇾",
+      region: "بلاد الشام",
+      newsCount: 620,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 14,
+      name: "اليمن",
+      nameEn: "Yemen",
+      code: "YE",
+      flag: "🇾🇪",
+      region: "الشرق الأوسط",
+      newsCount: 450,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 15,
+      name: "فلسطين",
+      nameEn: "Palestine",
+      code: "PS",
+      flag: "🇵🇸",
+      region: "بلاد الشام",
+      newsCount: 780,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 16,
+      name: "ليبيا",
+      nameEn: "Libya",
+      code: "LY",
+      flag: "🇱🇾",
+      region: "شمال أفريقيا",
+      newsCount: 340,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 17,
+      name: "الجزائر",
+      nameEn: "Algeria",
+      code: "DZ",
+      flag: "🇩🇿",
+      region: "شمال أفريقيا",
+      newsCount: 670,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 18,
+      name: "السودان",
+      nameEn: "Sudan",
+      code: "SD",
+      flag: "🇸🇩",
+      region: "شرق أفريقيا",
+      newsCount: 290,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 19,
+      name: "الصومال",
+      nameEn: "Somalia",
+      code: "SO",
+      flag: "🇸🇴",
+      region: "شرق أفريقيا",
+      newsCount: 180,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 20,
+      name: "جيبوتي",
+      nameEn: "Djibouti",
+      code: "DJ",
+      flag: "🇩🇯",
+      region: "شرق أفريقيا",
+      newsCount: 120,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 21,
+      name: "جزر القمر",
+      nameEn: "Comoros",
+      code: "KM",
+      flag: "🇰🇲",
+      region: "شرق أفريقيا",
+      newsCount: 95,
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 22,
+      name: "موريتانيا",
+      nameEn: "Mauritania",
+      code: "MR",
+      flag: "🇲🇷",
+      region: "غرب أفريقيا",
+      newsCount: 150,
+      isActive: true,
+      createdAt: "15/01/2025"
     }
   ]);
 
-  const regions = ["الكل", "الخليج العربي", "بلاد الشام", "شمال أفريقيا"];
+  const regions = ["الكل", "الخليج العربي", "بلاد الشام", "شمال أفريقيا", "الشرق الأوسط", "شرق أفريقيا", "غرب أفريقيا"];
 
   const filteredCountries = countries.filter(country => {
     const matchesSearch = country.name.includes(searchTerm) || 

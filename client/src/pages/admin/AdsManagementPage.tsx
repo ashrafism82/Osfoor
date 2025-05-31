@@ -234,6 +234,106 @@ export default function AdsManagementPage() {
       position: "صفحة العراق",
       isActive: true,
       createdAt: "04/01/2025"
+    },
+    {
+      id: 21,
+      title: "إعلان سوريا الحضارة",
+      description: "تراث عريق وحضارة عظيمة",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://syria.travel",
+      position: "صفحة سوريا",
+      isActive: true,
+      createdAt: "03/01/2025"
+    },
+    {
+      id: 22,
+      title: "إعلان اليمن السعيد",
+      description: "تاريخ عريق وطبيعة خلابة",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://yemen.travel",
+      position: "صفحة اليمن",
+      isActive: true,
+      createdAt: "02/01/2025"
+    },
+    {
+      id: 23,
+      title: "إعلان فلسطين التاريخية",
+      description: "أرض الأنبياء والتاريخ العريق",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://palestine.travel",
+      position: "صفحة فلسطين",
+      isActive: true,
+      createdAt: "01/01/2025"
+    },
+    {
+      id: 24,
+      title: "إعلان ليبيا الجميلة",
+      description: "طبيعة صحراوية وساحلية مذهلة",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://libya.travel",
+      position: "صفحة ليبيا",
+      isActive: true,
+      createdAt: "31/12/2024"
+    },
+    {
+      id: 25,
+      title: "إعلان الجزائر الكبيرة",
+      description: "أكبر دولة أفريقية بتنوع طبيعي مدهش",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://algeria.travel",
+      position: "صفحة الجزائر",
+      isActive: true,
+      createdAt: "30/12/2024"
+    },
+    {
+      id: 26,
+      title: "إعلان السودان الكبير",
+      description: "ملتقى النيلين وتراث أفريقي عريق",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://sudan.travel",
+      position: "صفحة السودان",
+      isActive: true,
+      createdAt: "29/12/2024"
+    },
+    {
+      id: 27,
+      title: "إعلان الصومال الشرقي",
+      description: "قرن أفريقيا وتراث بحري عريق",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://somalia.travel",
+      position: "صفحة الصومال",
+      isActive: true,
+      createdAt: "28/12/2024"
+    },
+    {
+      id: 28,
+      title: "إعلان جيبوتي الإستراتيجية",
+      description: "بوابة أفريقيا إلى الشرق الأوسط",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://djibouti.travel",
+      position: "صفحة جيبوتي",
+      isActive: true,
+      createdAt: "27/12/2024"
+    },
+    {
+      id: 29,
+      title: "إعلان جزر القمر الساحرة",
+      description: "لؤلؤة المحيط الهندي وجزر الياسمين",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://comoros.travel",
+      position: "صفحة جزر القمر",
+      isActive: true,
+      createdAt: "26/12/2024"
+    },
+    {
+      id: 30,
+      title: "إعلان موريتانيا الصحراوية",
+      description: "بوابة المغرب العربي إلى أفريقيا",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://mauritania.travel",
+      position: "صفحة موريتانيا",
+      isActive: true,
+      createdAt: "25/12/2024"
     }
   ]);
 
