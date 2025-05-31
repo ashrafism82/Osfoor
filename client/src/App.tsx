@@ -30,6 +30,8 @@ import NewsManagementPage from "@/pages/admin/NewsManagementPage";
 import AnalyticsPage from "@/pages/admin/AnalyticsPage";
 import CategoriesManagementPage from "@/pages/admin/CategoriesManagementPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
+import AdsManagementPage from "@/pages/admin/AdsManagementPage";
+import CountriesManagementPage from "@/pages/admin/CountriesManagementPage";
 
 function Router() {
   return (
@@ -61,6 +63,8 @@ function Router() {
       <Route path="/admin/news" component={NewsManagementPage} />
       <Route path="/admin/analytics" component={AnalyticsPage} />
       <Route path="/admin/categories" component={CategoriesManagementPage} />
+      <Route path="/admin/countries" component={CountriesManagementPage} />
+      <Route path="/admin/ads" component={AdsManagementPage} />
       <Route path="/admin/settings" component={AdminSettingsPage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}

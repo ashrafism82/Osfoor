@@ -5,7 +5,8 @@ import {
   Folder, 
   Settings, 
   BarChart3, 
-  Globe 
+  Globe,
+  MonitorSpeaker
 } from 'lucide-react';
 
 export function AdminSidebar() {
@@ -34,6 +35,11 @@ export function AdminSidebar() {
       icon: Globe,
       label: 'الدول',
       path: '/admin/countries'
+    },
+    {
+      icon: MonitorSpeaker,
+      label: 'إدارة الإعلانات',
+      path: '/admin/ads'
     },
     {
       icon: BarChart3,
