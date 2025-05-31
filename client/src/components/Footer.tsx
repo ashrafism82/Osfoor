@@ -34,8 +34,6 @@ export function Footer() {
               <li><a href="/contact" className="text-gray-300 hover:text-[#FF9505] text-sm">اتصل بنا</a></li>
               <li><a href="/privacy-policy" className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
               <li><a href="/terms-of-service" className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
-              <li><a href="/countries" className="text-gray-300 hover:text-[#FF9505] text-sm">الدول العربية</a></li>
-              <li><a href="/dashboard" className="text-gray-300 hover:text-[#FF9505] text-sm">لوحة التحكم</a></li>
             </ul>
           </div>
 
