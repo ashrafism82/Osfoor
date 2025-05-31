@@ -1,205 +1,562 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Search, Plus, Edit, Trash2, Eye, Tag } from "lucide-react";
+import { Search, Plus, Edit, Trash2, Eye, Tag, ExternalLink, Settings } from "lucide-react";
 import { useState } from "react";
+import { Link } from "wouter";
+
+interface Category {
+  id: number;
+  name: string;
+  nameEn: string;
+  slug: string;
+  description: string;
+  icon: string;
+  color: string;
+  articlesCount: number;
+  isActive: boolean;
+  createdAt: string;
+  order: number;
+}
 
 export default function CategoriesManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [addForm, setAddForm] = useState({
+    name: '',
+    nameEn: '',
+    description: '',
+    icon: '',
+    color: '#3B82F6'
+  });
+  const [editForm, setEditForm] = useState({
+    name: '',
+    nameEn: '',
+    description: '',
+    icon: '',
+    color: '#3B82F6'
+  });
 
   // Button handlers
   const handleEditCategory = (categoryId: number) => {
-    console.log('تعديل التصنيف:', categoryId);
+    const category = categories.find(c => c.id === categoryId);
+    if (category) {
+      setEditingCategory(category);
+      setEditForm({
+        name: category.name,
+        nameEn: category.nameEn,
+        description: category.description,
+        icon: category.icon,
+        color: category.color
+      });
+      setShowEditModal(true);
+    }
   };
 
   const handleDeleteCategory = (categoryId: number) => {
-    if (confirm('هل تريد حذف هذا التصنيف؟')) {
+    if (confirm('هل تريد حذف هذا التصنيف؟ سيتم حذف جميع المقالات المرتبطة به.')) {
       console.log('حذف التصنيف:', categoryId);
     }
   };
 
-  const handleViewCategory = (categoryId: number) => {
-    console.log('عرض التصنيف:', categoryId);
+  const handleViewCategory = (categorySlug: string) => {
+    window.open(`/${categorySlug}`, '_blank');
   };
 
-  const categories = [
+  const handleAddNewCategory = () => {
+    setShowAddModal(true);
+  };
+
+  const handleSaveNewCategory = () => {
+    if (!addForm.name || !addForm.nameEn || !addForm.description || !addForm.icon) {
+      alert('يرجى ملء جميع الحقول المطلوبة');
+      return;
+    }
+    
+    console.log('إضافة تصنيف جديد:', addForm);
+    setShowAddModal(false);
+    setAddForm({ name: '', nameEn: '', description: '', icon: '', color: '#3B82F6' });
+  };
+
+  const handleCancelAdd = () => {
+    setShowAddModal(false);
+    setAddForm({ name: '', nameEn: '', description: '', icon: '', color: '#3B82F6' });
+  };
+
+  const handleSaveCategory = () => {
+    if (!editForm.name || !editForm.nameEn || !editForm.description || !editForm.icon) {
+      alert('يرجى ملء جميع الحقول المطلوبة');
+      return;
+    }
+    
+    console.log('حفظ تعديلات التصنيف:', editingCategory?.id, editForm);
+    setShowEditModal(false);
+    setEditingCategory(null);
+    setEditForm({ name: '', nameEn: '', description: '', icon: '', color: '#3B82F6' });
+  };
+
+  const handleCancelEdit = () => {
+    setShowEditModal(false);
+    setEditingCategory(null);
+    setEditForm({ name: '', nameEn: '', description: '', icon: '', color: '#3B82F6' });
+  };
+
+  const [categories] = useState<Category[]>([
     {
       id: 1,
       name: "تكنولوجيا",
-      nameAr: "تكنولوجيا",
+      nameEn: "Technology",
+      slug: "technology",
       articlesCount: 145,
-      description: "أخبار التكنولوجيا والابتكار",
-      status: "نشط",
+      description: "أخبار التكنولوجيا والابتكار والذكاء الاصطناعي",
+      isActive: true,
       icon: "💻",
-      color: "#3B82F6"
+      color: "#3B82F6",
+      createdAt: "2024-01-15",
+      order: 1
     },
     {
       id: 2,
       name: "رياضة",
-      nameAr: "رياضة", 
+      nameEn: "Sports",
+      slug: "sports",
       articlesCount: 289,
-      description: "الأخبار الرياضية والبطولات",
-      status: "نشط",
+      description: "الأخبار الرياضية والبطولات العربية والعالمية",
+      isActive: true,
       icon: "⚽",
-      color: "#10B981"
+      color: "#10B981",
+      createdAt: "2024-01-15",
+      order: 2
     },
     {
       id: 3,
       name: "أعمال",
-      nameAr: "أعمال",
+      nameEn: "Business",
+      slug: "business",
       articlesCount: 167,
-      description: "أخبار الاقتصاد والأعمال",
-      status: "نشط",
+      description: "أخبار الاقتصاد والأعمال والاستثمار",
+      isActive: true,
       icon: "💼",
-      color: "#F59E0B"
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 3
     },
     {
       id: 4,
       name: "صحة",
-      nameAr: "صحة",
+      nameEn: "Health",
+      slug: "health",
       articlesCount: 98,
-      description: "الأخبار الطبية والصحية",
-      status: "نشط",
+      description: "الأخبار الطبية والصحية والطب البديل",
+      isActive: true,
       icon: "🏥",
-      color: "#EF4444"
+      color: "#EF4444",
+      createdAt: "2024-01-15",
+      order: 4
     },
     {
       id: 5,
       name: "ثقافة",
-      nameAr: "ثقافة",
+      nameEn: "Culture",
+      slug: "culture",
       articlesCount: 76,
-      description: "الأخبار الثقافية والفنية",
-      status: "نشط",
+      description: "الأخبار الثقافية والفنية والتراث العربي",
+      isActive: true,
       icon: "🎭",
-      color: "#8B5CF6"
+      color: "#8B5CF6",
+      createdAt: "2024-01-15",
+      order: 5
     },
     {
       id: 6,
       name: "علوم",
-      nameAr: "علوم",
+      nameEn: "Science",
+      slug: "science",
       articlesCount: 54,
-      description: "الاكتشافات والأبحاث العلمية",
-      status: "مسودة",
+      description: "الاكتشافات والأبحاث العلمية الحديثة",
+      isActive: false,
       icon: "🔬",
-      color: "#06B6D4"
+      color: "#06B6D4",
+      createdAt: "2024-01-15",
+      order: 6
+    },
+    {
+      id: 7,
+      name: "ترفيه",
+      nameEn: "Entertainment",
+      slug: "entertainment",
+      articlesCount: 123,
+      description: "أخبار الفن والمشاهير والترفيه",
+      isActive: true,
+      icon: "🎬",
+      color: "#EC4899",
+      createdAt: "2024-01-15",
+      order: 7
+    },
+    {
+      id: 8,
+      name: "دين",
+      nameEn: "Religion",
+      slug: "religion",
+      articlesCount: 87,
+      description: "الأخبار الدينية والفتاوى والتفسير",
+      isActive: true,
+      icon: "🕌",
+      color: "#059669",
+      createdAt: "2024-01-15",
+      order: 8
     }
-  ];
+  ]);
 
   const filteredCategories = categories.filter(category =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     category.description.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const activeCategories = categories.filter(cat => cat.isActive).length;
+  const totalArticles = categories.reduce((sum, cat) => sum + cat.articlesCount, 0);
+
   return (
     <AdminDashboard>
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">إدارة الفئات</h1>
-          <button className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">إدارة التصنيفات</h1>
+            <p className="text-gray-600">إدارة تصنيفات الأخبار وربطها بصفحات الموقع</p>
+          </div>
+          <button 
+            onClick={handleAddNewCategory}
+            className="bg-[#EC4E20] text-white px-6 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
+          >
             <Plus className="h-4 w-4 ml-2" />
-            إضافة فئة جديدة
+            إضافة تصنيف جديد
           </button>
         </div>
 
-        {/* Search */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="relative">
-            <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <input
-              type="text"
-              placeholder="البحث في الفئات..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-            />
-          </div>
-        </div>
-
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCategories.map((category) => (
-            <div key={category.id} className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow">
-              <div 
-                className="h-24 rounded-t-lg flex items-center justify-center text-4xl"
-                style={{ backgroundColor: category.color + '20' }}
-              >
-                <span>{category.icon}</span>
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="flex items-center">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <Tag className="h-6 w-6 text-blue-600" />
               </div>
-              
-              <div className="p-6">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{category.name}</h3>
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                    category.status === 'نشط' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                  }`}>
-                    {category.status}
-                  </span>
-                </div>
-                
-                <p className="text-sm text-gray-600 mb-4">{category.description}</p>
-                
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center text-sm text-gray-500">
-                    <Tag className="h-4 w-4 ml-1" />
-                    {category.articlesCount} مقال
-                  </div>
-                </div>
-                
-                <div className="flex items-center space-x-2 space-x-reverse">
-                  <button 
-                    onClick={() => handleViewCategory(category.id)}
-                    className="flex-1 bg-blue-600 text-white py-2 px-3 rounded text-sm hover:bg-blue-700 transition-colors flex items-center justify-center"
-                  >
-                    <Eye className="h-4 w-4 ml-1" />
-                    عرض
-                  </button>
-                  <button 
-                    onClick={() => handleEditCategory(category.id)}
-                    className="flex-1 bg-yellow-600 text-white py-2 px-3 rounded text-sm hover:bg-yellow-700 transition-colors flex items-center justify-center"
-                  >
-                    <Edit className="h-4 w-4 ml-1" />
-                    تعديل
-                  </button>
-                  <button 
-                    onClick={() => handleDeleteCategory(category.id)}
-                    className="bg-red-600 text-white py-2 px-3 rounded text-sm hover:bg-red-700 transition-colors"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+              <div className="mr-4">
+                <p className="text-sm font-medium text-gray-600">إجمالي التصنيفات</p>
+                <p className="text-2xl font-bold text-gray-900">{categories.length}</p>
               </div>
             </div>
-          ))}
-        </div>
-
-        {/* Category Statistics */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">إحصائيات الفئات</h2>
-          <div className="space-y-4">
-            {categories.map((category) => (
-              <div key={category.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <div className="flex items-center">
-                  <div 
-                    className="w-4 h-4 rounded ml-3"
-                    style={{ backgroundColor: category.color }}
-                  ></div>
-                  <span className="text-sm font-medium text-gray-900">{category.name}</span>
-                </div>
-                <div className="flex items-center space-x-4 space-x-reverse">
-                  <span className="text-sm text-gray-600">{category.articlesCount} مقال</span>
-                  <div className="w-32 bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="h-2 rounded-full"
-                      style={{ 
-                        backgroundColor: category.color,
-                        width: `${(category.articlesCount / Math.max(...categories.map(c => c.articlesCount))) * 100}%`
-                      }}
-                    ></div>
-                  </div>
-                </div>
+          </div>
+          
+          <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="flex items-center">
+              <div className="p-2 bg-green-100 rounded-lg">
+                <Eye className="h-6 w-6 text-green-600" />
               </div>
-            ))}
+              <div className="mr-4">
+                <p className="text-sm font-medium text-gray-600">التصنيفات النشطة</p>
+                <p className="text-2xl font-bold text-gray-900">{activeCategories}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="flex items-center">
+              <div className="p-2 bg-yellow-100 rounded-lg">
+                <Tag className="h-6 w-6 text-yellow-600" />
+              </div>
+              <div className="mr-4">
+                <p className="text-sm font-medium text-gray-600">إجمالي المقالات</p>
+                <p className="text-2xl font-bold text-gray-900">{totalArticles}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="flex items-center">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <Settings className="h-6 w-6 text-purple-600" />
+              </div>
+              <div className="mr-4">
+                <p className="text-sm font-medium text-gray-600">متوسط المقالات</p>
+                <p className="text-2xl font-bold text-gray-900">{Math.round(totalArticles / categories.length)}</p>
+              </div>
+            </div>
           </div>
         </div>
+
+        {/* Search and Filters */}
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          <div className="flex gap-4">
+            <div className="flex-1 relative">
+              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <input
+                type="text"
+                placeholder="البحث في التصنيفات..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Categories Table */}
+        <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-200">
+            <h2 className="text-lg font-semibold text-gray-900">قائمة التصنيفات</h2>
+          </div>
+          
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    التصنيف
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    الوصف
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    المقالات
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    الحالة
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    الإجراءات
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {filteredCategories.map((category) => (
+                  <tr key={category.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <div 
+                          className="w-10 h-10 rounded-lg flex items-center justify-center text-lg ml-3"
+                          style={{ backgroundColor: category.color + '20' }}
+                        >
+                          {category.icon}
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">{category.name}</div>
+                          <div className="text-sm text-gray-500">{category.nameEn}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm text-gray-900 max-w-xs truncate">
+                        {category.description}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-900">{category.articlesCount}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                        category.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                      }`}>
+                        {category.isActive ? 'نشط' : 'غير نشط'}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <div className="flex items-center space-x-2 space-x-reverse">
+                        <button 
+                          onClick={() => handleViewCategory(category.slug)}
+                          className="text-blue-600 hover:text-blue-900 flex items-center"
+                          title="زيارة صفحة التصنيف"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </button>
+                        <button 
+                          onClick={() => handleEditCategory(category.id)}
+                          className="text-yellow-600 hover:text-yellow-900"
+                          title="تعديل التصنيف"
+                        >
+                          <Edit className="h-4 w-4" />
+                        </button>
+                        <button 
+                          onClick={() => handleDeleteCategory(category.id)}
+                          className="text-red-600 hover:text-red-900"
+                          title="حذف التصنيف"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Add Category Modal */}
+        {showAddModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <h3 className="text-lg font-semibold mb-4">
+                إضافة تصنيف جديد
+              </h3>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">الاسم بالعربية *</label>
+                  <input
+                    type="text"
+                    value={addForm.name}
+                    onChange={(e) => setAddForm(prev => ({ ...prev, name: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="تكنولوجيا"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الاسم بالإنجليزية *</label>
+                  <input
+                    type="text"
+                    value={addForm.nameEn}
+                    onChange={(e) => setAddForm(prev => ({ ...prev, nameEn: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="Technology"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الوصف *</label>
+                  <textarea
+                    value={addForm.description}
+                    onChange={(e) => setAddForm(prev => ({ ...prev, description: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="وصف التصنيف"
+                    rows={3}
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الأيقونة (إيموجي) *</label>
+                  <input
+                    type="text"
+                    value={addForm.icon}
+                    onChange={(e) => setAddForm(prev => ({ ...prev, icon: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="💻"
+                    maxLength={4}
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">اللون</label>
+                  <input
+                    type="color"
+                    value={addForm.color}
+                    onChange={(e) => setAddForm(prev => ({ ...prev, color: e.target.value }))}
+                    className="w-full p-1 border border-gray-300 rounded-md h-10"
+                  />
+                </div>
+              </div>
+              
+              <div className="flex gap-3 mt-6">
+                <button 
+                  onClick={handleSaveNewCategory}
+                  className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-md hover:bg-[#FF9505] transition-colors"
+                >
+                  إضافة التصنيف
+                </button>
+                <button 
+                  onClick={handleCancelAdd}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Edit Category Modal */}
+        {showEditModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <h3 className="text-lg font-semibold mb-4">
+                تعديل التصنيف
+              </h3>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">الاسم بالعربية *</label>
+                  <input
+                    type="text"
+                    value={editForm.name}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="تكنولوجيا"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الاسم بالإنجليزية *</label>
+                  <input
+                    type="text"
+                    value={editForm.nameEn}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, nameEn: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="Technology"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الوصف *</label>
+                  <textarea
+                    value={editForm.description}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, description: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="وصف التصنيف"
+                    rows={3}
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الأيقونة (إيموجي) *</label>
+                  <input
+                    type="text"
+                    value={editForm.icon}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, icon: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="💻"
+                    maxLength={4}
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">اللون</label>
+                  <input
+                    type="color"
+                    value={editForm.color}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, color: e.target.value }))}
+                    className="w-full p-1 border border-gray-300 rounded-md h-10"
+                  />
+                </div>
+              </div>
+              
+              <div className="flex gap-3 mt-6">
+                <button 
+                  onClick={handleSaveCategory}
+                  className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-md hover:bg-[#FF9505] transition-colors"
+                >
+                  حفظ التعديلات
+                </button>
+                <button 
+                  onClick={handleCancelEdit}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </AdminDashboard>
   );
