@@ -33,6 +33,7 @@ import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdsManagementPage from "@/pages/admin/AdsManagementPage";
 import CountriesManagementPage from "@/pages/admin/CountriesManagementPage";
 import CategoryPage from "@/pages/CategoryPage";
+import CountryPage from "@/pages/CountryPage";
 
 function Router() {
   return (
@@ -64,70 +65,70 @@ function Router() {
       
       {/* All 22 Arab Countries */}
       <Route path="/countries/saudi-arabia">
-        {() => <CategoryPage category="saudi-arabia" />}
+        {() => <CountryPage countryId="saudi-arabia" />}
       </Route>
       <Route path="/countries/uae">
-        {() => <CategoryPage category="uae" />}
+        {() => <CountryPage countryId="uae" />}
       </Route>
       <Route path="/countries/egypt">
-        {() => <CategoryPage category="egypt" />}
+        {() => <CountryPage countryId="egypt" />}
       </Route>
       <Route path="/countries/qatar">
-        {() => <CategoryPage category="qatar" />}
+        {() => <CountryPage countryId="qatar" />}
       </Route>
       <Route path="/countries/kuwait">
-        {() => <CategoryPage category="kuwait" />}
+        {() => <CountryPage countryId="kuwait" />}
       </Route>
       <Route path="/countries/bahrain">
-        {() => <CategoryPage category="bahrain" />}
+        {() => <CountryPage countryId="bahrain" />}
       </Route>
       <Route path="/countries/oman">
-        {() => <CategoryPage category="oman" />}
+        {() => <CountryPage countryId="oman" />}
       </Route>
       <Route path="/countries/jordan">
-        {() => <CategoryPage category="jordan" />}
+        {() => <CountryPage countryId="jordan" />}
       </Route>
       <Route path="/countries/lebanon">
-        {() => <CategoryPage category="lebanon" />}
+        {() => <CountryPage countryId="lebanon" />}
       </Route>
       <Route path="/countries/syria">
-        {() => <CategoryPage category="syria" />}
+        {() => <CountryPage countryId="syria" />}
       </Route>
       <Route path="/countries/palestine">
-        {() => <CategoryPage category="palestine" />}
+        {() => <CountryPage countryId="palestine" />}
       </Route>
       <Route path="/countries/iraq">
-        {() => <CategoryPage category="iraq" />}
+        {() => <CountryPage countryId="iraq" />}
       </Route>
       <Route path="/countries/libya">
-        {() => <CategoryPage category="libya" />}
+        {() => <CountryPage countryId="libya" />}
       </Route>
       <Route path="/countries/tunisia">
-        {() => <CategoryPage category="tunisia" />}
+        {() => <CountryPage countryId="tunisia" />}
       </Route>
       <Route path="/countries/algeria">
-        {() => <CategoryPage category="algeria" />}
+        {() => <CountryPage countryId="algeria" />}
       </Route>
       <Route path="/countries/morocco">
-        {() => <CategoryPage category="morocco" />}
+        {() => <CountryPage countryId="morocco" />}
       </Route>
       <Route path="/countries/sudan">
-        {() => <CategoryPage category="sudan" />}
+        {() => <CountryPage countryId="sudan" />}
       </Route>
       <Route path="/countries/somalia">
-        {() => <CategoryPage category="somalia" />}
+        {() => <CountryPage countryId="somalia" />}
       </Route>
       <Route path="/countries/djibouti">
-        {() => <CategoryPage category="djibouti" />}
+        {() => <CountryPage countryId="djibouti" />}
       </Route>
       <Route path="/countries/comoros">
-        {() => <CategoryPage category="comoros" />}
+        {() => <CountryPage countryId="comoros" />}
       </Route>
       <Route path="/countries/mauritania">
-        {() => <CategoryPage category="mauritania" />}
+        {() => <CountryPage countryId="mauritania" />}
       </Route>
       <Route path="/countries/yemen">
-        {() => <CategoryPage category="yemen" />}
+        {() => <CountryPage countryId="yemen" />}
       </Route>
       <Route path="/dashboard" component={DashboardPage} />
       <Route path="/settings" component={UserSettingsPage} />
