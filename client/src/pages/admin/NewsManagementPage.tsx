@@ -14,7 +14,7 @@ export default function NewsManagementPage() {
       category: "تكنولوجيا",
       author: "سارة أحمد",
       status: "منشور",
-      publishDate: "2024-01-20",
+      publishDate: "20/01/2024",
       views: "12.5K",
       image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=100&h=60&fit=crop"
     },
@@ -24,7 +24,7 @@ export default function NewsManagementPage() {
       category: "رياضة",
       author: "محمد علي",
       status: "مسودة",
-      publishDate: "2024-01-19",
+      publishDate: "19/01/2024",
       views: "8.7K",
       image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=100&h=60&fit=crop"
     },
@@ -34,7 +34,7 @@ export default function NewsManagementPage() {
       category: "صحة",
       author: "د. فاطمة سالم",
       status: "قيد المراجعة",
-      publishDate: "2024-01-18",
+      publishDate: "18/01/2024",
       views: "15.2K",
       image: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=100&h=60&fit=crop"
     },
@@ -44,7 +44,7 @@ export default function NewsManagementPage() {
       category: "أعمال",
       author: "خالد يوسف",
       status: "منشور",
-      publishDate: "2024-01-17",
+      publishDate: "17/01/2024",
       views: "9.8K",
       image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=100&h=60&fit=crop"
     },

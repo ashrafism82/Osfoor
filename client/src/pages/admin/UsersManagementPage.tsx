@@ -13,7 +13,7 @@ export default function UsersManagementPage() {
       email: "ahmed@example.com",
       role: "مستخدم",
       status: "نشط",
-      joinDate: "2024-01-15",
+      joinDate: "15/01/2024",
       lastLogin: "منذ ساعتين",
       articles: 12,
       avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face"
@@ -24,7 +24,7 @@ export default function UsersManagementPage() {
       email: "sara@example.com",
       role: "محرر",
       status: "نشط",
-      joinDate: "2023-12-08",
+      joinDate: "08/12/2023",
       lastLogin: "منذ 10 دقائق",
       articles: 45,
       avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b3e5?w=50&h=50&fit=crop&crop=face"
@@ -35,7 +35,7 @@ export default function UsersManagementPage() {
       email: "mohammed@example.com",
       role: "مدير",
       status: "نشط",
-      joinDate: "2023-11-20",
+      joinDate: "20/11/2023",
       lastLogin: "منذ يوم",
       articles: 78,
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face"
@@ -46,7 +46,7 @@ export default function UsersManagementPage() {
       email: "fatima@example.com",
       role: "مستخدم",
       status: "معلق",
-      joinDate: "2024-01-02",
+      joinDate: "02/01/2024",
       lastLogin: "منذ أسبوع",
       articles: 3,
       avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=50&h=50&fit=crop&crop=face"
@@ -57,7 +57,7 @@ export default function UsersManagementPage() {
       email: "khalid@example.com",
       role: "محرر",
       status: "نشط",
-      joinDate: "2023-10-15",
+      joinDate: "15/10/2023",
       lastLogin: "منذ 3 ساعات",
       articles: 56,
       avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=50&h=50&fit=crop&crop=face"
