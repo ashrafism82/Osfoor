@@ -1,4 +1,4 @@
-import { Building2, Users, Activity, Trophy, Cpu, Heart, GraduationCap, MapPin } from "lucide-react";
+import { Building2, Users, Activity, Trophy, Cpu, Heart, GraduationCap, MapPin, DollarSign } from "lucide-react";
 
 interface CountryCategory {
   id: string;
@@ -30,7 +30,7 @@ const getCountryCategories = (countryId: string): CountryCategory[] => {
       id: 'economy',
       name: 'Economy',
       nameAr: 'الاقتصاد',
-      icon: Building2,
+      icon: DollarSign,
       description: 'الأخبار الاقتصادية والتجارية',
       articles: [
         { title: 'نمو اقتصادي ملحوظ في القطاعات الرئيسية', source: 'وزارة الاقتصاد' },
@@ -140,7 +140,7 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
             
             <div className="space-y-3">
               {category.articles.map((article, index) => (
-                <div key={index} className="border-r-2 border-[#EC4E20] pr-3">
+                <div key={index} className="pr-3">
                   <h4 className="text-sm font-medium text-gray-800 mb-1 leading-snug">
                     {article.title}
                   </h4>
