@@ -192,7 +192,14 @@ export function CategoryColumns() {
               {/* Regular articles */}
               {category.articles?.map((article, index) => (
                 <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                  <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
+                  <div className="flex items-start justify-between mb-1">
+                    <h3 className="text-sm font-medium text-gray-900 flex-1">{article.title}</h3>
+                    {category.id === 'sponsored' && (
+                      <span className="text-xs bg-yellow-400 text-yellow-900 px-2 py-1 rounded-full font-medium mr-2">
+                        مدفوع
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-gray-500">{article.source}</p>
                 </div>
               ))}
