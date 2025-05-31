@@ -237,17 +237,34 @@ export default function NewsManagementPage() {
         <div className="bg-white rounded-lg shadow-sm p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3 space-x-reverse">
-              <input type="checkbox" className="rounded" />
+              <input 
+                type="checkbox" 
+                className="rounded"
+                checked={selectedArticles.length === articles.length}
+                onChange={handleSelectAll}
+              />
               <span className="text-sm text-gray-600">تحديد الكل</span>
             </div>
             <div className="flex items-center space-x-2 space-x-reverse">
-              <button className="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700">
+              <button 
+                onClick={handlePublishSelected}
+                disabled={selectedArticles.length === 0}
+                className="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 disabled:opacity-50"
+              >
                 نشر المحدد
               </button>
-              <button className="px-3 py-1 bg-yellow-600 text-white rounded text-sm hover:bg-yellow-700">
+              <button 
+                onClick={handleArchiveSelected}
+                disabled={selectedArticles.length === 0}
+                className="px-3 py-1 bg-yellow-600 text-white rounded text-sm hover:bg-yellow-700 disabled:opacity-50"
+              >
                 أرشفة المحدد
               </button>
-              <button className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700">
+              <button 
+                onClick={handleDeleteSelected}
+                disabled={selectedArticles.length === 0}
+                className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 disabled:opacity-50"
+              >
                 حذف المحدد
               </button>
             </div>

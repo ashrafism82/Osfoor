@@ -5,6 +5,21 @@ import { useState } from "react";
 export default function CategoriesManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
 
+  // Button handlers
+  const handleEditCategory = (categoryId: number) => {
+    console.log('تعديل التصنيف:', categoryId);
+  };
+
+  const handleDeleteCategory = (categoryId: number) => {
+    if (confirm('هل تريد حذف هذا التصنيف؟')) {
+      console.log('حذف التصنيف:', categoryId);
+    }
+  };
+
+  const handleViewCategory = (categoryId: number) => {
+    console.log('عرض التصنيف:', categoryId);
+  };
+
   const categories = [
     {
       id: 1,
@@ -130,15 +145,24 @@ export default function CategoriesManagementPage() {
                 </div>
                 
                 <div className="flex items-center space-x-2 space-x-reverse">
-                  <button className="flex-1 bg-blue-600 text-white py-2 px-3 rounded text-sm hover:bg-blue-700 transition-colors flex items-center justify-center">
+                  <button 
+                    onClick={() => handleViewCategory(category.id)}
+                    className="flex-1 bg-blue-600 text-white py-2 px-3 rounded text-sm hover:bg-blue-700 transition-colors flex items-center justify-center"
+                  >
                     <Eye className="h-4 w-4 ml-1" />
                     عرض
                   </button>
-                  <button className="flex-1 bg-yellow-600 text-white py-2 px-3 rounded text-sm hover:bg-yellow-700 transition-colors flex items-center justify-center">
+                  <button 
+                    onClick={() => handleEditCategory(category.id)}
+                    className="flex-1 bg-yellow-600 text-white py-2 px-3 rounded text-sm hover:bg-yellow-700 transition-colors flex items-center justify-center"
+                  >
                     <Edit className="h-4 w-4 ml-1" />
                     تعديل
                   </button>
-                  <button className="bg-red-600 text-white py-2 px-3 rounded text-sm hover:bg-red-700 transition-colors">
+                  <button 
+                    onClick={() => handleDeleteCategory(category.id)}
+                    className="bg-red-600 text-white py-2 px-3 rounded text-sm hover:bg-red-700 transition-colors"
+                  >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>

@@ -1,7 +1,22 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
 import { Users, Newspaper, Eye, TrendingUp, Calendar, AlertCircle } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function AdminMainPage() {
+  const [, setLocation] = useLocation();
+
+  // Button handlers
+  const handleAddNewArticle = () => {
+    setLocation('/admin/news');
+  };
+
+  const handleManageUsers = () => {
+    setLocation('/admin/users');
+  };
+
+  const handleViewAnalytics = () => {
+    setLocation('/admin/analytics');
+  };
   const stats = [
     {
       title: "إجمالي المستخدمين",
@@ -161,15 +176,24 @@ export default function AdminMainPage() {
         <div className="bg-white rounded-lg shadow-sm p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">إجراءات سريعة</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button className="bg-[#EC4E20] text-white p-4 rounded-lg hover:bg-[#FF9505] transition-colors text-center">
+            <button 
+              onClick={handleAddNewArticle}
+              className="bg-[#EC4E20] text-white p-4 rounded-lg hover:bg-[#FF9505] transition-colors text-center"
+            >
               <Newspaper className="h-6 w-6 mx-auto mb-2" />
               <span className="text-sm font-medium">إضافة مقال جديد</span>
             </button>
-            <button className="bg-blue-600 text-white p-4 rounded-lg hover:bg-blue-700 transition-colors text-center">
+            <button 
+              onClick={handleManageUsers}
+              className="bg-blue-600 text-white p-4 rounded-lg hover:bg-blue-700 transition-colors text-center"
+            >
               <Users className="h-6 w-6 mx-auto mb-2" />
               <span className="text-sm font-medium">إدارة المستخدمين</span>
             </button>
-            <button className="bg-green-600 text-white p-4 rounded-lg hover:bg-green-700 transition-colors text-center">
+            <button 
+              onClick={handleViewAnalytics}
+              className="bg-green-600 text-white p-4 rounded-lg hover:bg-green-700 transition-colors text-center"
+            >
               <TrendingUp className="h-6 w-6 mx-auto mb-2" />
               <span className="text-sm font-medium">عرض التحليلات</span>
             </button>
