@@ -11,6 +11,9 @@ export function Header({ onOpenAuth }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(true); // This would come from context/state management
+  
+  // User profile photo - would come from user context/state in real app
+  const userProfilePhoto = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face"; // Set to null when no photo uploaded
 
   return (
     <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
@@ -212,9 +215,17 @@ export function Header({ onOpenAuth }: HeaderProps) {
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                   className="flex items-center space-x-2 space-x-reverse text-[#EC4E20] hover:text-[#FF9505] transition-colors"
                 >
-                  <div className="w-8 h-8 bg-[#EC4E20] rounded-full flex items-center justify-center">
-                    <User className="h-4 w-4 text-white" />
-                  </div>
+                  {userProfilePhoto ? (
+                    <img 
+                      src={userProfilePhoto} 
+                      alt="الصورة الشخصية"
+                      className="w-8 h-8 rounded-full object-cover border-2 border-[#EC4E20]"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 bg-[#EC4E20] rounded-full flex items-center justify-center">
+                      <User className="h-4 w-4 text-white" />
+                    </div>
+                  )}
                   <ChevronDown className="h-4 w-4" />
                 </button>
                 
