@@ -54,7 +54,7 @@ export default function NewsManagementPage() {
       category: "ثقافة",
       author: "أميرة محمد",
       status: "منشور",
-      publishDate: "2024-01-16",
+      publishDate: "16/01/2024",
       views: "6.4K",
       image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=100&h=60&fit=crop"
     }

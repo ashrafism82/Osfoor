@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">سياسة الخصوصية</h1>
           <p className="text-lg text-gray-600">
-            آخر تحديث: يناير 2024
+            آخر تحديث: 15/01/2025
           </p>
         </div>
 

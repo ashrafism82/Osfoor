@@ -17,7 +17,7 @@ export default function SponsoredPage() {
       category: "تكنولوجيا",
       readTime: "3 دقائق",
       views: "12.5K",
-      publishedAt: "منذ ساعتين"
+      publishedAt: "15/01/2025"
     },
     {
       id: 2,
@@ -28,7 +28,7 @@ export default function SponsoredPage() {
       category: "أعمال",
       readTime: "4 دقائق",
       views: "8.7K",
-      publishedAt: "منذ 3 ساعات"
+      publishedAt: "15/01/2025"
     },
     {
       id: 3,
@@ -39,7 +39,7 @@ export default function SponsoredPage() {
       category: "تعليم",
       readTime: "5 دقائق",
       views: "15.2K",
-      publishedAt: "منذ 4 ساعات"
+      publishedAt: "14/01/2025"
     },
     {
       id: 4,
@@ -50,7 +50,7 @@ export default function SponsoredPage() {
       category: "أعمال",
       readTime: "3 دقائق",
       views: "9.8K",
-      publishedAt: "منذ 5 ساعات"
+      publishedAt: "14/01/2025"
     },
     {
       id: 5,
@@ -61,7 +61,7 @@ export default function SponsoredPage() {
       category: "صحة",
       readTime: "4 دقائق",
       views: "11.3K",
-      publishedAt: "منذ 6 ساعات"
+      publishedAt: "13/01/2025"
     },
     {
       id: 6,
@@ -72,7 +72,7 @@ export default function SponsoredPage() {
       category: "عقارات",
       readTime: "6 دقائق",
       views: "7.4K",
-      publishedAt: "منذ 7 ساعات"
+      publishedAt: "13/01/2025"
     }
   ];
 
