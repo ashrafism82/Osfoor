@@ -6,6 +6,48 @@ export default function NewsManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [selectedArticles, setSelectedArticles] = useState<number[]>([]);
+
+  // Button handlers
+  const handleEditArticle = (articleId: number) => {
+    console.log('تعديل المقال:', articleId);
+  };
+
+  const handleDeleteArticle = (articleId: number) => {
+    if (confirm('هل تريد حذف هذا المقال؟')) {
+      console.log('حذف المقال:', articleId);
+    }
+  };
+
+  const handleViewArticle = (articleId: number) => {
+    console.log('عرض المقال:', articleId);
+  };
+
+  const handlePublishSelected = () => {
+    if (selectedArticles.length > 0) {
+      console.log('نشر المقالات المحددة:', selectedArticles);
+    }
+  };
+
+  const handleArchiveSelected = () => {
+    if (selectedArticles.length > 0) {
+      console.log('أرشفة المقالات المحددة:', selectedArticles);
+    }
+  };
+
+  const handleDeleteSelected = () => {
+    if (selectedArticles.length > 0 && confirm('هل تريد حذف المقالات المحددة؟')) {
+      console.log('حذف المقالات المحددة:', selectedArticles);
+    }
+  };
+
+  const handleSelectAll = () => {
+    if (selectedArticles.length === articles.length) {
+      setSelectedArticles([]);
+    } else {
+      setSelectedArticles(articles.map(article => article.id));
+    }
+  };
 
   const articles = [
     {
@@ -163,13 +205,25 @@ export default function NewsManagementPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-500">{article.views} مشاهدة</span>
                   <div className="flex items-center space-x-2 space-x-reverse">
-                    <button className="text-blue-600 hover:text-blue-800">
+                    <button 
+                      onClick={() => handleViewArticle(article.id)}
+                      className="text-blue-600 hover:text-blue-800"
+                      title="عرض المقال"
+                    >
                       <Eye className="h-4 w-4" />
                     </button>
-                    <button className="text-yellow-600 hover:text-yellow-800">
+                    <button 
+                      onClick={() => handleEditArticle(article.id)}
+                      className="text-yellow-600 hover:text-yellow-800"
+                      title="تعديل المقال"
+                    >
                       <Edit className="h-4 w-4" />
                     </button>
-                    <button className="text-red-600 hover:text-red-800">
+                    <button 
+                      onClick={() => handleDeleteArticle(article.id)}
+                      className="text-red-600 hover:text-red-800"
+                      title="حذف المقال"
+                    >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>

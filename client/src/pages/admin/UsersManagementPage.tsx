@@ -5,6 +5,70 @@ import { useState } from "react";
 export default function UsersManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [usersData, setUsersData] = useState([]);
+
+  // Button handlers
+  const handleEditUser = (userId: number) => {
+    console.log('تعديل المستخدم:', userId);
+    // Add edit user logic here
+  };
+
+  const handleDeleteUser = (userId: number) => {
+    if (confirm('هل تريد حذف هذا المستخدم؟')) {
+      console.log('حذف المستخدم:', userId);
+      // Add delete user logic here
+    }
+  };
+
+  const handleViewUser = (userId: number) => {
+    console.log('عرض تفاصيل المستخدم:', userId);
+    // Add view user logic here
+  };
+
+  const handleActivateUser = (userId: number) => {
+    console.log('تفعيل المستخدم:', userId);
+    // Add activate user logic here
+  };
+
+  const handleDeactivateUser = (userId: number) => {
+    console.log('إلغاء تفعيل المستخدم:', userId);
+    // Add deactivate user logic here
+  };
+
+  const handleSelectAll = () => {
+    if (selectedUsers.length === users.length) {
+      setSelectedUsers([]);
+    } else {
+      setSelectedUsers(users.map(user => user.id));
+    }
+  };
+
+  const handleBulkActivate = () => {
+    if (selectedUsers.length > 0) {
+      console.log('تفعيل المستخدمين المحددين:', selectedUsers);
+      // Add bulk activate logic here
+    }
+  };
+
+  const handleBulkDeactivate = () => {
+    if (selectedUsers.length > 0) {
+      console.log('إلغاء تفعيل المستخدمين المحددين:', selectedUsers);
+      // Add bulk deactivate logic here
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedUsers.length > 0 && confirm('هل تريد حذف المستخدمين المحددين؟')) {
+      console.log('حذف المستخدمين المحددين:', selectedUsers);
+      // Add bulk delete logic here
+    }
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
 
   const users = [
     {
@@ -186,22 +250,42 @@ export default function UsersManagementPage() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex items-center space-x-2 space-x-reverse">
-                        <button className="text-blue-600 hover:text-blue-900">
+                        <button 
+                          onClick={() => handleViewUser(user.id)}
+                          className="text-blue-600 hover:text-blue-900"
+                          title="عرض التفاصيل"
+                        >
                           <Eye className="h-4 w-4" />
                         </button>
-                        <button className="text-yellow-600 hover:text-yellow-900">
+                        <button 
+                          onClick={() => handleEditUser(user.id)}
+                          className="text-yellow-600 hover:text-yellow-900"
+                          title="تعديل"
+                        >
                           <Edit className="h-4 w-4" />
                         </button>
                         {user.status === 'نشط' ? (
-                          <button className="text-red-600 hover:text-red-900">
+                          <button 
+                            onClick={() => handleDeactivateUser(user.id)}
+                            className="text-red-600 hover:text-red-900"
+                            title="إلغاء التفعيل"
+                          >
                             <UserX className="h-4 w-4" />
                           </button>
                         ) : (
-                          <button className="text-green-600 hover:text-green-900">
+                          <button 
+                            onClick={() => handleActivateUser(user.id)}
+                            className="text-green-600 hover:text-green-900"
+                            title="تفعيل"
+                          >
                             <UserCheck className="h-4 w-4" />
                           </button>
                         )}
-                        <button className="text-red-600 hover:text-red-900">
+                        <button 
+                          onClick={() => handleDeleteUser(user.id)}
+                          className="text-red-600 hover:text-red-900"
+                          title="حذف"
+                        >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -220,16 +304,30 @@ export default function UsersManagementPage() {
               عرض 1 إلى {filteredUsers.length} من أصل {users.length} مستخدم
             </div>
             <div className="flex items-center space-x-2 space-x-reverse">
-              <button className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+              <button 
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50 disabled:opacity-50"
+              >
                 السابق
               </button>
-              <button className="px-3 py-1 bg-[#EC4E20] text-white rounded text-sm">
+              <button 
+                onClick={() => handlePageChange(1)}
+                className={`px-3 py-1 rounded text-sm ${currentPage === 1 ? 'bg-[#EC4E20] text-white' : 'border border-gray-300 hover:bg-gray-50'}`}
+              >
                 1
               </button>
-              <button className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+              <button 
+                onClick={() => handlePageChange(2)}
+                className={`px-3 py-1 rounded text-sm ${currentPage === 2 ? 'bg-[#EC4E20] text-white' : 'border border-gray-300 hover:bg-gray-50'}`}
+              >
                 2
               </button>
-              <button className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+              <button 
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === 2}
+                className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50 disabled:opacity-50"
+              >
                 التالي
               </button>
             </div>
