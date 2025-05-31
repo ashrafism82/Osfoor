@@ -32,6 +32,7 @@ export default function AdsManagementPage() {
   const [showAddSponsored, setShowAddSponsored] = useState(false);
 
   const [adBanners, setAdBanners] = useState<AdBanner[]>([
+    // Homepage banners
     {
       id: 1,
       title: "إعلان شركة التكنولوجيا",
@@ -61,6 +62,178 @@ export default function AdsManagementPage() {
       position: "الصفحة الرئيسية - أسفل",
       isActive: false,
       createdAt: "13/01/2025"
+    },
+    // Category page banners
+    {
+      id: 4,
+      title: "إعلان شركة الاتصالات",
+      description: "أفضل باقات الإنترنت والاتصالات",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://telecom.com",
+      position: "صفحة التكنولوجيا",
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 5,
+      title: "إعلان نادي كرة القدم",
+      description: "انضم إلى أكاديمية كرة القدم",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://sportsclub.com",
+      position: "صفحة الرياضة",
+      isActive: true,
+      createdAt: "14/01/2025"
+    },
+    {
+      id: 6,
+      title: "إعلان شركة الاستثمار",
+      description: "فرص استثمارية مربحة ومضمونة",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://investment.com",
+      position: "صفحة الأعمال",
+      isActive: true,
+      createdAt: "13/01/2025"
+    },
+    {
+      id: 7,
+      title: "إعلان مستشفى خاص",
+      description: "أفضل الخدمات الطبية المتخصصة",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://hospital.com",
+      position: "صفحة الصحة",
+      isActive: true,
+      createdAt: "12/01/2025"
+    },
+    {
+      id: 8,
+      title: "إعلان معهد الفنون",
+      description: "دورات فنية وثقافية متميزة",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://artsinstitute.com",
+      position: "صفحة الثقافة",
+      isActive: true,
+      createdAt: "11/01/2025"
+    },
+    // Country-specific banners
+    {
+      id: 9,
+      title: "إعلان السياحة السعودية",
+      description: "اكتشف جمال المملكة العربية السعودية",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://visitsaudi.com",
+      position: "صفحة السعودية",
+      isActive: true,
+      createdAt: "15/01/2025"
+    },
+    {
+      id: 10,
+      title: "إعلان إكسبو دبي",
+      description: "تجربة مميزة في قلب دبي",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://expo2020dubai.com",
+      position: "صفحة الإمارات",
+      isActive: true,
+      createdAt: "14/01/2025"
+    },
+    {
+      id: 11,
+      title: "إعلان الأهرامات مصر",
+      description: "زيارة تاريخية لعجائب الدنيا",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://egypt.travel",
+      position: "صفحة مصر",
+      isActive: true,
+      createdAt: "13/01/2025"
+    },
+    {
+      id: 12,
+      title: "إعلان البترا الأردن",
+      description: "اكتشف المدينة الوردية الساحرة",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://visitjordan.com",
+      position: "صفحة الأردن",
+      isActive: true,
+      createdAt: "12/01/2025"
+    },
+    {
+      id: 13,
+      title: "إعلان جبال لبنان",
+      description: "منتجعات لبنان الجبلية الخلابة",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://lebanon.travel",
+      position: "صفحة لبنان",
+      isActive: true,
+      createdAt: "11/01/2025"
+    },
+    {
+      id: 14,
+      title: "إعلان صحراء المغرب",
+      description: "مغامرة صحراوية لا تُنسى",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://visitmorocco.com",
+      position: "صفحة المغرب",
+      isActive: true,
+      createdAt: "10/01/2025"
+    },
+    {
+      id: 15,
+      title: "إعلان تونس الخضراء",
+      description: "تاريخ وجمال في قلب المتوسط",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://tunisia.travel",
+      position: "صفحة تونس",
+      isActive: true,
+      createdAt: "09/01/2025"
+    },
+    {
+      id: 16,
+      title: "إعلان أبراج الكويت",
+      description: "رمز الكويت العصري والتاريخي",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://kuwait.travel",
+      position: "صفحة الكويت",
+      isActive: true,
+      createdAt: "08/01/2025"
+    },
+    {
+      id: 17,
+      title: "إعلان قطر 2030",
+      description: "مستقبل مشرق ورؤية طموحة",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://qatar.travel",
+      position: "صفحة قطر",
+      isActive: true,
+      createdAt: "07/01/2025"
+    },
+    {
+      id: 18,
+      title: "إعلان البحرين التاريخية",
+      description: "لؤلؤة الخليج وتاريخها العريق",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://bahrain.travel",
+      position: "صفحة البحرين",
+      isActive: true,
+      createdAt: "06/01/2025"
+    },
+    {
+      id: 19,
+      title: "إعلان عُمان الطبيعة",
+      description: "جمال طبيعي خلاب في سلطنة عُمان",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://oman.travel",
+      position: "صفحة عُمان",
+      isActive: true,
+      createdAt: "05/01/2025"
+    },
+    {
+      id: 20,
+      title: "إعلان العراق التاريخي",
+      description: "مهد الحضارات وتاريخ عريق",
+      imageUrl: "/api/placeholder/400/200",
+      targetUrl: "https://iraq.travel",
+      position: "صفحة العراق",
+      isActive: true,
+      createdAt: "04/01/2025"
     }
   ]);
 
@@ -99,7 +272,43 @@ export default function AdsManagementPage() {
       readTime: "5 دقائق",
       views: "15.2K",
       publishedAt: "14/01/2025",
-      isActive: false
+      isActive: true
+    },
+    {
+      id: 4,
+      title: "تطبيق توصيل طعام يحقق نمواً استثنائياً بنسبة 200% خلال العام",
+      description: "منصة توصيل الطعام تعلن عن توسعها في 15 مدينة عربية جديدة",
+      imageUrl: "/api/placeholder/300/200",
+      sponsor: "فودي إكسبرس",
+      category: "أعمال",
+      readTime: "3 دقائق",
+      views: "9.8K",
+      publishedAt: "14/01/2025",
+      isActive: true
+    },
+    {
+      id: 5,
+      title: "مركز طبي متخصص يفتتح أحدث وحدة للعلاج بالذكاء الاصطناعي",
+      description: "تقنيات متطورة في التشخيص والعلاج تخدم آلاف المرضى سنوياً",
+      imageUrl: "/api/placeholder/300/200",
+      sponsor: "مستشفى الحياة الجديدة",
+      category: "صحة",
+      readTime: "4 دقائق",
+      views: "11.3K",
+      publishedAt: "13/01/2025",
+      isActive: true
+    },
+    {
+      id: 6,
+      title: "شركة عقارية تطلق مشروعاً سكنياً صديقاً للبيئة في الرياض",
+      description: "مجمع سكني متطور يعتمد على الطاقة المتجددة والتقنيات الذكية",
+      imageUrl: "/api/placeholder/300/200",
+      sponsor: "العمران الأخضر",
+      category: "عقارات",
+      readTime: "6 دقائق",
+      views: "7.4K",
+      publishedAt: "13/01/2025",
+      isActive: true
     }
   ]);
 
