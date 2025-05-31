@@ -535,10 +535,11 @@ export default function AdsManagementPage() {
           : news
       ));
     } else {
-      // Add new sponsored news
+      // Add new sponsored news (without views initially)
       const newSponsored: SponsoredNews = {
         id: Math.max(...sponsoredNews.map(s => s.id)) + 1,
         ...sponsoredForm,
+        views: '0', // Start with 0 views for new content
         publishedAt: new Date().toLocaleDateString('ar-SA', {
           day: '2-digit',
           month: '2-digit',
@@ -679,7 +680,10 @@ export default function AdsManagementPage() {
                           >
                             {banner.isActive ? 'تعطيل' : 'تفعيل'}
                           </button>
-                          <button className="p-1 text-blue-600 hover:bg-blue-50 rounded">
+                          <button 
+                            onClick={() => handleEditBanner(banner)}
+                            className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                          >
                             <Edit className="h-4 w-4" />
                           </button>
                           <button 
@@ -742,7 +746,10 @@ export default function AdsManagementPage() {
                               >
                                 {news.isActive ? 'تعطيل' : 'تفعيل'}
                               </button>
-                              <button className="p-1 text-blue-600 hover:bg-blue-50 rounded">
+                              <button 
+                                onClick={() => handleEditSponsored(news)}
+                                className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                              >
                                 <Edit className="h-4 w-4" />
                               </button>
                               <button 
@@ -968,16 +975,18 @@ export default function AdsManagementPage() {
                     />
                   </div>
                   
-                  <div>
-                    <label className="block text-sm font-medium mb-1">المشاهدات</label>
-                    <input
-                      type="text"
-                      value={sponsoredForm.views}
-                      onChange={(e) => setSponsoredForm(prev => ({ ...prev, views: e.target.value }))}
-                      className="w-full p-2 border border-gray-300 rounded-md"
-                      placeholder="12.5K"
-                    />
-                  </div>
+                  {editingSponsored && (
+                    <div>
+                      <label className="block text-sm font-medium mb-1">المشاهدات</label>
+                      <input
+                        type="text"
+                        value={sponsoredForm.views}
+                        onChange={(e) => setSponsoredForm(prev => ({ ...prev, views: e.target.value }))}
+                        className="w-full p-2 border border-gray-300 rounded-md"
+                        placeholder="12.5K"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
               
