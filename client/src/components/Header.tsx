@@ -32,6 +32,108 @@ export function Header({ onOpenAuth }: HeaderProps) {
             <a href="/category/تويتر" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
             <a href="/sponsored" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">برعاية</a>
             
+            {/* Countries menu */}
+            <div className="relative group">
+              <button className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium flex items-center">
+                <Globe className="h-4 w-4" />
+                <span className="mr-2">الدول</span>
+                <ChevronDown className="h-4 w-4 mr-1" />
+              </button>
+              
+              <div className="absolute left-0 mt-2 w-80 bg-white rounded-md shadow-lg py-3 z-50 border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                <div className="grid grid-cols-2 gap-1 px-2">
+                  <a href="/countries/saudi-arabia" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇸🇦</span>
+                    السعودية
+                  </a>
+                  <a href="/countries/uae" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇦🇪</span>
+                    الإمارات
+                  </a>
+                  <a href="/countries/egypt" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇪🇬</span>
+                    مصر
+                  </a>
+                  <a href="/countries/qatar" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇶🇦</span>
+                    قطر
+                  </a>
+                  <a href="/countries/kuwait" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇰🇼</span>
+                    الكويت
+                  </a>
+                  <a href="/countries/bahrain" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇧🇭</span>
+                    البحرين
+                  </a>
+                  <a href="/countries/oman" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇴🇲</span>
+                    عُمان
+                  </a>
+                  <a href="/countries/jordan" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇯🇴</span>
+                    الأردن
+                  </a>
+                  <a href="/countries/lebanon" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇱🇧</span>
+                    لبنان
+                  </a>
+                  <a href="/countries/syria" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇸🇾</span>
+                    سوريا
+                  </a>
+                  <a href="/countries/palestine" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇵🇸</span>
+                    فلسطين
+                  </a>
+                  <a href="/countries/iraq" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇮🇶</span>
+                    العراق
+                  </a>
+                  <a href="/countries/libya" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇱🇾</span>
+                    ليبيا
+                  </a>
+                  <a href="/countries/tunisia" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇹🇳</span>
+                    تونس
+                  </a>
+                  <a href="/countries/algeria" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇩🇿</span>
+                    الجزائر
+                  </a>
+                  <a href="/countries/morocco" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇲🇦</span>
+                    المغرب
+                  </a>
+                  <a href="/countries/sudan" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇸🇩</span>
+                    السودان
+                  </a>
+                  <a href="/countries/somalia" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇸🇴</span>
+                    الصومال
+                  </a>
+                  <a href="/countries/djibouti" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇩🇯</span>
+                    جيبوتي
+                  </a>
+                  <a href="/countries/comoros" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇰🇲</span>
+                    جزر القمر
+                  </a>
+                  <a href="/countries/mauritania" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇲🇷</span>
+                    موريتانيا
+                  </a>
+                  <a href="/countries/yemen" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
+                    <span className="ml-2">🇾🇪</span>
+                    اليمن
+                  </a>
+                </div>
+              </div>
+            </div>
+            
             {/* More menu */}
             <div className="relative group">
               <button className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium flex items-center">
@@ -50,111 +152,6 @@ export function Header({ onOpenAuth }: HeaderProps) {
 
           {/* Right side controls */}
           <div className="flex items-center space-x-4 space-x-reverse">
-            {/* Country Dropdown */}
-            <div className="relative">
-              <button 
-                onClick={() => setIsCountryDropdownOpen(!isCountryDropdownOpen)}
-                className="flex items-center px-3 py-2 text-sm font-medium text-[#EC4E20] hover:text-[#FF9505]"
-              >
-                <Globe className="h-4 w-4" />
-                <span className="mr-2">الدول</span>
-                <ChevronDown className="h-4 w-4 mr-1" />
-              </button>
-              {isCountryDropdownOpen && (
-                <div className="absolute left-0 mt-2 w-80 bg-white rounded-md shadow-lg py-3 z-50 border border-gray-200">
-                  <div className="grid grid-cols-2 gap-1 px-2">
-                    <a href="/countries/saudi-arabia" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇸🇦</span>
-                      السعودية
-                    </a>
-                    <a href="/countries/uae" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇦🇪</span>
-                      الإمارات
-                    </a>
-                    <a href="/countries/egypt" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇪🇬</span>
-                      مصر
-                    </a>
-                    <a href="/countries/qatar" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇶🇦</span>
-                      قطر
-                    </a>
-                    <a href="/countries/kuwait" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇰🇼</span>
-                      الكويت
-                    </a>
-                    <a href="/countries/bahrain" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇧🇭</span>
-                      البحرين
-                    </a>
-                    <a href="/countries/oman" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇴🇲</span>
-                      عُمان
-                    </a>
-                    <a href="/countries/jordan" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇯🇴</span>
-                      الأردن
-                    </a>
-                    <a href="/countries/lebanon" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇱🇧</span>
-                      لبنان
-                    </a>
-                    <a href="/countries/syria" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇸🇾</span>
-                      سوريا
-                    </a>
-                    <a href="/countries/palestine" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇵🇸</span>
-                      فلسطين
-                    </a>
-                    <a href="/countries/iraq" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇮🇶</span>
-                      العراق
-                    </a>
-                    <a href="/countries/libya" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇱🇾</span>
-                      ليبيا
-                    </a>
-                    <a href="/countries/tunisia" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇹🇳</span>
-                      تونس
-                    </a>
-                    <a href="/countries/algeria" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇩🇿</span>
-                      الجزائر
-                    </a>
-                    <a href="/countries/morocco" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇲🇦</span>
-                      المغرب
-                    </a>
-                    <a href="/countries/sudan" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇸🇩</span>
-                      السودان
-                    </a>
-                    <a href="/countries/somalia" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇸🇴</span>
-                      الصومال
-                    </a>
-                    <a href="/countries/djibouti" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇩🇯</span>
-                      جيبوتي
-                    </a>
-                    <a href="/countries/comoros" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇰🇲</span>
-                      جزر القمر
-                    </a>
-                    <a href="/countries/mauritania" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇲🇷</span>
-                      موريتانيا
-                    </a>
-                    <a href="/countries/yemen" className="flex items-center px-3 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-md">
-                      <span className="ml-2">🇾🇪</span>
-                      اليمن
-                    </a>
-                  </div>
-                </div>
-              )}
-            </div>
 
             {/* Search */}
             <div className="relative">
