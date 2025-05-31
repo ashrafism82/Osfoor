@@ -17,10 +17,48 @@ interface Country {
 export default function CountriesManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRegion, setSelectedRegion] = useState("الكل");
+  const [editingCountry, setEditingCountry] = useState<Country | null>(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    nameEn: '',
+    code: '',
+    region: '',
+    newsCount: 0
+  });
 
   // Button handlers
   const handleEditCountry = (countryId: number) => {
-    console.log('تعديل الدولة:', countryId);
+    const country = countries.find(c => c.id === countryId);
+    if (country) {
+      setEditingCountry(country);
+      setEditForm({
+        name: country.name,
+        nameEn: country.nameEn,
+        code: country.code,
+        region: country.region,
+        newsCount: country.newsCount
+      });
+      setShowEditModal(true);
+    }
+  };
+
+  const handleSaveCountry = () => {
+    if (!editForm.name || !editForm.nameEn || !editForm.code || !editForm.region) {
+      alert('يرجى ملء جميع الحقول المطلوبة');
+      return;
+    }
+    
+    console.log('حفظ تعديلات الدولة:', editingCountry?.id, editForm);
+    setShowEditModal(false);
+    setEditingCountry(null);
+    setEditForm({ name: '', nameEn: '', code: '', region: '', newsCount: 0 });
+  };
+
+  const handleCancelEdit = () => {
+    setShowEditModal(false);
+    setEditingCountry(null);
+    setEditForm({ name: '', nameEn: '', code: '', region: '', newsCount: 0 });
   };
 
   const handleDeleteCountry = (countryId: number) => {
@@ -460,6 +498,97 @@ export default function CountriesManagementPage() {
             </table>
           </div>
         </div>
+
+        {/* Edit Country Modal */}
+        {showEditModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <h3 className="text-lg font-semibold mb-4">
+                تعديل بيانات الدولة
+              </h3>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">الاسم بالعربية *</label>
+                  <input
+                    type="text"
+                    value={editForm.name}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="مصر"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">الاسم بالإنجليزية *</label>
+                  <input
+                    type="text"
+                    value={editForm.nameEn}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, nameEn: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="Egypt"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">رمز الدولة *</label>
+                  <input
+                    type="text"
+                    value={editForm.code}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, code: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="EG"
+                    maxLength={2}
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">المنطقة *</label>
+                  <select
+                    value={editForm.region}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, region: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                  >
+                    <option value="">اختر المنطقة</option>
+                    <option value="الخليج العربي">الخليج العربي</option>
+                    <option value="بلاد الشام">بلاد الشام</option>
+                    <option value="شمال أفريقيا">شمال أفريقيا</option>
+                    <option value="الشرق الأوسط">الشرق الأوسط</option>
+                    <option value="شرق أفريقيا">شرق أفريقيا</option>
+                    <option value="غرب أفريقيا">غرب أفريقيا</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-1">عدد الأخبار</label>
+                  <input
+                    type="number"
+                    value={editForm.newsCount}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, newsCount: parseInt(e.target.value) || 0 }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="0"
+                    min="0"
+                  />
+                </div>
+              </div>
+              
+              <div className="flex gap-3 mt-6">
+                <button 
+                  onClick={handleSaveCountry}
+                  className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-md hover:bg-[#FF9505] transition-colors"
+                >
+                  حفظ التعديلات
+                </button>
+                <button 
+                  onClick={handleCancelEdit}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </AdminDashboard>
   );
