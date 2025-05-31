@@ -8,9 +8,7 @@ export default function AdminSettingsPage() {
     siteDescription: "موقع إخباري شامل للعالم العربي",
     defaultLanguage: "ar",
     timezone: "Asia/Riyadh",
-    enableComments: true,
     enableNotifications: true,
-    moderateComments: true,
     maxFileSize: "10",
     allowedFileTypes: "jpg,jpeg,png,gif,pdf",
     smtpHost: "",
@@ -110,32 +108,6 @@ export default function AdminSettingsPage() {
             </div>
             
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <label className="text-sm font-medium text-gray-700">تفعيل التعليقات</label>
-                  <p className="text-xs text-gray-500">السماح للمستخدمين بالتعليق على المقالات</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.enableComments}
-                  onChange={(e) => setSettings({...settings, enableComments: e.target.checked})}
-                  className="rounded text-[#EC4E20] focus:ring-[#EC4E20]"
-                />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div>
-                  <label className="text-sm font-medium text-gray-700">مراجعة التعليقات</label>
-                  <p className="text-xs text-gray-500">مراجعة التعليقات قبل النشر</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.moderateComments}
-                  onChange={(e) => setSettings({...settings, moderateComments: e.target.checked})}
-                  className="rounded text-[#EC4E20] focus:ring-[#EC4E20]"
-                />
-              </div>
-              
               <div className="flex items-center justify-between">
                 <div>
                   <label className="text-sm font-medium text-gray-700">وضع الصيانة</label>
