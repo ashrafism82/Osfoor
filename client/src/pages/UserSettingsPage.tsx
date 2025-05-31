@@ -422,36 +422,36 @@ export default function UserSettingsPage() {
                           onClick={() => setTheme('light')}
                           className={`p-4 border-2 rounded-lg flex flex-col items-center transition-colors ${
                             theme === 'light' 
-                              ? 'border-[#EC4E20] bg-orange-50 dark:bg-orange-900/20' 
+                              ? 'border-[#EC4E20] bg-orange-50 dark:bg-orange-900/30' 
                               : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 bg-white dark:bg-gray-700'
                           }`}
                         >
-                          <Sun className="h-6 w-6 mb-2 text-gray-700 dark:text-gray-300" />
-                          <span className="text-sm text-gray-700 dark:text-gray-300">فاتح</span>
+                          <Sun className={`h-6 w-6 mb-2 ${theme === 'light' ? 'text-[#EC4E20]' : 'text-gray-700 dark:text-gray-300'}`} />
+                          <span className={`text-sm ${theme === 'light' ? 'text-[#EC4E20] font-medium' : 'text-gray-700 dark:text-gray-300'}`}>فاتح</span>
                         </button>
                         
                         <button
                           onClick={() => setTheme('dark')}
                           className={`p-4 border-2 rounded-lg flex flex-col items-center transition-colors ${
                             theme === 'dark' 
-                              ? 'border-[#EC4E20] bg-orange-50 dark:bg-orange-900/20' 
+                              ? 'border-[#EC4E20] bg-orange-50 dark:bg-orange-900/30' 
                               : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 bg-white dark:bg-gray-700'
                           }`}
                         >
-                          <Moon className="h-6 w-6 mb-2 text-gray-700 dark:text-gray-300" />
-                          <span className="text-sm text-gray-700 dark:text-gray-300">داكن</span>
+                          <Moon className={`h-6 w-6 mb-2 ${theme === 'dark' ? 'text-[#EC4E20]' : 'text-gray-700 dark:text-gray-300'}`} />
+                          <span className={`text-sm ${theme === 'dark' ? 'text-[#EC4E20] font-medium' : 'text-gray-700 dark:text-gray-300'}`}>داكن</span>
                         </button>
                         
                         <button
                           onClick={() => setTheme('system')}
                           className={`p-4 border-2 rounded-lg flex flex-col items-center transition-colors ${
                             theme === 'system' 
-                              ? 'border-[#EC4E20] bg-orange-50 dark:bg-orange-900/20' 
+                              ? 'border-[#EC4E20] bg-orange-50 dark:bg-orange-900/30' 
                               : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 bg-white dark:bg-gray-700'
                           }`}
                         >
-                          <Monitor className="h-6 w-6 mb-2 text-gray-700 dark:text-gray-300" />
-                          <span className="text-sm text-gray-700 dark:text-gray-300">النظام</span>
+                          <Monitor className={`h-6 w-6 mb-2 ${theme === 'system' ? 'text-[#EC4E20]' : 'text-gray-700 dark:text-gray-300'}`} />
+                          <span className={`text-sm ${theme === 'system' ? 'text-[#EC4E20] font-medium' : 'text-gray-700 dark:text-gray-300'}`}>النظام</span>
                         </button>
                       </div>
                     </div>
