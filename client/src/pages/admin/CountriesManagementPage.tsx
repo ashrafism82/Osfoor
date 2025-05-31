@@ -18,6 +18,21 @@ export default function CountriesManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRegion, setSelectedRegion] = useState("الكل");
 
+  // Button handlers
+  const handleEditCountry = (countryId: number) => {
+    console.log('تعديل الدولة:', countryId);
+  };
+
+  const handleDeleteCountry = (countryId: number) => {
+    if (confirm('هل تريد حذف هذه الدولة؟')) {
+      console.log('حذف الدولة:', countryId);
+    }
+  };
+
+  const handleViewCountry = (countryId: number) => {
+    console.log('عرض تفاصيل الدولة:', countryId);
+  };
+
   const [countries] = useState<Country[]>([
     {
       id: 1,
@@ -423,10 +438,18 @@ export default function CountriesManagementPage() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex space-x-2">
-                        <button className="text-blue-600 hover:text-blue-900 p-1 hover:bg-blue-50 rounded">
+                        <button 
+                          onClick={() => handleEditCountry(country.id)}
+                          className="text-blue-600 hover:text-blue-900 p-1 hover:bg-blue-50 rounded"
+                          title="تعديل الدولة"
+                        >
                           <Edit className="h-4 w-4" />
                         </button>
-                        <button className="text-red-600 hover:text-red-900 p-1 hover:bg-red-50 rounded">
+                        <button 
+                          onClick={() => handleDeleteCountry(country.id)}
+                          className="text-red-600 hover:text-red-900 p-1 hover:bg-red-50 rounded"
+                          title="حذف الدولة"
+                        >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
