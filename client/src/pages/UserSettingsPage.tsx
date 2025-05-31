@@ -2,6 +2,7 @@ import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 import { SignInModal } from "../components/SignInModal";
 import { useState } from "react";
+import { useTheme } from "../contexts/ThemeContext";
 import { 
   User, 
   Mail, 
