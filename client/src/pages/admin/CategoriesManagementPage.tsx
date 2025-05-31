@@ -20,6 +20,7 @@ interface Category {
 
 export default function CategoriesManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedPage, setSelectedPage] = useState("business");
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -56,21 +57,27 @@ export default function CategoriesManagementPage() {
     
     if (!draggedItem || draggedItem === targetId) return;
 
-    const newCategories = [...categories];
-    const draggedIndex = newCategories.findIndex(cat => cat.id === draggedItem);
-    const targetIndex = newCategories.findIndex(cat => cat.id === targetId);
+    const currentPageCategories = [...categories];
+    const draggedIndex = currentPageCategories.findIndex(cat => cat.id === draggedItem);
+    const targetIndex = currentPageCategories.findIndex(cat => cat.id === targetId);
 
     // Remove dragged item and insert at target position
-    const [draggedCategory] = newCategories.splice(draggedIndex, 1);
-    newCategories.splice(targetIndex, 0, draggedCategory);
+    const [draggedCategory] = currentPageCategories.splice(draggedIndex, 1);
+    currentPageCategories.splice(targetIndex, 0, draggedCategory);
 
     // Update order values
-    const updatedCategories = newCategories.map((cat, index) => ({
+    const updatedPageCategories = currentPageCategories.map((cat, index) => ({
       ...cat,
       order: index + 1
     }));
 
-    setCategories(updatedCategories);
+    // Update the full categories list
+    const newAllCategories = allCategories.map(cat => {
+      const updatedCat = updatedPageCategories.find(updated => updated.id === cat.id);
+      return updatedCat || cat;
+    });
+
+    setAllCategories(newAllCategories);
     setDraggedItem(null);
     console.log('تم إعادة ترتيب التصنيفات');
   };
@@ -139,8 +146,8 @@ export default function CategoriesManagementPage() {
     setEditForm({ name: '', nameEn: '', description: '', icon: '', color: '#3B82F6' });
   };
 
-  const [categories, setCategories] = useState<Category[]>([
-    // Business subcategories - directly linked to business page
+  const [allCategories, setAllCategories] = useState<Category[]>([
+    // Business subcategories
     {
       id: "markets",
       name: "الأسواق المالية",
@@ -252,8 +259,196 @@ export default function CategoriesManagementPage() {
       createdAt: "2024-01-15",
       order: 8,
       parentCategory: "business"
+    },
+    
+    // Sports subcategories
+    {
+      id: "football",
+      name: "كرة القدم",
+      nameEn: "Football",
+      slug: "sports/football",
+      articlesCount: 234,
+      description: "أخبار كرة القدم المحلية والعالمية",
+      isActive: true,
+      icon: "⚽",
+      color: "#10B981",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "sports"
+    },
+    {
+      id: "basketball",
+      name: "كرة السلة",
+      nameEn: "Basketball",
+      slug: "sports/basketball",
+      articlesCount: 89,
+      description: "أخبار كرة السلة العربية والعالمية",
+      isActive: true,
+      icon: "🏀",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "sports"
+    },
+    {
+      id: "tennis",
+      name: "التنس",
+      nameEn: "Tennis",
+      slug: "sports/tennis",
+      articlesCount: 67,
+      description: "بطولات التنس والأخبار الرياضية",
+      isActive: true,
+      icon: "🎾",
+      color: "#EF4444",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "sports"
+    },
+    {
+      id: "olympics",
+      name: "الألعاب الأولمبية",
+      nameEn: "Olympics",
+      slug: "sports/olympics",
+      articlesCount: 45,
+      description: "أخبار الألعاب الأولمبية والرياضات المختلفة",
+      isActive: true,
+      icon: "🏅",
+      color: "#8B5CF6",
+      createdAt: "2024-01-15",
+      order: 4,
+      parentCategory: "sports"
+    },
+    
+    // Technology subcategories
+    {
+      id: "ai",
+      name: "الذكاء الاصطناعي",
+      nameEn: "Artificial Intelligence",
+      slug: "technology/ai",
+      articlesCount: 156,
+      description: "أحدث تطورات الذكاء الاصطناعي والتعلم الآلي",
+      isActive: true,
+      icon: "🤖",
+      color: "#3B82F6",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "technology"
+    },
+    {
+      id: "mobile",
+      name: "الهواتف الذكية",
+      nameEn: "Mobile Technology",
+      slug: "technology/mobile",
+      articlesCount: 198,
+      description: "أخبار الهواتف الذكية والتطبيقات",
+      isActive: true,
+      icon: "📱",
+      color: "#10B981",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "technology"
+    },
+    {
+      id: "software",
+      name: "البرمجيات",
+      nameEn: "Software",
+      slug: "technology/software",
+      articlesCount: 134,
+      description: "تطوير البرمجيات والتطبيقات الجديدة",
+      isActive: true,
+      icon: "💻",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "technology"
+    },
+    {
+      id: "cybersecurity",
+      name: "الأمن السيبراني",
+      nameEn: "Cybersecurity",
+      slug: "technology/cybersecurity",
+      articlesCount: 87,
+      description: "أخبار الأمن السيبراني وحماية البيانات",
+      isActive: true,
+      icon: "🔒",
+      color: "#EF4444",
+      createdAt: "2024-01-15",
+      order: 4,
+      parentCategory: "technology"
+    },
+
+    // Entertainment subcategories
+    {
+      id: "movies",
+      name: "السينما",
+      nameEn: "Movies",
+      slug: "entertainment/movies",
+      articlesCount: 189,
+      description: "أحدث الأفلام العربية والعالمية",
+      isActive: true,
+      icon: "🎬",
+      color: "#EC4899",
+      createdAt: "2024-01-15",
+      order: 1,
+      parentCategory: "entertainment"
+    },
+    {
+      id: "music",
+      name: "الموسيقى",
+      nameEn: "Music",
+      slug: "entertainment/music",
+      articlesCount: 145,
+      description: "أخبار الموسيقى والمطربين العرب",
+      isActive: true,
+      icon: "🎵",
+      color: "#8B5CF6",
+      createdAt: "2024-01-15",
+      order: 2,
+      parentCategory: "entertainment"
+    },
+    {
+      id: "tv-shows",
+      name: "المسلسلات",
+      nameEn: "TV Shows",
+      slug: "entertainment/tv-shows",
+      articlesCount: 167,
+      description: "المسلسلات العربية والأجنبية",
+      isActive: true,
+      icon: "📺",
+      color: "#06B6D4",
+      createdAt: "2024-01-15",
+      order: 3,
+      parentCategory: "entertainment"
+    },
+    {
+      id: "celebrities",
+      name: "المشاهير",
+      nameEn: "Celebrities",
+      slug: "entertainment/celebrities",
+      articlesCount: 234,
+      description: "أخبار المشاهير والنجوم العرب",
+      isActive: true,
+      icon: "⭐",
+      color: "#F59E0B",
+      createdAt: "2024-01-15",
+      order: 4,
+      parentCategory: "entertainment"
     }
   ]);
+
+  // Filter categories based on selected page
+  const categories = allCategories.filter(cat => cat.parentCategory === selectedPage);
+
+  const pageInfo = {
+    business: { name: "الأعمال", slug: "business", icon: "💼" },
+    sports: { name: "الرياضة", slug: "sports", icon: "⚽" },
+    technology: { name: "التكنولوجيا", slug: "technology", icon: "💻" },
+    entertainment: { name: "الترفيه", slug: "entertainment", icon: "🎬" },
+    science: { name: "العلوم", slug: "science", icon: "🔬" },
+    health: { name: "الصحة", slug: "health", icon: "🏥" },
+    culture: { name: "الثقافة", slug: "culture", icon: "🎭" },
+    religion: { name: "الدين", slug: "religion", icon: "🕌" }
+  };
 
   const filteredCategories = categories.filter(category =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -269,16 +464,16 @@ export default function CategoriesManagementPage() {
         {/* Page Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">إدارة تصنيفات الأعمال</h1>
-            <p className="text-gray-600">إدارة التصنيفات الفرعية لصفحة الأعمال وإعادة ترتيبها</p>
+            <h1 className="text-2xl font-bold text-gray-900">إدارة التصنيفات</h1>
+            <p className="text-gray-600">إدارة التصنيفات الفرعية لجميع صفحات الموقع وإعادة ترتيبها</p>
           </div>
           <div className="flex gap-3">
             <button 
-              onClick={() => window.open('/business', '_blank')}
+              onClick={() => window.open(`/${pageInfo[selectedPage as keyof typeof pageInfo]?.slug}`, '_blank')}
               className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
             >
               <ExternalLink className="h-4 w-4 ml-2" />
-              معاينة صفحة الأعمال
+              معاينة الصفحة
             </button>
             <button 
               onClick={handleAddNewCategory}
@@ -287,6 +482,30 @@ export default function CategoriesManagementPage() {
               <Plus className="h-4 w-4 ml-2" />
               إضافة تصنيف جديد
             </button>
+          </div>
+        </div>
+
+        {/* Page Selector */}
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">اختر الصفحة لإدارة تصنيفاتها</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+            {Object.entries(pageInfo).map(([key, page]) => (
+              <button
+                key={key}
+                onClick={() => setSelectedPage(key)}
+                className={`p-4 rounded-lg border-2 transition-all ${
+                  selectedPage === key
+                    ? 'border-[#EC4E20] bg-[#EC4E20] bg-opacity-10 text-[#EC4E20]'
+                    : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                }`}
+              >
+                <div className="text-2xl mb-2">{page.icon}</div>
+                <div className="text-sm font-medium">{page.name}</div>
+                <div className="text-xs text-gray-500 mt-1">
+                  ({allCategories.filter(cat => cat.parentCategory === key).length} تصنيف)
+                </div>
+              </button>
+            ))}
           </div>
         </div>
 
@@ -361,7 +580,9 @@ export default function CategoriesManagementPage() {
         <div className="bg-white rounded-lg shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">تصنيفات الأعمال ({categories.length})</h2>
+              <h2 className="text-lg font-semibold text-gray-900">
+                تصنيفات {pageInfo[selectedPage as keyof typeof pageInfo]?.name} ({categories.length})
+              </h2>
               <p className="text-sm text-gray-500">اسحب واتركب لإعادة الترتيب</p>
             </div>
           </div>
