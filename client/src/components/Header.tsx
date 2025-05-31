@@ -32,6 +32,21 @@ export function Header({ onOpenAuth }: HeaderProps) {
             <a href="/category/تويتر" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
             <a href="/sponsored" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">برعاية</a>
             
+            {/* More menu */}
+            <div className="relative group">
+              <button className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium flex items-center">
+                المزيد
+                <ChevronDown className="mr-1 h-4 w-4" />
+              </button>
+              
+              <div className="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                <a href="/category/دين" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">دين</a>
+                <a href="/category/علوم" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">علوم</a>
+                <a href="/category/صحة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">صحة</a>
+                <a href="/category/ثقافة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">ثقافة</a>
+              </div>
+            </div>
+
             {/* Countries menu */}
             <div className="relative group">
               <button className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium flex items-center">
@@ -131,21 +146,6 @@ export function Header({ onOpenAuth }: HeaderProps) {
                     اليمن
                   </a>
                 </div>
-              </div>
-            </div>
-            
-            {/* More menu */}
-            <div className="relative group">
-              <button className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium flex items-center">
-                المزيد
-                <ChevronDown className="mr-1 h-4 w-4" />
-              </button>
-              
-              <div className="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                <a href="/category/دين" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">دين</a>
-                <a href="/category/علوم" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">علوم</a>
-                <a href="/category/صحة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">صحة</a>
-                <a href="/category/ثقافة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">ثقافة</a>
               </div>
             </div>
           </nav>
