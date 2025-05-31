@@ -52,67 +52,115 @@ export default function NewsManagementPage() {
   const aggregatedNews = [
     {
       id: 1,
-      title: "تطورات جديدة في قطاع التكنولوجيا المالية",
-      category: "تكنولوجيا",
+      title: "قمة عربية تناقش التحديات الاقتصادية في المنطقة",
+      category: "أخبار عاجلة",
       source: "الجزيرة نت",
       sourceUrl: "https://aljazeera.net",
       status: "تم التجميع",
       publishDate: "20/01/2024",
-      views: "12.5K",
-      originalLink: "https://aljazeera.net/technology/2024/01/20/fintech-developments",
+      views: "25.3K",
+      originalLink: "https://aljazeera.net/news/2024/01/20/arab-summit-economic-challenges",
       image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=100&h=60&fit=crop"
     },
     {
       id: 2,
-      title: "البطولة العربية لكرة القدم تشهد منافسة قوية",
+      title: "الأهلي يفوز في مباراة حاسمة ويتأهل للنهائي",
       category: "رياضة",
-      source: "العربية",
-      sourceUrl: "https://alarabiya.net",
+      source: "بي إن سبورتس",
+      sourceUrl: "https://beinsports.com",
       status: "تم التجميع",
       publishDate: "19/01/2024",
-      views: "8.7K",
-      originalLink: "https://alarabiya.net/sports/2024/01/19/arab-football-championship",
+      views: "18.7K",
+      originalLink: "https://beinsports.com/sports/2024/01/19/ahly-wins-semifinal",
       image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=100&h=60&fit=crop"
     },
     {
       id: 3,
-      title: "اكتشافات طبية جديدة في علاج السرطان",
-      category: "صحة",
-      source: "BBC العربية",
-      sourceUrl: "https://bbc.com/arabic",
+      title: "إطلاق هاتف ذكي جديد بتقنيات متطورة في الأسواق العربية",
+      category: "تكنولوجيا",
+      source: "تك عربي",
+      sourceUrl: "https://techarabi.net",
       status: "تم التجميع",
       publishDate: "18/01/2024",
-      views: "15.2K",
-      originalLink: "https://bbc.com/arabic/health/2024/01/18/cancer-treatment-breakthrough",
-      image: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=100&h=60&fit=crop"
+      views: "12.1K",
+      originalLink: "https://techarabi.net/technology/2024/01/18/new-smartphone-launch",
+      image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=100&h=60&fit=crop"
     },
     {
       id: 4,
+      title: "فيلم عربي جديد يحصد جوائز في مهرجان كان",
+      category: "ترفيه",
+      source: "العربية",
+      sourceUrl: "https://alarabiya.net",
+      status: "تم التجميع",
+      publishDate: "17/01/2024",
+      views: "9.8K",
+      originalLink: "https://alarabiya.net/entertainment/2024/01/17/arab-film-cannes-awards",
+      image: "https://images.unsplash.com/photo-1489599188679-33dc6d48b9bb?w=100&h=60&fit=crop"
+    },
+    {
+      id: 5,
       title: "أسواق الأسهم العربية تحقق مكاسب قوية",
       category: "أعمال",
       source: "الشرق الأوسط",
       sourceUrl: "https://aawsat.com",
       status: "تم التجميع",
-      publishDate: "17/01/2024",
-      views: "9.8K",
-      originalLink: "https://aawsat.com/business/2024/01/17/arab-stock-markets-gains",
+      publishDate: "16/01/2024",
+      views: "14.2K",
+      originalLink: "https://aawsat.com/business/2024/01/16/arab-stock-markets-gains",
       image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=100&h=60&fit=crop"
     },
     {
-      id: 5,
+      id: 6,
+      title: "دعوة لتعزيز التسامح والحوار بين الثقافات",
+      category: "دين",
+      source: "الأزهر الشريف",
+      sourceUrl: "https://azhar.eg",
+      status: "تم التجميع",
+      publishDate: "15/01/2024",
+      views: "11.5K",
+      originalLink: "https://azhar.eg/religion/2024/01/15/tolerance-dialogue",
+      image: "https://images.unsplash.com/photo-1564769625287-0e21da67e0b1?w=100&h=60&fit=crop"
+    },
+    {
+      id: 7,
+      title: "اكتشاف جديد في علم الفيزياء يثير اهتمام العلماء",
+      category: "علوم",
+      source: "مجلة العلوم",
+      sourceUrl: "https://sciencemag.org",
+      status: "تم التجميع",
+      publishDate: "14/01/2024",
+      views: "8.9K",
+      originalLink: "https://sciencemag.org/science/2024/01/14/physics-discovery",
+      image: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=100&h=60&fit=crop"
+    },
+    {
+      id: 8,
+      title: "اكتشافات طبية جديدة في علاج السرطان",
+      category: "صحة",
+      source: "BBC العربية",
+      sourceUrl: "https://bbc.com/arabic",
+      status: "تم التجميع",
+      publishDate: "13/01/2024",
+      views: "19.3K",
+      originalLink: "https://bbc.com/arabic/health/2024/01/13/cancer-treatment-breakthrough",
+      image: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=100&h=60&fit=crop"
+    },
+    {
+      id: 9,
       title: "معرض الفنون المعاصرة يفتتح أبوابه في دبي",
       category: "ثقافة",
       source: "الإمارات اليوم",
       sourceUrl: "https://emaratalyoum.com",
       status: "تم التجميع",
-      publishDate: "16/01/2024",
-      views: "6.4K",
-      originalLink: "https://emaratalyoum.com/culture/2024/01/16/contemporary-art-exhibition-dubai",
+      publishDate: "12/01/2024",
+      views: "7.6K",
+      originalLink: "https://emaratalyoum.com/culture/2024/01/12/contemporary-art-exhibition-dubai",
       image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=100&h=60&fit=crop"
     }
   ];
 
-  const categories = ["all", "تكنولوجيا", "رياضة", "صحة", "أعمال", "ثقافة"];
+  const categories = ["all", "أخبار عاجلة", "رياضة", "تكنولوجيا", "ترفيه", "أعمال", "دين", "علوم", "صحة", "ثقافة"];
   const statuses = ["all", "تم التجميع", "قيد المعالجة", "خطأ في التجميع"];
 
   const filteredArticles = aggregatedNews.filter(article => {
