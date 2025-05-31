@@ -418,24 +418,9 @@ export default function CategoriesManagementPage() {
 
         {/* Page Selector */}
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-gray-900">اختر الصفحة لإدارة تصنيفاتها</h2>
-            <button 
-              onClick={() => {
-                const slug = pageInfo[selectedPage as keyof typeof pageInfo]?.slug;
-                window.open(slug ? `/${slug}` : '/', '_blank');
-              }}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
-            >
-              <Eye className="h-4 w-4 ml-2" />
-              معاينة
-            </button>
-          </div>
-          
           <div className="flex gap-4">
             {/* Combined Pages and Countries Dropdown */}
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">اختر الصفحة لإدارة تصنيفاتها</label>
               <select
                 value={selectedPage}
                 onChange={(e) => setSelectedPage(e.target.value)}
