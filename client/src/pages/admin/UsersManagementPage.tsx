@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Search, Filter, Plus, Edit, Trash2, Eye, UserCheck, UserX } from "lucide-react";
+import { Search, Filter, Plus, Edit, Trash2, Eye, UserCheck, UserX, X } from "lucide-react";
 import { useState } from "react";
 
 export default function UsersManagementPage() {
@@ -8,6 +8,94 @@ export default function UsersManagementPage() {
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [usersData, setUsersData] = useState([]);
+  const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
+  const [newUser, setNewUser] = useState({
+    name: "",
+    email: "",
+    role: "مستخدم",
+    password: "",
+    confirmPassword: ""
+  });
+
+  // Add User functionality
+  const handleOpenAddUserModal = () => {
+    setIsAddUserModalOpen(true);
+  };
+
+  const handleCloseAddUserModal = () => {
+    setIsAddUserModalOpen(false);
+    setNewUser({
+      name: "",
+      email: "",
+      role: "مستخدم",
+      password: "",
+      confirmPassword: ""
+    });
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setNewUser(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleSubmitNewUser = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validation
+    if (!newUser.name.trim() || !newUser.email.trim() || !newUser.password.trim()) {
+      alert('يرجى ملء جميع الحقول المطلوبة');
+      return;
+    }
+
+    if (newUser.password !== newUser.confirmPassword) {
+      alert('كلمة المرور وتأكيد كلمة المرور غير متطابقتين');
+      return;
+    }
+
+    if (newUser.password.length < 6) {
+      alert('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+      return;
+    }
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(newUser.email)) {
+      alert('يرجى إدخال بريد إلكتروني صحيح');
+      return;
+    }
+
+    // Generate random avatar
+    const avatars = [
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1494790108755-2616b612b3e5?w=50&h=50&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=50&h=50&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=50&h=50&fit=crop&crop=face"
+    ];
+
+    const newUserData = {
+      id: Date.now(), // Simple ID generation
+      name: newUser.name.trim(),
+      email: newUser.email.trim(),
+      role: newUser.role,
+      status: "نشط",
+      joinDate: new Date().toLocaleDateString('ar-SA'),
+      lastLogin: "منذ دقائق",
+      articles: 0,
+      avatar: avatars[Math.floor(Math.random() * avatars.length)]
+    };
+
+    // Add user to the list (in a real app, this would be an API call)
+    console.log('إضافة مستخدم جديد:', newUserData);
+    
+    // Close modal and reset form
+    handleCloseAddUserModal();
+    
+    // Show success message
+    alert('تم إضافة المستخدم بنجاح');
+  };
 
   // Button handlers
   const handleEditUser = (userId: number) => {
@@ -141,7 +229,10 @@ export default function UsersManagementPage() {
         {/* Page Header */}
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-gray-900">إدارة المستخدمين</h1>
-          <button className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center">
+          <button 
+            onClick={handleOpenAddUserModal}
+            className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
+          >
             <Plus className="h-4 w-4 ml-2" />
             إضافة مستخدم جديد
           </button>
@@ -333,6 +424,122 @@ export default function UsersManagementPage() {
             </div>
           </div>
         </div>
+
+        {/* Add User Modal */}
+        {isAddUserModalOpen && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">إضافة مستخدم جديد</h2>
+                <button
+                  onClick={handleCloseAddUserModal}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-6 w-6" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmitNewUser}>
+                <div className="space-y-4">
+                  {/* Name Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الاسم الكامل <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={newUser.name}
+                      onChange={(e) => handleInputChange('name', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="أدخل الاسم الكامل"
+                      required
+                    />
+                  </div>
+
+                  {/* Email Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      البريد الإلكتروني <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      value={newUser.email}
+                      onChange={(e) => handleInputChange('email', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="example@domain.com"
+                      required
+                    />
+                  </div>
+
+                  {/* Role Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الدور
+                    </label>
+                    <select
+                      value={newUser.role}
+                      onChange={(e) => handleInputChange('role', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    >
+                      <option value="مستخدم">مستخدم</option>
+                      <option value="محرر">محرر</option>
+                      <option value="مدير">مدير</option>
+                    </select>
+                  </div>
+
+                  {/* Password Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      كلمة المرور <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="password"
+                      value={newUser.password}
+                      onChange={(e) => handleInputChange('password', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="أدخل كلمة المرور (6 أحرف على الأقل)"
+                      required
+                      minLength={6}
+                    />
+                  </div>
+
+                  {/* Confirm Password Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      تأكيد كلمة المرور <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="password"
+                      value={newUser.confirmPassword}
+                      onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      placeholder="أعد إدخال كلمة المرور"
+                      required
+                      minLength={6}
+                    />
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex items-center justify-end space-x-3 space-x-reverse mt-6">
+                  <button
+                    type="button"
+                    onClick={handleCloseAddUserModal}
+                    className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors"
+                  >
+                    إضافة المستخدم
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </AdminDashboard>
   );
