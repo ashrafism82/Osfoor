@@ -493,13 +493,16 @@ export default function CategoriesManagementPage() {
             <div className="flex items-end">
               <button 
                 onClick={() => {
-                  const slug = pageInfo[selectedPage as keyof typeof pageInfo]?.slug;
-                  window.open(slug ? `/${slug}` : '/', '_blank');
+                  const currentPage = pageInfo[selectedPage as keyof typeof pageInfo];
+                  if (currentPage) {
+                    const url = currentPage.slug ? `/${currentPage.slug}` : '/';
+                    window.open(url, '_blank');
+                  }
                 }}
-                className="bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
+                className="bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
               >
-                <Eye className="h-4 w-4 ml-2" />
-                معاينة
+                <Eye className="h-4 w-4" />
+                معاينة الصفحة
               </button>
             </div>
           </div>
