@@ -19,11 +19,11 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">الفئات الإخبارية</h3>
             <ul className="space-y-2">
-              <li><a href="#" className="text-gray-300 hover:text-[#FF9505] text-sm">رياضة</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-[#FF9505] text-sm">تكنولوجيا</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-[#FF9505] text-sm">أعمال</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-[#FF9505] text-sm">ثقافة</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-[#FF9505] text-sm">صحة</a></li>
+              <li><a href="/category/رياضة" className="text-gray-300 hover:text-[#FF9505] text-sm">رياضة</a></li>
+              <li><a href="/category/تكنولوجيا" className="text-gray-300 hover:text-[#FF9505] text-sm">تكنولوجيا</a></li>
+              <li><a href="/category/أعمال" className="text-gray-300 hover:text-[#FF9505] text-sm">أعمال</a></li>
+              <li><a href="/category/ثقافة" className="text-gray-300 hover:text-[#FF9505] text-sm">ثقافة</a></li>
+              <li><a href="/category/صحة" className="text-gray-300 hover:text-[#FF9505] text-sm">صحة</a></li>
             </ul>
           </div>
 
@@ -32,8 +32,10 @@ export function Footer() {
             <h3 className="text-lg font-semibold mb-4">روابط مهمة</h3>
             <ul className="space-y-2">
               <li><a href="/contact" className="text-gray-300 hover:text-[#FF9505] text-sm">اتصل بنا</a></li>
-              <li><a href="/privacy" className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
-              <li><a href="/terms" className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
+              <li><a href="/privacy-policy" className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
+              <li><a href="/terms-of-service" className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
+              <li><a href="/countries" className="text-gray-300 hover:text-[#FF9505] text-sm">الدول العربية</a></li>
+              <li><a href="/dashboard" className="text-gray-300 hover:text-[#FF9505] text-sm">لوحة التحكم</a></li>
             </ul>
           </div>
 
