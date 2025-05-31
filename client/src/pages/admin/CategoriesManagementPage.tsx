@@ -261,16 +261,15 @@ export default function CategoriesManagementPage() {
       parentCategory: "business"
     },
 
-    // All other category pages - 8 categories each (Sports, Technology, Entertainment, Science, Health, Culture, Religion)
-    // Sports subcategories
-    { id: "football", name: "كرة القدم", nameEn: "Football", slug: "sports/football", articlesCount: 234, description: "أخبار كرة القدم المحلية والعالمية", isActive: true, icon: "⚽", color: "#10B981", createdAt: "2024-01-15", order: 1, parentCategory: "sports" },
-    { id: "basketball", name: "كرة السلة", nameEn: "Basketball", slug: "sports/basketball", articlesCount: 89, description: "أخبار كرة السلة العربية والعالمية", isActive: true, icon: "🏀", color: "#F59E0B", createdAt: "2024-01-15", order: 2, parentCategory: "sports" },
-    { id: "tennis", name: "التنس", nameEn: "Tennis", slug: "sports/tennis", articlesCount: 67, description: "بطولات التنس والأخبار الرياضية", isActive: true, icon: "🎾", color: "#EF4444", createdAt: "2024-01-15", order: 3, parentCategory: "sports" },
-    { id: "swimming", name: "السباحة", nameEn: "Swimming", slug: "sports/swimming", articlesCount: 45, description: "منافسات السباحة والرياضات المائية", isActive: true, icon: "🏊‍♂️", color: "#06B6D4", createdAt: "2024-01-15", order: 4, parentCategory: "sports" },
-    { id: "athletics", name: "ألعاب القوى", nameEn: "Athletics", slug: "sports/athletics", articlesCount: 78, description: "منافسات ألعاب القوى والماراثون", isActive: true, icon: "🏃‍♂️", color: "#8B5CF6", createdAt: "2024-01-15", order: 5, parentCategory: "sports" },
-    { id: "motorsports", name: "رياضة السيارات", nameEn: "Motorsports", slug: "sports/motorsports", articlesCount: 56, description: "الفورمولا وسباقات السيارات", isActive: true, icon: "🏎️", color: "#EC4899", createdAt: "2024-01-15", order: 6, parentCategory: "sports" },
-    { id: "martial-arts", name: "الفنون القتالية", nameEn: "Martial Arts", slug: "sports/martial-arts", articlesCount: 34, description: "الكاراتيه والجودو والملاكمة", isActive: true, icon: "🥋", color: "#059669", createdAt: "2024-01-15", order: 7, parentCategory: "sports" },
-    { id: "olympics", name: "الألعاب الأولمبية", nameEn: "Olympics", slug: "sports/olympics", articlesCount: 92, description: "أخبار الألعاب الأولمبية والبارالمبية", isActive: true, icon: "🏅", color: "#F59E0B", createdAt: "2024-01-15", order: 8, parentCategory: "sports" },
+    // Sports subcategories - exactly as built in SportsColumns.tsx
+    { id: "football", name: "كرة القدم", nameEn: "Football", slug: "sports/football", articlesCount: 234, description: "أخبار كرة القدم المحلية والعالمية", isActive: true, icon: "🏆", color: "#10B981", createdAt: "2024-01-15", order: 1, parentCategory: "sports" },
+    { id: "basketball", name: "كرة السلة", nameEn: "Basketball", slug: "sports/basketball", articlesCount: 89, description: "أخبار كرة السلة العربية والعالمية", isActive: true, icon: "🎯", color: "#F59E0B", createdAt: "2024-01-15", order: 2, parentCategory: "sports" },
+    { id: "tennis", name: "التنس", nameEn: "Tennis", slug: "sports/tennis", articlesCount: 67, description: "بطولات التنس والأخبار الرياضية", isActive: true, icon: "🏆", color: "#EF4444", createdAt: "2024-01-15", order: 3, parentCategory: "sports" },
+    { id: "olympics", name: "الألعاب الأولمبية", nameEn: "Olympics", slug: "sports/olympics", articlesCount: 92, description: "أخبار الألعاب الأولمبية والبارالمبية", isActive: true, icon: "🥇", color: "#F59E0B", createdAt: "2024-01-15", order: 4, parentCategory: "sports" },
+    { id: "martial-arts", name: "الفنون القتالية", nameEn: "Martial Arts", slug: "sports/martial-arts", articlesCount: 34, description: "الكاراتيه والجودو والملاكمة", isActive: true, icon: "⚡", color: "#059669", createdAt: "2024-01-15", order: 5, parentCategory: "sports" },
+    { id: "volleyball", name: "الكرة الطائرة", nameEn: "Volleyball", slug: "sports/volleyball", articlesCount: 78, description: "منافسات الكرة الطائرة المحلية والدولية", isActive: true, icon: "👥", color: "#8B5CF6", createdAt: "2024-01-15", order: 6, parentCategory: "sports" },
+    { id: "car-racing", name: "سباق السيارات", nameEn: "Car Racing", slug: "sports/car-racing", articlesCount: 56, description: "الفورمولا وسباقات السيارات", isActive: true, icon: "🏎️", color: "#EC4899", createdAt: "2024-01-15", order: 7, parentCategory: "sports" },
+    { id: "swimming", name: "السباحة", nameEn: "Swimming", slug: "sports/swimming", articlesCount: 45, description: "منافسات السباحة والرياضات المائية", isActive: true, icon: "🌊", color: "#06B6D4", createdAt: "2024-01-15", order: 8, parentCategory: "sports" },
 
     // Technology subcategories
     { id: "ai", name: "الذكاء الاصطناعي", nameEn: "Artificial Intelligence", slug: "technology/ai", articlesCount: 156, description: "أحدث تطورات الذكاء الاصطناعي والتعلم الآلي", isActive: true, icon: "🤖", color: "#3B82F6", createdAt: "2024-01-15", order: 1, parentCategory: "technology" },
@@ -433,23 +432,71 @@ export default function CategoriesManagementPage() {
             </button>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Category Pages Dropdown */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">الصفحات الرئيسية</label>
+          <div className="flex gap-4">
+            {/* Combined Pages and Countries Dropdown */}
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-2">اختر الصفحة لإدارة تصنيفاتها</label>
               <select
                 value={selectedPage}
                 onChange={(e) => setSelectedPage(e.target.value)}
                 className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
               >
-                <optgroup label="صفحات المحتوى">
+                <optgroup label="📰 صفحات المحتوى">
                   {Object.entries(pageInfo).filter(([key]) => 
                     ['news', 'business', 'sports', 'technology', 'entertainment', 'science', 'health', 'culture', 'religion'].includes(key)
                   ).map(([key, page]) => {
                     const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
                     return (
                       <option key={key} value={key}>
-                        {page.name} ({categoryCount || 0} تصنيف)
+                        {page.name} ({categoryCount} تصنيف)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+                <optgroup label="🏛️ دول الخليج العربي">
+                  {Object.entries(pageInfo).filter(([key]) => 
+                    ['saudi-arabia', 'uae', 'qatar', 'kuwait', 'bahrain', 'oman'].includes(key)
+                  ).map(([key, page]) => {
+                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                    return (
+                      <option key={key} value={key}>
+                        {page.name} ({categoryCount} تصنيف)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+                <optgroup label="🏛️ بلاد الشام">
+                  {Object.entries(pageInfo).filter(([key]) => 
+                    ['jordan', 'lebanon', 'syria', 'palestine'].includes(key)
+                  ).map(([key, page]) => {
+                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                    return (
+                      <option key={key} value={key}>
+                        {page.name} ({categoryCount} تصنيف)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+                <optgroup label="🏛️ شمال أفريقيا">
+                  {Object.entries(pageInfo).filter(([key]) => 
+                    ['egypt', 'libya', 'tunisia', 'algeria', 'morocco'].includes(key)
+                  ).map(([key, page]) => {
+                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                    return (
+                      <option key={key} value={key}>
+                        {page.name} ({categoryCount} تصنيف)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+                <optgroup label="🏛️ الشرق الأوسط وأفريقيا">
+                  {Object.entries(pageInfo).filter(([key]) => 
+                    ['iraq', 'yemen', 'sudan', 'somalia', 'djibouti', 'comoros', 'mauritania'].includes(key)
+                  ).map(([key, page]) => {
+                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
+                    return (
+                      <option key={key} value={key}>
+                        {page.name} ({categoryCount} تصنيف)
                       </option>
                     );
                   })}
@@ -457,63 +504,18 @@ export default function CategoriesManagementPage() {
               </select>
             </div>
 
-            {/* Countries Dropdown */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">الدول العربية</label>
-              <select
-                value={selectedPage}
-                onChange={(e) => setSelectedPage(e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+            {/* Preview Button */}
+            <div className="flex items-end">
+              <button 
+                onClick={() => {
+                  const slug = pageInfo[selectedPage as keyof typeof pageInfo]?.slug;
+                  window.open(slug ? `/${slug}` : '/', '_blank');
+                }}
+                className="bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
               >
-                <optgroup label="دول الخليج العربي">
-                  {Object.entries(pageInfo).filter(([key]) => 
-                    ['saudi-arabia', 'uae', 'qatar', 'kuwait', 'bahrain', 'oman'].includes(key)
-                  ).map(([key, page]) => {
-                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
-                    return (
-                      <option key={key} value={key}>
-                        {page.name} ({categoryCount || 0} تصنيف)
-                      </option>
-                    );
-                  })}
-                </optgroup>
-                <optgroup label="بلاد الشام">
-                  {Object.entries(pageInfo).filter(([key]) => 
-                    ['jordan', 'lebanon', 'syria', 'palestine'].includes(key)
-                  ).map(([key, page]) => {
-                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
-                    return (
-                      <option key={key} value={key}>
-                        {page.name} ({categoryCount || 0} تصنيف)
-                      </option>
-                    );
-                  })}
-                </optgroup>
-                <optgroup label="شمال أفريقيا">
-                  {Object.entries(pageInfo).filter(([key]) => 
-                    ['egypt', 'libya', 'tunisia', 'algeria', 'morocco'].includes(key)
-                  ).map(([key, page]) => {
-                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
-                    return (
-                      <option key={key} value={key}>
-                        {page.name} ({categoryCount || 0} تصنيف)
-                      </option>
-                    );
-                  })}
-                </optgroup>
-                <optgroup label="الشرق الأوسط وأفريقيا">
-                  {Object.entries(pageInfo).filter(([key]) => 
-                    ['iraq', 'yemen', 'sudan', 'somalia', 'djibouti', 'comoros', 'mauritania'].includes(key)
-                  ).map(([key, page]) => {
-                    const categoryCount = allCategories.filter(cat => cat.parentCategory === key).length;
-                    return (
-                      <option key={key} value={key}>
-                        {page.name} ({categoryCount || 0} تصنيف)
-                      </option>
-                    );
-                  })}
-                </optgroup>
-              </select>
+                <Eye className="h-4 w-4 ml-2" />
+                معاينة
+              </button>
             </div>
           </div>
 
