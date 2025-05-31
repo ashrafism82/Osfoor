@@ -9,14 +9,11 @@ export default function AdminSettingsPage() {
     defaultLanguage: "ar",
     timezone: "Asia/Riyadh",
     enableNotifications: true,
-    maxFileSize: "10",
-    allowedFileTypes: "jpg,jpeg,png,gif,pdf",
     smtpHost: "",
     smtpPort: "587",
     smtpUsername: "",
     smtpPassword: "",
     enableSSL: true,
-    maintenanceMode: false,
     enableAnalytics: true,
     analyticsCode: "",
     cacheEnabled: true,
@@ -100,49 +97,7 @@ export default function AdminSettingsPage() {
             </div>
           </div>
 
-          {/* Security Settings */}
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <div className="flex items-center mb-4">
-              <Shield className="h-5 w-5 text-[#EC4E20] ml-2" />
-              <h2 className="text-lg font-semibold text-gray-900">إعدادات الأمان</h2>
-            </div>
-            
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <label className="text-sm font-medium text-gray-700">وضع الصيانة</label>
-                  <p className="text-xs text-gray-500">إغلاق الموقع مؤقتاً للصيانة</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.maintenanceMode}
-                  onChange={(e) => setSettings({...settings, maintenanceMode: e.target.checked})}
-                  className="rounded text-[#EC4E20] focus:ring-[#EC4E20]"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">الحد الأقصى لحجم الملف (MB)</label>
-                <input
-                  type="number"
-                  value={settings.maxFileSize}
-                  onChange={(e) => setSettings({...settings, maxFileSize: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">أنواع الملفات المسموحة</label>
-                <input
-                  type="text"
-                  value={settings.allowedFileTypes}
-                  onChange={(e) => setSettings({...settings, allowedFileTypes: e.target.value})}
-                  placeholder="jpg,jpeg,png,gif,pdf"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-                />
-              </div>
-            </div>
-          </div>
+
 
           {/* Email Settings */}
           <div className="bg-white rounded-lg shadow-sm p-6">
