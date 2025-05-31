@@ -1,10 +1,10 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Search, Plus, Edit, Trash2, Eye, Tag, ExternalLink, Settings } from "lucide-react";
+import { Search, Plus, Edit, Trash2, Eye, Tag, ExternalLink, Settings, GripVertical } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
 
 interface Category {
-  id: number;
+  id: string;
   name: string;
   nameEn: string;
   slug: string;
@@ -15,6 +15,7 @@ interface Category {
   isActive: boolean;
   createdAt: string;
   order: number;
+  parentCategory?: string;
 }
 
 export default function CategoriesManagementPage() {
@@ -37,8 +38,45 @@ export default function CategoriesManagementPage() {
     color: '#3B82F6'
   });
 
+  // Drag and drop functionality
+  const [draggedItem, setDraggedItem] = useState<string | null>(null);
+
+  const handleDragStart = (e: React.DragEvent, categoryId: string) => {
+    setDraggedItem(categoryId);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  };
+
+  const handleDrop = (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    
+    if (!draggedItem || draggedItem === targetId) return;
+
+    const newCategories = [...categories];
+    const draggedIndex = newCategories.findIndex(cat => cat.id === draggedItem);
+    const targetIndex = newCategories.findIndex(cat => cat.id === targetId);
+
+    // Remove dragged item and insert at target position
+    const [draggedCategory] = newCategories.splice(draggedIndex, 1);
+    newCategories.splice(targetIndex, 0, draggedCategory);
+
+    // Update order values
+    const updatedCategories = newCategories.map((cat, index) => ({
+      ...cat,
+      order: index + 1
+    }));
+
+    setCategories(updatedCategories);
+    setDraggedItem(null);
+    console.log('تم إعادة ترتيب التصنيفات');
+  };
+
   // Button handlers
-  const handleEditCategory = (categoryId: number) => {
+  const handleEditCategory = (categoryId: string) => {
     const category = categories.find(c => c.id === categoryId);
     if (category) {
       setEditingCategory(category);
@@ -53,7 +91,7 @@ export default function CategoriesManagementPage() {
     }
   };
 
-  const handleDeleteCategory = (categoryId: number) => {
+  const handleDeleteCategory = (categoryId: string) => {
     if (confirm('هل تريد حذف هذا التصنيف؟ سيتم حذف جميع المقالات المرتبطة به.')) {
       console.log('حذف التصنيف:', categoryId);
     }
@@ -101,110 +139,119 @@ export default function CategoriesManagementPage() {
     setEditForm({ name: '', nameEn: '', description: '', icon: '', color: '#3B82F6' });
   };
 
-  const [categories] = useState<Category[]>([
+  const [categories, setCategories] = useState<Category[]>([
+    // Business subcategories - directly linked to business page
     {
-      id: 1,
-      name: "تكنولوجيا",
-      nameEn: "Technology",
-      slug: "technology",
+      id: "markets",
+      name: "الأسواق المالية",
+      nameEn: "Finance Market",
+      slug: "business/markets",
       articlesCount: 145,
-      description: "أخبار التكنولوجيا والابتكار والذكاء الاصطناعي",
+      description: "أسعار الأسهم والبورصات ومؤشرات الأسواق المالية",
       isActive: true,
-      icon: "💻",
+      icon: "📈",
       color: "#3B82F6",
       createdAt: "2024-01-15",
-      order: 1
+      order: 1,
+      parentCategory: "business"
     },
     {
-      id: 2,
-      name: "رياضة",
-      nameEn: "Sports",
-      slug: "sports",
+      id: "companies",
+      name: "الشركات",
+      nameEn: "Companies",
+      slug: "business/companies",
       articlesCount: 289,
-      description: "الأخبار الرياضية والبطولات العربية والعالمية",
+      description: "أخبار الشركات الكبرى وتطوراتها في المنطقة",
       isActive: true,
-      icon: "⚽",
+      icon: "🏢",
       color: "#10B981",
       createdAt: "2024-01-15",
-      order: 2
+      order: 2,
+      parentCategory: "business"
     },
     {
-      id: 3,
-      name: "أعمال",
-      nameEn: "Business",
-      slug: "business",
+      id: "economy",
+      name: "الاقتصاد",
+      nameEn: "Economy",
+      slug: "business/economy",
       articlesCount: 167,
-      description: "أخبار الاقتصاد والأعمال والاستثمار",
+      description: "التطورات الاقتصادية والنمو وسياسات المالية العامة",
       isActive: true,
-      icon: "💼",
+      icon: "💰",
       color: "#F59E0B",
       createdAt: "2024-01-15",
-      order: 3
+      order: 3,
+      parentCategory: "business"
     },
     {
-      id: 4,
-      name: "صحة",
-      nameEn: "Health",
-      slug: "health",
+      id: "real-estate",
+      name: "العقارات",
+      nameEn: "Real Estate",
+      slug: "business/real-estate",
       articlesCount: 98,
-      description: "الأخبار الطبية والصحية والطب البديل",
+      description: "سوق العقارات والمشاريع السكنية والاستثمارية",
       isActive: true,
-      icon: "🏥",
+      icon: "🏠",
       color: "#EF4444",
       createdAt: "2024-01-15",
-      order: 4
+      order: 4,
+      parentCategory: "business"
     },
     {
-      id: 5,
-      name: "ثقافة",
-      nameEn: "Culture",
-      slug: "culture",
+      id: "energy",
+      name: "الطاقة",
+      nameEn: "Energy",
+      slug: "business/energy",
       articlesCount: 76,
-      description: "الأخبار الثقافية والفنية والتراث العربي",
+      description: "قطاع النفط والغاز والطاقة المتجددة",
       isActive: true,
-      icon: "🎭",
+      icon: "⚡",
       color: "#8B5CF6",
       createdAt: "2024-01-15",
-      order: 5
+      order: 5,
+      parentCategory: "business"
     },
     {
-      id: 6,
-      name: "علوم",
-      nameEn: "Science",
-      slug: "science",
+      id: "entrepreneurship",
+      name: "ريادة الأعمال",
+      nameEn: "Entrepreneurship",
+      slug: "business/entrepreneurship",
       articlesCount: 54,
-      description: "الاكتشافات والأبحاث العلمية الحديثة",
-      isActive: false,
-      icon: "🔬",
+      description: "الشركات الناشئة وحاضنات الأعمال والابتكار",
+      isActive: true,
+      icon: "🚀",
       color: "#06B6D4",
       createdAt: "2024-01-15",
-      order: 6
+      order: 6,
+      parentCategory: "business"
     },
     {
-      id: 7,
-      name: "ترفيه",
-      nameEn: "Entertainment",
-      slug: "entertainment",
+      id: "finance",
+      name: "التمويل",
+      nameEn: "Finance",
+      slug: "business/finance",
       articlesCount: 123,
-      description: "أخبار الفن والمشاهير والترفيه",
+      description: "الخدمات المصرفية والتمويل والتقنيات المالية",
       isActive: true,
-      icon: "🎬",
+      icon: "💳",
       color: "#EC4899",
       createdAt: "2024-01-15",
-      order: 7
+      order: 7,
+      parentCategory: "business"
     },
     {
-      id: 8,
-      name: "دين",
-      nameEn: "Religion",
-      slug: "religion",
+      id: "trading",
+      name: "التداول",
+      nameEn: "Trading",
+      slug: "business/trading",
       articlesCount: 87,
-      description: "الأخبار الدينية والفتاوى والتفسير",
+      description: "تداول الأسهم والسلع والعملات الرقمية",
       isActive: true,
-      icon: "🕌",
+      icon: "📊",
       color: "#059669",
       createdAt: "2024-01-15",
-      order: 8
+      order: 8,
+      parentCategory: "business"
     }
   ]);
 
@@ -222,16 +269,25 @@ export default function CategoriesManagementPage() {
         {/* Page Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">إدارة التصنيفات</h1>
-            <p className="text-gray-600">إدارة تصنيفات الأخبار وربطها بصفحات الموقع</p>
+            <h1 className="text-2xl font-bold text-gray-900">إدارة تصنيفات الأعمال</h1>
+            <p className="text-gray-600">إدارة التصنيفات الفرعية لصفحة الأعمال وإعادة ترتيبها</p>
           </div>
-          <button 
-            onClick={handleAddNewCategory}
-            className="bg-[#EC4E20] text-white px-6 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
-          >
-            <Plus className="h-4 w-4 ml-2" />
-            إضافة تصنيف جديد
-          </button>
+          <div className="flex gap-3">
+            <button 
+              onClick={() => window.open('/business', '_blank')}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
+            >
+              <ExternalLink className="h-4 w-4 ml-2" />
+              معاينة صفحة الأعمال
+            </button>
+            <button 
+              onClick={handleAddNewCategory}
+              className="bg-[#EC4E20] text-white px-6 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
+            >
+              <Plus className="h-4 w-4 ml-2" />
+              إضافة تصنيف جديد
+            </button>
+          </div>
         </div>
 
         {/* Stats Cards */}
@@ -301,16 +357,22 @@ export default function CategoriesManagementPage() {
           </div>
         </div>
 
-        {/* Categories Table */}
+        {/* Categories Table with Drag & Drop */}
         <div className="bg-white rounded-lg shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">قائمة التصنيفات</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-gray-900">تصنيفات الأعمال ({categories.length})</h2>
+              <p className="text-sm text-gray-500">اسحب واتركب لإعادة الترتيب</p>
+            </div>
           </div>
           
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    الترتيب
+                  </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                     التصنيف
                   </th>
@@ -329,8 +391,21 @@ export default function CategoriesManagementPage() {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {filteredCategories.map((category) => (
-                  <tr key={category.id} className="hover:bg-gray-50">
+                {filteredCategories.sort((a, b) => a.order - b.order).map((category) => (
+                  <tr 
+                    key={category.id} 
+                    className={`hover:bg-gray-50 transition-colors ${draggedItem === category.id ? 'opacity-50' : ''}`}
+                    draggable="true"
+                    onDragStart={(e) => handleDragStart(e, category.id)}
+                    onDragOver={handleDragOver}
+                    onDrop={(e) => handleDrop(e, category.id)}
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <GripVertical className="h-4 w-4 text-gray-400 cursor-move ml-2" />
+                        <span className="text-sm font-medium text-gray-900">{category.order}</span>
+                      </div>
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div 
