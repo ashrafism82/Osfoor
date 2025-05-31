@@ -963,31 +963,29 @@ export default function AdsManagementPage() {
                   </select>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium mb-1">وقت القراءة</label>
+                  <input
+                    type="text"
+                    value={sponsoredForm.readTime}
+                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, readTime: e.target.value }))}
+                    className="w-full p-2 border border-gray-300 rounded-md"
+                    placeholder="3 دقائق"
+                  />
+                </div>
+                
+                {editingSponsored && (
                   <div>
-                    <label className="block text-sm font-medium mb-1">وقت القراءة</label>
+                    <label className="block text-sm font-medium mb-1">المشاهدات</label>
                     <input
                       type="text"
-                      value={sponsoredForm.readTime}
-                      onChange={(e) => setSponsoredForm(prev => ({ ...prev, readTime: e.target.value }))}
+                      value={sponsoredForm.views}
+                      onChange={(e) => setSponsoredForm(prev => ({ ...prev, views: e.target.value }))}
                       className="w-full p-2 border border-gray-300 rounded-md"
-                      placeholder="3 دقائق"
+                      placeholder="12.5K"
                     />
                   </div>
-                  
-                  {editingSponsored && (
-                    <div>
-                      <label className="block text-sm font-medium mb-1">المشاهدات</label>
-                      <input
-                        type="text"
-                        value={sponsoredForm.views}
-                        onChange={(e) => setSponsoredForm(prev => ({ ...prev, views: e.target.value }))}
-                        className="w-full p-2 border border-gray-300 rounded-md"
-                        placeholder="12.5K"
-                      />
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
               
               <div className="flex gap-3 mt-6">
