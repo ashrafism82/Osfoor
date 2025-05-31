@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { MonitorSpeaker, Plus, Edit, Trash2, Save, Image, ExternalLink } from "lucide-react";
+import { MonitorSpeaker, Plus, Edit, Trash2, Save, Image, ExternalLink, Pencil, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
 interface AdBanner {
@@ -868,12 +868,18 @@ export default function AdsManagementPage() {
               </div>
               
               <div className="flex gap-3 mt-6">
-                <Button onClick={handleSaveBanner} className="flex-1">
+                <button 
+                  onClick={handleSaveBanner} 
+                  className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-md hover:bg-[#FF9505] transition-colors"
+                >
                   {editingBanner ? 'حفظ التعديلات' : 'إضافة الإعلان'}
-                </Button>
-                <Button variant="outline" onClick={handleCancelForm} className="flex-1">
+                </button>
+                <button 
+                  onClick={handleCancelForm} 
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                >
                   إلغاء
-                </Button>
+                </button>
               </div>
             </div>
           </div>
@@ -976,12 +982,18 @@ export default function AdsManagementPage() {
               </div>
               
               <div className="flex gap-3 mt-6">
-                <Button onClick={handleSaveSponsored} className="flex-1">
+                <button 
+                  onClick={handleSaveSponsored} 
+                  className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-md hover:bg-[#FF9505] transition-colors"
+                >
                   {editingSponsored ? 'حفظ التعديلات' : 'إضافة المحتوى'}
-                </Button>
-                <Button variant="outline" onClick={handleCancelForm} className="flex-1">
+                </button>
+                <button 
+                  onClick={handleCancelForm} 
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                >
                   إلغاء
-                </Button>
+                </button>
               </div>
             </div>
           </div>
