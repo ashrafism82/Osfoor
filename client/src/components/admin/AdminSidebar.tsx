@@ -8,7 +8,8 @@ import {
   Globe,
   MonitorSpeaker,
   Youtube,
-  Twitter
+  Twitter,
+  Sliders
 } from 'lucide-react';
 
 export function AdminSidebar() {
@@ -27,6 +28,11 @@ export function AdminSidebar() {
       icon: Newspaper,
       label: 'الأخبار',
       path: '/admin/news'
+    },
+    {
+      icon: Sliders,
+      label: 'إعدادات الأخبار',
+      path: '/admin/news-settings'
     },
     {
       icon: Youtube,

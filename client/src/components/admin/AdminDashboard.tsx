@@ -1,5 +1,4 @@
-import { AdminSidebar } from './AdminSidebar';
-import { AdminHeader } from './AdminHeader';
+import { AdminSidebar } from "./AdminSidebar";
 
 interface AdminDashboardProps {
   children: React.ReactNode;
@@ -7,11 +6,12 @@ interface AdminDashboardProps {
 
 export function AdminDashboard({ children }: AdminDashboardProps) {
   return (
-    <div className="min-h-screen bg-gray-100" dir="rtl">
+    <div className="min-h-screen bg-gray-50 flex" dir="rtl">
       <AdminSidebar />
-      <div className="pr-64">
-        <AdminHeader />
-        <main className="p-8">{children}</main>
+      <div className="flex-1 ml-64">
+        <div className="p-8">
+          {children}
+        </div>
       </div>
     </div>
   );
