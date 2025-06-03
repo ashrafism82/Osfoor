@@ -6,10 +6,10 @@ interface AdminDashboardProps {
 
 export function AdminDashboard({ children }: AdminDashboardProps) {
   return (
-    <div className="min-h-screen bg-gray-50 flex" dir="rtl">
+    <div className="min-h-screen bg-gray-50" dir="rtl">
       <AdminSidebar />
-      <div className="flex-1 ml-64 overflow-x-auto">
-        <div className="p-8 min-w-max">
+      <div className="mr-64 overflow-x-auto overflow-y-auto min-h-screen">
+        <div className="p-8">
           {children}
         </div>
       </div>
