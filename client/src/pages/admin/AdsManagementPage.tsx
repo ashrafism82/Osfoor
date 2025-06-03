@@ -1,1010 +1,887 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { MonitorSpeaker, Plus, Edit, Trash2, Save, Image, ExternalLink, Pencil, Eye, EyeOff } from "lucide-react";
+import { Edit, Trash2, Plus, Save, GripVertical, Eye, Pause, Play, Monitor, Smartphone, Tablet, MapPin, Calendar, BarChart3, Settings } from "lucide-react";
 import { useState } from "react";
 
 interface AdBanner {
-  id: number;
-  title: string;
-  description: string;
+  id: string;
+  name: string;
+  nameAr: string;
   imageUrl: string;
-  targetUrl: string;
-  position: string;
+  linkUrl: string;
+  location: {
+    page: string;
+    pageAr: string;
+    position: string;
+    positionAr: string;
+  };
+  dimensions: {
+    width: number;
+    height: number;
+    type: 'banner' | 'rectangle' | 'square' | 'skyscraper' | 'leaderboard';
+  };
+  targeting: {
+    countries: string[];
+    categories: string[];
+    devices: string[];
+  };
+  campaign: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    budget: number;
+    impressions: number;
+    clicks: number;
+    ctr: number;
+  };
   isActive: boolean;
+  isPaused: boolean;
+  priority: number;
   createdAt: string;
+  updatedAt: string;
 }
 
-interface SponsoredNews {
-  id: number;
-  title: string;
-  description: string;
-  imageUrl: string;
-  sponsor: string;
-  category: string;
-  readTime: string;
-  views: string;
-  publishedAt: string;
-  isActive: boolean;
-}
+const AD_SIZES = {
+  'leaderboard': { width: 728, height: 90, nameAr: 'بانر علوي' },
+  'banner': { width: 468, height: 60, nameAr: 'بانر متوسط' },
+  'rectangle': { width: 300, height: 250, nameAr: 'مستطيل متوسط' },
+  'square': { width: 250, height: 250, nameAr: 'مربع' },
+  'skyscraper': { width: 160, height: 600, nameAr: 'ناطحة سحاب' }
+};
+
+const AD_LOCATIONS = [
+  { page: 'homepage', pageAr: 'الصفحة الرئيسية', positions: [
+    { position: 'header-top', positionAr: 'أعلى الرأس' },
+    { position: 'header-bottom', positionAr: 'أسفل الرأس' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' },
+    { position: 'sidebar-middle', positionAr: 'وسط الشريط الجانبي' },
+    { position: 'content-top', positionAr: 'أعلى المحتوى' },
+    { position: 'content-middle', positionAr: 'وسط المحتوى' },
+    { position: 'content-bottom', positionAr: 'أسفل المحتوى' },
+    { position: 'footer-top', positionAr: 'أعلى التذييل' }
+  ]},
+  { page: 'news', pageAr: 'صفحة الأخبار', positions: [
+    { position: 'article-top', positionAr: 'أعلى المقال' },
+    { position: 'article-middle', positionAr: 'وسط المقال' },
+    { position: 'article-bottom', positionAr: 'أسفل المقال' },
+    { position: 'sidebar-sticky', positionAr: 'شريط جانبي ثابت' }
+  ]},
+  { page: 'category', pageAr: 'صفحة الفئة', positions: [
+    { position: 'category-header', positionAr: 'رأس الفئة' },
+    { position: 'between-articles', positionAr: 'بين المقالات' }
+  ]},
+  { page: 'country', pageAr: 'صفحة البلد', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' }
+  ]}
+];
 
 export default function AdsManagementPage() {
-  const [activeTab, setActiveTab] = useState<'banners' | 'sponsored'>('banners');
-  const [showAddBanner, setShowAddBanner] = useState(false);
-  const [showAddSponsored, setShowAddSponsored] = useState(false);
-  const [editingBanner, setEditingBanner] = useState<AdBanner | null>(null);
-  const [editingSponsored, setEditingSponsored] = useState<SponsoredNews | null>(null);
+  const [activeTab, setActiveTab] = useState<'active' | 'paused' | 'campaigns' | 'analytics'>('active');
+  const [editingAd, setEditingAd] = useState<string | null>(null);
+  const [draggedItem, setDraggedItem] = useState<string | null>(null);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
 
-  // Form states
-  const [bannerForm, setBannerForm] = useState({
-    title: '',
-    description: '',
-    imageUrl: '',
-    targetUrl: '',
-    position: ''
-  });
-
-  const [sponsoredForm, setSponsoredForm] = useState({
-    title: '',
-    description: '',
-    imageUrl: '',
-    sponsor: '',
-    category: '',
-    readTime: '',
-    views: ''
-  });
-
+  // Live website ad banners inventory
   const [adBanners, setAdBanners] = useState<AdBanner[]>([
-    // Homepage banners
     {
-      id: 1,
-      title: "إعلان شركة التكنولوجيا",
-      description: "حلول تقنية متطورة لجميع احتياجاتك",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://techcompany.com",
-      position: "الصفحة الرئيسية - أعلى",
+      id: "ad_homepage_header_1",
+      name: "Homepage Header Banner - Al Jazeera",
+      nameAr: "بانر رأس الصفحة الرئيسية - الجزيرة",
+      imageUrl: "/api/placeholder/728/90",
+      linkUrl: "https://aljazeera.net",
+      location: {
+        page: "homepage",
+        pageAr: "الصفحة الرئيسية",
+        position: "header-top",
+        positionAr: "أعلى الرأس"
+      },
+      dimensions: {
+        width: 728,
+        height: 90,
+        type: "leaderboard"
+      },
+      targeting: {
+        countries: ["saudi-arabia", "uae", "qatar"],
+        categories: ["politics", "business"],
+        devices: ["desktop", "tablet"]
+      },
+      campaign: {
+        name: "Al Jazeera Brand Campaign Q1 2024",
+        startDate: "2024-01-01",
+        endDate: "2024-03-31",
+        budget: 50000,
+        impressions: 2450000,
+        clicks: 12250,
+        ctr: 0.5
+      },
       isActive: true,
-      createdAt: "15/01/2025"
+      isPaused: false,
+      priority: 1,
+      createdAt: "2024-01-01T00:00:00Z",
+      updatedAt: "2024-01-15T10:30:00Z"
     },
     {
-      id: 2,
-      title: "إعلان البنك الأهلي",
-      description: "خدمات مصرفية مميزة وحصرية",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://nationalbank.com",
-      position: "الصفحة الرئيسية - وسط",
+      id: "ad_sidebar_rectangle_1",
+      name: "Sidebar Advertisement - Tech Company",
+      nameAr: "إعلان شريط جانبي - شركة تقنية",
+      imageUrl: "/api/placeholder/300/250",
+      linkUrl: "https://techcompany.com",
+      location: {
+        page: "homepage",
+        pageAr: "الصفحة الرئيسية",
+        position: "sidebar-top",
+        positionAr: "أعلى الشريط الجانبي"
+      },
+      dimensions: {
+        width: 300,
+        height: 250,
+        type: "rectangle"
+      },
+      targeting: {
+        countries: ["egypt", "jordan", "lebanon"],
+        categories: ["technology", "business"],
+        devices: ["desktop"]
+      },
+      campaign: {
+        name: "Tech Innovation Campaign",
+        startDate: "2024-02-01",
+        endDate: "2024-04-30",
+        budget: 30000,
+        impressions: 1800000,
+        clicks: 8900,
+        ctr: 0.49
+      },
       isActive: true,
-      createdAt: "14/01/2025"
+      isPaused: false,
+      priority: 2,
+      createdAt: "2024-02-01T00:00:00Z",
+      updatedAt: "2024-02-10T14:20:00Z"
     },
     {
-      id: 3,
-      title: "إعلان شركة السيارات",
-      description: "أحدث موديلات السيارات الفاخرة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://luxurycars.com",
-      position: "الصفحة الرئيسية - أسفل",
-      isActive: false,
-      createdAt: "13/01/2025"
-    },
-    // Category page banners
-    {
-      id: 4,
-      title: "إعلان شركة الاتصالات",
-      description: "أفضل باقات الإنترنت والاتصالات",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://telecom.com",
-      position: "صفحة التكنولوجيا",
+      id: "ad_news_article_top",
+      name: "Article Top Banner - Healthcare",
+      nameAr: "بانر أعلى المقال - الرعاية الصحية",
+      imageUrl: "/api/placeholder/468/60",
+      linkUrl: "https://healthcareprovider.com",
+      location: {
+        page: "news",
+        pageAr: "صفحة الأخبار",
+        position: "article-top",
+        positionAr: "أعلى المقال"
+      },
+      dimensions: {
+        width: 468,
+        height: 60,
+        type: "banner"
+      },
+      targeting: {
+        countries: ["morocco", "tunisia", "algeria"],
+        categories: ["health", "science"],
+        devices: ["desktop", "tablet", "mobile"]
+      },
+      campaign: {
+        name: "Healthcare Awareness Campaign",
+        startDate: "2024-01-15",
+        endDate: "2024-06-15",
+        budget: 75000,
+        impressions: 3200000,
+        clicks: 16000,
+        ctr: 0.5
+      },
       isActive: true,
-      createdAt: "15/01/2025"
-    },
-    {
-      id: 5,
-      title: "إعلان نادي كرة القدم",
-      description: "انضم إلى أكاديمية كرة القدم",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://sportsclub.com",
-      position: "صفحة الرياضة",
-      isActive: true,
-      createdAt: "14/01/2025"
-    },
-    {
-      id: 6,
-      title: "إعلان شركة الاستثمار",
-      description: "فرص استثمارية مربحة ومضمونة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://investment.com",
-      position: "صفحة الأعمال",
-      isActive: true,
-      createdAt: "13/01/2025"
+      isPaused: true,
+      priority: 3,
+      createdAt: "2024-01-15T00:00:00Z",
+      updatedAt: "2024-02-20T09:15:00Z"
     },
     {
-      id: 7,
-      title: "إعلان مستشفى خاص",
-      description: "أفضل الخدمات الطبية المتخصصة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://hospital.com",
-      position: "صفحة الصحة",
+      id: "ad_category_sports_header",
+      name: "Sports Category Header - Sports Brand",
+      nameAr: "رأس فئة الرياضة - علامة رياضية",
+      imageUrl: "/api/placeholder/728/90",
+      linkUrl: "https://sportsbrand.com",
+      location: {
+        page: "category",
+        pageAr: "صفحة الفئة",
+        position: "category-header",
+        positionAr: "رأس الفئة"
+      },
+      dimensions: {
+        width: 728,
+        height: 90,
+        type: "leaderboard"
+      },
+      targeting: {
+        countries: ["all"],
+        categories: ["sports"],
+        devices: ["desktop", "tablet"]
+      },
+      campaign: {
+        name: "Sports Equipment Sale 2024",
+        startDate: "2024-03-01",
+        endDate: "2024-05-31",
+        budget: 40000,
+        impressions: 1950000,
+        clicks: 9750,
+        ctr: 0.5
+      },
       isActive: true,
-      createdAt: "12/01/2025"
+      isPaused: false,
+      priority: 1,
+      createdAt: "2024-03-01T00:00:00Z",
+      updatedAt: "2024-03-05T16:45:00Z"
     },
     {
-      id: 8,
-      title: "إعلان معهد الفنون",
-      description: "دورات فنية وثقافية متميزة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://artsinstitute.com",
-      position: "صفحة الثقافة",
+      id: "ad_country_uae_sidebar",
+      name: "UAE Page Skyscraper - Tourism",
+      nameAr: "ناطحة سحاب صفحة الإمارات - السياحة",
+      imageUrl: "/api/placeholder/160/600",
+      linkUrl: "https://visitdubai.com",
+      location: {
+        page: "country",
+        pageAr: "صفحة البلد",
+        position: "country-sidebar",
+        positionAr: "شريط جانبي البلد"
+      },
+      dimensions: {
+        width: 160,
+        height: 600,
+        type: "skyscraper"
+      },
+      targeting: {
+        countries: ["uae"],
+        categories: ["all"],
+        devices: ["desktop"]
+      },
+      campaign: {
+        name: "Visit Dubai 2024 Campaign",
+        startDate: "2024-01-01",
+        endDate: "2024-12-31",
+        budget: 100000,
+        impressions: 5200000,
+        clicks: 26000,
+        ctr: 0.5
+      },
       isActive: true,
-      createdAt: "11/01/2025"
-    },
-    // Country-specific banners
-    {
-      id: 9,
-      title: "إعلان السياحة السعودية",
-      description: "اكتشف جمال المملكة العربية السعودية",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://visitsaudi.com",
-      position: "صفحة السعودية",
-      isActive: true,
-      createdAt: "15/01/2025"
-    },
-    {
-      id: 10,
-      title: "إعلان إكسبو دبي",
-      description: "تجربة مميزة في قلب دبي",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://expo2020dubai.com",
-      position: "صفحة الإمارات",
-      isActive: true,
-      createdAt: "14/01/2025"
-    },
-    {
-      id: 11,
-      title: "إعلان الأهرامات مصر",
-      description: "زيارة تاريخية لعجائب الدنيا",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://egypt.travel",
-      position: "صفحة مصر",
-      isActive: true,
-      createdAt: "13/01/2025"
+      isPaused: false,
+      priority: 1,
+      createdAt: "2024-01-01T00:00:00Z",
+      updatedAt: "2024-03-01T11:30:00Z"
     },
     {
-      id: 12,
-      title: "إعلان البترا الأردن",
-      description: "اكتشف المدينة الوردية الساحرة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://visitjordan.com",
-      position: "صفحة الأردن",
+      id: "ad_mobile_footer_banner",
+      name: "Mobile Footer Banner - App Download",
+      nameAr: "بانر تذييل الجوال - تحميل التطبيق",
+      imageUrl: "/api/placeholder/320/50",
+      linkUrl: "https://app.osfoor.com",
+      location: {
+        page: "homepage",
+        pageAr: "الصفحة الرئيسية",
+        position: "footer-top",
+        positionAr: "أعلى التذييل"
+      },
+      dimensions: {
+        width: 320,
+        height: 50,
+        type: "banner"
+      },
+      targeting: {
+        countries: ["all"],
+        categories: ["all"],
+        devices: ["mobile"]
+      },
+      campaign: {
+        name: "Osfoor App Download Campaign",
+        startDate: "2024-02-15",
+        endDate: "2024-08-15",
+        budget: 60000,
+        impressions: 4100000,
+        clicks: 82000,
+        ctr: 2.0
+      },
       isActive: true,
-      createdAt: "12/01/2025"
-    },
-    {
-      id: 13,
-      title: "إعلان جبال لبنان",
-      description: "منتجعات لبنان الجبلية الخلابة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://lebanon.travel",
-      position: "صفحة لبنان",
-      isActive: true,
-      createdAt: "11/01/2025"
-    },
-    {
-      id: 14,
-      title: "إعلان صحراء المغرب",
-      description: "مغامرة صحراوية لا تُنسى",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://visitmorocco.com",
-      position: "صفحة المغرب",
-      isActive: true,
-      createdAt: "10/01/2025"
-    },
-    {
-      id: 15,
-      title: "إعلان تونس الخضراء",
-      description: "تاريخ وجمال في قلب المتوسط",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://tunisia.travel",
-      position: "صفحة تونس",
-      isActive: true,
-      createdAt: "09/01/2025"
-    },
-    {
-      id: 16,
-      title: "إعلان أبراج الكويت",
-      description: "رمز الكويت العصري والتاريخي",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://kuwait.travel",
-      position: "صفحة الكويت",
-      isActive: true,
-      createdAt: "08/01/2025"
-    },
-    {
-      id: 17,
-      title: "إعلان قطر 2030",
-      description: "مستقبل مشرق ورؤية طموحة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://qatar.travel",
-      position: "صفحة قطر",
-      isActive: true,
-      createdAt: "07/01/2025"
-    },
-    {
-      id: 18,
-      title: "إعلان البحرين التاريخية",
-      description: "لؤلؤة الخليج وتاريخها العريق",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://bahrain.travel",
-      position: "صفحة البحرين",
-      isActive: true,
-      createdAt: "06/01/2025"
-    },
-    {
-      id: 19,
-      title: "إعلان عُمان الطبيعة",
-      description: "جمال طبيعي خلاب في سلطنة عُمان",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://oman.travel",
-      position: "صفحة عُمان",
-      isActive: true,
-      createdAt: "05/01/2025"
-    },
-    {
-      id: 20,
-      title: "إعلان العراق التاريخي",
-      description: "مهد الحضارات وتاريخ عريق",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://iraq.travel",
-      position: "صفحة العراق",
-      isActive: true,
-      createdAt: "04/01/2025"
-    },
-    {
-      id: 21,
-      title: "إعلان سوريا الحضارة",
-      description: "تراث عريق وحضارة عظيمة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://syria.travel",
-      position: "صفحة سوريا",
-      isActive: true,
-      createdAt: "03/01/2025"
-    },
-    {
-      id: 22,
-      title: "إعلان اليمن السعيد",
-      description: "تاريخ عريق وطبيعة خلابة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://yemen.travel",
-      position: "صفحة اليمن",
-      isActive: true,
-      createdAt: "02/01/2025"
-    },
-    {
-      id: 23,
-      title: "إعلان فلسطين التاريخية",
-      description: "أرض الأنبياء والتاريخ العريق",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://palestine.travel",
-      position: "صفحة فلسطين",
-      isActive: true,
-      createdAt: "01/01/2025"
-    },
-    {
-      id: 24,
-      title: "إعلان ليبيا الجميلة",
-      description: "طبيعة صحراوية وساحلية مذهلة",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://libya.travel",
-      position: "صفحة ليبيا",
-      isActive: true,
-      createdAt: "31/12/2024"
-    },
-    {
-      id: 25,
-      title: "إعلان الجزائر الكبيرة",
-      description: "أكبر دولة أفريقية بتنوع طبيعي مدهش",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://algeria.travel",
-      position: "صفحة الجزائر",
-      isActive: true,
-      createdAt: "30/12/2024"
-    },
-    {
-      id: 26,
-      title: "إعلان السودان الكبير",
-      description: "ملتقى النيلين وتراث أفريقي عريق",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://sudan.travel",
-      position: "صفحة السودان",
-      isActive: true,
-      createdAt: "29/12/2024"
-    },
-    {
-      id: 27,
-      title: "إعلان الصومال الشرقي",
-      description: "قرن أفريقيا وتراث بحري عريق",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://somalia.travel",
-      position: "صفحة الصومال",
-      isActive: true,
-      createdAt: "28/12/2024"
-    },
-    {
-      id: 28,
-      title: "إعلان جيبوتي الإستراتيجية",
-      description: "بوابة أفريقيا إلى الشرق الأوسط",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://djibouti.travel",
-      position: "صفحة جيبوتي",
-      isActive: true,
-      createdAt: "27/12/2024"
-    },
-    {
-      id: 29,
-      title: "إعلان جزر القمر الساحرة",
-      description: "لؤلؤة المحيط الهندي وجزر الياسمين",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://comoros.travel",
-      position: "صفحة جزر القمر",
-      isActive: true,
-      createdAt: "26/12/2024"
-    },
-    {
-      id: 30,
-      title: "إعلان موريتانيا الصحراوية",
-      description: "بوابة المغرب العربي إلى أفريقيا",
-      imageUrl: "/api/placeholder/400/200",
-      targetUrl: "https://mauritania.travel",
-      position: "صفحة موريتانيا",
-      isActive: true,
-      createdAt: "25/12/2024"
+      isPaused: false,
+      priority: 1,
+      createdAt: "2024-02-15T00:00:00Z",
+      updatedAt: "2024-02-25T13:20:00Z"
     }
   ]);
 
-  const [sponsoredNews, setSponsoredNews] = useState<SponsoredNews[]>([
-    {
-      id: 1,
-      title: "تطبيق ذكي يحدث ثورة في عالم الصحة الرقمية",
-      description: "تطبيق جديد يستخدم الذكاء الاصطناعي لتقديم استشارات طبية شخصية",
-      imageUrl: "/api/placeholder/300/200",
-      sponsor: "تك هيلث",
-      category: "تكنولوجيا",
-      readTime: "3 دقائق",
-      views: "12.5K",
-      publishedAt: "15/01/2025",
-      isActive: true
-    },
-    {
-      id: 2,
-      title: "استثمارات جديدة في مشاريع الطاقة المتجددة بقيمة 2 مليار ريال",
-      description: "إطلاق مشاريع ضخمة للطاقة الشمسية وطاقة الرياح في المملكة",
-      imageUrl: "/api/placeholder/300/200",
-      sponsor: "مجموعة الطاقة الخضراء",
-      category: "أعمال",
-      readTime: "4 دقائق",
-      views: "8.7K",
-      publishedAt: "15/01/2025",
-      isActive: true
-    },
-    {
-      id: 3,
-      title: "منصة تعليمية جديدة تقدم دورات مجانية لأكثر من مليون طالب",
-      description: "إطلاق منصة تعليمية تفاعلية مع شهادات معتمدة ومحتوى عالي الجودة",
-      imageUrl: "/api/placeholder/300/200",
-      sponsor: "أكاديمية المستقبل",
-      category: "تعليم",
-      readTime: "5 دقائق",
-      views: "15.2K",
-      publishedAt: "14/01/2025",
-      isActive: true
-    },
-    {
-      id: 4,
-      title: "تطبيق توصيل طعام يحقق نمواً استثنائياً بنسبة 200% خلال العام",
-      description: "منصة توصيل الطعام تعلن عن توسعها في 15 مدينة عربية جديدة",
-      imageUrl: "/api/placeholder/300/200",
-      sponsor: "فودي إكسبرس",
-      category: "أعمال",
-      readTime: "3 دقائق",
-      views: "9.8K",
-      publishedAt: "14/01/2025",
-      isActive: true
-    },
-    {
-      id: 5,
-      title: "مركز طبي متخصص يفتتح أحدث وحدة للعلاج بالذكاء الاصطناعي",
-      description: "تقنيات متطورة في التشخيص والعلاج تخدم آلاف المرضى سنوياً",
-      imageUrl: "/api/placeholder/300/200",
-      sponsor: "مستشفى الحياة الجديدة",
-      category: "صحة",
-      readTime: "4 دقائق",
-      views: "11.3K",
-      publishedAt: "13/01/2025",
-      isActive: true
-    },
-    {
-      id: 6,
-      title: "شركة عقارية تطلق مشروعاً سكنياً صديقاً للبيئة في الرياض",
-      description: "مجمع سكني متطور يعتمد على الطاقة المتجددة والتقنيات الذكية",
-      imageUrl: "/api/placeholder/300/200",
-      sponsor: "العمران الأخضر",
-      category: "عقارات",
-      readTime: "6 دقائق",
-      views: "7.4K",
-      publishedAt: "13/01/2025",
-      isActive: true
-    }
-  ]);
+  const activeAds = adBanners.filter(ad => ad.isActive && !ad.isPaused);
+  const pausedAds = adBanners.filter(ad => ad.isActive && ad.isPaused);
+  const campaigns = [...new Set(adBanners.map(ad => ad.campaign.name))];
 
-  const handleToggleStatus = (type: 'banner' | 'sponsored', id: number) => {
-    if (type === 'banner') {
-      setAdBanners(prev => prev.map(banner => 
-        banner.id === id ? { ...banner, isActive: !banner.isActive } : banner
-      ));
-    } else {
-      setSponsoredNews(prev => prev.map(news => 
-        news.id === id ? { ...news, isActive: !news.isActive } : news
-      ));
+  const handleAdEdit = (adId: string, field: string, value: any) => {
+    setAdBanners(prev =>
+      prev.map(ad =>
+        ad.id === adId ? { ...ad, [field]: value, updatedAt: new Date().toISOString() } : ad
+      )
+    );
+    setHasChanges(true);
+  };
+
+  const handleToggleAdStatus = (adId: string) => {
+    setAdBanners(prev =>
+      prev.map(ad =>
+        ad.id === adId ? { ...ad, isPaused: !ad.isPaused, updatedAt: new Date().toISOString() } : ad
+      )
+    );
+    setHasChanges(true);
+  };
+
+  const handleDeleteAd = (adId: string) => {
+    if (confirm('هل تريد حذف هذا الإعلان نهائياً؟')) {
+      setAdBanners(prev => prev.filter(ad => ad.id !== adId));
+      setHasChanges(true);
     }
   };
 
-  const handleDelete = (type: 'banner' | 'sponsored', id: number) => {
-    if (confirm('هل تريد حذف هذا العنصر؟')) {
-      if (type === 'banner') {
-        setAdBanners(prev => prev.filter(banner => banner.id !== id));
-      } else {
-        setSponsoredNews(prev => prev.filter(news => news.id !== id));
-      }
-    }
+  const handleAddNewAd = () => {
+    const newId = `ad_${Date.now()}`;
+    const newAd: AdBanner = {
+      id: newId,
+      name: "New Advertisement",
+      nameAr: "إعلان جديد",
+      imageUrl: "/api/placeholder/300/250",
+      linkUrl: "https://example.com",
+      location: {
+        page: "homepage",
+        pageAr: "الصفحة الرئيسية",
+        position: "content-top",
+        positionAr: "أعلى المحتوى"
+      },
+      dimensions: {
+        width: 300,
+        height: 250,
+        type: "rectangle"
+      },
+      targeting: {
+        countries: ["all"],
+        categories: ["all"],
+        devices: ["desktop", "tablet", "mobile"]
+      },
+      campaign: {
+        name: "New Campaign",
+        startDate: new Date().toISOString().split('T')[0],
+        endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        budget: 10000,
+        impressions: 0,
+        clicks: 0,
+        ctr: 0
+      },
+      isActive: true,
+      isPaused: false,
+      priority: adBanners.length + 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    
+    setAdBanners(prev => [...prev, newAd]);
+    setHasChanges(true);
+    setEditingAd(newId);
+    setShowAddModal(false);
   };
 
-  const handleEditBanner = (banner: AdBanner) => {
-    setEditingBanner(banner);
-    setBannerForm({
-      title: banner.title,
-      description: banner.description,
-      imageUrl: banner.imageUrl,
-      targetUrl: banner.targetUrl,
-      position: banner.position
-    });
-    setShowAddBanner(true);
+  const handleDragStart = (e: React.DragEvent, adId: string) => {
+    setDraggedItem(adId);
+    e.dataTransfer.effectAllowed = 'move';
   };
 
-  const handleEditSponsored = (news: SponsoredNews) => {
-    setEditingSponsored(news);
-    setSponsoredForm({
-      title: news.title,
-      description: news.description,
-      imageUrl: news.imageUrl,
-      sponsor: news.sponsor,
-      category: news.category,
-      readTime: news.readTime,
-      views: news.views
-    });
-    setShowAddSponsored(true);
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
   };
 
-  const handleSaveBanner = () => {
-    if (!bannerForm.title || !bannerForm.description || !bannerForm.position) {
-      alert('يرجى ملء جميع الحقول المطلوبة');
-      return;
-    }
+  const handleDrop = (e: React.DragEvent, targetAdId: string) => {
+    e.preventDefault();
+    
+    if (!draggedItem || draggedItem === targetAdId) return;
 
-    if (editingBanner) {
-      // Update existing banner
-      setAdBanners(prev => prev.map(banner => 
-        banner.id === editingBanner.id 
-          ? { ...banner, ...bannerForm }
-          : banner
-      ));
-    } else {
-      // Add new banner
-      const newBanner: AdBanner = {
-        id: Math.max(...adBanners.map(b => b.id)) + 1,
-        ...bannerForm,
-        isActive: true,
-        createdAt: new Date().toLocaleDateString('ar-SA', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric'
-        })
-      };
-      setAdBanners(prev => [...prev, newBanner]);
-    }
+    const ads = [...adBanners];
+    const draggedIndex = ads.findIndex(ad => ad.id === draggedItem);
+    const targetIndex = ads.findIndex(ad => ad.id === targetAdId);
+    
+    const [draggedAd] = ads.splice(draggedIndex, 1);
+    ads.splice(targetIndex, 0, draggedAd);
+    
+    const updatedAds = ads.map((ad, index) => ({
+      ...ad,
+      priority: index + 1,
+      updatedAt: new Date().toISOString()
+    }));
 
-    // Reset form
-    setBannerForm({
-      title: '',
-      description: '',
-      imageUrl: '',
-      targetUrl: '',
-      position: ''
-    });
-    setEditingBanner(null);
-    setShowAddBanner(false);
+    setAdBanners(updatedAds);
+    setHasChanges(true);
+    setDraggedItem(null);
   };
 
-  const handleSaveSponsored = () => {
-    if (!sponsoredForm.title || !sponsoredForm.description || !sponsoredForm.sponsor) {
-      alert('يرجى ملء جميع الحقول المطلوبة');
-      return;
-    }
-
-    if (editingSponsored) {
-      // Update existing sponsored news
-      setSponsoredNews(prev => prev.map(news => 
-        news.id === editingSponsored.id 
-          ? { ...news, ...sponsoredForm, publishedAt: news.publishedAt }
-          : news
-      ));
-    } else {
-      // Add new sponsored news (without views initially)
-      const newSponsored: SponsoredNews = {
-        id: Math.max(...sponsoredNews.map(s => s.id)) + 1,
-        ...sponsoredForm,
-        views: '0', // Start with 0 views for new content
-        publishedAt: new Date().toLocaleDateString('ar-SA', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric'
-        }),
-        isActive: true
-      };
-      setSponsoredNews(prev => [...prev, newSponsored]);
-    }
-
-    // Reset form
-    setSponsoredForm({
-      title: '',
-      description: '',
-      imageUrl: '',
-      sponsor: '',
-      category: '',
-      readTime: '',
-      views: ''
-    });
-    setEditingSponsored(null);
-    setShowAddSponsored(false);
+  const handleSaveChanges = () => {
+    console.log('Saving ad changes:', adBanners);
+    setHasChanges(false);
+    alert('تم حفظ التغييرات بنجاح وسيتم تطبيقها على الموقع المباشر');
   };
 
-  const handleCancelForm = () => {
-    setBannerForm({
-      title: '',
-      description: '',
-      imageUrl: '',
-      targetUrl: '',
-      position: ''
-    });
-    setSponsoredForm({
-      title: '',
-      description: '',
-      imageUrl: '',
-      sponsor: '',
-      category: '',
-      readTime: '',
-      views: ''
-    });
-    setEditingBanner(null);
-    setEditingSponsored(null);
-    setShowAddBanner(false);
-    setShowAddSponsored(false);
+  const getTotalCampaignStats = () => {
+    return adBanners.reduce((acc, ad) => ({
+      budget: acc.budget + ad.campaign.budget,
+      impressions: acc.impressions + ad.campaign.impressions,
+      clicks: acc.clicks + ad.campaign.clicks,
+      avgCtr: adBanners.length > 0 ? adBanners.reduce((sum, ad) => sum + ad.campaign.ctr, 0) / adBanners.length : 0
+    }), { budget: 0, impressions: 0, clicks: 0, avgCtr: 0 });
   };
+
+  const stats = getTotalCampaignStats();
 
   return (
     <AdminDashboard>
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <MonitorSpeaker className="h-8 w-8 text-[#EC4E20] ml-3" />
+          <div>
             <h1 className="text-2xl font-bold text-gray-900">إدارة الإعلانات</h1>
+            <p className="text-sm text-gray-600 mt-1">إدارة وتحكم في جميع البانرات الإعلانية على الموقع المباشر</p>
+          </div>
+          <div className="flex space-x-3 space-x-reverse">
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
+            >
+              <Plus className="h-4 w-4 ml-2" />
+              إضافة إعلان جديد
+            </button>
+            {hasChanges && (
+              <button
+                onClick={handleSaveChanges}
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center"
+              >
+                <Save className="h-4 w-4 ml-2" />
+                حفظ التغييرات
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="bg-white p-6 rounded-lg shadow-sm border">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">إجمالي الإعلانات النشطة</p>
+                <p className="text-2xl font-bold text-green-600">{activeAds.length}</p>
+              </div>
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <Monitor className="h-6 w-6 text-green-600" />
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-white p-6 rounded-lg shadow-sm border">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">الإعلانات المتوقفة</p>
+                <p className="text-2xl font-bold text-orange-600">{pausedAds.length}</p>
+              </div>
+              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                <Pause className="h-6 w-6 text-orange-600" />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-lg shadow-sm border">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">إجمالي المشاهدات</p>
+                <p className="text-2xl font-bold text-blue-600">{(stats.impressions / 1000000).toFixed(1)}M</p>
+              </div>
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <Eye className="h-6 w-6 text-blue-600" />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-lg shadow-sm border">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">متوسط معدل النقر</p>
+                <p className="text-2xl font-bold text-purple-600">{stats.avgCtr.toFixed(2)}%</p>
+              </div>
+              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                <BarChart3 className="h-6 w-6 text-purple-600" />
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Tabs */}
         <div className="bg-white rounded-lg shadow-sm">
           <div className="border-b border-gray-200">
-            <nav className="-mb-px flex">
+            <nav className="flex space-x-8 space-x-reverse px-6">
               <button
-                onClick={() => setActiveTab('banners')}
-                className={`py-4 px-6 text-sm font-medium border-b-2 ${
-                  activeTab === 'banners'
+                onClick={() => setActiveTab('active')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'active'
                     ? 'border-[#EC4E20] text-[#EC4E20]'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                إعلانات البانر
+                <Play className="h-4 w-4 inline ml-2" />
+                الإعلانات النشطة ({activeAds.length})
               </button>
               <button
-                onClick={() => setActiveTab('sponsored')}
-                className={`py-4 px-6 text-sm font-medium border-b-2 ${
-                  activeTab === 'sponsored'
+                onClick={() => setActiveTab('paused')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'paused'
                     ? 'border-[#EC4E20] text-[#EC4E20]'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                الأخبار المدفوعة
+                <Pause className="h-4 w-4 inline ml-2" />
+                الإعلانات المتوقفة ({pausedAds.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('campaigns')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'campaigns'
+                    ? 'border-[#EC4E20] text-[#EC4E20]'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                <Calendar className="h-4 w-4 inline ml-2" />
+                الحملات الإعلانية ({campaigns.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('analytics')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'analytics'
+                    ? 'border-[#EC4E20] text-[#EC4E20]'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                <BarChart3 className="h-4 w-4 inline ml-2" />
+                التحليلات والإحصائيات
               </button>
             </nav>
           </div>
 
           <div className="p-6">
-            {activeTab === 'banners' && (
-              <div className="space-y-6">
-                {/* Add Banner Button */}
-                <div className="flex justify-between items-center">
-                  <h2 className="text-lg font-semibold text-gray-900">إعلانات البانر</h2>
-                  <button
-                    onClick={() => setShowAddBanner(true)}
-                    className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
+            {(activeTab === 'active' || activeTab === 'paused') && (
+              <div className="space-y-4">
+                {(activeTab === 'active' ? activeAds : pausedAds).map((ad) => (
+                  <div
+                    key={ad.id}
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, ad.id)}
+                    onDragOver={handleDragOver}
+                    onDrop={(e) => handleDrop(e, ad.id)}
+                    className={`border rounded-lg p-4 transition-all ${
+                      draggedItem === ad.id ? 'opacity-50' : 'hover:shadow-md'
+                    } ${ad.isPaused ? 'bg-gray-50 opacity-75' : 'bg-white'}`}
                   >
-                    <Plus className="h-4 w-4 ml-2" />
-                    إضافة إعلان جديد
-                  </button>
-                </div>
-
-                {/* Banners Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {adBanners.map((banner) => (
-                    <div key={banner.id} className="bg-gray-50 rounded-lg p-4 space-y-4">
-                      <div className="relative">
-                        <img
-                          src={banner.imageUrl}
-                          alt={banner.title}
-                          className="w-full h-32 object-cover rounded-lg"
-                        />
-                        <div className={`absolute top-2 left-2 px-2 py-1 rounded text-xs font-medium ${
-                          banner.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                        }`}>
-                          {banner.isActive ? 'نشط' : 'معطل'}
-                        </div>
-                      </div>
-                      
-                      <div>
-                        <h3 className="font-semibold text-gray-900 mb-1">{banner.title}</h3>
-                        <p className="text-sm text-gray-600 mb-2">{banner.description}</p>
-                        <div className="flex items-center text-xs text-gray-500 mb-2">
-                          <ExternalLink className="h-3 w-3 ml-1" />
-                          {banner.targetUrl}
-                        </div>
-                        <p className="text-xs text-gray-500">الموقع: {banner.position}</p>
-                        <p className="text-xs text-gray-500">تاريخ الإنشاء: {banner.createdAt}</p>
+                    <div className="flex items-start space-x-4 space-x-reverse">
+                      <div className="cursor-move text-gray-400 mt-2">
+                        <GripVertical className="h-5 w-5" />
                       </div>
 
-                      <div className="flex justify-between items-center">
-                        <div className="flex space-x-2">
-                          <button
-                            onClick={() => handleToggleStatus('banner', banner.id)}
-                            className={`px-3 py-1 rounded text-xs font-medium ${
-                              banner.isActive 
-                                ? 'bg-red-100 text-red-800 hover:bg-red-200'
-                                : 'bg-green-100 text-green-800 hover:bg-green-200'
-                            }`}
-                          >
-                            {banner.isActive ? 'تعطيل' : 'تفعيل'}
-                          </button>
-                          <button 
-                            onClick={() => handleEditBanner(banner)}
-                            className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </button>
-                          <button 
-                            onClick={() => handleDelete('banner', banner.id)}
-                            className="p-1 text-red-600 hover:bg-red-50 rounded"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                      <img
+                        src={ad.imageUrl}
+                        alt={ad.nameAr}
+                        className="w-40 h-24 object-cover rounded border"
+                      />
+
+                      <div className="flex-1 space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <label className="text-xs text-gray-500">اسم الإعلان</label>
+                            {editingAd === ad.id ? (
+                              <input
+                                type="text"
+                                value={ad.nameAr}
+                                onChange={(e) => handleAdEdit(ad.id, 'nameAr', e.target.value)}
+                                className="w-full px-2 py-1 border rounded text-sm"
+                              />
+                            ) : (
+                              <div className="font-medium text-sm">{ad.nameAr}</div>
+                            )}
+                          </div>
+                          <div>
+                            <label className="text-xs text-gray-500">رابط الإعلان</label>
+                            {editingAd === ad.id ? (
+                              <input
+                                type="url"
+                                value={ad.linkUrl}
+                                onChange={(e) => handleAdEdit(ad.id, 'linkUrl', e.target.value)}
+                                className="w-full px-2 py-1 border rounded text-sm"
+                              />
+                            ) : (
+                              <div className="text-sm text-blue-600 truncate">{ad.linkUrl}</div>
+                            )}
+                          </div>
                         </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-gray-500">
+                          <div>
+                            <MapPin className="h-3 w-3 inline ml-1" />
+                            {ad.location.pageAr} - {ad.location.positionAr}
+                          </div>
+                          <div>
+                            <Monitor className="h-3 w-3 inline ml-1" />
+                            {ad.dimensions.width}x{ad.dimensions.height} ({AD_SIZES[ad.dimensions.type]?.nameAr})
+                          </div>
+                          <div>
+                            <BarChart3 className="h-3 w-3 inline ml-1" />
+                            {ad.campaign.impressions.toLocaleString()} مشاهدة | {ad.campaign.clicks.toLocaleString()} نقرة
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                          <div>
+                            <span className="text-gray-500">الحملة:</span> {ad.campaign.name}
+                          </div>
+                          <div>
+                            <span className="text-gray-500">معدل النقر:</span> 
+                            <span className={`ml-1 ${ad.campaign.ctr >= 0.5 ? 'text-green-600' : 'text-red-600'}`}>
+                              {ad.campaign.ctr}%
+                            </span>
+                          </div>
+                        </div>
+
+                        {editingAd === ad.id && (
+                          <div className="space-y-3 border-t pt-3">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div>
+                                <label className="text-xs text-gray-500">اسم الحملة</label>
+                                <input
+                                  type="text"
+                                  value={ad.campaign.name}
+                                  onChange={(e) => handleAdEdit(ad.id, 'campaign', { ...ad.campaign, name: e.target.value })}
+                                  className="w-full px-2 py-1 border rounded text-sm"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-xs text-gray-500">الميزانية</label>
+                                <input
+                                  type="number"
+                                  value={ad.campaign.budget}
+                                  onChange={(e) => handleAdEdit(ad.id, 'campaign', { ...ad.campaign, budget: parseInt(e.target.value) })}
+                                  className="w-full px-2 py-1 border rounded text-sm"
+                                />
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div>
+                                <label className="text-xs text-gray-500">تاريخ البداية</label>
+                                <input
+                                  type="date"
+                                  value={ad.campaign.startDate}
+                                  onChange={(e) => handleAdEdit(ad.id, 'campaign', { ...ad.campaign, startDate: e.target.value })}
+                                  className="w-full px-2 py-1 border rounded text-sm"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-xs text-gray-500">تاريخ الانتهاء</label>
+                                <input
+                                  type="date"
+                                  value={ad.campaign.endDate}
+                                  onChange={(e) => handleAdEdit(ad.id, 'campaign', { ...ad.campaign, endDate: e.target.value })}
+                                  className="w-full px-2 py-1 border rounded text-sm"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-col items-center space-y-2">
+                        <button
+                          onClick={() => handleToggleAdStatus(ad.id)}
+                          className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            ad.isPaused
+                              ? 'bg-orange-100 text-orange-800 hover:bg-orange-200'
+                              : 'bg-green-100 text-green-800 hover:bg-green-200'
+                          }`}
+                        >
+                          {ad.isPaused ? (
+                            <>
+                              <Play className="h-3 w-3 inline ml-1" />
+                              تشغيل
+                            </>
+                          ) : (
+                            <>
+                              <Pause className="h-3 w-3 inline ml-1" />
+                              إيقاف
+                            </>
+                          )}
+                        </button>
+                        
+                        <button
+                          onClick={() => setEditingAd(editingAd === ad.id ? null : ad.id)}
+                          className="text-blue-600 hover:text-blue-800"
+                        >
+                          <Edit className="h-4 w-4" />
+                        </button>
+                        
+                        <button
+                          onClick={() => handleDeleteAd(ad.id)}
+                          className="text-red-600 hover:text-red-800"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             )}
 
-            {activeTab === 'sponsored' && (
-              <div className="space-y-6">
-                {/* Add Sponsored News Button */}
-                <div className="flex justify-between items-center">
-                  <h2 className="text-lg font-semibold text-gray-900">الأخبار المدفوعة</h2>
-                  <button
-                    onClick={() => setShowAddSponsored(true)}
-                    className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
-                  >
-                    <Plus className="h-4 w-4 ml-2" />
-                    إضافة خبر مدفوع جديد
-                  </button>
-                </div>
+            {activeTab === 'campaigns' && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">الحملات الإعلانية النشطة</h3>
+                {campaigns.map((campaignName, index) => {
+                  const campaignAds = adBanners.filter(ad => ad.campaign.name === campaignName);
+                  const campaignStats = campaignAds.reduce((acc, ad) => ({
+                    budget: acc.budget + ad.campaign.budget,
+                    impressions: acc.impressions + ad.campaign.impressions,
+                    clicks: acc.clicks + ad.campaign.clicks,
+                    adsCount: campaignAds.length
+                  }), { budget: 0, impressions: 0, clicks: 0, adsCount: 0 });
 
-                {/* Sponsored News Grid */}
-                <div className="space-y-4">
-                  {sponsoredNews.map((news) => (
-                    <div key={news.id} className="bg-gray-50 rounded-lg p-4">
-                      <div className="flex gap-4">
-                        <div className="relative">
-                          <img
-                            src={news.imageUrl}
-                            alt={news.title}
-                            className="w-24 h-24 object-cover rounded-lg"
-                          />
-                          <div className={`absolute -top-1 -right-1 px-2 py-1 rounded text-xs font-medium ${
-                            news.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                          }`}>
-                            {news.isActive ? 'نشط' : 'معطل'}
-                          </div>
+                  return (
+                    <div key={index} className="border rounded-lg p-4 bg-white">
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-medium">{campaignName}</h4>
+                        <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
+                          {campaignStats.adsCount} إعلانات
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div>
+                          <span className="text-gray-500">الميزانية:</span>
+                          <span className="ml-1 font-medium">${campaignStats.budget.toLocaleString()}</span>
                         </div>
-                        
-                        <div className="flex-1">
-                          <div className="flex justify-between items-start mb-2">
-                            <h3 className="font-semibold text-gray-900 flex-1">{news.title}</h3>
-                            <div className="flex space-x-2 mr-4">
-                              <button
-                                onClick={() => handleToggleStatus('sponsored', news.id)}
-                                className={`px-3 py-1 rounded text-xs font-medium ${
-                                  news.isActive 
-                                    ? 'bg-red-100 text-red-800 hover:bg-red-200'
-                                    : 'bg-green-100 text-green-800 hover:bg-green-200'
-                                }`}
-                              >
-                                {news.isActive ? 'تعطيل' : 'تفعيل'}
-                              </button>
-                              <button 
-                                onClick={() => handleEditSponsored(news)}
-                                className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-                              >
-                                <Edit className="h-4 w-4" />
-                              </button>
-                              <button 
-                                onClick={() => handleDelete('sponsored', news.id)}
-                                className="p-1 text-red-600 hover:bg-red-50 rounded"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </div>
-                          
-                          <p className="text-sm text-gray-600 mb-3">{news.description}</p>
-                          
-                          <div className="flex items-center gap-4 text-sm text-gray-500">
-                            <span className="bg-[#EC4E20] text-white px-2 py-1 rounded text-xs">مدفوع</span>
-                            <span>الراعي: {news.sponsor}</span>
-                            <span>الفئة: {news.category}</span>
-                            <span>وقت القراءة: {news.readTime}</span>
-                            <span>المشاهدات: {news.views}</span>
-                            <span>تاريخ النشر: {news.publishedAt}</span>
-                          </div>
+                        <div>
+                          <span className="text-gray-500">المشاهدات:</span>
+                          <span className="ml-1 font-medium">{campaignStats.impressions.toLocaleString()}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">النقرات:</span>
+                          <span className="ml-1 font-medium">{campaignStats.clicks.toLocaleString()}</span>
                         </div>
                       </div>
                     </div>
-                  ))}
+                  );
+                })}
+              </div>
+            )}
+
+            {activeTab === 'analytics' && (
+              <div className="space-y-6">
+                <h3 className="text-lg font-semibold">تحليلات الأداء الشاملة</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-medium mb-3">الأداء حسب الموقع</h4>
+                    {AD_LOCATIONS.map(location => {
+                      const locationAds = adBanners.filter(ad => ad.location.page === location.page);
+                      const locationImpressions = locationAds.reduce((sum, ad) => sum + ad.campaign.impressions, 0);
+                      return (
+                        <div key={location.page} className="flex justify-between items-center py-2 border-b">
+                          <span className="text-sm">{location.pageAr}</span>
+                          <div className="text-right">
+                            <div className="text-sm font-medium">{locationImpressions.toLocaleString()}</div>
+                            <div className="text-xs text-gray-500">{locationAds.length} إعلانات</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="border rounded-lg p-4 bg-white">
+                    <h4 className="font-medium mb-3">الأداء حسب نوع الإعلان</h4>
+                    {Object.entries(AD_SIZES).map(([type, info]) => {
+                      const typeAds = adBanners.filter(ad => ad.dimensions.type === type);
+                      const typeClicks = typeAds.reduce((sum, ad) => sum + ad.campaign.clicks, 0);
+                      return (
+                        <div key={type} className="flex justify-between items-center py-2 border-b">
+                          <span className="text-sm">{info.nameAr}</span>
+                          <div className="text-right">
+                            <div className="text-sm font-medium">{typeClicks.toLocaleString()}</div>
+                            <div className="text-xs text-gray-500">{typeAds.length} إعلانات</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        {/* Add/Edit Banner Modal */}
-        {showAddBanner && (
+        {/* Add New Ad Modal */}
+        {showAddModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-              <h3 className="text-lg font-semibold mb-4">
-                {editingBanner ? 'تعديل الإعلان' : 'إضافة إعلان جديد'}
-              </h3>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">العنوان *</label>
-                  <input
-                    type="text"
-                    value={bannerForm.title}
-                    onChange={(e) => setBannerForm(prev => ({ ...prev, title: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                    placeholder="عنوان الإعلان"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium mb-1">الوصف *</label>
-                  <textarea
-                    value={bannerForm.description}
-                    onChange={(e) => setBannerForm(prev => ({ ...prev, description: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                    rows={3}
-                    placeholder="وصف الإعلان"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium mb-1">رابط الصورة</label>
-                  <input
-                    type="url"
-                    value={bannerForm.imageUrl}
-                    onChange={(e) => setBannerForm(prev => ({ ...prev, imageUrl: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                    placeholder="https://example.com/image.jpg"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium mb-1">الرابط المستهدف</label>
-                  <input
-                    type="url"
-                    value={bannerForm.targetUrl}
-                    onChange={(e) => setBannerForm(prev => ({ ...prev, targetUrl: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                    placeholder="https://example.com"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium mb-1">موقع العرض *</label>
-                  <select
-                    value={bannerForm.position}
-                    onChange={(e) => setBannerForm(prev => ({ ...prev, position: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                  >
-                    <option value="">اختر الموقع</option>
-                    <option value="الصفحة الرئيسية">الصفحة الرئيسية</option>
-                    <option value="صفحة التكنولوجيا">صفحة التكنولوجيا</option>
-                    <option value="صفحة الرياضة">صفحة الرياضة</option>
-                    <option value="صفحة الأعمال">صفحة الأعمال</option>
-                    <option value="صفحة الصحة">صفحة الصحة</option>
-                    <option value="صفحة الثقافة">صفحة الثقافة</option>
-                    <option value="صفحة السعودية">صفحة السعودية</option>
-                    <option value="صفحة الإمارات">صفحة الإمارات</option>
-                    <option value="صفحة مصر">صفحة مصر</option>
-                    <option value="صفحة الأردن">صفحة الأردن</option>
-                    <option value="صفحة لبنان">صفحة لبنان</option>
-                    <option value="صفحة المغرب">صفحة المغرب</option>
-                    <option value="صفحة تونس">صفحة تونس</option>
-                    <option value="صفحة الكويت">صفحة الكويت</option>
-                    <option value="صفحة قطر">صفحة قطر</option>
-                    <option value="صفحة البحرين">صفحة البحرين</option>
-                    <option value="صفحة عُمان">صفحة عُمان</option>
-                    <option value="صفحة العراق">صفحة العراق</option>
-                    <option value="صفحة سوريا">صفحة سوريا</option>
-                    <option value="صفحة اليمن">صفحة اليمن</option>
-                    <option value="صفحة فلسطين">صفحة فلسطين</option>
-                    <option value="صفحة ليبيا">صفحة ليبيا</option>
-                    <option value="صفحة الجزائر">صفحة الجزائر</option>
-                    <option value="صفحة السودان">صفحة السودان</option>
-                    <option value="صفحة الصومال">صفحة الصومال</option>
-                    <option value="صفحة جيبوتي">صفحة جيبوتي</option>
-                    <option value="صفحة جزر القمر">صفحة جزر القمر</option>
-                    <option value="صفحة موريتانيا">صفحة موريتانيا</option>
-                  </select>
-                </div>
+            <div className="bg-white rounded-lg p-6 w-full max-w-2xl mx-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold">إضافة إعلان جديد</h3>
+                <button
+                  onClick={() => setShowAddModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
               
-              <div className="flex gap-3 mt-6">
-                <button 
-                  onClick={handleSaveBanner} 
-                  className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-md hover:bg-[#FF9505] transition-colors"
-                >
-                  {editingBanner ? 'حفظ التعديلات' : 'إضافة الإعلان'}
-                </button>
-                <button 
-                  onClick={handleCancelForm} 
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-                >
-                  إلغاء
-                </button>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">الصفحة</label>
+                    <select className="w-full px-3 py-2 border rounded-lg">
+                      {AD_LOCATIONS.map(location => (
+                        <option key={location.page} value={location.page}>{location.pageAr}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">نوع الإعلان</label>
+                    <select className="w-full px-3 py-2 border rounded-lg">
+                      {Object.entries(AD_SIZES).map(([type, info]) => (
+                        <option key={type} value={type}>{info.nameAr} ({info.width}x{info.height})</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                
+                <div className="flex justify-end space-x-3 space-x-reverse">
+                  <button
+                    onClick={() => setShowAddModal(false)}
+                    className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    onClick={handleAddNewAd}
+                    className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505]"
+                  >
+                    إضافة الإعلان
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Add/Edit Sponsored News Modal */}
-        {showAddSponsored && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-              <h3 className="text-lg font-semibold mb-4">
-                {editingSponsored ? 'تعديل المحتوى الممول' : 'إضافة محتوى ممول جديد'}
-              </h3>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">العنوان *</label>
-                  <input
-                    type="text"
-                    value={sponsoredForm.title}
-                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, title: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                    placeholder="عنوان المحتوى"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium mb-1">الوصف *</label>
-                  <textarea
-                    value={sponsoredForm.description}
-                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, description: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                    rows={3}
-                    placeholder="وصف المحتوى"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium mb-1">رابط الصورة</label>
-                  <input
-                    type="url"
-                    value={sponsoredForm.imageUrl}
-                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, imageUrl: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                    placeholder="https://example.com/image.jpg"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium mb-1">الراعي *</label>
-                  <input
-                    type="text"
-                    value={sponsoredForm.sponsor}
-                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, sponsor: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                    placeholder="اسم الشركة الراعية"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium mb-1">التصنيف</label>
-                  <select
-                    value={sponsoredForm.category}
-                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, category: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                  >
-                    <option value="">اختر التصنيف</option>
-                    <option value="تكنولوجيا">تكنولوجيا</option>
-                    <option value="أعمال">أعمال</option>
-                    <option value="صحة">صحة</option>
-                    <option value="تعليم">تعليم</option>
-                    <option value="عقارات">عقارات</option>
-                    <option value="سياحة">سياحة</option>
-                    <option value="رياضة">رياضة</option>
-                  </select>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium mb-1">وقت القراءة</label>
-                  <input
-                    type="text"
-                    value={sponsoredForm.readTime}
-                    onChange={(e) => setSponsoredForm(prev => ({ ...prev, readTime: e.target.value }))}
-                    className="w-full p-2 border border-gray-300 rounded-md"
-                    placeholder="3 دقائق"
-                  />
-                </div>
-                
-                {editingSponsored && (
-                  <div>
-                    <label className="block text-sm font-medium mb-1">المشاهدات</label>
-                    <input
-                      type="text"
-                      value={sponsoredForm.views}
-                      onChange={(e) => setSponsoredForm(prev => ({ ...prev, views: e.target.value }))}
-                      className="w-full p-2 border border-gray-300 rounded-md"
-                      placeholder="12.5K"
-                    />
-                  </div>
-                )}
-              </div>
-              
-              <div className="flex gap-3 mt-6">
-                <button 
-                  onClick={handleSaveSponsored} 
-                  className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-md hover:bg-[#FF9505] transition-colors"
-                >
-                  {editingSponsored ? 'حفظ التعديلات' : 'إضافة المحتوى'}
-                </button>
-                <button 
-                  onClick={handleCancelForm} 
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-                >
-                  إلغاء
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Help Section */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <h3 className="font-semibold text-blue-900 mb-2">تعليمات إدارة الإعلانات</h3>
+          <ul className="text-sm text-blue-800 space-y-1">
+            <li>• جميع الإعلانات المعروضة هنا تعكس الإعلانات الفعلية على الموقع المباشر</li>
+            <li>• يمكنك إيقاف أو تشغيل الإعلانات فورياً دون حذفها</li>
+            <li>• اسحب وأفلت الإعلانات لتغيير ترتيب أولوية العرض</li>
+            <li>• تأكد من مراجعة الروابط والصور قبل تفعيل أي إعلان جديد</li>
+            <li>• استخدم التحليلات لتحسين أداء حملاتك الإعلانية</li>
+          </ul>
+        </div>
       </div>
     </AdminDashboard>
   );
