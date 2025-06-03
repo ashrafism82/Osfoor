@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Edit, Trash2, Plus, Save, GripVertical, Eye, Pause, Play, Monitor, Smartphone, Tablet, MapPin, Calendar, BarChart3, Settings } from "lucide-react";
+import { Edit, Trash2, Plus, Save, GripVertical, Eye, Pause, Play, Monitor, Smartphone, Tablet, MapPin, Calendar, BarChart3, Settings, X } from "lucide-react";
 import { useState } from "react";
 
 interface AdBanner {
