@@ -1,4 +1,5 @@
 import { Twitter, Facebook, Instagram, Youtube } from "lucide-react";
+import osfoorFooterLogo from "@assets/osfoor_footer.png";
 
 export function Footer() {
   return (
@@ -8,7 +9,11 @@ export function Footer() {
           {/* Logo and Description */}
           <div>
             <div className="flex items-center mb-4">
-              <h2 className="text-2xl font-bold text-white">عصفور</h2>
+              <img 
+                src={osfoorFooterLogo} 
+                alt="عصفور"
+                className="h-12 object-contain"
+              />
             </div>
             <p className="text-gray-300 text-sm">
               موقع إخباري شامل يوفر آخر الأخبار من العالم العربي في جميع المجالات
