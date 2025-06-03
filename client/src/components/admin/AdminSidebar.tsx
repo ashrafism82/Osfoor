@@ -60,11 +60,6 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       path: '/admin/categories'
     },
     {
-      icon: Globe,
-      label: 'الدول',
-      path: '/admin/countries'
-    },
-    {
       icon: MonitorSpeaker,
       label: 'إدارة الإعلانات',
       path: '/admin/ads'
