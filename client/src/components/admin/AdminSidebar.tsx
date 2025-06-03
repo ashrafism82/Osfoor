@@ -54,11 +54,7 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       label: 'تويتر',
       path: '/admin/twitter'
     },
-    {
-      icon: Folder,
-      label: 'الفئات',
-      path: '/admin/categories'
-    },
+
     {
       icon: MonitorSpeaker,
       label: 'إدارة الإعلانات',
