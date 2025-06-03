@@ -65,13 +65,194 @@ const AD_LOCATIONS = [
     { position: 'article-bottom', positionAr: 'أسفل المقال' },
     { position: 'sidebar-sticky', positionAr: 'شريط جانبي ثابت' }
   ]},
-  { page: 'category', pageAr: 'صفحة الفئة', positions: [
+  { page: 'business', pageAr: 'صفحة الأعمال', positions: [
     { position: 'category-header', positionAr: 'رأس الفئة' },
-    { position: 'between-articles', positionAr: 'بين المقالات' }
+    { position: 'between-articles', positionAr: 'بين المقالات' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' }
   ]},
-  { page: 'country', pageAr: 'صفحة البلد', positions: [
+  { page: 'sports', pageAr: 'صفحة الرياضة', positions: [
+    { position: 'category-header', positionAr: 'رأس الفئة' },
+    { position: 'between-articles', positionAr: 'بين المقالات' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' }
+  ]},
+  { page: 'technology', pageAr: 'صفحة التكنولوجيا', positions: [
+    { position: 'category-header', positionAr: 'رأس الفئة' },
+    { position: 'between-articles', positionAr: 'بين المقالات' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' }
+  ]},
+  { page: 'entertainment', pageAr: 'صفحة الترفيه', positions: [
+    { position: 'category-header', positionAr: 'رأس الفئة' },
+    { position: 'between-articles', positionAr: 'بين المقالات' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' }
+  ]},
+  { page: 'science', pageAr: 'صفحة العلوم', positions: [
+    { position: 'category-header', positionAr: 'رأس الفئة' },
+    { position: 'between-articles', positionAr: 'بين المقالات' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' }
+  ]},
+  { page: 'health', pageAr: 'صفحة الصحة', positions: [
+    { position: 'category-header', positionAr: 'رأس الفئة' },
+    { position: 'between-articles', positionAr: 'بين المقالات' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' }
+  ]},
+  { page: 'culture', pageAr: 'صفحة الثقافة', positions: [
+    { position: 'category-header', positionAr: 'رأس الفئة' },
+    { position: 'between-articles', positionAr: 'بين المقالات' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' }
+  ]},
+  { page: 'religion', pageAr: 'صفحة الدين', positions: [
+    { position: 'category-header', positionAr: 'رأس الفئة' },
+    { position: 'between-articles', positionAr: 'بين المقالات' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' }
+  ]},
+  { page: 'youtube', pageAr: 'صفحة اليوتيوب', positions: [
+    { position: 'page-header', positionAr: 'رأس الصفحة' },
+    { position: 'between-videos', positionAr: 'بين الفيديوهات' },
+    { position: 'sidebar-channels', positionAr: 'جانب القنوات الموصى بها' }
+  ]},
+  { page: 'twitter', pageAr: 'صفحة تويتر', positions: [
+    { position: 'page-header', positionAr: 'رأس الصفحة' },
+    { position: 'between-tweets', positionAr: 'بين التغريدات' },
+    { position: 'sidebar-profiles', positionAr: 'جانب الملفات الموصى بها' }
+  ]},
+  { page: 'countries', pageAr: 'صفحة البلدان', positions: [
+    { position: 'page-header', positionAr: 'رأس الصفحة' },
+    { position: 'between-countries', positionAr: 'بين البلدان' },
+    { position: 'sidebar-top', positionAr: 'أعلى الشريط الجانبي' }
+  ]},
+  { page: 'saudi-arabia', pageAr: 'صفحة السعودية', positions: [
     { position: 'country-header', positionAr: 'رأس البلد' },
-    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' }
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'uae', pageAr: 'صفحة الإمارات', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'egypt', pageAr: 'صفحة مصر', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'qatar', pageAr: 'صفحة قطر', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'kuwait', pageAr: 'صفحة الكويت', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'bahrain', pageAr: 'صفحة البحرين', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'oman', pageAr: 'صفحة عُمان', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'jordan', pageAr: 'صفحة الأردن', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'lebanon', pageAr: 'صفحة لبنان', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'syria', pageAr: 'صفحة سوريا', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'iraq', pageAr: 'صفحة العراق', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'palestine', pageAr: 'صفحة فلسطين', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'morocco', pageAr: 'صفحة المغرب', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'algeria', pageAr: 'صفحة الجزائر', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'tunisia', pageAr: 'صفحة تونس', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'libya', pageAr: 'صفحة ليبيا', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'sudan', pageAr: 'صفحة السودان', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'somalia', pageAr: 'صفحة الصومال', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'djibouti', pageAr: 'صفحة جيبوتي', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'comoros', pageAr: 'صفحة جزر القمر', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'mauritania', pageAr: 'صفحة موريتانيا', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'yemen', pageAr: 'صفحة اليمن', positions: [
+    { position: 'country-header', positionAr: 'رأس البلد' },
+    { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
+    { position: 'between-categories', positionAr: 'بين الفئات' }
+  ]},
+  { page: 'dashboard', pageAr: 'لوحة التحكم', positions: [
+    { position: 'dashboard-top', positionAr: 'أعلى لوحة التحكم' },
+    { position: 'dashboard-sidebar', positionAr: 'شريط جانبي لوحة التحكم' }
+  ]},
+  { page: 'profile', pageAr: 'صفحة الملف الشخصي', positions: [
+    { position: 'profile-header', positionAr: 'رأس الملف الشخصي' },
+    { position: 'profile-sidebar', positionAr: 'شريط جانبي الملف الشخصي' }
+  ]},
+  { page: 'settings', pageAr: 'صفحة الإعدادات', positions: [
+    { position: 'settings-top', positionAr: 'أعلى الإعدادات' },
+    { position: 'settings-sidebar', positionAr: 'شريط جانبي الإعدادات' }
+  ]},
+  { page: 'contact', pageAr: 'صفحة التواصل', positions: [
+    { position: 'contact-header', positionAr: 'رأس صفحة التواصل' },
+    { position: 'contact-form', positionAr: 'جانب نموذج التواصل' }
+  ]},
+  { page: 'privacy', pageAr: 'صفحة الخصوصية', positions: [
+    { position: 'content-top', positionAr: 'أعلى المحتوى' },
+    { position: 'content-sidebar', positionAr: 'شريط جانبي المحتوى' }
+  ]},
+  { page: 'terms', pageAr: 'صفحة الشروط', positions: [
+    { position: 'content-top', positionAr: 'أعلى المحتوى' },
+    { position: 'content-sidebar', positionAr: 'شريط جانبي المحتوى' }
   ]}
 ];
 
