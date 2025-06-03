@@ -3,14 +3,17 @@ import {
   categories,
   countries,
   newsItems,
+  pageSettings,
   type User,
   type InsertUser,
   type Category,
   type Country,
   type NewsItem,
+  type PageSettings,
   type InsertCategory,
   type InsertCountry,
   type InsertNewsItem,
+  type InsertPageSettings,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -38,6 +41,12 @@ export interface IStorage {
   getNewsItemById(id: number): Promise<NewsItem | undefined>;
   createNewsItem(newsItem: InsertNewsItem): Promise<NewsItem>;
   searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
+  
+  // Page settings operations
+  getPageSettings(pageId: string): Promise<PageSettings | undefined>;
+  getAllPageSettings(): Promise<PageSettings[]>;
+  savePageSettings(pageSettings: InsertPageSettings): Promise<PageSettings>;
+  updatePageSettings(pageId: string, pageSettings: Partial<InsertPageSettings>): Promise<PageSettings>;
 }
 
 export class MemStorage implements IStorage {
@@ -45,10 +54,12 @@ export class MemStorage implements IStorage {
   private categories: Map<number, Category>;
   private countries: Map<number, Country>;
   private newsItems: Map<number, NewsItem>;
+  private pageSettingsMap: Map<string, PageSettings>;
   private currentUserId: number;
   private currentCategoryId: number;
   private currentCountryId: number;
   private currentNewsId: number;
+  private currentPageSettingsId: number;
 
   constructor() {
     this.users = new Map();

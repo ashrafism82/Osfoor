@@ -46,6 +46,24 @@ export const countries = pgTable("countries", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const pageSettings = pgTable("page_settings", {
+  id: serial("id").primaryKey(),
+  pageId: varchar("page_id", { length: 100 }).notNull().unique(),
+  name: varchar("name", { length: 100 }).notNull(),
+  path: varchar("path", { length: 255 }).notNull(),
+  categories: json("categories").$type<Array<{
+    id: string;
+    name: string;
+    nameEn: string;
+    isActive: boolean;
+    order: number;
+    articlesCount: number;
+    sources: string[];
+  }>>().notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const newsItems = pgTable("news_items", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 500 }).notNull(),
@@ -94,11 +112,20 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   publishedAt: true,
 });
 
+export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({
+  pageId: true,
+  name: true,
+  path: true,
+  categories: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Country = typeof countries.$inferSelect;
 export type NewsItem = typeof newsItems.$inferSelect;
+export type PageSettings = typeof pageSettings.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
 export type InsertCountry = z.infer<typeof insertCountrySchema>;
 export type InsertNewsItem = z.infer<typeof insertNewsItemSchema>;
+export type InsertPageSettings = z.infer<typeof insertPageSettingsSchema>;
