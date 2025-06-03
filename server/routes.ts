@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertPageSettingsSchema } from "@shared/schema";
 import { 
   insertUserSchema, 
   insertCategorySchema, 
@@ -131,6 +132,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(404).json({ message: "News item not found" });
     }
     res.json(newsItem);
+  });
+
+  // Page settings endpoints
+  app.get("/api/page-settings", async (req, res) => {
+    try {
+      const pageSettings = await storage.getAllPageSettings();
+      res.json(pageSettings);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/page-settings/:pageId", async (req, res) => {
+    try {
+      const pageId = req.params.pageId;
+      const pageSettings = await storage.getPageSettings(pageId);
+      if (!pageSettings) {
+        return res.status(404).json({ message: "Page settings not found" });
+      }
+      res.json(pageSettings);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/page-settings", async (req, res) => {
+    try {
+      const validation = insertPageSettingsSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Invalid input", 
+          errors: validation.error.issues 
+        });
+      }
+      
+      const pageSettings = await storage.savePageSettings(validation.data);
+      res.status(201).json(pageSettings);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/page-settings/:pageId", async (req, res) => {
+    try {
+      const pageId = req.params.pageId;
+      const validation = insertPageSettingsSchema.partial().safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Invalid input", 
+          errors: validation.error.issues 
+        });
+      }
+      
+      const pageSettings = await storage.updatePageSettings(pageId, validation.data);
+      res.json(pageSettings);
+    } catch (error: any) {
+      if (error.message.includes("not found")) {
+        return res.status(404).json({ message: error.message });
+      }
+      res.status(500).json({ message: error.message });
+    }
   });
 
   const httpServer = createServer(app);

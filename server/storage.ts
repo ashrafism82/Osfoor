@@ -66,10 +66,12 @@ export class MemStorage implements IStorage {
     this.categories = new Map();
     this.countries = new Map();
     this.newsItems = new Map();
+    this.pageSettingsMap = new Map();
     this.currentUserId = 1;
     this.currentCategoryId = 1;
     this.currentCountryId = 1;
     this.currentNewsId = 1;
+    this.currentPageSettingsId = 1;
     
     this.initializeSampleData();
   }
@@ -265,6 +267,57 @@ export class MemStorage implements IStorage {
       .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
       .slice(0, limit);
     return items;
+  }
+
+  // Page settings operations
+  async getPageSettings(pageId: string): Promise<PageSettings | undefined> {
+    return this.pageSettingsMap.get(pageId);
+  }
+
+  async getAllPageSettings(): Promise<PageSettings[]> {
+    return Array.from(this.pageSettingsMap.values());
+  }
+
+  async savePageSettings(pageSettingsData: InsertPageSettings): Promise<PageSettings> {
+    const existing = this.pageSettingsMap.get(pageSettingsData.pageId);
+    
+    if (existing) {
+      // Update existing
+      const updated: PageSettings = {
+        ...existing,
+        ...pageSettingsData,
+        updatedAt: new Date(),
+      };
+      this.pageSettingsMap.set(pageSettingsData.pageId, updated);
+      return updated;
+    } else {
+      // Create new
+      const id = this.currentPageSettingsId++;
+      const pageSettings: PageSettings = {
+        id,
+        ...pageSettingsData,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.pageSettingsMap.set(pageSettingsData.pageId, pageSettings);
+      return pageSettings;
+    }
+  }
+
+  async updatePageSettings(pageId: string, updates: Partial<InsertPageSettings>): Promise<PageSettings> {
+    const existing = this.pageSettingsMap.get(pageId);
+    if (!existing) {
+      throw new Error(`Page settings not found for pageId: ${pageId}`);
+    }
+
+    const updated: PageSettings = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    
+    this.pageSettingsMap.set(pageId, updated);
+    return updated;
   }
 }
 

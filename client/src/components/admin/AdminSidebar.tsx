@@ -40,11 +40,6 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       path: '/admin/users'
     },
     {
-      icon: Newspaper,
-      label: 'الأخبار',
-      path: '/admin/news'
-    },
-    {
       icon: Sliders,
       label: 'إعدادات الأخبار',
       path: '/admin/news-settings'

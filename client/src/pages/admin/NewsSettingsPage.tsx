@@ -1,6 +1,8 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
 import { Search, Edit, Trash2, Plus, Save, GripVertical, Eye, X } from "lucide-react";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "../../lib/queryClient";
 
 interface NewsCategory {
   id: string;
@@ -780,11 +782,34 @@ export default function NewsSettingsPage() {
     setDraggedItem(null);
   };
 
+  const queryClient = useQueryClient();
+
+  const savePageSettingsMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest(`/api/page-settings`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/page-settings'] });
+      setHasChanges(false);
+      alert('تم حفظ التغييرات بنجاح');
+    },
+    onError: (error: any) => {
+      alert(`خطأ في حفظ البيانات: ${error.message}`);
+    },
+  });
+
   const handleSaveChanges = () => {
-    // Here you would make API calls to save the changes
-    console.log('Saving changes:', pageSettings[selectedPage]);
-    setHasChanges(false);
-    alert('تم حفظ التغييرات بنجاح');
+    const currentPageData = pageSettings[selectedPage];
+    savePageSettingsMutation.mutate({
+      pageId: selectedPage,
+      name: currentPageData.name,
+      path: currentPageData.path,
+      categories: currentPageData.categories,
+    });
   };
 
   const handlePreviewPage = () => {
