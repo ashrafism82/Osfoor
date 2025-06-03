@@ -857,7 +857,7 @@ export default function NewsSettingsPage() {
         {/* Page Selector */}
         <div className="bg-white rounded-lg shadow-sm p-6">
           <h2 className="text-lg font-semibold mb-4">اختر الصفحة للتعديل</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
             {availablePages.map(page => (
               <button
                 key={page.id}
@@ -907,7 +907,7 @@ export default function NewsSettingsPage() {
                   </div>
 
                   {/* Category Info */}
-                  <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                  <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
                     <div>
                       {editingCategory === category.id ? (
                         <input
