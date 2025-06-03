@@ -229,30 +229,6 @@ const AD_LOCATIONS = [
     { position: 'country-header', positionAr: 'رأس البلد' },
     { position: 'country-sidebar', positionAr: 'شريط جانبي البلد' },
     { position: 'between-categories', positionAr: 'بين الفئات' }
-  ]},
-  { page: 'dashboard', pageAr: 'لوحة التحكم', positions: [
-    { position: 'dashboard-top', positionAr: 'أعلى لوحة التحكم' },
-    { position: 'dashboard-sidebar', positionAr: 'شريط جانبي لوحة التحكم' }
-  ]},
-  { page: 'profile', pageAr: 'صفحة الملف الشخصي', positions: [
-    { position: 'profile-header', positionAr: 'رأس الملف الشخصي' },
-    { position: 'profile-sidebar', positionAr: 'شريط جانبي الملف الشخصي' }
-  ]},
-  { page: 'settings', pageAr: 'صفحة الإعدادات', positions: [
-    { position: 'settings-top', positionAr: 'أعلى الإعدادات' },
-    { position: 'settings-sidebar', positionAr: 'شريط جانبي الإعدادات' }
-  ]},
-  { page: 'contact', pageAr: 'صفحة التواصل', positions: [
-    { position: 'contact-header', positionAr: 'رأس صفحة التواصل' },
-    { position: 'contact-form', positionAr: 'جانب نموذج التواصل' }
-  ]},
-  { page: 'privacy', pageAr: 'صفحة الخصوصية', positions: [
-    { position: 'content-top', positionAr: 'أعلى المحتوى' },
-    { position: 'content-sidebar', positionAr: 'شريط جانبي المحتوى' }
-  ]},
-  { page: 'terms', pageAr: 'صفحة الشروط', positions: [
-    { position: 'content-top', positionAr: 'أعلى المحتوى' },
-    { position: 'content-sidebar', positionAr: 'شريط جانبي المحتوى' }
   ]}
 ];
 
