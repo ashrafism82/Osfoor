@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Search, Edit, Trash2, Plus, Save, GripVertical, Eye } from "lucide-react";
+import { Search, Edit, Trash2, Plus, Save, GripVertical, Eye, X } from "lucide-react";
 import { useState, useRef } from "react";
 
 interface NewsCategory {
@@ -24,6 +24,8 @@ export default function NewsSettingsPage() {
   const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [draggedItem, setDraggedItem] = useState<string | null>(null);
   const [hasChanges, setHasChanges] = useState(false);
+  const [editingSources, setEditingSources] = useState<string | null>(null);
+  const [newSource, setNewSource] = useState("");
 
   // Main page categories - reflecting exact website structure
   const [pageSettings, setPageSettings] = useState<Record<string, PageSettings>>({
@@ -790,6 +792,39 @@ export default function NewsSettingsPage() {
     window.open(currentPage.path, '_blank');
   };
 
+  const handleAddSource = (categoryId: string) => {
+    if (newSource.trim()) {
+      setPageSettings(prev => ({
+        ...prev,
+        [selectedPage]: {
+          ...prev[selectedPage],
+          categories: prev[selectedPage].categories.map(cat =>
+            cat.id === categoryId 
+              ? { ...cat, sources: [...cat.sources, newSource.trim()] }
+              : cat
+          )
+        }
+      }));
+      setNewSource("");
+      setHasChanges(true);
+    }
+  };
+
+  const handleRemoveSource = (categoryId: string, sourceIndex: number) => {
+    setPageSettings(prev => ({
+      ...prev,
+      [selectedPage]: {
+        ...prev[selectedPage],
+        categories: prev[selectedPage].categories.map(cat =>
+          cat.id === categoryId 
+            ? { ...cat, sources: cat.sources.filter((_, index) => index !== sourceIndex) }
+            : cat
+        )
+      }
+    }));
+    setHasChanges(true);
+  };
+
   return (
     <AdminDashboard>
       <div className="space-y-6">
@@ -931,16 +966,58 @@ export default function NewsSettingsPage() {
 
                 {/* Sources */}
                 <div className="mt-3 pl-9">
-                  <div className="text-xs text-gray-500 mb-1">المصادر:</div>
-                  <div className="flex flex-wrap gap-1">
-                    {category.sources.map((source, index) => (
-                      <span
-                        key={index}
-                        className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs"
-                      >
-                        {source}
-                      </span>
-                    ))}
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="text-xs text-gray-500">المصادر:</div>
+                    <button
+                      onClick={() => setEditingSources(editingSources === category.id ? null : category.id)}
+                      className="text-xs text-blue-600 hover:text-blue-800"
+                    >
+                      {editingSources === category.id ? 'إغلاق' : 'تعديل المصادر'}
+                    </button>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-1">
+                      {category.sources.map((source, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs"
+                        >
+                          <span>{source}</span>
+                          {editingSources === category.id && (
+                            <button
+                              onClick={() => handleRemoveSource(category.id, index)}
+                              className="mr-1 text-red-500 hover:text-red-700"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {editingSources === category.id && (
+                      <div className="flex items-center space-x-2 space-x-reverse">
+                        <input
+                          type="text"
+                          value={newSource}
+                          onChange={(e) => setNewSource(e.target.value)}
+                          placeholder="إضافة مصدر جديد..."
+                          className="flex-1 px-3 py-1 border rounded text-xs focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter') {
+                              handleAddSource(category.id);
+                            }
+                          }}
+                        />
+                        <button
+                          onClick={() => handleAddSource(category.id)}
+                          className="px-3 py-1 bg-[#EC4E20] text-white rounded text-xs hover:bg-[#FF9505] transition-colors"
+                        >
+                          إضافة
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
