@@ -47,16 +47,16 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">تابعنا</h3>
             <div className="flex space-x-4 space-x-reverse">
-              <a href="#" className="text-gray-300 hover:text-[#FF9505]">
+              <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'twitter')} className="text-gray-300 hover:text-[#FF9505]">
                 <Twitter className="h-6 w-6" />
               </a>
-              <a href="#" className="text-gray-300 hover:text-[#FF9505]">
+              <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'facebook')} className="text-gray-300 hover:text-[#FF9505]">
                 <Facebook className="h-6 w-6" />
               </a>
-              <a href="#" className="text-gray-300 hover:text-[#FF9505]">
+              <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'instagram')} className="text-gray-300 hover:text-[#FF9505]">
                 <Instagram className="h-6 w-6" />
               </a>
-              <a href="#" className="text-gray-300 hover:text-[#FF9505]">
+              <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'youtube')} className="text-gray-300 hover:text-[#FF9505]">
                 <Youtube className="h-6 w-6" />
               </a>
             </div>
