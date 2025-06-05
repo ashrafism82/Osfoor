@@ -1,5 +1,6 @@
 import { Twitter, Facebook, Instagram, Youtube } from "lucide-react";
 import osfoorFooterLogo from "@assets/osfoor_footer.png";
+import { trackEvent } from "@/lib/analytics";
 
 export function Footer() {
   return (
@@ -24,11 +25,11 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">الفئات الإخبارية</h3>
             <ul className="space-y-2">
-              <li><a href="/category/رياضة" className="text-gray-300 hover:text-[#FF9505] text-sm">رياضة</a></li>
-              <li><a href="/category/تكنولوجيا" className="text-gray-300 hover:text-[#FF9505] text-sm">تكنولوجيا</a></li>
-              <li><a href="/category/أعمال" className="text-gray-300 hover:text-[#FF9505] text-sm">أعمال</a></li>
-              <li><a href="/category/ثقافة" className="text-gray-300 hover:text-[#FF9505] text-sm">ثقافة</a></li>
-              <li><a href="/category/صحة" className="text-gray-300 hover:text-[#FF9505] text-sm">صحة</a></li>
+              <li><a href="/category/رياضة" onClick={() => trackEvent('footer_navigation', 'footer', 'sports')} className="text-gray-300 hover:text-[#FF9505] text-sm">رياضة</a></li>
+              <li><a href="/category/تكنولوجيا" onClick={() => trackEvent('footer_navigation', 'footer', 'technology')} className="text-gray-300 hover:text-[#FF9505] text-sm">تكنولوجيا</a></li>
+              <li><a href="/category/أعمال" onClick={() => trackEvent('footer_navigation', 'footer', 'business')} className="text-gray-300 hover:text-[#FF9505] text-sm">أعمال</a></li>
+              <li><a href="/category/ثقافة" onClick={() => trackEvent('footer_navigation', 'footer', 'culture')} className="text-gray-300 hover:text-[#FF9505] text-sm">ثقافة</a></li>
+              <li><a href="/category/صحة" onClick={() => trackEvent('footer_navigation', 'footer', 'health')} className="text-gray-300 hover:text-[#FF9505] text-sm">صحة</a></li>
             </ul>
           </div>
 
@@ -36,9 +37,9 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">روابط مهمة</h3>
             <ul className="space-y-2">
-              <li><a href="/contact" className="text-gray-300 hover:text-[#FF9505] text-sm">اتصل بنا</a></li>
-              <li><a href="/privacy-policy" className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
-              <li><a href="/terms-of-service" className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
+              <li><a href="/contact" onClick={() => trackEvent('footer_link', 'footer', 'contact')} className="text-gray-300 hover:text-[#FF9505] text-sm">اتصل بنا</a></li>
+              <li><a href="/privacy-policy" onClick={() => trackEvent('footer_link', 'footer', 'privacy')} className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
+              <li><a href="/terms-of-service" onClick={() => trackEvent('footer_link', 'footer', 'terms')} className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
             </ul>
           </div>
 

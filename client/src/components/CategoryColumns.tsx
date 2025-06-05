@@ -199,7 +199,14 @@ export function CategoryColumns() {
             <div className="space-y-3">
               {/* Regular articles */}
               {category.articles?.map((article, index) => (
-                <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                <div 
+                  key={index} 
+                  className="border-b border-gray-100 pb-3 last:border-0 last:pb-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
+                  onClick={() => {
+                    trackEvent('article_click', 'homepage', `${category.id}_article_${index}`);
+                    // Navigate to article details - would be implemented with real URLs
+                  }}
+                >
                   <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
                   <p className="text-xs text-gray-500">{article.source}</p>
                 </div>
@@ -207,7 +214,14 @@ export function CategoryColumns() {
               
               {/* YouTube videos */}
               {category.videos?.map((video, index) => (
-                <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                <div 
+                  key={index} 
+                  className="border-b border-gray-100 pb-3 last:border-0 last:pb-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
+                  onClick={() => {
+                    trackEvent('video_click', 'homepage', `${category.id}_video_${index}`);
+                    // Navigate to video or YouTube channel
+                  }}
+                >
                   <img src={video.thumbnail} alt={video.title} className="w-full h-20 object-cover rounded mb-2" />
                   <h3 className="text-sm font-medium text-gray-900 mb-1">{video.title}</h3>
                   <p className="text-xs text-gray-500">{video.channel} • {video.views}</p>
@@ -216,7 +230,14 @@ export function CategoryColumns() {
               
               {/* Twitter posts */}
               {category.tweets?.map((tweet, index) => (
-                <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                <div 
+                  key={index} 
+                  className="border-b border-gray-100 pb-3 last:border-0 last:pb-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
+                  onClick={() => {
+                    trackEvent('tweet_click', 'homepage', `${category.id}_tweet_${index}`);
+                    // Navigate to original tweet or Twitter profile
+                  }}
+                >
                   <div className="flex items-start mb-2">
                     <img src={tweet.avatar} alt={tweet.name} className="w-8 h-8 rounded-full" />
                     <div className="mr-2">
@@ -231,6 +252,7 @@ export function CategoryColumns() {
             
             <a 
               href={getCategoryUrl(category.id)} 
+              onClick={() => trackEvent('category_view_more', 'homepage', category.id)}
               className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium inline-block"
             >
               عرض المزيد ←
