@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Search, Menu, ChevronDown, Globe, X, User } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 interface HeaderProps {
   onOpenAuth: () => void;
@@ -26,14 +27,14 @@ export function Header({ onOpenAuth }: HeaderProps) {
 
           {/* Navigation */}
           <nav className="hidden md:flex space-x-6 space-x-reverse">
-            <a href="/" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
-            <a href="/category/رياضة" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
-            <a href="/category/تكنولوجيا" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
-            <a href="/category/ترفيه" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">ترفيه</a>
-            <a href="/category/أعمال" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
-            <a href="/category/يوتيوب" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
-            <a href="/category/تويتر" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
-            <a href="/sponsored" className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">برعاية</a>
+            <a href="/" onClick={() => trackEvent('navigation_click', 'header', 'home')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
+            <a href="/category/رياضة" onClick={() => trackEvent('navigation_click', 'header', 'sports')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
+            <a href="/category/تكنولوجيا" onClick={() => trackEvent('navigation_click', 'header', 'technology')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
+            <a href="/category/ترفيه" onClick={() => trackEvent('navigation_click', 'header', 'entertainment')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">ترفيه</a>
+            <a href="/category/أعمال" onClick={() => trackEvent('navigation_click', 'header', 'business')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
+            <a href="/category/يوتيوب" onClick={() => trackEvent('navigation_click', 'header', 'youtube')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
+            <a href="/category/تويتر" onClick={() => trackEvent('navigation_click', 'header', 'twitter')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
+            <a href="/sponsored" onClick={() => trackEvent('navigation_click', 'header', 'sponsored')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">برعاية</a>
             
             {/* More menu */}
             <div className="relative group">
