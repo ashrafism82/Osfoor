@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { SiYoutube } from "react-icons/si";
 import { RiTwitterXFill } from "react-icons/ri";
+import { trackEvent } from "@/lib/analytics";
 
 const newsCategories = [
   {

@@ -4,6 +4,7 @@ import { CountryCards } from "./CountryCards";
 import { Footer } from "./Footer";
 import { SignInModal } from "./SignInModal";
 import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function HomePage() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -42,7 +43,10 @@ export default function HomePage() {
                   <div className="text-2xl font-bold">24/7</div>
                   <div className="text-xs">تغطية مباشرة</div>
                 </div>
-                <button className="bg-white text-emerald-600 px-6 py-2 rounded-lg text-sm font-bold hover:bg-gray-100 transition-colors">
+                <button 
+                  onClick={() => trackEvent('subscription_click', 'homepage', 'hero_banner')}
+                  className="bg-white text-emerald-600 px-6 py-2 rounded-lg text-sm font-bold hover:bg-gray-100 transition-colors"
+                >
                   اشترك الآن
                 </button>
               </div>

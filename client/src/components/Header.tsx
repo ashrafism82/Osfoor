@@ -16,6 +16,15 @@ export function Header({ onOpenAuth }: HeaderProps) {
   // User profile photo - would come from user context/state in real app
   const userProfilePhoto = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face"; // Set to null when no photo uploaded
 
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      trackEvent('search_submit', 'search', searchQuery.trim());
+      // Navigate to search results page
+      window.location.href = `/search?q=${encodeURIComponent(searchQuery.trim())}`;
+    }
+  };
+
   return (
     <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -161,7 +170,10 @@ export function Header({ onOpenAuth }: HeaderProps) {
             <div className="relative">
               {!isSearchOpen ? (
                 <button 
-                  onClick={() => setIsSearchOpen(true)}
+                  onClick={() => {
+                    setIsSearchOpen(true);
+                    trackEvent('search_open', 'header', 'search_button');
+                  }}
                   className="p-2 text-[#EC4E20] hover:text-[#FF9505] transition-colors"
                 >
                   <Search className="h-5 w-5" />
@@ -170,7 +182,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                 <div className="fixed inset-0 bg-black bg-opacity-50 z-50" onClick={() => setIsSearchOpen(false)}>
                   <div className="bg-white w-full max-w-2xl mx-auto mt-20 rounded-lg shadow-xl" onClick={(e) => e.stopPropagation()}>
                     <div className="p-4 border-b border-gray-200">
-                      <div className="relative">
+                      <form onSubmit={handleSearch} className="relative">
                         <input 
                           type="text" 
                           placeholder="البحث عن أخبار، مقالات، فعاليات..."
@@ -181,6 +193,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                         />
                         <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                         <button 
+                          type="button"
                           onClick={() => {
                             setIsSearchOpen(false);
                             setSearchQuery("");
@@ -189,7 +202,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                         >
                           <X className="h-5 w-5" />
                         </button>
-                      </div>
+                      </form>
                     </div>
                     
                     {/* Live Search Results */}
