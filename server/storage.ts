@@ -4,16 +4,19 @@ import {
   countries,
   newsItems,
   pageSettings,
+  contactMessages,
   type User,
   type InsertUser,
   type Category,
   type Country,
   type NewsItem,
   type PageSettings,
+  type ContactMessage,
   type InsertCategory,
   type InsertCountry,
   type InsertNewsItem,
   type InsertPageSettings,
+  type InsertContactMessage,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -47,6 +50,13 @@ export interface IStorage {
   getAllPageSettings(): Promise<PageSettings[]>;
   savePageSettings(pageSettings: InsertPageSettings): Promise<PageSettings>;
   updatePageSettings(pageId: string, pageSettings: Partial<InsertPageSettings>): Promise<PageSettings>;
+  
+  // Contact message operations
+  getContactMessages(limit?: number, offset?: number): Promise<ContactMessage[]>;
+  getContactMessageById(id: number): Promise<ContactMessage | undefined>;
+  createContactMessage(contactMessage: InsertContactMessage): Promise<ContactMessage>;
+  updateContactMessageStatus(id: number, status: string, adminNotes?: string): Promise<ContactMessage>;
+  markContactMessageAsResolved(id: number, isResolved: boolean): Promise<ContactMessage>;
 }
 
 export class MemStorage implements IStorage {
@@ -55,11 +65,13 @@ export class MemStorage implements IStorage {
   private countries: Map<number, Country>;
   private newsItems: Map<number, NewsItem>;
   private pageSettingsMap: Map<string, PageSettings>;
+  private contactMessages: Map<number, ContactMessage>;
   private currentUserId: number;
   private currentCategoryId: number;
   private currentCountryId: number;
   private currentNewsId: number;
   private currentPageSettingsId: number;
+  private currentContactMessageId: number;
 
   constructor() {
     this.users = new Map();

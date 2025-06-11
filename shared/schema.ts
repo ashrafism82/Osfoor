@@ -80,6 +80,20 @@ export const newsItems = pgTable("news_items", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const contactMessages = pgTable("contact_messages", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 200 }).notNull(),
+  email: varchar("email", { length: 255 }).notNull(),
+  subject: varchar("subject", { length: 300 }).notNull(),
+  message: text("message").notNull(),
+  category: varchar("category", { length: 100 }).notNull(),
+  status: varchar("status", { length: 50 }).default("unread"), // unread, read, replied
+  isResolved: boolean("is_resolved").default(false),
+  adminNotes: text("admin_notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   email: true,
@@ -119,13 +133,23 @@ export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({
   categories: true,
 });
 
+export const insertContactMessageSchema = createInsertSchema(contactMessages).pick({
+  name: true,
+  email: true,
+  subject: true,
+  message: true,
+  category: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Country = typeof countries.$inferSelect;
 export type NewsItem = typeof newsItems.$inferSelect;
 export type PageSettings = typeof pageSettings.$inferSelect;
+export type ContactMessage = typeof contactMessages.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
 export type InsertCountry = z.infer<typeof insertCountrySchema>;
 export type InsertNewsItem = z.infer<typeof insertNewsItemSchema>;
 export type InsertPageSettings = z.infer<typeof insertPageSettingsSchema>;
+export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
