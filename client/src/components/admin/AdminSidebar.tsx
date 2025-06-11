@@ -11,7 +11,8 @@ import {
   Twitter,
   Sliders,
   Menu,
-  X
+  X,
+  MessageSquare
 } from 'lucide-react';
 import { useState } from 'react';
 

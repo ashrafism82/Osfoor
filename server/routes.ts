@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPageSettingsSchema } from "@shared/schema";
+import { insertPageSettingsSchema, insertContactMessageSchema } from "@shared/schema";
 import { 
   insertUserSchema, 
   insertCategorySchema, 
@@ -187,6 +187,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const pageSettings = await storage.updatePageSettings(pageId, validation.data);
       res.json(pageSettings);
+    } catch (error: any) {
+      if (error.message.includes("not found")) {
+        return res.status(404).json({ message: error.message });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Contact message routes
+  app.get("/api/contact-messages", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const offset = parseInt(req.query.offset as string) || 0;
+      const messages = await storage.getContactMessages(limit, offset);
+      res.json(messages);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/contact-messages/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const message = await storage.getContactMessageById(id);
+      if (!message) {
+        return res.status(404).json({ message: "Contact message not found" });
+      }
+      res.json(message);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/contact-messages", async (req, res) => {
+    try {
+      const validation = insertContactMessageSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Invalid input", 
+          errors: validation.error.issues 
+        });
+      }
+      
+      const contactMessage = await storage.createContactMessage(validation.data);
+      res.status(201).json(contactMessage);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/contact-messages/:id/status", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status, adminNotes } = req.body;
+      
+      if (!status) {
+        return res.status(400).json({ message: "Status is required" });
+      }
+      
+      const message = await storage.updateContactMessageStatus(id, status, adminNotes);
+      res.json(message);
+    } catch (error: any) {
+      if (error.message.includes("not found")) {
+        return res.status(404).json({ message: error.message });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/contact-messages/:id/resolved", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { isResolved } = req.body;
+      
+      if (typeof isResolved !== "boolean") {
+        return res.status(400).json({ message: "isResolved must be a boolean" });
+      }
+      
+      const message = await storage.markContactMessageAsResolved(id, isResolved);
+      res.json(message);
     } catch (error: any) {
       if (error.message.includes("not found")) {
         return res.status(404).json({ message: error.message });

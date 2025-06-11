@@ -79,11 +79,13 @@ export class MemStorage implements IStorage {
     this.countries = new Map();
     this.newsItems = new Map();
     this.pageSettingsMap = new Map();
+    this.contactMessages = new Map();
     this.currentUserId = 1;
     this.currentCategoryId = 1;
     this.currentCountryId = 1;
     this.currentNewsId = 1;
     this.currentPageSettingsId = 1;
+    this.currentContactMessageId = 1;
     
     this.initializeSampleData();
   }
@@ -329,6 +331,66 @@ export class MemStorage implements IStorage {
     };
     
     this.pageSettingsMap.set(pageId, updated);
+    return updated;
+  }
+
+  // Contact message operations
+  async getContactMessages(limit = 50, offset = 0): Promise<ContactMessage[]> {
+    const messages = Array.from(this.contactMessages.values())
+      .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime())
+      .slice(offset, offset + limit);
+    return messages;
+  }
+
+  async getContactMessageById(id: number): Promise<ContactMessage | undefined> {
+    return this.contactMessages.get(id);
+  }
+
+  async createContactMessage(insertContactMessage: InsertContactMessage): Promise<ContactMessage> {
+    const contactMessage: ContactMessage = {
+      id: this.currentContactMessageId++,
+      ...insertContactMessage,
+      status: "unread",
+      isResolved: false,
+      adminNotes: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.contactMessages.set(contactMessage.id, contactMessage);
+    return contactMessage;
+  }
+
+  async updateContactMessageStatus(id: number, status: string, adminNotes?: string): Promise<ContactMessage> {
+    const existing = this.contactMessages.get(id);
+    if (!existing) {
+      throw new Error(`Contact message not found with id: ${id}`);
+    }
+
+    const updated: ContactMessage = {
+      ...existing,
+      status,
+      adminNotes: adminNotes || existing.adminNotes,
+      updatedAt: new Date(),
+    };
+    
+    this.contactMessages.set(id, updated);
+    return updated;
+  }
+
+  async markContactMessageAsResolved(id: number, isResolved: boolean): Promise<ContactMessage> {
+    const existing = this.contactMessages.get(id);
+    if (!existing) {
+      throw new Error(`Contact message not found with id: ${id}`);
+    }
+
+    const updated: ContactMessage = {
+      ...existing,
+      isResolved,
+      updatedAt: new Date(),
+    };
+    
+    this.contactMessages.set(id, updated);
     return updated;
   }
 }

@@ -23,12 +23,30 @@ export default function ContactUsPage() {
     category: 'عام'
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Contact form submitted:', formData);
-    // Here you would send the form data to your backend
-    alert('تم إرسال رسالتك بنجاح. سنتواصل معك قريباً');
-    setFormData({ name: '', email: '', subject: '', message: '', category: 'عام' });
+    
+    try {
+      const response = await fetch('/api/contact-messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        alert('تم إرسال رسالتك بنجاح. سنتواصل معك قريباً');
+        setFormData({ name: '', email: '', subject: '', message: '', category: 'عام' });
+      } else {
+        const error = await response.json();
+        alert('حدث خطأ أثناء إرسال الرسالة. يرجى المحاولة مرة أخرى.');
+        console.error('Error submitting contact form:', error);
+      }
+    } catch (error) {
+      alert('حدث خطأ أثناء إرسال الرسالة. يرجى المحاولة مرة أخرى.');
+      console.error('Error submitting contact form:', error);
+    }
   };
 
   const contactInfo = [
