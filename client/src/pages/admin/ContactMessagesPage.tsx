@@ -40,10 +40,17 @@ export default function ContactMessagesPage() {
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status, adminNotes }: { id: number; status: string; adminNotes?: string }) => {
-      return apiRequest(`/api/contact-messages/${id}/status`, {
+      const response = await fetch(`/api/contact-messages/${id}/status`, {
         method: 'PUT',
-        body: { status, adminNotes }
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status, adminNotes }),
       });
+      if (!response.ok) {
+        throw new Error('Failed to update status');
+      }
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/contact-messages'] });
@@ -53,10 +60,17 @@ export default function ContactMessagesPage() {
 
   const markResolvedMutation = useMutation({
     mutationFn: async ({ id, isResolved }: { id: number; isResolved: boolean }) => {
-      return apiRequest(`/api/contact-messages/${id}/resolved`, {
+      const response = await fetch(`/api/contact-messages/${id}/resolved`, {
         method: 'PUT',
-        body: { isResolved }
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ isResolved }),
       });
+      if (!response.ok) {
+        throw new Error('Failed to update resolved status');
+      }
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/contact-messages'] });

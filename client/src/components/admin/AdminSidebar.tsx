@@ -57,6 +57,11 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
     },
 
     {
+      icon: MessageSquare,
+      label: 'رسائل التواصل',
+      path: '/admin/contact-messages'
+    },
+    {
       icon: MonitorSpeaker,
       label: 'إدارة الإعلانات',
       path: '/admin/ads'
