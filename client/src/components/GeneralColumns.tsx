@@ -92,8 +92,6 @@ export function GeneralColumns() {
               </div>
             </div>
             
-            <p className="text-sm text-gray-600 mb-4">{category.description}</p>
-            
             <div className="space-y-3">
               {latestNews.length > 0 ? (
                 latestNews.map((article: any) => (
