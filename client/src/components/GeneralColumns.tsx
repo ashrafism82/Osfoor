@@ -117,7 +117,6 @@ export function GeneralColumns() {
                 <IconComponent className="h-8 w-8" />
                 <div className="text-right">
                   <div className="text-xs opacity-80">منطقة</div>
-                  <div className="text-sm font-medium">{category.nameEn}</div>
                 </div>
               </div>
               <h3 className="text-xl font-bold mb-2">{category.nameAr}</h3>
