@@ -196,6 +196,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Feed management routes
+  app.get("/api/feeds", async (req, res) => {
+    try {
+      const feeds = feedAggregator.getFeeds();
+      res.json(feeds);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/feeds/stats", async (req, res) => {
+    try {
+      const stats = feedAggregator.getFeedStats();
+      res.json(stats);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/feeds/update", async (req, res) => {
+    try {
+      await feedAggregator.updateAllFeeds();
+      res.json({ message: "Feed update initiated successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/feeds/:feedId/status", async (req, res) => {
+    try {
+      const { feedId } = req.params;
+      const { isActive } = req.body;
+      await feedAggregator.updateFeedStatus(feedId, isActive);
+      res.json({ message: "Feed status updated successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Contact message routes
   app.get("/api/contact-messages", async (req, res) => {
     try {

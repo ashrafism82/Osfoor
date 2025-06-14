@@ -40,6 +40,7 @@ import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdsManagementPage from "@/pages/admin/AdsManagementPage";
 import CountriesManagementPage from "@/pages/admin/CountriesManagementPage";
 import ContactMessagesPage from "@/pages/admin/ContactMessagesPage";
+import FeedManagementPage from "@/pages/admin/FeedManagementPage";
 import CategoryPage from "@/pages/CategoryPage";
 import CountryPage from "@/pages/CountryPage";
 
@@ -158,6 +159,7 @@ function Router() {
       <Route path="/admin/categories" component={CategoriesManagementPage} />
       <Route path="/admin/countries" component={CountriesManagementPage} />
       <Route path="/admin/contact-messages" component={ContactMessagesPage} />
+      <Route path="/admin/feeds" component={FeedManagementPage} />
       <Route path="/admin/ads" component={AdsManagementPage} />
       <Route path="/admin/settings" component={AdminSettingsPage} />
       <Route path="/category/:category">
