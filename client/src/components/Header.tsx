@@ -164,8 +164,8 @@ export function Header({ onOpenAuth }: HeaderProps) {
             </div>
           </nav>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden">
+          {/* Mobile menu button - positioned on left for RTL */}
+          <div className="md:hidden order-first">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="p-2 text-[#EC4E20] hover:text-[#FF9505] transition-colors"
@@ -296,7 +296,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
       {isMobileMenuOpen && (
         <div className="md:hidden fixed inset-0 z-40 bg-black bg-opacity-50" onClick={() => setIsMobileMenuOpen(false)}>
           <div 
-            className="fixed top-16 right-0 w-80 h-full bg-white shadow-lg z-50 overflow-y-auto"
+            className="fixed top-16 left-0 w-80 h-full bg-white shadow-lg z-50 overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4">
