@@ -21,15 +21,19 @@ export const initGA = () => {
   script1.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
   document.head.appendChild(script1);
 
-  // Initialize gtag
+  // Initialize gtag safely
   const script2 = document.createElement('script');
-  script2.innerHTML = `
+  script2.textContent = `
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', '${measurementId}');
   `;
   document.head.appendChild(script2);
+
+  // Configure GA with the measurement ID safely
+  if (typeof window !== 'undefined' && window.gtag) {
+    window.gtag('config', measurementId);
+  }
 };
 
 // Track page views - useful for single-page applications
