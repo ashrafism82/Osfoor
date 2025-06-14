@@ -829,11 +829,7 @@ export default function NewsSettingsPage() {
 
   const savePageSettingsMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest(`/api/page-settings`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return await apiRequest('POST', '/api/page-settings', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/page-settings'] });
