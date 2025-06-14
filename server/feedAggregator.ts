@@ -48,11 +48,11 @@ class FeedAggregator {
   private initializeFeeds() {
     // Major Arabic news sources
     this.feeds = [
-      // Al Jazeera Arabic
+      // Al Jazeera Arabic - Fixed URL
       {
         id: 'aljazeera-ar',
         name: 'الجزيرة',
-        url: 'https://www.aljazeera.net/xml/rss/all.xml',
+        url: 'https://www.aljazeera.net/rss/all.xml',
         categoryId: 1, // General news
         isActive: true,
         language: 'ar'
@@ -100,9 +100,17 @@ class FeedAggregator {
       
       // Sports feeds
       {
-        id: 'beinsports',
-        name: 'بي إن سبورتس',
-        url: 'https://www.beinsports.com/ar/rss',
+        id: 'aljazeera-sports',
+        name: 'الجزيرة رياضة',
+        url: 'https://www.aljazeera.net/rss/sport.xml',
+        categoryId: 2, // Sports
+        isActive: true,
+        language: 'ar'
+      },
+      {
+        id: 'bbc-sports',
+        name: 'بي بي سي رياضة',
+        url: 'https://feeds.bbci.co.uk/arabic/sport/rss.xml',
         categoryId: 2, // Sports
         isActive: true,
         language: 'ar'
@@ -110,10 +118,38 @@ class FeedAggregator {
       
       // Technology feeds
       {
-        id: 'tech-arabia',
-        name: 'تك عربي',
-        url: 'https://techarabi.net/feed/',
+        id: 'aljazeera-tech',
+        name: 'الجزيرة تكنولوجيا',
+        url: 'https://www.aljazeera.net/rss/technology.xml',
         categoryId: 3, // Technology
+        isActive: true,
+        language: 'ar'
+      },
+      
+      // Business feeds
+      {
+        id: 'aljazeera-business',
+        name: 'الجزيرة اقتصاد',
+        url: 'https://www.aljazeera.net/rss/economy.xml',
+        categoryId: 4, // Business
+        isActive: true,
+        language: 'ar'
+      },
+      {
+        id: 'bbc-business',
+        name: 'بي بي سي اقتصاد',
+        url: 'https://feeds.bbci.co.uk/arabic/business/rss.xml',
+        categoryId: 4, // Business
+        isActive: true,
+        language: 'ar'
+      },
+      
+      // Health feeds
+      {
+        id: 'bbc-health',
+        name: 'بي بي سي صحة',
+        url: 'https://feeds.bbci.co.uk/arabic/science/rss.xml',
+        categoryId: 5, // Health
         isActive: true,
         language: 'ar'
       }

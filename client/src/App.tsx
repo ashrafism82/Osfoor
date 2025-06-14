@@ -166,6 +166,9 @@ function Router() {
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}
       </Route>
+      <Route path="/category/:id">
+        {(params) => <CategoryPage categoryId={params.id} />}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );
