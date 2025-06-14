@@ -1,0 +1,205 @@
+# Osfoor News Aggregator - Complete Development Guide
+
+## Project Overview
+You are developing Osfoor, a comprehensive news aggregator webapp with 35 total pages (Homepage + 32 topic pages + YouTube + Twitter). The platform serves Arabic-speaking audiences with localized content across multiple regions and topics.
+
+## Core Architecture
+
+### Page Structure (35 Total Pages)
+1. **Homepage** (1 page)
+2. **Topic Pages** (30 pages): news, sports, technology, entertainment, business, religion, science, health, culture, plus 22 country-specific pages
+3. **Special Pages** (2 pages): YouTube, Twitter  
+4. **Administrative Pages**: Sponsored content, admin panel
+
+### Category Structure by Page Type
+
+#### Homepage Categories (8 total)
+- News, Sports, Technology, Business, Entertainment, YouTube, Twitter, Sponsored By
+
+#### General Topic Page Categories (8 per page)
+- **General**: Levant, GCC, North Africa, Egypt, East Africa, US, Europe, World
+- **Sports**: Football, Basketball, Tennis, Olympics, Martial Arts, Volleyball, Racing, Swimming
+- **Technology**: AI, Smartphone, Software, Startups, Cybersecurity, Games, Cloud Computing, Hardware
+- **Entertainment**: Movies, TV Shows, Music, Celebrities, Theater, Arts, Festivals, Video on Demand
+- **Business**: Markets, Companies, Economy, Real Estate, Energy, Finance, Entrepreneurship, Trading
+- **Religion**: Quran, Hadith, Fiqh, Islamic Lectures, Religious Events, Ethics, Education, Da3wa
+- **Science**: Research, Physics, Neuroscience, Astronomy, Biology, Chemistry, Quantum Physics, Scientific Funding
+- **Health**: Diet, Fitness, Psychology, Motherhood, Medicines, Diseases, Nutrition, First Aid
+- **Culture**: Fine Arts, Literature, Intellectual, Photography, Museums, History, Arabic Language, Cultural Events
+
+#### Country Pages Categories (8 per page)
+For all 22 country pages (Saudi Arabia, UAE, Kuwait, Bahrain, Oman, Iraq, Yemen, Qatar, Egypt, Sudan, Libya, Tunisia, Algeria, Morocco, Mauritania, Somalia, Djibouti, Comoros, Syria, Lebanon, Jordan, Palestine):
+- News, Economy, Society, Sports, Technology, Health, Education, Tourism
+
+## Key Features to Implement
+
+### 1. RSS Feed Management System
+```
+CRITICAL FUNCTIONALITY:
+- Admin can add RSS feeds for specific Category + Topic + Page combinations
+- RSS feeds automatically fetch and populate news in correct sections
+- All news items must link back to original source
+- Real-time or scheduled RSS feed updates
+```
+
+### 2. Homepage Logic
+```
+HOMEPAGE BEHAVIOR:
+- Each homepage card summarizes content from corresponding topic page
+- Example: "General" card shows latest from all 8 General categories
+- "Learn More" buttons navigate to full topic pages
+- Dynamic content population from RSS feeds
+```
+
+### 3. Special Pages
+
+#### YouTube Page
+- 4 channels to follow (admin-configurable)
+- 8 recommended videos
+- **BUILD REQUIRED**: Recommendation engine for video selection
+
+#### Twitter Page  
+- Display trending hashtags
+- For each trending hashtag: show 4 recommended profiles + 8 trending tweets
+- **BUILD REQUIRED**: Twitter API integration and trending algorithm
+
+### 4. Sponsored Content
+- 8 manually-added news items by admin
+- Full admin control over sponsored content
+- Clear labeling as sponsored
+
+### 5. Advertisement Management System
+```
+AD MANAGEMENT REQUIREMENTS:
+- Banner ads on every page
+- Admin panel functions: Upload, Update, Remove, Add, Pause ads
+- Real-time ad control (no app restart required)
+- Ad placement optimization
+```
+
+### 6. Admin Panel Requirements
+```
+ADMIN FUNCTIONALITY:
+✓ RSS feed management (add/edit/remove per category)
+✓ Sponsored content management
+✓ Advertisement management (full CRUD operations)
+✓ Content moderation tools
+✓ User management
+✓ Analytics dashboard
+✓ All admin functions must be fully operational
+```
+
+### 7. UI/UX Consistency Issues to Fix
+```
+CRITICAL BUG:
+- Homepage displays in dark mode
+- All other pages display in light mode
+- MUST FIX: Ensure consistent theme across all pages
+```
+
+## User Profiles for Testing
+
+### 1. Reader Profile
+- Browse news by category and region
+- Search functionality
+- Social media sharing
+- Bookmark/save articles
+- Mobile-responsive experience
+
+### 2. Admin Profile  
+- Full access to admin panel
+- RSS feed management
+- Content moderation
+- Advertisement management
+- User management
+- Analytics access
+
+### 3. Power User Profile (Logged In)
+- Personalized news feed
+- Comment system
+- Article recommendations
+- Reading history
+- Custom category preferences
+- Advanced search filters
+
+### 4. Ad Buyer Profile
+- Self-service ad placement
+- Payment integration
+- Ad performance metrics
+- Budget management
+- Targeting options
+
+### 5. Ad Manager Profile
+- Approve/reject ad content
+- Ad placement optimization
+- Revenue analytics
+- Advertiser account management
+- Ad policy enforcement
+
+## Technical Requirements
+
+### Core Functionality
+1. **RSS Feed Parser**: Robust RSS/XML parsing with error handling
+2. **Content Management**: Dynamic content rendering from feeds
+3. **Database Design**: Efficient storage for articles, categories, users, ads
+4. **Caching System**: Fast content delivery and reduced API calls
+5. **Search Engine**: Full-text search across all content
+6. **Mobile Optimization**: Responsive design for all devices
+
+### Performance Requirements
+- Page load times < 3 seconds
+- Real-time RSS feed updates
+- Scalable architecture for high traffic
+- SEO optimization for all pages
+- CDN integration for media files
+
+### Security Requirements
+- Admin authentication and authorization
+- Input validation and sanitization
+- CSRF protection
+- SQL injection prevention
+- XSS protection
+
+## Testing Scenarios
+
+### Functional Testing
+1. RSS feed addition and content population
+2. Homepage card generation from topic pages
+3. Navigation between pages and categories
+4. Ad management workflows
+5. User authentication flows
+
+### User Experience Testing
+1. Content discovery and readability
+2. Search functionality across all content
+3. Mobile responsiveness
+4. Page loading performance
+5. Cross-browser compatibility
+
+### Admin Testing
+1. RSS feed management workflows
+2. Content moderation processes
+3. Advertisement management
+4. User account management
+5. Analytics and reporting features
+
+## Development Priority
+1. **Critical**: Fix UI consistency (dark/light mode)
+2. **Critical**: Complete RSS feed integration
+3. **Critical**: Build missing General topic page
+4. **High**: Implement YouTube recommendation engine
+5. **High**: Complete Twitter integration
+6. **Medium**: Enhanced admin panel features
+7. **Medium**: User profile system
+8. **Low**: Advanced analytics and reporting
+
+## Success Metrics
+- All 35 pages fully functional
+- RSS feeds populate content correctly
+- Admin panel 100% operational
+- Consistent UI/UX across all pages
+- All user profiles can complete their workflows
+- Mobile-responsive design
+- Fast page loading (< 3 seconds)
+
+Remember: This is a news aggregator serving Arabic-speaking audiences, so ensure proper RTL language support, cultural sensitivity, and regional content relevance throughout the development process.
