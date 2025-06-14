@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Search, Menu, ChevronDown, ChevronUp, Globe, X, User } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface HeaderProps {
   onOpenAuth: () => void;
@@ -12,7 +13,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(true); // This would come from context/state management
+  const { isAuthenticated, user, logout } = useAuth();
   const [isGulfCountriesOpen, setIsGulfCountriesOpen] = useState(false);
   const [isLevantCountriesOpen, setIsLevantCountriesOpen] = useState(false);
   const [isAfricanCountriesOpen, setIsAfricanCountriesOpen] = useState(false);
