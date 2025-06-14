@@ -9,6 +9,21 @@ import { trackEvent } from "@/lib/analytics";
 export default function HomePage() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
+  const handleTermsClick = () => {
+    trackEvent('terms_click', 'footer', 'terms');
+    window.location.href = '/terms';
+  };
+
+  const handlePrivacyClick = () => {
+    trackEvent('privacy_click', 'footer', 'privacy');
+    window.location.href = '/privacy';
+  };
+
+  const handleContactClick = () => {
+    trackEvent('contact_click', 'footer', 'contact');
+    window.location.href = '/contact';
+  };
+
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
