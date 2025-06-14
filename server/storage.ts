@@ -82,344 +82,138 @@ export interface IStorage {
   markContactMessageAsResolved(id: number, isResolved: boolean): Promise<ContactMessage>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private categories: Map<number, Category>;
-  private countries: Map<number, Country>;
-  private newsItems: Map<number, NewsItem>;
-  private pageSettingsMap: Map<string, PageSettings>;
-  private contactMessages: Map<number, ContactMessage>;
-  private currentUserId: number;
-  private currentCategoryId: number;
-  private currentCountryId: number;
-  private currentNewsId: number;
-  private currentPageSettingsId: number;
-  private currentContactMessageId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.categories = new Map();
-    this.countries = new Map();
-    this.newsItems = new Map();
-    this.pageSettingsMap = new Map();
-    this.contactMessages = new Map();
-    this.currentUserId = 1;
-    this.currentCategoryId = 1;
-    this.currentCountryId = 1;
-    this.currentNewsId = 1;
-    this.currentPageSettingsId = 1;
-    this.currentContactMessageId = 1;
-    
-    this.initializeSampleData();
-  }
-
-  private initializeSampleData() {
-    // Sample categories based on provided designs
-    const sampleCategories = [
-      { name: 'Breaking News', nameAr: 'أخبار عاجلة', description: 'Latest breaking news', icon: 'AlertCircle' },
-      { name: 'Sports', nameAr: 'رياضة', description: 'Sports news and updates', icon: 'Trophy' },
-      { name: 'Technology', nameAr: 'تكنولوجيا', description: 'Technology news', icon: 'Laptop' },
-      { name: 'Entertainment', nameAr: 'ترفيه', description: 'Entertainment news', icon: 'Film' },
-      { name: 'Business', nameAr: 'أعمال', description: 'Business news', icon: 'Briefcase' },
-      { name: 'Religion', nameAr: 'دين', description: 'Religious news', icon: 'BookOpen' },
-      { name: 'Science', nameAr: 'علوم', description: 'Science news', icon: 'FlaskConical' },
-      { name: 'Health', nameAr: 'صحة', description: 'Health news', icon: 'HeartPulse' },
-      { name: 'Culture', nameAr: 'ثقافة', description: 'Cultural news', icon: 'Palette' },
-    ];
-
-    sampleCategories.forEach((cat, index) => {
-      const category: Category = {
-        id: this.currentCategoryId++,
-        name: cat.name,
-        nameAr: cat.nameAr,
-        description: cat.description,
-        icon: cat.icon,
-        isActive: true,
-        sortOrder: index,
-        createdAt: new Date(),
-      };
-      this.categories.set(category.id, category);
-    });
-
-    // Sample countries from provided data
-    const sampleCountries = [
-      { name: 'Egypt', nameAr: 'مصر', code: 'EG', flag: '🇪🇬' },
-      { name: 'UAE', nameAr: 'الإمارات', code: 'AE', flag: '🇦🇪' },
-      { name: 'Saudi Arabia', nameAr: 'السعودية', code: 'SA', flag: '🇸🇦' },
-      { name: 'Jordan', nameAr: 'الأردن', code: 'JO', flag: '🇯🇴' },
-      { name: 'Kuwait', nameAr: 'الكويت', code: 'KW', flag: '🇰🇼' },
-      { name: 'Qatar', nameAr: 'قطر', code: 'QA', flag: '🇶🇦' },
-    ];
-
-    sampleCountries.forEach(country => {
-      const countryData: Country = {
-        id: this.currentCountryId++,
-        name: country.name,
-        nameAr: country.nameAr,
-        code: country.code,
-        flag: country.flag,
-        isActive: true,
-        createdAt: new Date(),
-      };
-      this.countries.set(countryData.id, countryData);
-    });
-  }
-
-  // User operations
-  async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user: User = { 
-      ...insertUser, 
-      id,
-      isAuthenticated: false,
-      preferences: null,
-      createdAt: new Date(),
-    };
-    this.users.set(id, user);
-    return user;
-  }
-
-  // Category operations
-  async getCategories(): Promise<Category[]> {
-    return Array.from(this.categories.values()).sort((a, b) => a.sortOrder - b.sortOrder);
-  }
-
-  async getCategoryById(id: number): Promise<Category | undefined> {
-    return this.categories.get(id);
-  }
-
-  async getCategoryByName(name: string): Promise<Category | undefined> {
-    for (const category of this.categories.values()) {
-      if (category.nameAr === name || category.name === name) {
-        return category;
-      }
-    }
-    return undefined;
-  }
-
-  async createCategory(insertCategory: InsertCategory): Promise<Category> {
-    const id = this.currentCategoryId++;
-    const category: Category = {
-      ...insertCategory,
-      id,
-      isActive: true,
-      sortOrder: 0,
-      createdAt: new Date(),
-    };
-    this.categories.set(id, category);
-    return category;
-  }
-
-  // Country operations
-  async getCountries(): Promise<Country[]> {
-    return Array.from(this.countries.values());
-  }
-
-  async getCountryById(id: number): Promise<Country | undefined> {
-    return this.countries.get(id);
-  }
-
-  async getCountryByCode(code: string): Promise<Country | undefined> {
-    for (const country of this.countries.values()) {
-      if (country.code === code) {
-        return country;
-      }
-    }
-    return undefined;
-  }
-
-  async createCountry(insertCountry: InsertCountry): Promise<Country> {
-    const id = this.currentCountryId++;
-    const country: Country = {
-      ...insertCountry,
-      id,
-      isActive: true,
-      createdAt: new Date(),
-    };
-    this.countries.set(id, country);
-    return country;
-  }
-
-  // News operations
-  async getNewsItems(limit = 50, offset = 0): Promise<NewsItem[]> {
-    const items = Array.from(this.newsItems.values())
-      .filter(item => item.isActive)
-      .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
-      .slice(offset, offset + limit);
-    return items;
-  }
-
-  async getNewsItemsByCategory(categoryId: number, limit = 20): Promise<NewsItem[]> {
-    const items = Array.from(this.newsItems.values())
-      .filter(item => item.isActive && item.categoryId === categoryId)
-      .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
-      .slice(0, limit);
-    return items;
-  }
-
-  async getNewsItemsByCountry(countryId: number, limit = 20): Promise<NewsItem[]> {
-    const items = Array.from(this.newsItems.values())
-      .filter(item => item.isActive && item.countryId === countryId)
-      .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
-      .slice(0, limit);
-    return items;
-  }
-
-  async getNewsItemById(id: number): Promise<NewsItem | undefined> {
-    return this.newsItems.get(id);
-  }
-
-  async createNewsItem(insertNewsItem: InsertNewsItem): Promise<NewsItem> {
-    const id = this.currentNewsId++;
-    const newsItem: NewsItem = {
-      ...insertNewsItem,
-      id,
-      views: 0,
-      isActive: true,
-      createdAt: new Date(),
-    };
-    this.newsItems.set(id, newsItem);
-    return newsItem;
-  }
-
-  async searchNewsItems(query: string, limit = 20): Promise<NewsItem[]> {
-    const searchTerm = query.toLowerCase();
-    const items = Array.from(this.newsItems.values())
-      .filter(item => 
-        item.isActive && 
-        (item.title.toLowerCase().includes(searchTerm) || 
-         item.excerpt?.toLowerCase().includes(searchTerm) ||
-         item.content?.toLowerCase().includes(searchTerm))
-      )
-      .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
-      .slice(0, limit);
-    return items;
-  }
-
-  // Page settings operations
-  async getPageSettings(pageId: string): Promise<PageSettings | undefined> {
-    return this.pageSettingsMap.get(pageId);
-  }
-
-  async getAllPageSettings(): Promise<PageSettings[]> {
-    return Array.from(this.pageSettingsMap.values());
-  }
-
-  async savePageSettings(pageSettingsData: InsertPageSettings): Promise<PageSettings> {
-    const existing = this.pageSettingsMap.get(pageSettingsData.pageId);
-    
-    if (existing) {
-      // Update existing
-      const updated: PageSettings = {
-        ...existing,
-        ...pageSettingsData,
-        updatedAt: new Date(),
-      };
-      this.pageSettingsMap.set(pageSettingsData.pageId, updated);
-      return updated;
-    } else {
-      // Create new
-      const id = this.currentPageSettingsId++;
-      const pageSettings: PageSettings = {
-        id,
-        ...pageSettingsData,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      this.pageSettingsMap.set(pageSettingsData.pageId, pageSettings);
-      return pageSettings;
-    }
-  }
-
-  async updatePageSettings(pageId: string, updates: Partial<InsertPageSettings>): Promise<PageSettings> {
-    const existing = this.pageSettingsMap.get(pageId);
-    if (!existing) {
-      throw new Error(`Page settings not found for pageId: ${pageId}`);
-    }
-
-    const updated: PageSettings = {
-      ...existing,
-      ...updates,
-      updatedAt: new Date(),
-    };
-    
-    this.pageSettingsMap.set(pageId, updated);
-    return updated;
-  }
-
-  // Contact message operations
-  async getContactMessages(limit = 50, offset = 0): Promise<ContactMessage[]> {
-    const messages = Array.from(this.contactMessages.values())
-      .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime())
-      .slice(offset, offset + limit);
-    return messages;
-  }
-
-  async getContactMessageById(id: number): Promise<ContactMessage | undefined> {
-    return this.contactMessages.get(id);
-  }
-
-  async createContactMessage(insertContactMessage: InsertContactMessage): Promise<ContactMessage> {
-    const contactMessage: ContactMessage = {
-      id: this.currentContactMessageId++,
-      ...insertContactMessage,
-      status: "unread",
-      isResolved: false,
-      adminNotes: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    
-    this.contactMessages.set(contactMessage.id, contactMessage);
-    return contactMessage;
-  }
-
-  async updateContactMessageStatus(id: number, status: string, adminNotes?: string): Promise<ContactMessage> {
-    const existing = this.contactMessages.get(id);
-    if (!existing) {
-      throw new Error(`Contact message not found with id: ${id}`);
-    }
-
-    const updated: ContactMessage = {
-      ...existing,
-      status,
-      adminNotes: adminNotes || existing.adminNotes,
-      updatedAt: new Date(),
-    };
-    
-    this.contactMessages.set(id, updated);
-    return updated;
-  }
-
-  async markContactMessageAsResolved(id: number, isResolved: boolean): Promise<ContactMessage> {
-    const existing = this.contactMessages.get(id);
-    if (!existing) {
-      throw new Error(`Contact message not found with id: ${id}`);
-    }
-
-    const updated: ContactMessage = {
-      ...existing,
-      isResolved,
-      updatedAt: new Date(),
-    };
-    
-    this.contactMessages.set(id, updated);
-    return updated;
-  }
-}
-
 // Database-backed storage implementation
 class DatabaseStorage implements IStorage {
+  
+  // Initialize database with comprehensive categories and subcategories
+  async initializeDatabase(): Promise<void> {
+    console.log("Initializing database with comprehensive news categorization...");
+
+    // Create main categories
+    const categoryData = [
+      { name: "news", nameAr: "أخبار", description: "General news", icon: "newspaper", sortOrder: 1 },
+      { name: "sports", nameAr: "رياضة", description: "Sports news", icon: "trophy", sortOrder: 2 },
+      { name: "technology", nameAr: "تكنولوجيا", description: "Technology news", icon: "smartphone", sortOrder: 3 },
+      { name: "business", nameAr: "اقتصاد", description: "Business and economy", icon: "trending-up", sortOrder: 4 },
+      { name: "entertainment", nameAr: "ترفيه", description: "Entertainment news", icon: "film", sortOrder: 5 },
+      { name: "health", nameAr: "صحة", description: "Health and medical", icon: "heart", sortOrder: 6 },
+      { name: "science", nameAr: "علوم", description: "Science and research", icon: "microscope", sortOrder: 7 },
+      { name: "culture", nameAr: "ثقافة", description: "Culture and arts", icon: "book", sortOrder: 8 },
+      { name: "religion", nameAr: "دين", description: "Religious content", icon: "star", sortOrder: 9 },
+    ];
+
+    for (const cat of categoryData) {
+      await this.createCategory(cat);
+    }
+
+    // Create subcategories with keywords for intelligent categorization
+    const subcategoryData = [
+      // News subcategories
+      { name: "politics", nameAr: "سياسة", categoryName: "news", keywords: ["سياسة", "حكومة", "وزير", "رئيس", "برلمان", "انتخابات"] },
+      { name: "local", nameAr: "محلي", categoryName: "news", keywords: ["محلي", "محافظة", "بلدية", "محلية"] },
+      { name: "international", nameAr: "دولي", categoryName: "news", keywords: ["دولي", "عالمي", "أمريكا", "أوروبا", "آسيا"] },
+      { name: "breaking", nameAr: "عاجل", categoryName: "news", keywords: ["عاجل", "خبر عاجل", "طارئ", "مستجدات"] },
+      
+      // Sports subcategories
+      { name: "football", nameAr: "كرة القدم", categoryName: "sports", keywords: ["كرة القدم", "فوتبول", "ريال مدريد", "برشلونة", "الأهلي", "الزمالك"] },
+      { name: "olympics", nameAr: "أولمبياد", categoryName: "sports", keywords: ["أولمبياد", "دورة ألعاب", "ميدالية", "بطولة عالمية"] },
+      { name: "local-sports", nameAr: "رياضة محلية", categoryName: "sports", keywords: ["دوري", "محلي", "نادي"] },
+      
+      // Technology subcategories
+      { name: "mobile", nameAr: "موبايل", categoryName: "technology", keywords: ["آيفون", "أندرويد", "سامسونج", "هواوي", "موبايل", "هاتف"] },
+      { name: "ai", nameAr: "ذكاء اصطناعي", categoryName: "technology", keywords: ["ذكاء اصطناعي", "الذكاء الاصطناعي", "تعلم آلي", "روبوت"] },
+      { name: "internet", nameAr: "إنترنت", categoryName: "technology", keywords: ["إنترنت", "فيسبوك", "تويتر", "يوتيوب", "واتساب"] },
+      { name: "hardware", nameAr: "أجهزة", categoryName: "technology", keywords: ["كمبيوتر", "لابتوب", "معالج", "ذاكرة"] },
+      
+      // Business subcategories
+      { name: "markets", nameAr: "أسواق", categoryName: "business", keywords: ["بورصة", "أسهم", "أسواق", "تداول"] },
+      { name: "banking", nameAr: "مصارف", categoryName: "business", keywords: ["بنك", "مصرف", "قرض", "فائدة"] },
+      { name: "oil", nameAr: "نفط", categoryName: "business", keywords: ["نفط", "بترول", "غاز", "طاقة"] },
+      { name: "investment", nameAr: "استثمار", categoryName: "business", keywords: ["استثمار", "صندوق", "شركة"] },
+      
+      // Entertainment subcategories
+      { name: "cinema", nameAr: "سينما", categoryName: "entertainment", keywords: ["فيلم", "سينما", "ممثل", "مخرج"] },
+      { name: "music", nameAr: "موسيقى", categoryName: "entertainment", keywords: ["موسيقى", "مغني", "أغنية", "حفل"] },
+      { name: "tv", nameAr: "تلفزيون", categoryName: "entertainment", keywords: ["مسلسل", "برنامج", "تلفزيون"] },
+    ];
+
+    // Create subcategories
+    const categories = await this.getCategories();
+    for (const subcat of subcategoryData) {
+      const category = categories.find(c => c.name === subcat.categoryName);
+      if (category) {
+        await this.createSubcategory({
+          name: subcat.name,
+          nameAr: subcat.nameAr,
+          categoryId: category.id,
+          keywords: subcat.keywords,
+          description: `${subcat.nameAr} subcategory`,
+          isActive: true,
+          sortOrder: 1,
+        });
+      }
+    }
+
+    // Create countries
+    const countryData = [
+      { name: "Egypt", nameAr: "مصر", code: "EG", flag: "🇪🇬" },
+      { name: "Saudi Arabia", nameAr: "السعودية", code: "SA", flag: "🇸🇦" },
+      { name: "UAE", nameAr: "الإمارات", code: "AE", flag: "🇦🇪" },
+      { name: "Jordan", nameAr: "الأردن", code: "JO", flag: "🇯🇴" },
+      { name: "Lebanon", nameAr: "لبنان", code: "LB", flag: "🇱🇧" },
+      { name: "Iraq", nameAr: "العراق", code: "IQ", flag: "🇮🇶" },
+      { name: "Syria", nameAr: "سوريا", code: "SY", flag: "🇸🇾" },
+      { name: "Palestine", nameAr: "فلسطين", code: "PS", flag: "🇵🇸" },
+      { name: "Morocco", nameAr: "المغرب", code: "MA", flag: "🇲🇦" },
+      { name: "Algeria", nameAr: "الجزائر", code: "DZ", flag: "🇩🇿" },
+      { name: "Tunisia", nameAr: "تونس", code: "TN", flag: "🇹🇳" },
+      { name: "Libya", nameAr: "ليبيا", code: "LY", flag: "🇱🇾" },
+      { name: "Sudan", nameAr: "السودان", code: "SD", flag: "🇸🇩" },
+      { name: "Kuwait", nameAr: "الكويت", code: "KW", flag: "🇰🇼" },
+      { name: "Qatar", nameAr: "قطر", code: "QA", flag: "🇶🇦" },
+      { name: "Bahrain", nameAr: "البحرين", code: "BH", flag: "🇧🇭" },
+      { name: "Oman", nameAr: "عمان", code: "OM", flag: "🇴🇲" },
+      { name: "Yemen", nameAr: "اليمن", code: "YE", flag: "🇾🇪" },
+      { name: "Somalia", nameAr: "الصومال", code: "SO", flag: "🇸🇴" },
+      { name: "Djibouti", nameAr: "جيبوتي", code: "DJ", flag: "🇩🇯" },
+      { name: "Mauritania", nameAr: "موريتانيا", code: "MR", flag: "🇲🇷" },
+      { name: "Comoros", nameAr: "جزر القمر", code: "KM", flag: "🇰🇲" },
+    ];
+
+    for (const country of countryData) {
+      await this.createCountry(country);
+    }
+
+    console.log("Database initialization completed successfully!");
+  }
+
+  // Smart categorization based on content analysis
+  private async smartCategorizeNews(title: string, content?: string): Promise<{ categoryId?: number; subcategoryId?: number }> {
+    const text = `${title} ${content || ''}`.toLowerCase();
+    
+    // Get all subcategories with keywords
+    const subcategories = await this.getSubcategories();
+    
+    for (const subcategory of subcategories) {
+      if (subcategory.keywords && subcategory.keywords.length > 0) {
+        const matchCount = subcategory.keywords.filter((keyword: string) => 
+          text.includes(keyword.toLowerCase())
+        ).length;
+        
+        if (matchCount > 0) {
+          return {
+            categoryId: subcategory.categoryId,
+            subcategoryId: subcategory.id
+          };
+        }
+      }
+    }
+    
+    // Default to general news if no match found
+    const newsCategory = await this.getCategoryByName("news");
+    return newsCategory ? { categoryId: newsCategory.id } : {};
+  }
+
   // User operations
   async getUser(id: number): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.id, id));
@@ -432,13 +226,13 @@ class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const result = await db.insert(users).values(insertUser).returning();
-    return result[0];
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
   }
 
   // Category operations
   async getCategories(): Promise<Category[]> {
-    return await db.select().from(categories).orderBy(categories.sortOrder);
+    return await db.select().from(categories).where(eq(categories.isActive, true)).orderBy(categories.sortOrder);
   }
 
   async getCategoryById(id: number): Promise<Category | undefined> {
@@ -447,20 +241,86 @@ class DatabaseStorage implements IStorage {
   }
 
   async getCategoryByName(name: string): Promise<Category | undefined> {
-    const result = await db.select().from(categories).where(
-      eq(categories.name, name)
-    );
+    const result = await db.select().from(categories).where(eq(categories.name, name));
     return result[0];
   }
 
   async createCategory(insertCategory: InsertCategory): Promise<Category> {
-    const result = await db.insert(categories).values(insertCategory).returning();
+    try {
+      const [category] = await db.insert(categories).values(insertCategory).returning();
+      return category;
+    } catch (error) {
+      // If category exists, return existing one
+      const existing = await this.getCategoryByName(insertCategory.name);
+      if (existing) return existing;
+      throw error;
+    }
+  }
+
+  // Subcategory operations
+  async getSubcategories(): Promise<Subcategory[]> {
+    return await db.select().from(subcategories).where(eq(subcategories.isActive, true)).orderBy(subcategories.sortOrder);
+  }
+
+  async getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
+    return await db.select().from(subcategories)
+      .where(and(eq(subcategories.categoryId, categoryId), eq(subcategories.isActive, true)))
+      .orderBy(subcategories.sortOrder);
+  }
+
+  async getSubcategoryById(id: number): Promise<Subcategory | undefined> {
+    const result = await db.select().from(subcategories).where(eq(subcategories.id, id));
     return result[0];
+  }
+
+  async createSubcategory(insertSubcategory: InsertSubcategory): Promise<Subcategory> {
+    try {
+      const [subcategory] = await db.insert(subcategories).values(insertSubcategory).returning();
+      return subcategory;
+    } catch (error) {
+      // If exists, return existing
+      const existing = await db.select().from(subcategories)
+        .where(and(eq(subcategories.name, insertSubcategory.name), eq(subcategories.categoryId, insertSubcategory.categoryId)));
+      if (existing[0]) return existing[0];
+      throw error;
+    }
+  }
+
+  // RSS Feed operations
+  async getRssFeeds(): Promise<RssFeed[]> {
+    return await db.select().from(rssFeeds).where(eq(rssFeeds.isActive, true));
+  }
+
+  async getRssFeedsByCategory(categoryId: number): Promise<RssFeed[]> {
+    return await db.select().from(rssFeeds)
+      .where(and(eq(rssFeeds.categoryId, categoryId), eq(rssFeeds.isActive, true)));
+  }
+
+  async getRssFeedById(id: number): Promise<RssFeed | undefined> {
+    const result = await db.select().from(rssFeeds).where(eq(rssFeeds.id, id));
+    return result[0];
+  }
+
+  async createRssFeed(insertRssFeed: InsertRssFeed): Promise<RssFeed> {
+    try {
+      const [rssFeed] = await db.insert(rssFeeds).values(insertRssFeed).returning();
+      return rssFeed;
+    } catch (error) {
+      // If exists, return existing
+      const existing = await db.select().from(rssFeeds).where(eq(rssFeeds.url, insertRssFeed.url));
+      if (existing[0]) return existing[0];
+      throw error;
+    }
+  }
+
+  async updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed> {
+    const [updated] = await db.update(rssFeeds).set(updates).where(eq(rssFeeds.id, id)).returning();
+    return updated;
   }
 
   // Country operations
   async getCountries(): Promise<Country[]> {
-    return await db.select().from(countries);
+    return await db.select().from(countries).where(eq(countries.isActive, true));
   }
 
   async getCountryById(id: number): Promise<Country | undefined> {
@@ -474,13 +334,21 @@ class DatabaseStorage implements IStorage {
   }
 
   async createCountry(insertCountry: InsertCountry): Promise<Country> {
-    const result = await db.insert(countries).values(insertCountry).returning();
-    return result[0];
+    try {
+      const [country] = await db.insert(countries).values(insertCountry).returning();
+      return country;
+    } catch (error) {
+      // If exists, return existing
+      const existing = await this.getCountryByCode(insertCountry.code);
+      if (existing) return existing;
+      throw error;
+    }
   }
 
-  // News operations
+  // News operations with intelligent categorization
   async getNewsItems(limit = 50, offset = 0): Promise<NewsItem[]> {
     return await db.select().from(newsItems)
+      .where(eq(newsItems.isActive, true))
       .orderBy(desc(newsItems.publishedAt))
       .limit(limit)
       .offset(offset);
@@ -488,14 +356,21 @@ class DatabaseStorage implements IStorage {
 
   async getNewsItemsByCategory(categoryId: number, limit = 20): Promise<NewsItem[]> {
     return await db.select().from(newsItems)
-      .where(eq(newsItems.categoryId, categoryId))
+      .where(and(eq(newsItems.categoryId, categoryId), eq(newsItems.isActive, true)))
+      .orderBy(desc(newsItems.publishedAt))
+      .limit(limit);
+  }
+
+  async getNewsItemsBySubcategory(subcategoryId: number, limit = 20): Promise<NewsItem[]> {
+    return await db.select().from(newsItems)
+      .where(and(eq(newsItems.subcategoryId, subcategoryId), eq(newsItems.isActive, true)))
       .orderBy(desc(newsItems.publishedAt))
       .limit(limit);
   }
 
   async getNewsItemsByCountry(countryId: number, limit = 20): Promise<NewsItem[]> {
     return await db.select().from(newsItems)
-      .where(eq(newsItems.countryId, countryId))
+      .where(and(eq(newsItems.countryId, countryId), eq(newsItems.isActive, true)))
       .orderBy(desc(newsItems.publishedAt))
       .limit(limit);
   }
@@ -506,18 +381,45 @@ class DatabaseStorage implements IStorage {
   }
 
   async createNewsItem(insertNewsItem: InsertNewsItem): Promise<NewsItem> {
-    const result = await db.insert(newsItems).values(insertNewsItem).returning();
-    return result[0];
+    // Apply smart categorization if category/subcategory not provided
+    if (!insertNewsItem.categoryId || !insertNewsItem.subcategoryId) {
+      const categorization = await this.smartCategorizeNews(insertNewsItem.title, insertNewsItem.content || insertNewsItem.excerpt || '');
+      insertNewsItem.categoryId = insertNewsItem.categoryId || categorization.categoryId;
+      insertNewsItem.subcategoryId = insertNewsItem.subcategoryId || categorization.subcategoryId;
+    }
+
+    try {
+      const [newsItem] = await db.insert(newsItems).values(insertNewsItem).returning();
+      return newsItem;
+    } catch (error) {
+      // If duplicate URL, return existing
+      const existing = await db.select().from(newsItems).where(eq(newsItems.url, insertNewsItem.url));
+      if (existing[0]) return existing[0];
+      throw error;
+    }
   }
 
   async searchNewsItems(query: string, limit = 20): Promise<NewsItem[]> {
     return await db.select().from(newsItems)
-      .where(ilike(newsItems.title, `%${query}%`))
+      .where(and(
+        ilike(newsItems.title, `%${query}%`),
+        eq(newsItems.isActive, true)
+      ))
       .orderBy(desc(newsItems.publishedAt))
       .limit(limit);
   }
 
-  // Page settings operations
+  // Intelligent news categorization based on keywords
+  async categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem> {
+    const [updatedNews] = await db
+      .update(newsItems)
+      .set({ subcategoryId })
+      .where(eq(newsItems.id, newsItemId))
+      .returning();
+    return updatedNews;
+  }
+
+  // Page settings operations  
   async getPageSettings(pageId: string): Promise<PageSettings | undefined> {
     const result = await db.select().from(pageSettings).where(eq(pageSettings.pageId, pageId));
     return result[0];
@@ -530,23 +432,23 @@ class DatabaseStorage implements IStorage {
   async savePageSettings(pageSettingsData: InsertPageSettings): Promise<PageSettings> {
     const existing = await this.getPageSettings(pageSettingsData.pageId);
     if (existing) {
-      const result = await db.update(pageSettings)
-        .set(pageSettingsData)
+      const [updated] = await db.update(pageSettings)
+        .set({ ...pageSettingsData, updatedAt: new Date() })
         .where(eq(pageSettings.pageId, pageSettingsData.pageId))
         .returning();
-      return result[0];
+      return updated;
     } else {
-      const result = await db.insert(pageSettings).values(pageSettingsData).returning();
-      return result[0];
+      const [created] = await db.insert(pageSettings).values(pageSettingsData).returning();
+      return created;
     }
   }
 
   async updatePageSettings(pageId: string, updates: Partial<InsertPageSettings>): Promise<PageSettings> {
-    const result = await db.update(pageSettings)
-      .set(updates)
+    const [updated] = await db.update(pageSettings)
+      .set({ ...updates, updatedAt: new Date() })
       .where(eq(pageSettings.pageId, pageId))
       .returning();
-    return result[0];
+    return updated;
   }
 
   // Contact message operations
@@ -563,25 +465,34 @@ class DatabaseStorage implements IStorage {
   }
 
   async createContactMessage(insertContactMessage: InsertContactMessage): Promise<ContactMessage> {
-    const result = await db.insert(contactMessages).values(insertContactMessage).returning();
-    return result[0];
+    const [message] = await db.insert(contactMessages).values(insertContactMessage).returning();
+    return message;
   }
 
   async updateContactMessageStatus(id: number, status: string, adminNotes?: string): Promise<ContactMessage> {
-    const result = await db.update(contactMessages)
-      .set({ status, adminNotes })
+    const updates: any = { status, updatedAt: new Date() };
+    if (adminNotes) updates.adminNotes = adminNotes;
+    
+    const [updated] = await db.update(contactMessages)
+      .set(updates)
       .where(eq(contactMessages.id, id))
       .returning();
-    return result[0];
+    return updated;
   }
 
   async markContactMessageAsResolved(id: number, isResolved: boolean): Promise<ContactMessage> {
-    const result = await db.update(contactMessages)
-      .set({ isResolved })
+    const [updated] = await db.update(contactMessages)
+      .set({ isResolved, updatedAt: new Date() })
       .where(eq(contactMessages.id, id))
       .returning();
-    return result[0];
+    return updated;
   }
 }
 
-export const storage = new DatabaseStorage();
+// Initialize database and replace memory storage
+const databaseStorage = new DatabaseStorage();
+
+// Initialize the database on startup
+databaseStorage.initializeDatabase().catch(console.error);
+
+export const storage = databaseStorage;

@@ -22,7 +22,8 @@ interface ParsedArticle {
   imageUrl?: string;
   author?: string;
   source: string;
-  categoryId: number;
+  categoryId?: number;
+  subcategoryId?: number;
   countryId?: number;
 }
 
