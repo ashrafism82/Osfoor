@@ -294,238 +294,236 @@ export function Header({ onOpenAuth }: HeaderProps) {
 
       {/* Mobile Navigation Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden">
-          <div className="fixed inset-0 bg-black bg-opacity-50 z-40" onClick={() => setIsMobileMenuOpen(false)}>
-            <div 
-              className="fixed top-16 right-0 w-80 h-full bg-white shadow-lg z-50 overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-4">
-                {/* Search in mobile */}
-                <div className="mb-6">
-                  <form onSubmit={handleSearch} className="relative">
-                    <input 
-                      type="text" 
-                      placeholder="البحث..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-[#EC4E20] text-gray-900"
+        <div className="md:hidden fixed inset-0 z-40 bg-black bg-opacity-50" onClick={() => setIsMobileMenuOpen(false)}>
+          <div 
+            className="fixed top-16 right-0 w-80 h-full bg-white shadow-lg z-50 overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-4">
+              {/* Search in mobile */}
+              <div className="mb-6">
+                <form onSubmit={handleSearch} className="relative">
+                  <input 
+                    type="text" 
+                    placeholder="البحث..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-[#EC4E20] text-gray-900"
+                  />
+                  <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                </form>
+              </div>
+
+              {/* User Profile Section */}
+              {isAuthenticated ? (
+                <div className="flex items-center space-x-3 space-x-reverse mb-6 pb-4 border-b border-gray-200">
+                  {userProfilePhoto ? (
+                    <img 
+                      src={userProfilePhoto} 
+                      alt="الصورة الشخصية"
+                      className="w-12 h-12 rounded-full object-cover border-2 border-[#EC4E20]"
                     />
-                    <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  </form>
+                  ) : (
+                    <div className="w-12 h-12 bg-[#EC4E20] rounded-full flex items-center justify-center">
+                      <User className="h-6 w-6 text-white" />
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-medium text-gray-900">أهلاً بك</p>
+                    <p className="text-sm text-gray-500">user@example.com</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="mb-6 pb-4 border-b border-gray-200">
+                  <button 
+                    onClick={() => {
+                      onOpenAuth();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="w-full flex items-center justify-center space-x-2 space-x-reverse text-white bg-[#EC4E20] hover:bg-[#FF9505] px-4 py-3 rounded-lg font-medium transition-colors"
+                  >
+                    <User className="h-5 w-5" />
+                    <span>تسجيل الدخول</span>
+                  </button>
+                </div>
+              )}
+
+              {/* Navigation Links */}
+              <nav className="space-y-1">
+                <a 
+                  href="/" 
+                  onClick={() => {
+                    trackEvent('navigation_click', 'mobile_menu', 'home');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
+                >
+                  الرئيسية
+                </a>
+                
+                <a 
+                  href="/category/رياضة" 
+                  onClick={() => {
+                    trackEvent('navigation_click', 'mobile_menu', 'sports');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
+                >
+                  رياضة
+                </a>
+                
+                <a 
+                  href="/category/تكنولوجيا" 
+                  onClick={() => {
+                    trackEvent('navigation_click', 'mobile_menu', 'technology');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
+                >
+                  تكنولوجيا
+                </a>
+                
+                <a 
+                  href="/category/ترفيه" 
+                  onClick={() => {
+                    trackEvent('navigation_click', 'mobile_menu', 'entertainment');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
+                >
+                  ترفيه
+                </a>
+                
+                <a 
+                  href="/category/أعمال" 
+                  onClick={() => {
+                    trackEvent('navigation_click', 'mobile_menu', 'business');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
+                >
+                  أعمال
+                </a>
+                
+                <a 
+                  href="/category/يوتيوب" 
+                  onClick={() => {
+                    trackEvent('navigation_click', 'mobile_menu', 'youtube');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
+                >
+                  يوتيوب
+                </a>
+                
+                <a 
+                  href="/category/تويتر" 
+                  onClick={() => {
+                    trackEvent('navigation_click', 'mobile_menu', 'twitter');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
+                >
+                  تويتر
+                </a>
+                
+                <a 
+                  href="/sponsored" 
+                  onClick={() => {
+                    trackEvent('navigation_click', 'mobile_menu', 'sponsored');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
+                >
+                  برعاية
+                </a>
+
+                {/* More Categories */}
+                <div className="pt-4 border-t border-gray-200 mt-4">
+                  <h3 className="px-4 text-sm font-medium text-gray-500 mb-2">فئات أخرى</h3>
+                  <a 
+                    href="/category/دين" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                  >
+                    دين
+                  </a>
+                  <a 
+                    href="/category/علوم" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                  >
+                    علوم
+                  </a>
+                  <a 
+                    href="/category/صحة" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                  >
+                    صحة
+                  </a>
+                  <a 
+                    href="/category/ثقافة" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                  >
+                    ثقافة
+                  </a>
                 </div>
 
-                {/* User Profile Section */}
-                {isAuthenticated ? (
-                  <div className="flex items-center space-x-3 space-x-reverse mb-6 pb-4 border-b border-gray-200">
-                    {userProfilePhoto ? (
-                      <img 
-                        src={userProfilePhoto} 
-                        alt="الصورة الشخصية"
-                        className="w-12 h-12 rounded-full object-cover border-2 border-[#EC4E20]"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 bg-[#EC4E20] rounded-full flex items-center justify-center">
-                        <User className="h-6 w-6 text-white" />
-                      </div>
-                    )}
-                    <div>
-                      <p className="font-medium text-gray-900">أهلاً بك</p>
-                      <p className="text-sm text-gray-500">user@example.com</p>
-                    </div>
+                {/* Countries Section */}
+                <div className="pt-4 border-t border-gray-200 mt-4">
+                  <h3 className="px-4 text-sm font-medium text-gray-500 mb-2 flex items-center">
+                    <Globe className="h-4 w-4 ml-2" />
+                    الدول العربية
+                  </h3>
+                  <div className="grid grid-cols-1 gap-1">
+                    <a href="/countries/saudi-arabia" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                      <span className="ml-3">🇸🇦</span> السعودية
+                    </a>
+                    <a href="/countries/uae" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                      <span className="ml-3">🇦🇪</span> الإمارات
+                    </a>
+                    <a href="/countries/egypt" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                      <span className="ml-3">🇪🇬</span> مصر
+                    </a>
+                    <a href="/countries/qatar" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                      <span className="ml-3">🇶🇦</span> قطر
+                    </a>
+                    <a href="/countries/kuwait" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                      <span className="ml-3">🇰🇼</span> الكويت
+                    </a>
+                    <a href="/countries/bahrain" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                      <span className="ml-3">🇧🇭</span> البحرين
+                    </a>
                   </div>
-                ) : (
-                  <div className="mb-6 pb-4 border-b border-gray-200">
+                </div>
+
+                {/* User Menu for authenticated users */}
+                {isAuthenticated && (
+                  <div className="pt-4 border-t border-gray-200 mt-4">
+                    <h3 className="px-4 text-sm font-medium text-gray-500 mb-2">حسابي</h3>
+                    <a href="/profile" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                      الملف الشخصي
+                    </a>
+                    <a href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                      لوحتي الشخصية
+                    </a>
+                    <a href="/settings" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                      الإعدادات
+                    </a>
                     <button 
                       onClick={() => {
-                        onOpenAuth();
+                        setIsAuthenticated(false);
                         setIsMobileMenuOpen(false);
                       }}
-                      className="w-full flex items-center justify-center space-x-2 space-x-reverse text-white bg-[#EC4E20] hover:bg-[#FF9505] px-4 py-3 rounded-lg font-medium transition-colors"
+                      className="block w-full text-right px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
                     >
-                      <User className="h-5 w-5" />
-                      <span>تسجيل الدخول</span>
+                      تسجيل الخروج
                     </button>
                   </div>
                 )}
-
-                {/* Navigation Links */}
-                <nav className="space-y-1">
-                  <a 
-                    href="/" 
-                    onClick={() => {
-                      trackEvent('navigation_click', 'mobile_menu', 'home');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                  >
-                    الرئيسية
-                  </a>
-                  
-                  <a 
-                    href="/category/رياضة" 
-                    onClick={() => {
-                      trackEvent('navigation_click', 'mobile_menu', 'sports');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                  >
-                    رياضة
-                  </a>
-                  
-                  <a 
-                    href="/category/تكنولوجيا" 
-                    onClick={() => {
-                      trackEvent('navigation_click', 'mobile_menu', 'technology');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                  >
-                    تكنولوجيا
-                  </a>
-                  
-                  <a 
-                    href="/category/ترفيه" 
-                    onClick={() => {
-                      trackEvent('navigation_click', 'mobile_menu', 'entertainment');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                  >
-                    ترفيه
-                  </a>
-                  
-                  <a 
-                    href="/category/أعمال" 
-                    onClick={() => {
-                      trackEvent('navigation_click', 'mobile_menu', 'business');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                  >
-                    أعمال
-                  </a>
-                  
-                  <a 
-                    href="/category/يوتيوب" 
-                    onClick={() => {
-                      trackEvent('navigation_click', 'mobile_menu', 'youtube');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                  >
-                    يوتيوب
-                  </a>
-                  
-                  <a 
-                    href="/category/تويتر" 
-                    onClick={() => {
-                      trackEvent('navigation_click', 'mobile_menu', 'twitter');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                  >
-                    تويتر
-                  </a>
-                  
-                  <a 
-                    href="/sponsored" 
-                    onClick={() => {
-                      trackEvent('navigation_click', 'mobile_menu', 'sponsored');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                  >
-                    برعاية
-                  </a>
-
-                  {/* More Categories */}
-                  <div className="pt-4 border-t border-gray-200 mt-4">
-                    <h3 className="px-4 text-sm font-medium text-gray-500 mb-2">فئات أخرى</h3>
-                    <a 
-                      href="/category/دين" 
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
-                    >
-                      دين
-                    </a>
-                    <a 
-                      href="/category/علوم" 
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
-                    >
-                      علوم
-                    </a>
-                    <a 
-                      href="/category/صحة" 
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
-                    >
-                      صحة
-                    </a>
-                    <a 
-                      href="/category/ثقافة" 
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
-                    >
-                      ثقافة
-                    </a>
-                  </div>
-
-                  {/* Countries Section */}
-                  <div className="pt-4 border-t border-gray-200 mt-4">
-                    <h3 className="px-4 text-sm font-medium text-gray-500 mb-2 flex items-center">
-                      <Globe className="h-4 w-4 ml-2" />
-                      الدول العربية
-                    </h3>
-                    <div className="grid grid-cols-1 gap-1">
-                      <a href="/countries/saudi-arabia" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                        <span className="ml-3">🇸🇦</span> السعودية
-                      </a>
-                      <a href="/countries/uae" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                        <span className="ml-3">🇦🇪</span> الإمارات
-                      </a>
-                      <a href="/countries/egypt" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                        <span className="ml-3">🇪🇬</span> مصر
-                      </a>
-                      <a href="/countries/qatar" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                        <span className="ml-3">🇶🇦</span> قطر
-                      </a>
-                      <a href="/countries/kuwait" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                        <span className="ml-3">🇰🇼</span> الكويت
-                      </a>
-                      <a href="/countries/bahrain" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                        <span className="ml-3">🇧🇭</span> البحرين
-                      </a>
-                    </div>
-                  </div>
-
-                  {/* User Menu for authenticated users */}
-                  {isAuthenticated && (
-                    <div className="pt-4 border-t border-gray-200 mt-4">
-                      <h3 className="px-4 text-sm font-medium text-gray-500 mb-2">حسابي</h3>
-                      <a href="/profile" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                        الملف الشخصي
-                      </a>
-                      <a href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                        لوحتي الشخصية
-                      </a>
-                      <a href="/settings" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                        الإعدادات
-                      </a>
-                      <button 
-                        onClick={() => {
-                          setIsAuthenticated(false);
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="block w-full text-right px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
-                      >
-                        تسجيل الخروج
-                      </button>
-                    </div>
-                  )}
-                </nav>
-              </div>
+              </nav>
             </div>
           </div>
         </div>
