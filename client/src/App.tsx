@@ -11,7 +11,6 @@ import { useAnalytics } from "./hooks/use-analytics";
 import HomePage from "@/components/HomePage";
 import NotFound from "@/pages/not-found";
 import SimpleCategoryPage from "@/pages/SimpleCategoryPage";
-import GeneralPage from "@/pages/GeneralPage";
 import SportsPage from "@/pages/SportsPage";
 import TechnologyPage from "@/pages/TechnologyPage";
 import EntertainmentPage from "@/pages/EntertainmentPage";
@@ -53,7 +52,6 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
-      <Route path="/general" component={GeneralPage} />
       <Route path="/business" component={BusinessPage} />
       <Route path="/sports" component={SportsPage} />
       <Route path="/technology" component={TechnologyPage} />
