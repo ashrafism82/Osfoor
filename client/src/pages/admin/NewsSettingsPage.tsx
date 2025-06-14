@@ -870,6 +870,7 @@ export default function NewsSettingsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/page-settings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/page-settings/main'] });
       setHasChanges(false);
       alert('تم حفظ التغييرات بنجاح');
     },
