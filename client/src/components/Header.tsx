@@ -473,29 +473,89 @@ export function Header({ onOpenAuth }: HeaderProps) {
 
                 {/* Countries Section */}
                 <div className="pt-4 border-t border-gray-200 mt-4">
-                  <h3 className="px-4 text-sm font-medium text-gray-500 mb-2 flex items-center">
+                  <h3 className="px-4 text-sm font-medium text-gray-500 mb-3 flex items-center">
                     <Globe className="h-4 w-4 ml-2" />
                     الدول العربية
                   </h3>
-                  <div className="grid grid-cols-1 gap-1">
-                    <a href="/countries/saudi-arabia" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                      <span className="ml-3">🇸🇦</span> السعودية
-                    </a>
-                    <a href="/countries/uae" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                      <span className="ml-3">🇦🇪</span> الإمارات
-                    </a>
-                    <a href="/countries/egypt" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                      <span className="ml-3">🇪🇬</span> مصر
-                    </a>
-                    <a href="/countries/qatar" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                      <span className="ml-3">🇶🇦</span> قطر
-                    </a>
-                    <a href="/countries/kuwait" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                      <span className="ml-3">🇰🇼</span> الكويت
-                    </a>
-                    <a href="/countries/bahrain" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                      <span className="ml-3">🇧🇭</span> البحرين
-                    </a>
+                  
+                  {/* Asian Arab Countries */}
+                  <div className="mb-4">
+                    <h4 className="px-4 text-xs font-medium text-gray-400 mb-2">آسيا</h4>
+                    <div className="grid grid-cols-1 gap-1">
+                      <a href="/countries/saudi-arabia" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇸🇦</span> السعودية
+                      </a>
+                      <a href="/countries/uae" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇦🇪</span> الإمارات
+                      </a>
+                      <a href="/countries/qatar" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇶🇦</span> قطر
+                      </a>
+                      <a href="/countries/kuwait" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇰🇼</span> الكويت
+                      </a>
+                      <a href="/countries/bahrain" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇧🇭</span> البحرين
+                      </a>
+                      <a href="/countries/oman" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇴🇲</span> عُمان
+                      </a>
+                      <a href="/countries/yemen" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇾🇪</span> اليمن
+                      </a>
+                      <a href="/countries/jordan" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇯🇴</span> الأردن
+                      </a>
+                      <a href="/countries/lebanon" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇱🇧</span> لبنان
+                      </a>
+                      <a href="/countries/syria" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇸🇾</span> سوريا
+                      </a>
+                      <a href="/countries/palestine" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇵🇸</span> فلسطين
+                      </a>
+                      <a href="/countries/iraq" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇮🇶</span> العراق
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* African Arab Countries */}
+                  <div>
+                    <h4 className="px-4 text-xs font-medium text-gray-400 mb-2">أفريقيا</h4>
+                    <div className="grid grid-cols-1 gap-1">
+                      <a href="/countries/egypt" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇪🇬</span> مصر
+                      </a>
+                      <a href="/countries/libya" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇱🇾</span> ليبيا
+                      </a>
+                      <a href="/countries/tunisia" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇹🇳</span> تونس
+                      </a>
+                      <a href="/countries/algeria" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇩🇿</span> الجزائر
+                      </a>
+                      <a href="/countries/morocco" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇲🇦</span> المغرب
+                      </a>
+                      <a href="/countries/sudan" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇸🇩</span> السودان
+                      </a>
+                      <a href="/countries/somalia" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇸🇴</span> الصومال
+                      </a>
+                      <a href="/countries/djibouti" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇩🇯</span> جيبوتي
+                      </a>
+                      <a href="/countries/comoros" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇰🇲</span> جزر القمر
+                      </a>
+                      <a href="/countries/mauritania" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <span className="ml-3">🇲🇷</span> موريتانيا
+                      </a>
+                    </div>
                   </div>
                 </div>
 
