@@ -136,14 +136,7 @@ export function CategoryColumns() {
                     onClick={() => trackEvent('article_click', category.nameEn, article.title)}
                   >
                     <h3 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">{article.title}</h3>
-                    <div className="flex justify-between items-center">
-                      <p className="text-gray-600 text-xs">{article.source}</p>
-                      {article.publishedAt && (
-                        <p className="text-gray-500 text-xs">
-                          {new Date(article.publishedAt).toLocaleDateString('ar-SA')}
-                        </p>
-                      )}
-                    </div>
+                    <p className="text-gray-600 text-xs">{article.source}</p>
                   </a>
                 ))
               ) : (
