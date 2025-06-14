@@ -231,7 +231,7 @@ export function CategoryColumns() {
                   '#'
                 }
                 className="text-sm text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
-                onClick={() => trackEvent('learn_more_click', category.nameEn)}
+                onClick={() => trackEvent('learn_more_click', category.nameEn || category.name)}
               >
                 عرض المزيد ←
               </Link>
