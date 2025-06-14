@@ -21,7 +21,7 @@ import ReligionPage from "@/pages/ReligionPage";
 import SciencePage from "@/pages/SciencePage";
 import HealthPage from "@/pages/HealthPage";
 import CulturePage from "@/pages/CulturePage";
-import GeneralPage from "@/pages/GeneralPage";
+import PoliticsPage from "@/pages/PoliticsPage";
 import CountriesPage from "@/pages/CountriesPage";
 import DashboardPage from "@/pages/DashboardPage";
 import UserSettingsPage from "@/pages/UserSettingsPage";
@@ -54,8 +54,9 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
-      <Route path="/news" component={GeneralPage} />
-      <Route path="/general" component={GeneralPage} />
+      <Route path="/news" component={PoliticsPage} />
+      <Route path="/politics" component={PoliticsPage} />
+      <Route path="/general" component={PoliticsPage} />
       <Route path="/business" component={BusinessPage} />
       <Route path="/sports" component={SportsPage} />
       <Route path="/technology" component={TechnologyPage} />

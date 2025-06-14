@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { MapPin, Users, TrendingUp, Globe, Target, Building2, Earth } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
-const generalCategories = [
+const politicsCategories = [
   {
     id: 'levant',
     nameAr: 'بلاد الشام',
@@ -72,14 +72,14 @@ const generalCategories = [
 
 
 
-export function GeneralColumns() {
+export function PoliticsColumns() {
   const { data: allNews = [] } = useQuery({
     queryKey: ['/api/news'],
   });
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {generalCategories.map((category) => {
+      {politicsCategories.map((category) => {
         const IconComponent = category.icon;
         const latestNews = Array.isArray(allNews) ? allNews.slice(0, 3) : [];
         

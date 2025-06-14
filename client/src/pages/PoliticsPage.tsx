@@ -1,10 +1,10 @@
 import { Header } from "@/components/Header";
-import { GeneralColumns } from "@/components/GeneralColumns";
+import { PoliticsColumns } from "@/components/PoliticsColumns";
 import { Footer } from "@/components/Footer";
 import { SignInModal } from "@/components/SignInModal";
 import { useState } from "react";
 
-export default function GeneralPage() {
+export default function PoliticsPage() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   return (
@@ -12,10 +12,10 @@ export default function GeneralPage() {
       <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {/* General Categories Grid */}
+        {/* Politics Categories Grid */}
         <section className="mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">الأخبار والفئات</h1>
-          <GeneralColumns />
+          <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">السياسة والأخبار</h1>
+          <PoliticsColumns />
         </section>
 
         {/* Advertisement Banner */}
