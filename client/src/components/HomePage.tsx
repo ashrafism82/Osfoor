@@ -2,11 +2,13 @@ import { Header } from "./Header";
 import { CategoryColumns } from "./CategoryColumns";
 import { Footer } from "./Footer";
 import { SignInModal } from "./SignInModal";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { pageValidation } from "@/utils/pageValidation";
 
 export default function HomePage() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [pageValidated, setPageValidated] = useState(false);
 
   const handleTermsClick = () => {
     trackEvent('terms_click', 'footer', 'terms');
@@ -22,6 +24,40 @@ export default function HomePage() {
     trackEvent('contact_click', 'footer', 'contact');
     window.location.href = '/contact';
   };
+
+  // Page validation and error prevention
+  useEffect(() => {
+    const validateHomePage = () => {
+      const components = {
+        Header: { navigation: true },
+        CategoryColumns: { categories: true, pageSettings: true },
+        Footer: { links: true }
+      };
+
+      const validation = pageValidation.validatePage('HomePage', components);
+      
+      if (!validation.isValid) {
+        console.warn('HomePage validation failed:', validation.errors);
+        // Force re-render if validation fails
+        setTimeout(() => setPageValidated(true), 100);
+      } else {
+        setPageValidated(true);
+      }
+
+      if (validation.warnings.length > 0) {
+        console.info('HomePage warnings:', validation.warnings);
+      }
+    };
+
+    validateHomePage();
+    
+    // Set up interval to prevent cache conflicts
+    const interval = setInterval(() => {
+      pageValidation.preventCacheConflicts();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
