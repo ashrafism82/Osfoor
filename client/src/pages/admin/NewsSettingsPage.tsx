@@ -12,6 +12,7 @@ interface NewsCategory {
   order: number;
   articlesCount: number;
   sources: string[];
+  subcategories?: string[];
 }
 
 interface PageSettings {
@@ -43,7 +44,8 @@ export default function NewsSettingsPage() {
           isActive: true,
           order: 1,
           articlesCount: 156,
-          sources: ["الجزيرة", "العربية", "رويترز", "BBC عربي"]
+          sources: ["الجزيرة", "العربية", "رويترز", "BBC عربي"],
+          subcategories: ['حكومة', 'انتخابات', 'برلمان', 'دبلوماسية', 'أحزاب', 'قوانين', 'سياسة خارجية', 'محلي']
         },
         {
           id: "sports",

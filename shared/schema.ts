@@ -85,6 +85,7 @@ export const pageSettings = pgTable("page_settings", {
     order: number;
     articlesCount: number;
     sources: string[];
+    subcategories?: string[];
   }>>().notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
