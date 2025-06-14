@@ -57,7 +57,7 @@ const fallbackCategories = [
     icon: Laptop,
     categoryId: 3,
     description: 'التطورات التقنية والرقمية',
-    subcategories: ['الذكاء الاصطناعي', 'الهواتف الذكية', 'البرمجيات', 'الشركات الناشئة', 'الأمن السيبراني', 'الألعاب', 'الحوسبة السحابية', 'الأجهزة']
+    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
   },
   {
     id: 'business',
@@ -66,7 +66,7 @@ const fallbackCategories = [
     icon: Briefcase,
     categoryId: 4,
     description: 'الأخبار الاقتصادية والتجارية',
-    subcategories: ['الأسواق', 'الشركات', 'الاقتصاد', 'العقارات', 'الطاقة', 'التمويل', 'ريادة الأعمال', 'التداول']
+    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
   },
   {
     id: 'entertainment',
@@ -75,7 +75,7 @@ const fallbackCategories = [
     icon: Film,
     categoryId: 6,
     description: 'أخبار الترفيه والفن',
-    subcategories: ['أفلام', 'مسلسلات', 'موسيقى', 'مشاهير', 'مسرح', 'فنون', 'مهرجانات', 'فيديو حسب الطلب']
+    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
   },
   {
     id: 'youtube',
@@ -84,7 +84,7 @@ const fallbackCategories = [
     icon: Youtube,
     categoryId: null,
     description: 'أحدث المقاطع المرئية',
-    subcategories: ['قنوات متابعة', 'فيديوهات موصى بها', 'محتوى ترندي', 'تعليمي', 'ترفيهي', 'رياضي', 'تقني', 'ثقافي']
+    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
   },
   {
     id: 'twitter',
