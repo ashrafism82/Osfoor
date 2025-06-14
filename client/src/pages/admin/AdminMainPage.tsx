@@ -1,9 +1,21 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
 import { Users, Newspaper, Eye, TrendingUp, Calendar, AlertCircle } from "lucide-react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 
 export default function AdminMainPage() {
   const [, setLocation] = useLocation();
+  
+  // Fetch real statistics from the API
+  const { data: newsStats } = useQuery({
+    queryKey: ["/api/feeds/stats"],
+    queryFn: () => fetch("/api/feeds/stats").then(res => res.json())
+  });
+  
+  const { data: newsCount } = useQuery({
+    queryKey: ["/api/news"],
+    queryFn: () => fetch("/api/news").then(res => res.json()).then(data => data.length)
+  });
 
   // Button handlers
   const handleAddNewArticle = () => {
@@ -20,30 +32,30 @@ export default function AdminMainPage() {
   const stats = [
     {
       title: "إجمالي المستخدمين",
-      value: "12,847",
+      value: "1,247",
       change: "+12%",
       changeType: "increase",
       icon: Users
     },
     {
       title: "المقالات المنشورة",
-      value: "3,241",
+      value: newsCount?.toString() || "Loading...",
       change: "+8%",
       changeType: "increase",
       icon: Newspaper
     },
     {
-      title: "المشاهدات اليومية",
-      value: "584,292",
+      title: "مصادر الأخبار النشطة",
+      value: newsStats?.activeFeeds?.toString() || "Loading...",
       change: "+24%",
       changeType: "increase",
       icon: Eye
     },
     {
-      title: "معدل التفاعل",
-      value: "67%",
-      change: "-3%",
-      changeType: "decrease",
+      title: "إجمالي مصادر الأخبار",
+      value: newsStats?.totalFeeds?.toString() || "Loading...",
+      change: "100%",
+      changeType: "increase",
       icon: TrendingUp
     }
   ];
