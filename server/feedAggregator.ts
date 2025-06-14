@@ -54,14 +54,14 @@ class FeedAggregator {
       
       console.log('Setting up comprehensive news feeds for all pages...');
       
-      // Create feeds that will populate ALL category and country pages
+      // Create feeds that will populate ALL category and country pages using correct IDs
       this.feeds = [
-        // News Category Feeds
+        // General News Category (ID: 1)
         {
           id: 'cnn-arabic-news',
           name: 'سي إن إن عربية - أخبار',
           url: 'https://arabic.cnn.com/rss',
-          categoryId: categories.find(c => c.name === 'news')?.id || 1,
+          categoryId: 1,
           isActive: true,
           language: 'ar'
         },
@@ -69,87 +69,87 @@ class FeedAggregator {
           id: 'bbc-arabic-news',
           name: 'بي بي سي عربي - أخبار',
           url: 'https://feeds.bbci.co.uk/arabic/rss.xml',
-          categoryId: categories.find(c => c.name === 'news')?.id || 1,
+          categoryId: 1,
           isActive: true,
           language: 'ar'
         },
         
-        // Sports Category Feeds
+        // Sports Category (ID: 2)
         {
           id: 'bbc-sports-arabic',
           name: 'بي بي سي رياضة',
           url: 'https://feeds.bbci.co.uk/arabic/sport/rss.xml',
-          categoryId: categories.find(c => c.name === 'sports')?.id || 2,
+          categoryId: 2,
           isActive: true,
           language: 'ar'
         },
         
-        // Technology Category Feeds  
+        // Technology Category (ID: 3)
         {
           id: 'bbc-tech-arabic',
           name: 'بي بي سي تكنولوجيا',
           url: 'https://feeds.bbci.co.uk/arabic/sci_tech/rss.xml',
-          categoryId: categories.find(c => c.name === 'technology')?.id || 3,
+          categoryId: 3,
           isActive: true,
           language: 'ar'
         },
         
-        // Business Category Feeds
+        // Business Category (ID: 4)
         {
           id: 'bbc-business-arabic',
           name: 'بي بي سي اقتصاد',
           url: 'https://feeds.bbci.co.uk/arabic/business/rss.xml',
-          categoryId: categories.find(c => c.name === 'business')?.id || 4,
+          categoryId: 4,
           isActive: true,
           language: 'ar'
         },
         
-        // Health Category Feeds
+        // Health Category (ID: 5)
         {
           id: 'bbc-health-arabic',
           name: 'بي بي سي صحة',
           url: 'https://feeds.bbci.co.uk/arabic/health/rss.xml',
-          categoryId: categories.find(c => c.name === 'health')?.id || 5,
+          categoryId: 5,
           isActive: true,
           language: 'ar'
         },
         
-        // Entertainment Category Feeds
+        // Entertainment Category (ID: 6)
         {
           id: 'general-entertainment',
           name: 'أخبار الترفيه',
-          url: 'https://feeds.bbci.co.uk/arabic/rss.xml', // Will be filtered by keywords
-          categoryId: categories.find(c => c.name === 'entertainment')?.id || 6,
+          url: 'https://feeds.bbci.co.uk/arabic/rss.xml',
+          categoryId: 6,
           isActive: true,
           language: 'ar'
         },
         
-        // Science Category Feeds
-        {
-          id: 'science-news',
-          name: 'أخبار العلوم',
-          url: 'https://feeds.bbci.co.uk/arabic/sci_tech/rss.xml', // Will be filtered by keywords
-          categoryId: categories.find(c => c.name === 'science')?.id || 7,
-          isActive: true,
-          language: 'ar'
-        },
-        
-        // Culture Category Feeds
-        {
-          id: 'culture-news',
-          name: 'أخبار الثقافة',
-          url: 'https://feeds.bbci.co.uk/arabic/rss.xml', // Will be filtered by keywords
-          categoryId: categories.find(c => c.name === 'culture')?.id || 8,
-          isActive: true,
-          language: 'ar'
-        },
-        
-        // Religion Category Feeds
+        // Religion Category (ID: 7)
         {
           id: 'religion-news',
           name: 'الأخبار الدينية',
-          url: 'https://feeds.bbci.co.uk/arabic/rss.xml', // Will be filtered by keywords
-          categoryId: categories.find(c => c.name === 'religion')?.id || 9,
+          url: 'https://feeds.bbci.co.uk/arabic/rss.xml',
+          categoryId: 7,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Science Category (ID: 8)
+        {
+          id: 'science-news',
+          name: 'أخبار العلوم',
+          url: 'https://feeds.bbci.co.uk/arabic/sci_tech/rss.xml',
+          categoryId: 8,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Culture Category (ID: 9)
+        {
+          id: 'culture-news',
+          name: 'أخبار الثقافة',
+          url: 'https://feeds.bbci.co.uk/arabic/rss.xml',
+          categoryId: 9,
           isActive: true,
           language: 'ar'
         }
