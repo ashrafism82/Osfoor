@@ -36,7 +36,9 @@ export function Header({ onOpenAuth }: HeaderProps) {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <img src="/osfoor.png" alt="عصفور" className="h-8 w-auto" />
+            <a href="/" onClick={() => trackEvent('navigation_click', 'header', 'logo')}>
+              <img src="/osfoor.png" alt="عصفور" className="h-8 w-auto cursor-pointer" />
+            </a>
           </div>
 
           {/* Mobile menu button - positioned on right for RTL */}
@@ -55,13 +57,13 @@ export function Header({ onOpenAuth }: HeaderProps) {
 
           {/* Navigation */}
           <nav className="hidden md:flex space-x-6 space-x-reverse">
-            <a href="/" onClick={() => trackEvent('navigation_click', 'header', 'home')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
-            <a href="/category/رياضة" onClick={() => trackEvent('navigation_click', 'header', 'sports')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
-            <a href="/category/تكنولوجيا" onClick={() => trackEvent('navigation_click', 'header', 'technology')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
-            <a href="/category/ترفيه" onClick={() => trackEvent('navigation_click', 'header', 'entertainment')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">ترفيه</a>
-            <a href="/category/أعمال" onClick={() => trackEvent('navigation_click', 'header', 'business')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
-            <a href="/category/يوتيوب" onClick={() => trackEvent('navigation_click', 'header', 'youtube')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
-            <a href="/category/تويتر" onClick={() => trackEvent('navigation_click', 'header', 'twitter')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
+            <a href="/news" onClick={() => trackEvent('navigation_click', 'header', 'news')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أخبار</a>
+            <a href="/sports" onClick={() => trackEvent('navigation_click', 'header', 'sports')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
+            <a href="/technology" onClick={() => trackEvent('navigation_click', 'header', 'technology')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
+            <a href="/entertainment" onClick={() => trackEvent('navigation_click', 'header', 'entertainment')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">ترفيه</a>
+            <a href="/business" onClick={() => trackEvent('navigation_click', 'header', 'business')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
+            <a href="/youtube" onClick={() => trackEvent('navigation_click', 'header', 'youtube')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
+            <a href="/twitter" onClick={() => trackEvent('navigation_click', 'header', 'twitter')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
             <a href="/sponsored" onClick={() => trackEvent('navigation_click', 'header', 'sponsored')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">برعاية</a>
             
             {/* More menu */}
@@ -72,10 +74,10 @@ export function Header({ onOpenAuth }: HeaderProps) {
               </button>
               
               <div className="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                <a href="/category/دين" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">دين</a>
-                <a href="/category/علوم" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">علوم</a>
-                <a href="/category/صحة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">صحة</a>
-                <a href="/category/ثقافة" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">ثقافة</a>
+                <a href="/religion" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">دين</a>
+                <a href="/science" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">علوم</a>
+                <a href="/health" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">صحة</a>
+                <a href="/culture" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">ثقافة</a>
               </div>
             </div>
 

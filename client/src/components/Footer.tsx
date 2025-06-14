@@ -10,11 +10,13 @@ export function Footer() {
           {/* Logo and Description */}
           <div>
             <div className="flex items-center mb-4">
-              <img 
-                src={osfoorFooterLogo} 
-                alt="عصفور"
-                className="h-12 object-contain"
-              />
+              <a href="/" onClick={() => trackEvent('footer_navigation', 'footer', 'logo')}>
+                <img 
+                  src={osfoorFooterLogo} 
+                  alt="عصفور"
+                  className="h-12 object-contain cursor-pointer"
+                />
+              </a>
             </div>
             <p className="text-gray-300 text-sm">
               موقع إخباري شامل يوفر آخر الأخبار من العالم العربي في جميع المجالات
@@ -25,11 +27,11 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">الفئات الإخبارية</h3>
             <ul className="space-y-2">
-              <li><a href="/category/رياضة" onClick={() => trackEvent('footer_navigation', 'footer', 'sports')} className="text-gray-300 hover:text-[#FF9505] text-sm">رياضة</a></li>
-              <li><a href="/category/تكنولوجيا" onClick={() => trackEvent('footer_navigation', 'footer', 'technology')} className="text-gray-300 hover:text-[#FF9505] text-sm">تكنولوجيا</a></li>
-              <li><a href="/category/أعمال" onClick={() => trackEvent('footer_navigation', 'footer', 'business')} className="text-gray-300 hover:text-[#FF9505] text-sm">أعمال</a></li>
-              <li><a href="/category/ثقافة" onClick={() => trackEvent('footer_navigation', 'footer', 'culture')} className="text-gray-300 hover:text-[#FF9505] text-sm">ثقافة</a></li>
-              <li><a href="/category/صحة" onClick={() => trackEvent('footer_navigation', 'footer', 'health')} className="text-gray-300 hover:text-[#FF9505] text-sm">صحة</a></li>
+              <li><a href="/news" onClick={() => trackEvent('footer_navigation', 'footer', 'news')} className="text-gray-300 hover:text-[#FF9505] text-sm">أخبار</a></li>
+              <li><a href="/sports" onClick={() => trackEvent('footer_navigation', 'footer', 'sports')} className="text-gray-300 hover:text-[#FF9505] text-sm">رياضة</a></li>
+              <li><a href="/technology" onClick={() => trackEvent('footer_navigation', 'footer', 'technology')} className="text-gray-300 hover:text-[#FF9505] text-sm">تكنولوجيا</a></li>
+              <li><a href="/business" onClick={() => trackEvent('footer_navigation', 'footer', 'business')} className="text-gray-300 hover:text-[#FF9505] text-sm">أعمال</a></li>
+              <li><a href="/culture" onClick={() => trackEvent('footer_navigation', 'footer', 'culture')} className="text-gray-300 hover:text-[#FF9505] text-sm">ثقافة</a></li>
             </ul>
           </div>
 

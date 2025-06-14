@@ -162,10 +162,14 @@ export function CategoryColumns() {
               <Link 
                 to={
                   category.id === 'news' ? '/news' :
+                  category.id === 'sports' ? '/sports' :
+                  category.id === 'technology' ? '/technology' :
+                  category.id === 'business' ? '/business' :
+                  category.id === 'entertainment' ? '/entertainment' :
                   category.id === 'youtube' ? '/youtube' :
                   category.id === 'twitter' ? '/twitter' :
                   category.id === 'sponsored' ? '/sponsored' :
-                  category.categoryId ? `/category/${category.categoryId}` : '#'
+                  '#'
                 }
                 className="text-sm text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
                 onClick={() => trackEvent('learn_more_click', category.nameEn)}
