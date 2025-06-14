@@ -52,7 +52,7 @@ class FeedAggregator {
       {
         id: 'aljazeera-ar',
         name: 'الجزيرة',
-        url: 'https://www.aljazeera.net/rss/all.xml',
+        url: 'https://www.aljazeera.net/xml/rss/all.xml',
         categoryId: 1, // General news
         isActive: true,
         language: 'ar'
@@ -72,7 +72,7 @@ class FeedAggregator {
       {
         id: 'alarabiya',
         name: 'العربية',
-        url: 'https://www.alarabiya.net/rss.xml',
+        url: 'https://www.alarabiya.net/Services/RSSFeeds/rss.xml',
         categoryId: 1,
         isActive: true,
         language: 'ar'
