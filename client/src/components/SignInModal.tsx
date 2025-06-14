@@ -1,5 +1,6 @@
 import { X, Mail, Lock, Eye, EyeOff, User } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface SignInModalProps {
   isOpen: boolean;
@@ -7,6 +8,7 @@ interface SignInModalProps {
 }
 
 export function SignInModal({ isOpen, onClose }: SignInModalProps) {
+  const { login } = useAuth();
   const [currentStep, setCurrentStep] = useState<'login' | 'signup' | 'preferences' | 'forgot-password' | 'verify-code' | 'reset-password'>('login');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -43,7 +45,16 @@ export function SignInModal({ isOpen, onClose }: SignInModalProps) {
   };
 
   const handlePreferencesComplete = () => {
-    // Close modal and redirect to personalized dashboard
+    // Simulate successful login with user data
+    const userData = {
+      id: '1',
+      name: formData.name || 'مستخدم جديد',
+      email: formData.email,
+      profilePhoto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face'
+    };
+    
+    // Login user and close modal
+    login(userData);
     onClose();
     window.location.href = '/dashboard';
   };

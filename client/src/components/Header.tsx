@@ -18,8 +18,8 @@ export function Header({ onOpenAuth }: HeaderProps) {
   const [isLevantCountriesOpen, setIsLevantCountriesOpen] = useState(false);
   const [isAfricanCountriesOpen, setIsAfricanCountriesOpen] = useState(false);
   
-  // User profile photo - would come from user context/state in real app
-  const userProfilePhoto = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face"; // Set to null when no photo uploaded
+  // User profile photo from authentication context
+  const userProfilePhoto = user?.profilePhoto;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -277,7 +277,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                     </a>
                     <hr className="my-1" />
                     <button 
-                      onClick={() => setIsAuthenticated(false)}
+                      onClick={logout}
                       className="block w-full text-right px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100"
                     >
                       تسجيل الخروج
@@ -611,7 +611,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                     </a>
                     <button 
                       onClick={() => {
-                        setIsAuthenticated(false);
+                        logout();
                         setIsMobileMenuOpen(false);
                       }}
                       className="block w-full text-right px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
