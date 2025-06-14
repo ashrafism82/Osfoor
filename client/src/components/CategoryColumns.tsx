@@ -161,6 +161,7 @@ export function CategoryColumns() {
             <div className="mt-4 pt-3 border-t border-gray-100">
               <Link 
                 to={
+                  category.id === 'news' ? '/news' :
                   category.id === 'youtube' ? '/youtube' :
                   category.id === 'twitter' ? '/twitter' :
                   category.id === 'sponsored' ? '/sponsored' :
