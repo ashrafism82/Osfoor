@@ -69,8 +69,11 @@ export const newsItems = pgTable("news_items", {
   title: varchar("title", { length: 500 }).notNull(),
   excerpt: text("excerpt"),
   content: text("content"),
+  url: varchar("url", { length: 1000 }).notNull().unique(),
   source: varchar("source", { length: 200 }),
   sourceUrl: varchar("source_url", { length: 1000 }),
+  author: varchar("author", { length: 200 }),
+  tags: json("tags").$type<string[]>().default([]),
   categoryId: integer("category_id").references(() => categories.id),
   countryId: integer("country_id").references(() => countries.id),
   imageUrl: varchar("image_url", { length: 1000 }),
@@ -118,12 +121,16 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   title: true,
   excerpt: true,
   content: true,
+  url: true,
   source: true,
   sourceUrl: true,
+  author: true,
+  tags: true,
   categoryId: true,
   countryId: true,
   imageUrl: true,
   publishedAt: true,
+  isActive: true,
 });
 
 export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({
