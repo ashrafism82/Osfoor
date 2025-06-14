@@ -30,7 +30,12 @@ export function Header({ onOpenAuth }: HeaderProps) {
     <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
-          {/* Mobile menu button - positioned on left for RTL */}
+          {/* Logo */}
+          <div className="flex-shrink-0">
+            <img src="/osfoor.png" alt="عصفور" className="h-8 w-auto" />
+          </div>
+
+          {/* Mobile menu button - positioned on right for RTL */}
           <div className="md:hidden">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -42,11 +47,6 @@ export function Header({ onOpenAuth }: HeaderProps) {
                 <Menu className="h-6 w-6" />
               )}
             </button>
-          </div>
-
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <img src="/osfoor.png" alt="عصفور" className="h-8 w-auto" />
           </div>
 
           {/* Navigation */}
@@ -298,7 +298,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
       {isMobileMenuOpen && (
         <div className="md:hidden fixed inset-0 z-40 bg-black bg-opacity-50" onClick={() => setIsMobileMenuOpen(false)}>
           <div 
-            className="fixed top-16 left-0 w-80 h-full bg-white shadow-lg z-50 overflow-y-auto"
+            className="fixed top-16 right-0 w-80 h-full bg-white shadow-lg z-50 overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4">
