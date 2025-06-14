@@ -119,6 +119,49 @@ export default function NewsSettingsPage() {
         }
       ]
     },
+    general: {
+      id: "general",
+      name: "صفحة الأخبار العامة",
+      path: "/general",
+      categories: [
+        {
+          id: "breaking-news",
+          name: "أخبار عاجلة", 
+          nameEn: "Breaking News",
+          isActive: true,
+          order: 1,
+          articlesCount: 189,
+          sources: ["سي إن إن عربية", "بي بي سي عربي", "الجزيرة", "العربية"]
+        },
+        {
+          id: "local-news",
+          name: "أخبار محلية",
+          nameEn: "Local News", 
+          isActive: true,
+          order: 2,
+          articlesCount: 234,
+          sources: ["وكالات الأنباء المحلية", "الصحف المحلية", "المراسلون"]
+        },
+        {
+          id: "international-news",
+          name: "أخبار دولية",
+          nameEn: "International News",
+          isActive: true,
+          order: 3,
+          articlesCount: 198,
+          sources: ["رويترز", "أسوشيتد برس", "فرانس برس", "بي بي سي"]
+        },
+        {
+          id: "political-news", 
+          name: "أخبار سياسية",
+          nameEn: "Political News",
+          isActive: true,
+          order: 4,
+          articlesCount: 167,
+          sources: ["الشرق الأوسط", "الحياة", "القدس العربي"]
+        }
+      ]
+    },
     sports: {
       id: "sports",
       name: "صفحة الرياضة",
