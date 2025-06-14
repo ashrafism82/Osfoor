@@ -171,7 +171,7 @@ export function CategoryColumns() {
               ) : (
                 /* Special content for YouTube, Twitter, and Sponsored */
                 <div className="space-y-2">
-                  {category.subcategories.slice(0, 3).map((subcategory, index) => (
+                  {(category.subcategories || []).slice(0, 3).map((subcategory, index) => (
                     <div key={index} className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
                       <h3 className="font-medium text-gray-900 leading-tight mb-1">{subcategory}</h3>
                       <p className="text-gray-600 text-xs">
