@@ -57,10 +57,10 @@ export function Header({ onOpenAuth }: HeaderProps) {
 
           {/* Navigation */}
           <nav className="hidden md:flex space-x-6 space-x-reverse">
+            <a href="/" onClick={() => trackEvent('navigation_click', 'header', 'homepage')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">الرئيسية</a>
             <a href="/politics" onClick={() => trackEvent('navigation_click', 'header', 'politics')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">سياسة</a>
             <a href="/sports" onClick={() => trackEvent('navigation_click', 'header', 'sports')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
             <a href="/technology" onClick={() => trackEvent('navigation_click', 'header', 'technology')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
-            <a href="/entertainment" onClick={() => trackEvent('navigation_click', 'header', 'entertainment')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">ترفيه</a>
             <a href="/business" onClick={() => trackEvent('navigation_click', 'header', 'business')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
             <a href="/youtube" onClick={() => trackEvent('navigation_click', 'header', 'youtube')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
             <a href="/twitter" onClick={() => trackEvent('navigation_click', 'header', 'twitter')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
@@ -78,6 +78,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                 <a href="/science" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">علوم</a>
                 <a href="/health" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">صحة</a>
                 <a href="/culture" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">ثقافة</a>
+                <a href="/entertainment" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">ترفيه</a>
               </div>
             </div>
 

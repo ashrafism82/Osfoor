@@ -27,7 +27,8 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">الفئات الإخبارية</h3>
             <ul className="space-y-2">
-              <li><a href="/news" onClick={() => trackEvent('footer_navigation', 'footer', 'news')} className="text-gray-300 hover:text-[#FF9505] text-sm">أخبار</a></li>
+              <li><a href="/" onClick={() => trackEvent('footer_navigation', 'footer', 'homepage')} className="text-gray-300 hover:text-[#FF9505] text-sm">الرئيسية</a></li>
+              <li><a href="/politics" onClick={() => trackEvent('footer_navigation', 'footer', 'politics')} className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة</a></li>
               <li><a href="/sports" onClick={() => trackEvent('footer_navigation', 'footer', 'sports')} className="text-gray-300 hover:text-[#FF9505] text-sm">رياضة</a></li>
               <li><a href="/technology" onClick={() => trackEvent('footer_navigation', 'footer', 'technology')} className="text-gray-300 hover:text-[#FF9505] text-sm">تكنولوجيا</a></li>
               <li><a href="/business" onClick={() => trackEvent('footer_navigation', 'footer', 'business')} className="text-gray-300 hover:text-[#FF9505] text-sm">أعمال</a></li>
