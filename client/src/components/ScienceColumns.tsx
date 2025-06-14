@@ -132,6 +132,9 @@ export function ScienceColumns() {
               ))}
             </div>
             
-            <button className="mt-4 text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium">
+          </div>
+        );
+      })}
+    </div>
   );
 }
