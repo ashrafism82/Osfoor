@@ -37,9 +37,9 @@ export default function NewsSettingsPage() {
       path: "/",
       categories: [
         {
-          id: "breaking",
-          name: "أخبار عاجلة", 
-          nameEn: "Breaking News",
+          id: "news",
+          name: "أخبار", 
+          nameEn: "News",
           isActive: true,
           order: 1,
           articlesCount: 156,

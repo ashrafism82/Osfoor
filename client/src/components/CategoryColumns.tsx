@@ -12,8 +12,25 @@ import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 
-// Homepage specific categories as per specification
-const homepageCategories = [
+// Icon mapping for categories
+const iconMap: Record<string, any> = {
+  'news': AlertCircle,
+  'breaking': AlertCircle,
+  'sports': Trophy,
+  'technology': Laptop,
+  'entertainment': Film,
+  'business': Briefcase,
+  'religion': Star,
+  'science': Laptop,
+  'health': AlertCircle,
+  'culture': Film,
+  'youtube': Youtube,
+  'twitter': Twitter,
+  'sponsored': Star
+};
+
+// Homepage specific categories as per specification - will be replaced by API data
+const fallbackCategories = [
   {
     id: 'news',
     nameAr: 'أخبار',
@@ -89,10 +106,19 @@ const homepageCategories = [
 ];
 
 export function CategoryColumns() {
+  // Fetch homepage page settings from admin
+  const { data: pageSettings } = useQuery({
+    queryKey: ['/api/page-settings/main'],
+  });
+
   // Fetch all news for real content
   const { data: allNews = [] } = useQuery({
     queryKey: ['/api/news'],
   });
+
+  // Get categories from admin settings or fallback
+  const adminCategories = pageSettings?.categories || [];
+  const displayCategories = adminCategories.length > 0 ? adminCategories : fallbackCategories;
 
   // Get news for specific category
   const getNewsForCategory = (categoryId: number | null) => {
@@ -102,8 +128,11 @@ export function CategoryColumns() {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {homepageCategories.map((category) => {
-        const IconComponent = category.icon;
+      {displayCategories
+        .sort((a: any, b: any) => (a.order || 0) - (b.order || 0))
+        .filter((cat: any) => cat.isActive !== false)
+        .map((category: any) => {
+        const IconComponent = iconMap[category.id] || AlertCircle;
         const categoryNews = getNewsForCategory(category.categoryId);
         const hasContent = categoryNews.length > 0 || category.id === 'youtube' || category.id === 'twitter' || category.id === 'sponsored';
         
@@ -112,7 +141,7 @@ export function CategoryColumns() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center">
                 <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
-                <h2 className="text-lg font-semibold text-gray-900">{category.nameAr}</h2>
+                <h2 className="text-lg font-semibold text-gray-900">{category.name || category.nameAr}</h2>
               </div>
               {category.id === 'sponsored' && (
                 <span className="text-xs bg-yellow-400 text-yellow-900 px-2 py-1 rounded-full font-medium">
