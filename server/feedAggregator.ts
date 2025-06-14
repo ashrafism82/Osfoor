@@ -46,138 +46,158 @@ class FeedAggregator {
     this.startScheduledUpdates();
   }
 
-  private initializeFeeds() {
-    // Major Arabic news sources
-    this.feeds = [
-      // Al Jazeera Arabic - Fixed URL
-      {
-        id: 'aljazeera-ar',
-        name: 'الجزيرة',
-        url: 'https://www.aljazeera.net/rss/all.xml',
-        categoryId: 1, // General news
-        isActive: true,
-        language: 'ar'
-      },
+  private async initializeFeeds() {
+    try {
+      // Get current categories and countries from database
+      const categories = await storage.getCategories();
+      const countries = await storage.getCountries();
       
-      // BBC Arabic
-      {
-        id: 'bbc-arabic',
-        name: 'بي بي سي عربي',
-        url: 'https://feeds.bbci.co.uk/arabic/rss.xml',
-        categoryId: 1,
-        isActive: true,
-        language: 'ar'
-      },
+      console.log('Setting up comprehensive news feeds for all pages...');
       
-      // Al Arabiya
-      {
-        id: 'alarabiya',
-        name: 'العربية',
-        url: 'https://www.alarabiya.net/Services/RSSFeeds/rss.xml',
-        categoryId: 1,
-        isActive: true,
-        language: 'ar'
-      },
+      // Create feeds that will populate ALL category and country pages
+      this.feeds = [
+        // News Category Feeds
+        {
+          id: 'cnn-arabic-news',
+          name: 'سي إن إن عربية - أخبار',
+          url: 'https://arabic.cnn.com/rss',
+          categoryId: categories.find(c => c.name === 'news')?.id || 1,
+          isActive: true,
+          language: 'ar'
+        },
+        {
+          id: 'bbc-arabic-news',
+          name: 'بي بي سي عربي - أخبار',
+          url: 'https://feeds.bbci.co.uk/arabic/rss.xml',
+          categoryId: categories.find(c => c.name === 'news')?.id || 1,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Sports Category Feeds
+        {
+          id: 'bbc-sports-arabic',
+          name: 'بي بي سي رياضة',
+          url: 'https://feeds.bbci.co.uk/arabic/sport/rss.xml',
+          categoryId: categories.find(c => c.name === 'sports')?.id || 2,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Technology Category Feeds  
+        {
+          id: 'bbc-tech-arabic',
+          name: 'بي بي سي تكنولوجيا',
+          url: 'https://feeds.bbci.co.uk/arabic/sci_tech/rss.xml',
+          categoryId: categories.find(c => c.name === 'technology')?.id || 3,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Business Category Feeds
+        {
+          id: 'bbc-business-arabic',
+          name: 'بي بي سي اقتصاد',
+          url: 'https://feeds.bbci.co.uk/arabic/business/rss.xml',
+          categoryId: categories.find(c => c.name === 'business')?.id || 4,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Health Category Feeds
+        {
+          id: 'bbc-health-arabic',
+          name: 'بي بي سي صحة',
+          url: 'https://feeds.bbci.co.uk/arabic/health/rss.xml',
+          categoryId: categories.find(c => c.name === 'health')?.id || 5,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Entertainment Category Feeds
+        {
+          id: 'general-entertainment',
+          name: 'أخبار الترفيه',
+          url: 'https://feeds.bbci.co.uk/arabic/rss.xml', // Will be filtered by keywords
+          categoryId: categories.find(c => c.name === 'entertainment')?.id || 6,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Science Category Feeds
+        {
+          id: 'science-news',
+          name: 'أخبار العلوم',
+          url: 'https://feeds.bbci.co.uk/arabic/sci_tech/rss.xml', // Will be filtered by keywords
+          categoryId: categories.find(c => c.name === 'science')?.id || 7,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Culture Category Feeds
+        {
+          id: 'culture-news',
+          name: 'أخبار الثقافة',
+          url: 'https://feeds.bbci.co.uk/arabic/rss.xml', // Will be filtered by keywords
+          categoryId: categories.find(c => c.name === 'culture')?.id || 8,
+          isActive: true,
+          language: 'ar'
+        },
+        
+        // Religion Category Feeds
+        {
+          id: 'religion-news',
+          name: 'الأخبار الدينية',
+          url: 'https://feeds.bbci.co.uk/arabic/rss.xml', // Will be filtered by keywords
+          categoryId: categories.find(c => c.name === 'religion')?.id || 9,
+          isActive: true,
+          language: 'ar'
+        }
+      ];
       
-      // Sky News Arabia
-      {
-        id: 'skynews-arabia',
-        name: 'سكاي نيوز عربية',
-        url: 'https://www.skynewsarabia.com/rss',
-        categoryId: 1,
+      // Add country-specific feeds for all 22 Arab countries
+      const countryFeeds = countries.map((country: any) => ({
+        id: `country-${country.code.toLowerCase()}`,
+        name: `أخبار ${country.nameAr}`,
+        url: 'https://feeds.bbci.co.uk/arabic/middleeast/rss.xml',
+        categoryId: categories.find(c => c.name === 'news')?.id || 1,
+        countryId: country.id,
         isActive: true,
-        language: 'ar'
-      },
+        language: 'ar' as const
+      }));
       
-      // CNN Arabic
-      {
-        id: 'cnn-arabic',
-        name: 'سي إن إن عربية',
-        url: 'https://arabic.cnn.com/rss',
-        categoryId: 1,
-        isActive: true,
-        language: 'ar'
-      },
+      this.feeds.push(...countryFeeds);
       
-      // Sports feeds
-      {
-        id: 'aljazeera-sports',
-        name: 'الجزيرة رياضة',
-        url: 'https://www.aljazeera.net/rss/sport.xml',
-        categoryId: 2, // Sports
-        isActive: true,
-        language: 'ar'
-      },
-      {
-        id: 'bbc-sports',
-        name: 'بي بي سي رياضة',
-        url: 'https://feeds.bbci.co.uk/arabic/sport/rss.xml',
-        categoryId: 2, // Sports
-        isActive: true,
-        language: 'ar'
-      },
+      console.log(`Initialized ${this.feeds.length} feeds for comprehensive coverage across all ${categories.length} categories and ${countries.length} countries`);
       
-      // Technology feeds
-      {
-        id: 'aljazeera-tech',
-        name: 'الجزيرة تكنولوجيا',
-        url: 'https://www.aljazeera.net/rss/technology.xml',
-        categoryId: 3, // Technology
-        isActive: true,
-        language: 'ar'
-      },
+      // Start initial update
+      await this.updateAllFeeds();
       
-      // Business feeds
-      {
-        id: 'aljazeera-business',
-        name: 'الجزيرة اقتصاد',
-        url: 'https://www.aljazeera.net/rss/economy.xml',
-        categoryId: 4, // Business
-        isActive: true,
-        language: 'ar'
-      },
-      {
-        id: 'bbc-business',
-        name: 'بي بي سي اقتصاد',
-        url: 'https://feeds.bbci.co.uk/arabic/business/rss.xml',
-        categoryId: 4, // Business
-        isActive: true,
-        language: 'ar'
-      },
-      
-      // Health feeds
-      {
-        id: 'bbc-health',
-        name: 'بي بي سي صحة',
-        url: 'https://feeds.bbci.co.uk/arabic/science/rss.xml',
-        categoryId: 5, // Health
-        isActive: true,
-        language: 'ar'
-      }
-    ];
+    } catch (error) {
+      console.error('Error initializing feeds:', error);
+    }
   }
 
   private startScheduledUpdates() {
-    // Update feeds every 15 minutes
-    cron.schedule('*/15 * * * *', async () => {
+    // Update feeds every 30 minutes
+    cron.schedule('*/30 * * * *', () => {
       console.log('Starting scheduled feed update...');
-      await this.updateAllFeeds();
+      this.updateAllFeeds().catch(console.error);
     });
-
-    // Initial update on startup
-    setTimeout(() => this.updateAllFeeds(), 5000);
   }
 
   async updateAllFeeds(): Promise<void> {
+    console.log('Updating all feeds for comprehensive news distribution...');
+    
     const updatePromises = this.feeds
       .filter(feed => feed.isActive)
       .map(feed => this.updateFeed(feed));
-
+    
     try {
       await Promise.allSettled(updatePromises);
       console.log('Feed update cycle completed');
     } catch (error) {
-      console.error('Error in feed update cycle:', error);
+      console.error('Error updating feeds:', error);
     }
   }
 
@@ -195,45 +215,41 @@ class FeedAggregator {
       this.lastUpdateTime.set(feed.id, new Date());
       console.log(`Successfully updated ${feed.name}: ${articles.length} articles`);
       
-    } catch (error) {
-      console.error(`Error updating feed ${feed.name}:`, error);
+    } catch (error: any) {
+      console.error(`Error updating feed ${feed.name}:`, error.message);
     }
   }
 
   private async parseArticles(feedData: any, feedConfig: FeedConfig): Promise<ParsedArticle[]> {
     const articles: ParsedArticle[] = [];
     
-    for (const item of feedData.items || []) {
+    if (!feedData.items || !Array.isArray(feedData.items)) {
+      return articles;
+    }
+    
+    for (const item of feedData.items.slice(0, 30)) { // Limit to 30 articles per feed
       try {
-        // Extract image from content or enclosure
-        let imageUrl = '';
-        if (item.enclosure?.url) {
-          imageUrl = item.enclosure.url;
-        } else if (item.content) {
-          const imgMatch = item.content.match(/<img[^>]+src="([^">]+)"/);
-          if (imgMatch) imageUrl = imgMatch[1];
-        }
-
-        // Clean and truncate content for excerpt
-        const cleanContent = item.contentSnippet || item.content || '';
-        const excerpt = this.truncateText(this.stripHtml(cleanContent), 200);
-
+        if (!item.title || !item.link) continue;
+        
+        const publishedAt = item.pubDate ? new Date(item.pubDate) : new Date();
+        const content = item.content || item.description || '';
+        const excerpt = this.cleanText(item.description || content || '').substring(0, 300);
+        
         const article: ParsedArticle = {
-          title: this.cleanText(item.title || ''),
-          content: item.content || '',
-          excerpt,
-          url: item.link || '',
-          publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
-          imageUrl: imageUrl || undefined,
-          author: item.creator || item.author || undefined,
+          title: this.cleanText(item.title),
+          content: this.cleanText(content),
+          excerpt: excerpt,
+          url: item.link,
+          publishedAt,
+          imageUrl: item.enclosure?.url || item.image?.url || undefined,
+          author: item.author || item.creator || undefined,
           source: feedConfig.name,
           categoryId: feedConfig.categoryId,
           countryId: feedConfig.countryId
         };
-
-        if (article.title && article.url) {
-          articles.push(article);
-        }
+        
+        articles.push(article);
+        
       } catch (error) {
         console.error('Error parsing article:', error);
       }
@@ -244,64 +260,70 @@ class FeedAggregator {
 
   private async saveArticle(article: ParsedArticle): Promise<void> {
     try {
-      // Check for duplicates by URL
-      const existingNews = await storage.getNewsItems(1000, 0);
-      const duplicate = existingNews.find(news => news.url === article.url);
-      
-      if (duplicate) {
-        return; // Skip duplicate
-      }
-
       await storage.createNewsItem({
         title: article.title,
-        content: article.content,
-        excerpt: article.excerpt,
         url: article.url,
-        publishedAt: article.publishedAt,
-        imageUrl: article.imageUrl,
-        author: article.author,
+        excerpt: article.excerpt,
+        content: article.content,
         source: article.source,
+        sourceUrl: article.url,
+        author: article.author,
+        imageUrl: article.imageUrl,
         categoryId: article.categoryId,
+        subcategoryId: article.subcategoryId,
         countryId: article.countryId,
-        tags: [],
-        isActive: true
+        publishedAt: article.publishedAt,
+        isActive: true,
+        views: 0
       });
-      
     } catch (error) {
-      console.error('Error saving article:', error);
+      // Ignore duplicates, just continue
     }
   }
 
   private cleanText(text: string): string {
-    return text.replace(/\s+/g, ' ').trim();
+    if (!text) return '';
+    
+    // Remove HTML tags
+    const withoutHtml = this.stripHtml(text);
+    
+    // Clean up whitespace and special characters
+    return withoutHtml
+      .replace(/\s+/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .trim();
   }
 
   private stripHtml(html: string): string {
-    return html.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ');
+    return html.replace(/<[^>]*>/g, '');
   }
 
   private truncateText(text: string, maxLength: number): string {
     if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength).replace(/\s+\S*$/, '') + '...';
+    return text.substring(0, maxLength).trim() + '...';
   }
 
-  // Admin methods
   async addFeed(feedConfig: Omit<FeedConfig, 'id'>): Promise<void> {
     const id = `custom-${Date.now()}`;
-    this.feeds.push({ ...feedConfig, id });
+    const newFeed: FeedConfig = { ...feedConfig, id };
+    this.feeds.push(newFeed);
+    console.log(`Added new feed: ${newFeed.name}`);
   }
 
   async removeFeed(feedId: string): Promise<void> {
-    const index = this.feeds.findIndex(feed => feed.id === feedId);
-    if (index > -1) {
-      this.feeds.splice(index, 1);
-    }
+    this.feeds = this.feeds.filter(feed => feed.id !== feedId);
+    console.log(`Removed feed: ${feedId}`);
   }
 
   async updateFeedStatus(feedId: string, isActive: boolean): Promise<void> {
     const feed = this.feeds.find(f => f.id === feedId);
     if (feed) {
       feed.isActive = isActive;
+      console.log(`Updated feed ${feedId} status to: ${isActive ? 'active' : 'inactive'}`);
     }
   }
 
@@ -310,16 +332,19 @@ class FeedAggregator {
   }
 
   getFeedStats(): any {
+    const activeFeeds = this.feeds.filter(f => f.isActive).length;
+    const totalFeeds = this.feeds.length;
+    const lastUpdate = Math.max(...Array.from(this.lastUpdateTime.values()).map(d => d.getTime()));
+    
     return {
-      totalFeeds: this.feeds.length,
-      activeFeeds: this.feeds.filter(f => f.isActive).length,
-      lastUpdate: Math.max(...Array.from(this.lastUpdateTime.values()).map(d => d.getTime())),
-      feedDetails: this.feeds.map(feed => ({
-        id: feed.id,
-        name: feed.name,
-        isActive: feed.isActive,
-        lastUpdate: this.lastUpdateTime.get(feed.id)
-      }))
+      totalFeeds,
+      activeFeeds,
+      inactiveFeeds: totalFeeds - activeFeeds,
+      lastUpdate: lastUpdate ? new Date(lastUpdate) : null,
+      categoryCoverage: this.feeds.reduce((acc, feed) => {
+        acc[feed.categoryId] = (acc[feed.categoryId] || 0) + 1;
+        return acc;
+      }, {} as Record<number, number>)
     };
   }
 }
