@@ -117,16 +117,7 @@ export function GeneralColumns() {
               )}
             </div>
             
-            {/* Learn More Button */}
-            <div className="mt-4 pt-3 border-t border-gray-100">
-              <Link 
-                to={category.route}
-                className="text-sm text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
-                onClick={() => trackEvent('learn_more_click', category.nameEn)}
-              >
-                عرض المزيد ←
-              </Link>
-            </div>
+
           </div>
         );
       })}

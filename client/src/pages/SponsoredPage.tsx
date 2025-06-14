@@ -234,9 +234,7 @@ export default function SponsoredPage() {
               <p className="text-sm text-gray-600 mb-2">
                 اكتشف فرص الاستثمار الآمنة مع ضمان العوائد المجزية
               </p>
-              <button className="text-[#EC4E20] hover:text-[#FF9505] text-sm font-medium">
-                اعرف المزيد →
-              </button>
+
             </div>
           </div>
         </div>
