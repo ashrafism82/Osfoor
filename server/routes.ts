@@ -2,10 +2,13 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { feedAggregator } from "./feedAggregator";
-import { insertPageSettingsSchema, insertContactMessageSchema } from "@shared/schema";
 import { 
+  insertPageSettingsSchema, 
+  insertContactMessageSchema,
   insertUserSchema, 
   insertCategorySchema, 
+  insertSubcategorySchema,
+  insertRssFeedSchema,
   insertCountrySchema, 
   insertNewsItemSchema 
 } from "@shared/schema";
@@ -133,6 +136,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(404).json({ message: "News item not found" });
     }
     res.json(newsItem);
+  });
+
+  // Subcategory routes
+  app.get("/api/subcategories", async (req, res) => {
+    try {
+      const subcategories = await storage.getSubcategories();
+      res.json(subcategories);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/subcategories/category/:categoryId", async (req, res) => {
+    try {
+      const categoryId = parseInt(req.params.categoryId);
+      const subcategories = await storage.getSubcategoriesByCategory(categoryId);
+      res.json(subcategories);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/subcategories", async (req, res) => {
+    try {
+      const subcategoryData = insertSubcategorySchema.parse(req.body);
+      const subcategory = await storage.createSubcategory(subcategoryData);
+      res.status(201).json(subcategory);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // RSS Feed management routes
+  app.get("/api/rss-feeds", async (req, res) => {
+    try {
+      const feeds = await storage.getRssFeeds();
+      res.json(feeds);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/rss-feeds/category/:categoryId", async (req, res) => {
+    try {
+      const categoryId = parseInt(req.params.categoryId);
+      const feeds = await storage.getRssFeedsByCategory(categoryId);
+      res.json(feeds);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/rss-feeds/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const feed = await storage.getRssFeedById(id);
+      if (!feed) {
+        return res.status(404).json({ message: "RSS feed not found" });
+      }
+      res.json(feed);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/rss-feeds", async (req, res) => {
+    try {
+      const feedData = insertRssFeedSchema.parse(req.body);
+      const feed = await storage.createRssFeed(feedData);
+      res.status(201).json(feed);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/rss-feeds/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = insertRssFeedSchema.partial().parse(req.body);
+      const feed = await storage.updateRssFeed(id, updates);
+      res.json(feed);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Feed aggregator control routes
+  app.post("/api/feeds/update", async (req, res) => {
+    try {
+      await feedAggregator.updateAllFeeds();
+      res.json({ message: "Feed update initiated successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/feeds/stats", async (req, res) => {
+    try {
+      const stats = feedAggregator.getFeedStats();
+      res.json(stats);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
   });
 
   // Page settings endpoints
