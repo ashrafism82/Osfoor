@@ -91,7 +91,7 @@ class DatabaseStorage implements IStorage {
 
     // Create main categories
     const categoryData = [
-      { name: "news", nameAr: "أخبار", description: "General news", icon: "newspaper", sortOrder: 1 },
+      { name: "politics", nameAr: "سياسة", description: "Politics and government", icon: "newspaper", sortOrder: 1 },
       { name: "sports", nameAr: "رياضة", description: "Sports news", icon: "trophy", sortOrder: 2 },
       { name: "technology", nameAr: "تكنولوجيا", description: "Technology news", icon: "smartphone", sortOrder: 3 },
       { name: "business", nameAr: "اقتصاد", description: "Business and economy", icon: "trending-up", sortOrder: 4 },
@@ -108,11 +108,11 @@ class DatabaseStorage implements IStorage {
 
     // Create subcategories with keywords for intelligent categorization
     const subcategoryData = [
-      // News subcategories
-      { name: "politics", nameAr: "سياسة", categoryName: "news", keywords: ["سياسة", "حكومة", "وزير", "رئيس", "برلمان", "انتخابات"] },
-      { name: "local", nameAr: "محلي", categoryName: "news", keywords: ["محلي", "محافظة", "بلدية", "محلية"] },
-      { name: "international", nameAr: "دولي", categoryName: "news", keywords: ["دولي", "عالمي", "أمريكا", "أوروبا", "آسيا"] },
-      { name: "breaking", nameAr: "عاجل", categoryName: "news", keywords: ["عاجل", "خبر عاجل", "طارئ", "مستجدات"] },
+      // Politics subcategories
+      { name: "government", nameAr: "حكومة", categoryName: "politics", keywords: ["حكومة", "وزير", "وزارة", "مجلس الوزراء"] },
+      { name: "elections", nameAr: "انتخابات", categoryName: "politics", keywords: ["انتخابات", "اقتراع", "صناديق", "مرشح"] },
+      { name: "parliament", nameAr: "برلمان", categoryName: "politics", keywords: ["برلمان", "مجلس النواب", "الشورى", "تشريع"] },
+      { name: "diplomacy", nameAr: "دبلوماسية", categoryName: "politics", keywords: ["دبلوماسية", "سفارة", "قنصلية", "علاقات خارجية"] },
       
       // Sports subcategories
       { name: "football", nameAr: "كرة القدم", categoryName: "sports", keywords: ["كرة القدم", "فوتبول", "ريال مدريد", "برشلونة", "الأهلي", "الزمالك"] },

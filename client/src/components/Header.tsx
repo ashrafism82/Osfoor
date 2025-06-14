@@ -57,7 +57,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
 
           {/* Navigation */}
           <nav className="hidden md:flex space-x-6 space-x-reverse">
-            <a href="/news" onClick={() => trackEvent('navigation_click', 'header', 'news')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أخبار</a>
+            <a href="/politics" onClick={() => trackEvent('navigation_click', 'header', 'politics')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">سياسة</a>
             <a href="/sports" onClick={() => trackEvent('navigation_click', 'header', 'sports')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">رياضة</a>
             <a href="/technology" onClick={() => trackEvent('navigation_click', 'header', 'technology')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تكنولوجيا</a>
             <a href="/entertainment" onClick={() => trackEvent('navigation_click', 'header', 'entertainment')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">ترفيه</a>
@@ -367,6 +367,17 @@ export function Header({ onOpenAuth }: HeaderProps) {
                   className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
                 >
                   الرئيسية
+                </a>
+                
+                <a 
+                  href="/politics" 
+                  onClick={() => {
+                    trackEvent('navigation_click', 'mobile_menu', 'politics');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
+                >
+                  سياسة
                 </a>
                 
                 <a 
