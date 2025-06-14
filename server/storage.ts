@@ -18,6 +18,8 @@ import {
   type InsertPageSettings,
   type InsertContactMessage,
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, ilike, and } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -395,4 +397,170 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Database-backed storage implementation
+class DatabaseStorage implements IStorage {
+  // User operations
+  async getUser(id: number): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.username, username));
+    return result[0];
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
+  }
+
+  // Category operations
+  async getCategories(): Promise<Category[]> {
+    return await db.select().from(categories).orderBy(categories.sortOrder);
+  }
+
+  async getCategoryById(id: number): Promise<Category | undefined> {
+    const result = await db.select().from(categories).where(eq(categories.id, id));
+    return result[0];
+  }
+
+  async getCategoryByName(name: string): Promise<Category | undefined> {
+    const result = await db.select().from(categories).where(
+      eq(categories.name, name)
+    );
+    return result[0];
+  }
+
+  async createCategory(insertCategory: InsertCategory): Promise<Category> {
+    const result = await db.insert(categories).values(insertCategory).returning();
+    return result[0];
+  }
+
+  // Country operations
+  async getCountries(): Promise<Country[]> {
+    return await db.select().from(countries);
+  }
+
+  async getCountryById(id: number): Promise<Country | undefined> {
+    const result = await db.select().from(countries).where(eq(countries.id, id));
+    return result[0];
+  }
+
+  async getCountryByCode(code: string): Promise<Country | undefined> {
+    const result = await db.select().from(countries).where(eq(countries.code, code));
+    return result[0];
+  }
+
+  async createCountry(insertCountry: InsertCountry): Promise<Country> {
+    const result = await db.insert(countries).values(insertCountry).returning();
+    return result[0];
+  }
+
+  // News operations
+  async getNewsItems(limit = 50, offset = 0): Promise<NewsItem[]> {
+    return await db.select().from(newsItems)
+      .orderBy(desc(newsItems.publishedAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getNewsItemsByCategory(categoryId: number, limit = 20): Promise<NewsItem[]> {
+    return await db.select().from(newsItems)
+      .where(eq(newsItems.categoryId, categoryId))
+      .orderBy(desc(newsItems.publishedAt))
+      .limit(limit);
+  }
+
+  async getNewsItemsByCountry(countryId: number, limit = 20): Promise<NewsItem[]> {
+    return await db.select().from(newsItems)
+      .where(eq(newsItems.countryId, countryId))
+      .orderBy(desc(newsItems.publishedAt))
+      .limit(limit);
+  }
+
+  async getNewsItemById(id: number): Promise<NewsItem | undefined> {
+    const result = await db.select().from(newsItems).where(eq(newsItems.id, id));
+    return result[0];
+  }
+
+  async createNewsItem(insertNewsItem: InsertNewsItem): Promise<NewsItem> {
+    const result = await db.insert(newsItems).values(insertNewsItem).returning();
+    return result[0];
+  }
+
+  async searchNewsItems(query: string, limit = 20): Promise<NewsItem[]> {
+    return await db.select().from(newsItems)
+      .where(ilike(newsItems.title, `%${query}%`))
+      .orderBy(desc(newsItems.publishedAt))
+      .limit(limit);
+  }
+
+  // Page settings operations
+  async getPageSettings(pageId: string): Promise<PageSettings | undefined> {
+    const result = await db.select().from(pageSettings).where(eq(pageSettings.pageId, pageId));
+    return result[0];
+  }
+
+  async getAllPageSettings(): Promise<PageSettings[]> {
+    return await db.select().from(pageSettings);
+  }
+
+  async savePageSettings(pageSettingsData: InsertPageSettings): Promise<PageSettings> {
+    const existing = await this.getPageSettings(pageSettingsData.pageId);
+    if (existing) {
+      const result = await db.update(pageSettings)
+        .set(pageSettingsData)
+        .where(eq(pageSettings.pageId, pageSettingsData.pageId))
+        .returning();
+      return result[0];
+    } else {
+      const result = await db.insert(pageSettings).values(pageSettingsData).returning();
+      return result[0];
+    }
+  }
+
+  async updatePageSettings(pageId: string, updates: Partial<InsertPageSettings>): Promise<PageSettings> {
+    const result = await db.update(pageSettings)
+      .set(updates)
+      .where(eq(pageSettings.pageId, pageId))
+      .returning();
+    return result[0];
+  }
+
+  // Contact message operations
+  async getContactMessages(limit = 50, offset = 0): Promise<ContactMessage[]> {
+    return await db.select().from(contactMessages)
+      .orderBy(desc(contactMessages.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getContactMessageById(id: number): Promise<ContactMessage | undefined> {
+    const result = await db.select().from(contactMessages).where(eq(contactMessages.id, id));
+    return result[0];
+  }
+
+  async createContactMessage(insertContactMessage: InsertContactMessage): Promise<ContactMessage> {
+    const result = await db.insert(contactMessages).values(insertContactMessage).returning();
+    return result[0];
+  }
+
+  async updateContactMessageStatus(id: number, status: string, adminNotes?: string): Promise<ContactMessage> {
+    const result = await db.update(contactMessages)
+      .set({ status, adminNotes })
+      .where(eq(contactMessages.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async markContactMessageAsResolved(id: number, isResolved: boolean): Promise<ContactMessage> {
+    const result = await db.update(contactMessages)
+      .set({ isResolved })
+      .where(eq(contactMessages.id, id))
+      .returning();
+    return result[0];
+  }
+}
+
+export const storage = new DatabaseStorage();
