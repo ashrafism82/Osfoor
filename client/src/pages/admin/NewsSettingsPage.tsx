@@ -685,6 +685,7 @@ export default function NewsSettingsPage() {
 
   const availablePages = [
     { id: "main", name: "الصفحة الرئيسية", path: "/" },
+    { id: "general", name: "صفحة الأخبار العامة", path: "/general" },
     { id: "sports", name: "صفحة الرياضة", path: "/sports" },
     { id: "technology", name: "صفحة التكنولوجيا", path: "/technology" },
     { id: "entertainment", name: "صفحة الترفيه", path: "/entertainment" },
