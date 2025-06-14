@@ -106,20 +106,66 @@ const fallbackCategories = [
   }
 ];
 
+interface PageSettings {
+  id: number;
+  pageId: string;
+  name: string;
+  path: string;
+  categories: Array<{
+    id: string;
+    name: string;
+    nameEn: string;
+    isActive: boolean;
+    order: number;
+    articlesCount: number;
+    sources: string[];
+    subcategories?: string[];
+  }>;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export function CategoryColumns() {
   // Fetch homepage page settings from admin
-  const { data: pageSettings } = useQuery({
+  const { data: pageSettings, isLoading: pageSettingsLoading, error } = useQuery<PageSettings>({
     queryKey: ['/api/page-settings/main'],
   });
 
   // Fetch all news for real content
-  const { data: allNews = [] } = useQuery({
+  const { data: allNews = [], isLoading: newsLoading } = useQuery({
     queryKey: ['/api/news'],
   });
 
-  // Get categories from admin settings or fallback
-  const adminCategories = pageSettings?.categories || [];
-  const displayCategories = adminCategories.length > 0 ? adminCategories : fallbackCategories;
+  // Show loading state while data is being fetched
+  if (pageSettingsLoading || newsLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+          <div key={i} className="bg-white rounded-lg shadow-sm p-6 animate-pulse">
+            <div className="h-6 bg-gray-200 rounded mb-4"></div>
+            <div className="h-4 bg-gray-200 rounded mb-2"></div>
+            <div className="h-4 bg-gray-200 rounded mb-2"></div>
+            <div className="h-4 bg-gray-200 rounded"></div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Show error state if data fetch failed
+  if (error) {
+    return (
+      <div className="text-center py-12">
+        <div className="text-gray-500">
+          <p>حدث خطأ في تحميل البيانات</p>
+          <p className="text-sm mt-2">يرجى المحاولة مرة أخرى</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Use only authentic data from API
+  const displayCategories = pageSettings?.categories || [];
 
   // Get news for specific category
   const getNewsForCategory = (categoryId: number | null) => {
@@ -172,7 +218,7 @@ export function CategoryColumns() {
               ) : (
                 /* Special content for YouTube, Twitter, and Sponsored */
                 <div className="space-y-2">
-                  {(category.subcategories || []).slice(0, 3).map((subcategory, index) => (
+                  {(category.subcategories || []).slice(0, 3).map((subcategory: string, index: number) => (
                     <div key={index} className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
                       <h3 className="font-medium text-gray-900 leading-tight mb-1">{subcategory}</h3>
                       <p className="text-gray-600 text-xs">
