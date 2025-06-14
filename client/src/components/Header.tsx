@@ -30,6 +30,20 @@ export function Header({ onOpenAuth }: HeaderProps) {
     <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
+          {/* Mobile menu button - positioned on left for RTL */}
+          <div className="md:hidden">
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="p-2 text-[#EC4E20] hover:text-[#FF9505] transition-colors"
+            >
+              {isMobileMenuOpen ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <Menu className="h-6 w-6" />
+              )}
+            </button>
+          </div>
+
           {/* Logo */}
           <div className="flex-shrink-0">
             <img src="/osfoor.png" alt="عصفور" className="h-8 w-auto" />
@@ -164,19 +178,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
             </div>
           </nav>
 
-          {/* Mobile menu button - positioned on left for RTL */}
-          <div className="md:hidden order-first">
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 text-[#EC4E20] hover:text-[#FF9505] transition-colors"
-            >
-              {isMobileMenuOpen ? (
-                <X className="h-6 w-6" />
-              ) : (
-                <Menu className="h-6 w-6" />
-              )}
-            </button>
-          </div>
+
 
           {/* Right side controls */}
           <div className="hidden md:flex items-center space-x-4 space-x-reverse">
