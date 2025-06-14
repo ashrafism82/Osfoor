@@ -198,7 +198,7 @@ class DatabaseStorage implements IStorage {
           order: 1,
           articlesCount: 0,
           sources: ["الجزيرة", "العربية", "رويترز", "BBC عربي"],
-          subcategories: ['حكومة', 'انتخابات', 'برلمان', 'دبلوماسية', 'أحزاب', 'قوانين', 'سياسة خارجية', 'محلي']
+          subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
         },
         {
           id: "sports",

@@ -39,7 +39,7 @@ const fallbackCategories = [
     icon: AlertCircle,
     categoryId: 1,
     description: 'الأخبار السياسية والحكومية',
-    subcategories: ['حكومة', 'انتخابات', 'برلمان', 'دبلوماسية', 'أحزاب', 'قوانين', 'سياسة خارجية', 'محلي']
+    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
   },
   {
     id: 'sports',
@@ -48,7 +48,7 @@ const fallbackCategories = [
     icon: Trophy,
     categoryId: 2,
     description: 'أحدث الأخبار الرياضية والبطولات',
-    subcategories: ['كرة القدم', 'كرة السلة', 'التنس', 'الأولمبياد', 'فنون القتال', 'الكرة الطائرة', 'السباقات', 'السباحة']
+    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
   },
   {
     id: 'technology',
