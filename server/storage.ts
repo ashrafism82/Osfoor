@@ -1,6 +1,8 @@
 import {
   users,
   categories,
+  subcategories,
+  rssFeeds,
   countries,
   newsItems,
   pageSettings,
@@ -8,11 +10,15 @@ import {
   type User,
   type InsertUser,
   type Category,
+  type Subcategory,
+  type RssFeed,
   type Country,
   type NewsItem,
   type PageSettings,
   type ContactMessage,
   type InsertCategory,
+  type InsertSubcategory,
+  type InsertRssFeed,
   type InsertCountry,
   type InsertNewsItem,
   type InsertPageSettings,
@@ -33,6 +39,19 @@ export interface IStorage {
   getCategoryByName(name: string): Promise<Category | undefined>;
   createCategory(category: InsertCategory): Promise<Category>;
   
+  // Subcategory operations
+  getSubcategories(): Promise<Subcategory[]>;
+  getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]>;
+  getSubcategoryById(id: number): Promise<Subcategory | undefined>;
+  createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory>;
+  
+  // RSS Feed operations
+  getRssFeeds(): Promise<RssFeed[]>;
+  getRssFeedsByCategory(categoryId: number): Promise<RssFeed[]>;
+  getRssFeedById(id: number): Promise<RssFeed | undefined>;
+  createRssFeed(rssFeed: InsertRssFeed): Promise<RssFeed>;
+  updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed>;
+  
   // Country operations
   getCountries(): Promise<Country[]>;
   getCountryById(id: number): Promise<Country | undefined>;
@@ -42,10 +61,12 @@ export interface IStorage {
   // News operations
   getNewsItems(limit?: number, offset?: number): Promise<NewsItem[]>;
   getNewsItemsByCategory(categoryId: number, limit?: number): Promise<NewsItem[]>;
+  getNewsItemsBySubcategory(subcategoryId: number, limit?: number): Promise<NewsItem[]>;
   getNewsItemsByCountry(countryId: number, limit?: number): Promise<NewsItem[]>;
   getNewsItemById(id: number): Promise<NewsItem | undefined>;
   createNewsItem(newsItem: InsertNewsItem): Promise<NewsItem>;
   searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
+  categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem>;
   
   // Page settings operations
   getPageSettings(pageId: string): Promise<PageSettings | undefined>;

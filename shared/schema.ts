@@ -36,6 +36,32 @@ export const categories = pgTable("categories", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const subcategories = pgTable("subcategories", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  nameAr: varchar("name_ar", { length: 100 }).notNull(),
+  description: text("description"),
+  categoryId: integer("category_id").references(() => categories.id).notNull(),
+  keywords: json("keywords").$type<string[]>().default([]),
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const rssFeeds = pgTable("rss_feeds", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 200 }).notNull(),
+  url: varchar("url", { length: 1000 }).notNull().unique(),
+  categoryId: integer("category_id").references(() => categories.id),
+  countryId: integer("country_id").references(() => countries.id),
+  language: varchar("language", { length: 5 }).default("ar"),
+  isActive: boolean("is_active").default(true),
+  lastUpdated: timestamp("last_updated"),
+  updateFrequency: integer("update_frequency").default(30), // minutes
+  articlesCount: integer("articles_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const countries = pgTable("countries", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
@@ -75,6 +101,7 @@ export const newsItems = pgTable("news_items", {
   author: varchar("author", { length: 200 }),
   tags: json("tags").$type<string[]>().default([]),
   categoryId: integer("category_id").references(() => categories.id),
+  subcategoryId: integer("subcategory_id").references(() => subcategories.id),
   countryId: integer("country_id").references(() => countries.id),
   imageUrl: varchar("image_url", { length: 1000 }),
   publishedAt: timestamp("published_at"),
@@ -117,6 +144,26 @@ export const insertCountrySchema = createInsertSchema(countries).pick({
   flag: true,
 });
 
+export const insertSubcategorySchema = createInsertSchema(subcategories).pick({
+  name: true,
+  nameAr: true,
+  description: true,
+  categoryId: true,
+  keywords: true,
+  isActive: true,
+  sortOrder: true,
+});
+
+export const insertRssFeedSchema = createInsertSchema(rssFeeds).pick({
+  name: true,
+  url: true,
+  categoryId: true,
+  countryId: true,
+  language: true,
+  isActive: true,
+  updateFrequency: true,
+});
+
 export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   title: true,
   excerpt: true,
@@ -127,6 +174,7 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   author: true,
   tags: true,
   categoryId: true,
+  subcategoryId: true,
   countryId: true,
   imageUrl: true,
   publishedAt: true,
@@ -151,11 +199,15 @@ export const insertContactMessageSchema = createInsertSchema(contactMessages).pi
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
+export type Subcategory = typeof subcategories.$inferSelect;
+export type RssFeed = typeof rssFeeds.$inferSelect;
 export type Country = typeof countries.$inferSelect;
 export type NewsItem = typeof newsItems.$inferSelect;
 export type PageSettings = typeof pageSettings.$inferSelect;
 export type ContactMessage = typeof contactMessages.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type InsertSubcategory = z.infer<typeof insertSubcategorySchema>;
+export type InsertRssFeed = z.infer<typeof insertRssFeedSchema>;
 export type InsertCountry = z.infer<typeof insertCountrySchema>;
 export type InsertNewsItem = z.infer<typeof insertNewsItemSchema>;
 export type InsertPageSettings = z.infer<typeof insertPageSettingsSchema>;
