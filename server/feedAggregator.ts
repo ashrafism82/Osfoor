@@ -273,8 +273,7 @@ class FeedAggregator {
         subcategoryId: article.subcategoryId,
         countryId: article.countryId,
         publishedAt: article.publishedAt,
-        isActive: true,
-        views: 0
+        isActive: true
       });
     } catch (error) {
       // Ignore duplicates, just continue
