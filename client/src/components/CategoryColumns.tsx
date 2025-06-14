@@ -132,14 +132,14 @@ export function CategoryColumns() {
                     href={article.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
+                    className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
                     onClick={() => trackEvent('article_click', category.nameEn, article.title)}
                   >
-                    <h3 className="font-medium text-gray-900 dark:text-white leading-tight mb-1 line-clamp-2">{article.title}</h3>
+                    <h3 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">{article.title}</h3>
                     <div className="flex justify-between items-center">
-                      <p className="text-gray-600 dark:text-gray-400 text-xs">{article.source}</p>
+                      <p className="text-gray-600 text-xs">{article.source}</p>
                       {article.publishedAt && (
-                        <p className="text-gray-500 dark:text-gray-500 text-xs">
+                        <p className="text-gray-500 text-xs">
                           {new Date(article.publishedAt).toLocaleDateString('ar-SA')}
                         </p>
                       )}
@@ -150,9 +150,9 @@ export function CategoryColumns() {
                 /* Special content for YouTube, Twitter, and Sponsored */
                 <div className="space-y-2">
                   {category.subcategories.slice(0, 3).map((subcategory, index) => (
-                    <div key={index} className="text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors">
-                      <h3 className="font-medium text-gray-900 dark:text-white leading-tight mb-1">{subcategory}</h3>
-                      <p className="text-gray-600 dark:text-gray-400 text-xs">
+                    <div key={index} className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                      <h3 className="font-medium text-gray-900 leading-tight mb-1">{subcategory}</h3>
+                      <p className="text-gray-600 text-xs">
                         {category.id === 'youtube' && 'محتوى فيديو متاح'}
                         {category.id === 'twitter' && 'تحديثات مباشرة'}
                         {category.id === 'sponsored' && 'محتوى ترويجي'}
@@ -165,7 +165,7 @@ export function CategoryColumns() {
             </div>
             
             {/* Learn More Button */}
-            <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
+            <div className="mt-4 pt-3 border-t border-gray-100">
               <Link 
                 to={
                   category.id === 'youtube' ? '/youtube' :
