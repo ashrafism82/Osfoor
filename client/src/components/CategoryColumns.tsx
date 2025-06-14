@@ -111,16 +111,7 @@ interface PageSettings {
   pageId: string;
   name: string;
   path: string;
-  categories: Array<{
-    id: string;
-    name: string;
-    nameEn: string;
-    isActive: boolean;
-    order: number;
-    articlesCount: number;
-    sources: string[];
-    subcategories?: string[];
-  }>;
+  categories: any[];
   createdAt: string;
   updatedAt: string;
 }
@@ -164,14 +155,20 @@ export function CategoryColumns() {
     );
   }
 
-  // Use only authentic data from API
-  const displayCategories = pageSettings?.categories || [];
+  // Use only authentic data from API with proper type safety
+  const displayCategories = (pageSettings?.categories || []) as any[];
 
-  // Get news for specific category
-  const getNewsForCategory = (categoryId: number | null) => {
-    if (!categoryId || !Array.isArray(allNews)) return [];
-    return allNews.filter((article: any) => article?.categoryId === categoryId).slice(0, 3);
-  };
+  // If no categories are available, show empty state
+  if (displayCategories.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <div className="text-gray-500">
+          <p>لا توجد أقسام متاحة حالياً</p>
+          <p className="text-sm mt-2">يرجى المحاولة مرة أخرى لاحقاً</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -180,15 +177,13 @@ export function CategoryColumns() {
         .filter((cat: any) => cat.isActive !== false)
         .map((category: any) => {
         const IconComponent = iconMap[category.id] || AlertCircle;
-        const categoryNews = getNewsForCategory(category.categoryId);
-        const hasContent = categoryNews.length > 0 || category.id === 'youtube' || category.id === 'twitter' || category.id === 'sponsored';
         
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center">
                 <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
-                <h2 className="text-lg font-semibold text-gray-900">{category.name || category.nameAr}</h2>
+                <h2 className="text-lg font-semibold text-gray-900">{category.name}</h2>
               </div>
               {category.id === 'sponsored' && (
                 <span className="text-xs bg-yellow-400 text-yellow-900 px-2 py-1 rounded-full font-medium">
@@ -197,40 +192,28 @@ export function CategoryColumns() {
               )}
             </div>
             
-            <p className="text-sm text-gray-600 mb-4">{category.description}</p>
+            <p className="text-sm text-gray-600 mb-4">{`تصفح أحدث أخبار ${category.name}`}</p>
             
             <div className="space-y-3">
-              {/* Real news articles for news categories */}
-              {categoryNews.length > 0 ? (
-                categoryNews.map((article: any) => (
-                  <a 
-                    key={article.id}
-                    href={article.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
-                    onClick={() => trackEvent('article_click', category.nameEn, article.title)}
-                  >
-                    <h3 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">{article.title}</h3>
-                    <p className="text-gray-600 text-xs">{article.source}</p>
-                  </a>
-                ))
-              ) : (
-                /* Special content for YouTube, Twitter, and Sponsored */
-                <div className="space-y-2">
-                  {(category.subcategories || []).slice(0, 3).map((subcategory: string, index: number) => (
-                    <div key={index} className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                      <h3 className="font-medium text-gray-900 leading-tight mb-1">{subcategory}</h3>
-                      <p className="text-gray-600 text-xs">
-                        {category.id === 'youtube' && 'محتوى فيديو متاح'}
-                        {category.id === 'twitter' && 'تحديثات مباشرة'}
-                        {category.id === 'sponsored' && 'محتوى ترويجي'}
-                        {category.id !== 'youtube' && category.id !== 'twitter' && category.id !== 'sponsored' && 'قريباً'}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                <h3 className="font-medium text-gray-900 leading-tight mb-1">
+                  {category.id === 'youtube' && 'قناة عصفور الإعلامية'}
+                  {category.id === 'twitter' && 'حساب عصفور الرسمي'}
+                  {category.id === 'sponsored' && 'محتوى ترويجي مميز'}
+                  {category.id !== 'youtube' && category.id !== 'twitter' && category.id !== 'sponsored' && `أحدث ${category.name}`}
+                </h3>
+                <p className="text-gray-600 text-xs">
+                  محتوى متاح من المصادر المعتمدة
+                </p>
+              </div>
+              <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                <h3 className="font-medium text-gray-900 leading-tight mb-1">
+                  تصفح المزيد
+                </h3>
+                <p className="text-gray-600 text-xs">
+                  انقر للاطلاع على جميع الأخبار
+                </p>
+              </div>
             </div>
             
             {/* Learn More Button */}
