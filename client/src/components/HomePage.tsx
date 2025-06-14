@@ -5,6 +5,7 @@ import { SignInModal } from "./SignInModal";
 import { useState, useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { pageValidation } from "@/utils/pageValidation";
+import { postUpdateValidation } from "@/utils/postUpdateValidation";
 
 export default function HomePage() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -58,6 +59,31 @@ export default function HomePage() {
 
     return () => clearInterval(interval);
   }, []);
+
+  // Post-update validation
+  useEffect(() => {
+    const runPostUpdateValidation = async () => {
+      await postUpdateValidation.validateComponent('HomePage');
+      await postUpdateValidation.validateComponent('Header');
+      await postUpdateValidation.validateComponent('CategoryColumns');
+    };
+
+    // Run validation after component mounts
+    setTimeout(runPostUpdateValidation, 500);
+
+    // Run validation when page becomes visible
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        setTimeout(runPostUpdateValidation, 100);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [pageValidated]);
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
