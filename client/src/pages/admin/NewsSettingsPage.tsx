@@ -125,40 +125,76 @@ export default function NewsSettingsPage() {
       path: "/general",
       categories: [
         {
-          id: "breaking-news",
-          name: "أخبار عاجلة", 
-          nameEn: "Breaking News",
+          id: "levant",
+          name: "بلاد الشام",
+          nameEn: "Levant",
           isActive: true,
           order: 1,
-          articlesCount: 189,
-          sources: ["سي إن إن عربية", "بي بي سي عربي", "الجزيرة", "العربية"]
+          articlesCount: 145,
+          sources: ["أخبار سوريا", "أخبار الأردن", "أخبار لبنان", "أخبار فلسطين"]
         },
         {
-          id: "local-news",
-          name: "أخبار محلية",
-          nameEn: "Local News", 
+          id: "gcc",
+          name: "مجلس التعاون الخليجي",
+          nameEn: "GCC",
           isActive: true,
           order: 2,
-          articlesCount: 234,
-          sources: ["وكالات الأنباء المحلية", "الصحف المحلية", "المراسلون"]
+          articlesCount: 198,
+          sources: ["أخبار السعودية", "أخبار الإمارات", "أخبار قطر", "أخبار الكويت", "أخبار البحرين", "أخبار عمان"]
         },
         {
-          id: "international-news",
-          name: "أخبار دولية",
-          nameEn: "International News",
+          id: "north-africa",
+          name: "شمال أفريقيا",
+          nameEn: "North Africa",
           isActive: true,
           order: 3,
-          articlesCount: 198,
-          sources: ["رويترز", "أسوشيتد برس", "فرانس برس", "بي بي سي"]
+          articlesCount: 167,
+          sources: ["أخبار المغرب", "أخبار تونس", "أخبار الجزائر", "أخبار ليبيا"]
         },
         {
-          id: "political-news", 
-          name: "أخبار سياسية",
-          nameEn: "Political News",
+          id: "egypt",
+          name: "مصر",
+          nameEn: "Egypt",
           isActive: true,
           order: 4,
-          articlesCount: 167,
-          sources: ["الشرق الأوسط", "الحياة", "القدس العربي"]
+          articlesCount: 234,
+          sources: ["الأهرام", "اليوم السابع", "مصراوي", "أخبار اليوم"]
+        },
+        {
+          id: "east-africa",
+          name: "شرق أفريقيا",
+          nameEn: "East Africa",
+          isActive: true,
+          order: 5,
+          articlesCount: 89,
+          sources: ["أخبار السودان", "أخبار الصومال", "أخبار جيبوتي"]
+        },
+        {
+          id: "us",
+          name: "الولايات المتحدة",
+          nameEn: "United States",
+          isActive: true,
+          order: 6,
+          articlesCount: 76,
+          sources: ["عرب أمريكا", "الجالية العربية", "أخبار المهاجرين"]
+        },
+        {
+          id: "europe",
+          name: "أوروبا",
+          nameEn: "Europe",
+          isActive: true,
+          order: 7,
+          articlesCount: 124,
+          sources: ["عرب أوروبا", "الجالية الأوروبية", "أخبار المسلمين"]
+        },
+        {
+          id: "world",
+          name: "العالم",
+          nameEn: "World",
+          isActive: true,
+          order: 8,
+          articlesCount: 189,
+          sources: ["بي بي سي عربي", "سي إن إن عربية", "رويترز عربي", "فرانس 24"]
         }
       ]
     },
