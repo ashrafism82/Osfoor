@@ -115,12 +115,8 @@ export function GeneralColumns() {
             <div className={`bg-gradient-to-br ${category.color} p-6 text-white`}>
               <div className="flex items-center justify-between mb-3">
                 <IconComponent className="h-8 w-8" />
-                <div className="text-right">
-                  <div className="text-xs opacity-80">منطقة</div>
-                </div>
               </div>
               <h3 className="text-xl font-bold mb-2">{category.nameAr}</h3>
-              <p className="text-sm opacity-90">{category.description}</p>
             </div>
 
             {/* News Preview */}
