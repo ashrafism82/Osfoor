@@ -14,6 +14,7 @@ import { Link } from "wouter";
 
 // Icon mapping for categories
 const iconMap: Record<string, any> = {
+  'politics': AlertCircle,
   'news': AlertCircle,
   'breaking': AlertCircle,
   'sports': Trophy,
@@ -32,13 +33,13 @@ const iconMap: Record<string, any> = {
 // Homepage specific categories as per specification - will be replaced by API data
 const fallbackCategories = [
   {
-    id: 'news',
-    nameAr: 'أخبار',
-    nameEn: 'News',
+    id: 'politics',
+    nameAr: 'سياسة',
+    nameEn: 'Politics',
     icon: AlertCircle,
     categoryId: 1,
-    description: 'آخر الأخبار من العالم العربي',
-    subcategories: ['الشام', 'الخليج', 'شمال أفريقيا', 'مصر', 'شرق أفريقيا', 'أمريكا', 'أوروبا', 'العالم']
+    description: 'الأخبار السياسية والحكومية',
+    subcategories: ['حكومة', 'انتخابات', 'برلمان', 'دبلوماسية', 'أحزاب', 'قوانين', 'سياسة خارجية', 'محلي']
   },
   {
     id: 'sports',

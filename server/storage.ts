@@ -184,6 +184,89 @@ class DatabaseStorage implements IStorage {
       await this.createCountry(country);
     }
 
+    // Initialize default page settings for homepage
+    const defaultPageSettings = {
+      pageId: "main",
+      name: "الصفحة الرئيسية",
+      path: "/",
+      categories: [
+        {
+          id: "politics",
+          name: "سياسة",
+          nameEn: "Politics",
+          isActive: true,
+          order: 1,
+          articlesCount: 0,
+          sources: ["الجزيرة", "العربية", "رويترز", "BBC عربي"]
+        },
+        {
+          id: "sports",
+          name: "رياضة",
+          nameEn: "Sports",
+          isActive: true,
+          order: 2,
+          articlesCount: 0,
+          sources: ["بي إن سبورتس", "كورة", "جول", "سكاي سبورت"]
+        },
+        {
+          id: "technology",
+          name: "تكنولوجيا",
+          nameEn: "Technology",
+          isActive: true,
+          order: 3,
+          articlesCount: 0,
+          sources: ["تك عربي", "وادي السيليكون", "عالم التقنية"]
+        },
+        {
+          id: "business",
+          name: "أعمال",
+          nameEn: "Business",
+          isActive: true,
+          order: 4,
+          articlesCount: 0,
+          sources: ["بلومبرج", "العربية بيزنس", "اقتصاد الشرق"]
+        },
+        {
+          id: "entertainment",
+          name: "ترفيه",
+          nameEn: "Entertainment",
+          isActive: true,
+          order: 5,
+          articlesCount: 0,
+          sources: ["العربية", "MBC", "روتانا"]
+        },
+        {
+          id: "youtube",
+          name: "يوتيوب",
+          nameEn: "YouTube",
+          isActive: true,
+          order: 6,
+          articlesCount: 0,
+          sources: ["يوتيوب عربي"]
+        },
+        {
+          id: "twitter",
+          name: "تويتر",
+          nameEn: "Twitter",
+          isActive: true,
+          order: 7,
+          articlesCount: 0,
+          sources: ["تويتر عربي"]
+        },
+        {
+          id: "sponsored",
+          name: "مدفوع",
+          nameEn: "Sponsored",
+          isActive: true,
+          order: 8,
+          articlesCount: 0,
+          sources: ["إعلانات مدفوعة"]
+        }
+      ]
+    };
+
+    await this.savePageSettings(defaultPageSettings);
+
     console.log("Database initialization completed successfully!");
   }
 
@@ -209,9 +292,9 @@ class DatabaseStorage implements IStorage {
       }
     }
     
-    // Default to general news if no match found
-    const newsCategory = await this.getCategoryByName("news");
-    return newsCategory ? { categoryId: newsCategory.id } : {};
+    // Default to politics if no match found
+    const politicsCategory = await this.getCategoryByName("politics");
+    return politicsCategory ? { categoryId: politicsCategory.id } : {};
   }
 
   // User operations
