@@ -166,6 +166,9 @@ export default function NewsSettingsPage() {
       ...(selectedSubcategoryId && { subcategoryId: selectedSubcategoryId })
     };
     
+    console.log('Adding feed with data:', feedData);
+    console.log('Selected subcategory ID:', selectedSubcategoryId);
+    
     addFeedMutation.mutate(feedData);
   };
 
@@ -433,6 +436,18 @@ export default function NewsSettingsPage() {
             </div>
             
             <div className="space-y-4">
+              {/* Show current selection */}
+              {selectedPageId && (
+                <div className="bg-blue-50 dark:bg-blue-900 p-3 rounded-lg">
+                  <p className="text-sm text-blue-800 dark:text-blue-200">
+                    إضافة إلى: {currentPageData?.nameAr}
+                    {selectedSubcategoryId && currentSubcategoryData && (
+                      <span> → {currentSubcategoryData.nameAr}</span>
+                    )}
+                  </p>
+                </div>
+              )}
+              
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   اسم المصدر
