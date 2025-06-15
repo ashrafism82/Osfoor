@@ -41,11 +41,7 @@ const businessCategories = [
     nameAr: 'العقارات',
     icon: Home,
     description: 'سوق العقارات والمشاريع السكنية والاستثمارية',
-    articles: [
-      { title: 'أسعار العقارات في دبي ترتفع 15% خلال العام الماضي', source: 'عقارات الإمارات' },
-      { title: 'إطلاق مشروع نيوم السكني بأحدث التقنيات المستدامة', source: 'نيوم نيوز' },
-      { title: 'الصندوق العقاري السعودي يوفر خيارات تمويل جديدة', source: 'عقار فوري' }
-    ]
+
   },
   {
     id: 'energy',
@@ -53,11 +49,7 @@ const businessCategories = [
     nameAr: 'الطاقة',
     icon: Zap,
     description: 'قطاع النفط والغاز والطاقة المتجددة',
-    articles: [
-      { title: 'أسعار النفط تتجاوز 85 دولار للبرميل وسط توقعات قوية', source: 'أويل برايس عربي' },
-      { title: 'السعودية تدشن أكبر مشروع للطاقة الشمسية في المنطقة', source: 'طاقة نيوز' },
-      { title: 'قطر للطاقة توقع اتفاقية لتصدير الغاز الطبيعي المسال', source: 'الطاقة اليوم' }
-    ]
+
   },
   {
     id: 'finance',
@@ -65,11 +57,7 @@ const businessCategories = [
     nameAr: 'التمويل',
     icon: CreditCard,
     description: 'الخدمات المصرفية والتمويل والتقنيات المالية',
-    articles: [
-      { title: 'البنك المركزي السعودي يطلق نظام المدفوعات الفورية', source: 'ساما' },
-      { title: 'شركات التقنيات المالية في الإمارات تحصد استثمارات ضخمة', source: 'فين تك عربي' },
-      { title: 'البنك الأهلي التجاري يطلق خدمة التمويل الرقمي للشركات', source: 'البنوك السعودية' }
-    ]
+
   },
   {
     id: 'entrepreneurship',
@@ -77,11 +65,7 @@ const businessCategories = [
     nameAr: 'ريادة الأعمال',
     icon: Users,
     description: 'الشركات الناشئة وحاضنات الأعمال والابتكار',
-    articles: [
-      { title: 'صندوق رؤية السعودي يستثمر في 15 شركة ناشئة جديدة', source: 'ريادة أعمال' },
-      { title: 'حاضنة دبي للمستقبل تخرج دفعة جديدة من الشركات التقنية', source: 'ستارت أب الإمارات' },
-      { title: 'برنامج بادر لحاضنات التقنية يدعم 200 شركة ناشئة', source: 'بادر' }
-    ]
+
   },
   {
     id: 'trading',
@@ -89,11 +73,7 @@ const businessCategories = [
     nameAr: 'التداول',
     icon: BarChart3,
     description: 'تداول الأسهم والسلع والعملات الرقمية',
-    articles: [
-      { title: 'حجم التداول في السوق السعودي يتجاوز 100 مليار ريال', source: 'تداول' },
-      { title: 'البيتكوين تسجل مستويات قياسية جديدة فوق 95 ألف دولار', source: 'كريبتو عربي' },
-      { title: 'أسعار الذهب ترتفع مع تراجع الدولار الأمريكي', source: 'كومودتيز' }
-    ]
+
   }
 ];
 
@@ -137,12 +117,9 @@ export function BusinessColumns() {
                   </a>
                 ))
               ) : (
-                category.articles.map((article, index) => (
-                  <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                    <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
-                    <p className="text-xs text-gray-500">{article.source}</p>
-                  </div>
-                ))
+                <div className="text-center text-gray-500 py-4">
+                  <p className="text-sm">لا توجد أخبار متاحة حالياً</p>
+                </div>
               )}
             </div>
             
