@@ -422,6 +422,13 @@ export default function NewsSettingsPage() {
                             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                             placeholder="رابط RSS"
                           />
+                          <input
+                            type="text"
+                            value={(editingFeed.keywords || []).join(', ')}
+                            onChange={(e) => setEditingFeed({...editingFeed, keywords: e.target.value.split(',').map(k => k.trim()).filter(k => k)})}
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                            placeholder="كلمات مفتاحية للفلترة (شام، لبنان، سوريا)"
+                          />
                           <div className="flex items-center space-x-4 rtl:space-x-reverse">
                             <label className="flex items-center">
                               <input

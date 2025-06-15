@@ -10,6 +10,7 @@ interface FeedConfig {
   categoryId: number;
   subcategoryId?: number;
   countryId?: number;
+  keywords?: string[];
   isActive: boolean;
   language: 'ar' | 'en';
 }
@@ -66,6 +67,7 @@ class FeedAggregator {
           categoryId: feed.categoryId || 1,
           subcategoryId: feed.subcategoryId ? parseInt(feed.subcategoryId.toString()) : undefined,
           countryId: feed.countryId || undefined,
+          keywords: feed.keywords || [],
           isActive: feed.isActive || true,
           language: (feed.language || 'ar') as 'ar' | 'en'
         }));
@@ -296,7 +298,21 @@ class FeedAggregator {
           countryId: feedConfig.countryId
         };
         
-        articles.push(article);
+        // Apply keyword filtering if keywords are specified for this feed
+        if (feedConfig.keywords && feedConfig.keywords.length > 0) {
+          const articleText = `${article.title} ${article.content || ''} ${article.excerpt || ''}`.toLowerCase();
+          const hasKeywordMatch = feedConfig.keywords.some(keyword => 
+            articleText.includes(keyword.toLowerCase())
+          );
+          
+          // Only include article if it matches at least one keyword
+          if (hasKeywordMatch) {
+            articles.push(article);
+          }
+        } else {
+          // If no keywords specified, include all articles
+          articles.push(article);
+        }
         
       } catch (error) {
         console.error('Error parsing article:', error);
