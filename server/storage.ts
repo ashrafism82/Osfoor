@@ -51,6 +51,7 @@ export interface IStorage {
   getRssFeedById(id: number): Promise<RssFeed | undefined>;
   createRssFeed(rssFeed: InsertRssFeed): Promise<RssFeed>;
   updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed>;
+  deleteRssFeed(id: number): Promise<void>;
   
   // Country operations
   getCountries(): Promise<Country[]>;
@@ -400,6 +401,10 @@ class DatabaseStorage implements IStorage {
   async updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed> {
     const [updated] = await db.update(rssFeeds).set(updates).where(eq(rssFeeds.id, id)).returning();
     return updated;
+  }
+
+  async deleteRssFeed(id: number): Promise<void> {
+    await db.delete(rssFeeds).where(eq(rssFeeds.id, id));
   }
 
   // Country operations

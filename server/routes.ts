@@ -222,6 +222,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/rss-feeds/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = insertRssFeedSchema.partial().parse(req.body);
+      const feed = await storage.updateRssFeed(id, updates);
+      res.json(feed);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/rss-feeds/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteRssFeed(id);
+      res.json({ message: "RSS feed deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Feed aggregator control routes
   app.post("/api/feeds/update", async (req, res) => {
     try {
