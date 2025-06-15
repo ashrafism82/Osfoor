@@ -72,48 +72,49 @@ export default function YouTubePage() {
           </div>
         </section>
 
-        {/* Trending Videos */}
+        {/* YouTube News */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">الأكثر رواجاً</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">أخبار يوتيوب</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {trendingVideos.map((video) => (
-              <div key={video.id} className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-                <div className="relative">
-                  <img 
-                    src={video.thumbnail} 
-                    alt={video.title}
-                    className="w-full h-48 object-cover"
-                  />
-                  <div className="absolute bottom-2 left-2 bg-black bg-opacity-80 text-white px-2 py-1 rounded text-xs">
-                    {video.duration}
-                  </div>
-                  <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
-                    <Play className="h-12 w-12 text-white opacity-0 hover:opacity-100 transition-opacity" fill="currentColor" />
-                  </div>
-                </div>
-                <div className="p-4">
-                  <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">{video.title}</h3>
-                  <div className="flex items-center mb-2">
-                    <img 
-                      src={video.channelAvatar} 
-                      alt={video.channel}
-                      className="w-8 h-8 rounded-full mr-3"
-                    />
-                    <span className="text-sm text-gray-600">{video.channel}</span>
-                  </div>
-                  <div className="flex items-center text-sm text-gray-500 space-x-4 space-x-reverse">
-                    <div className="flex items-center">
-                      <Eye className="h-4 w-4 ml-1" />
-                      <span>{video.views} مشاهدة</span>
+            {youtubeNews.length > 0 ? (
+              youtubeNews.slice(0, 12).map((article) => (
+                <div key={article.id} className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                  <div className="relative">
+                    {article.imageUrl && (
+                      <img 
+                        src={article.imageUrl} 
+                        alt={article.title}
+                        className="w-full h-48 object-cover"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                      <Play className="h-12 w-12 text-white opacity-0 hover:opacity-100 transition-opacity" fill="currentColor" />
                     </div>
-                    <div className="flex items-center">
+                  </div>
+                  <div className="p-4">
+                    <a 
+                      href={article.url} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="block hover:text-blue-600 transition-colors"
+                    >
+                      <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">{article.title}</h3>
+                    </a>
+                    <div className="flex items-center mb-2">
+                      <span className="text-sm text-gray-600">{article.source}</span>
+                    </div>
+                    <div className="flex items-center text-sm text-gray-500">
                       <Clock className="h-4 w-4 ml-1" />
-                      <span>{video.uploadTime}</span>
+                      <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
                     </div>
                   </div>
                 </div>
+              ))
+            ) : (
+              <div className="col-span-full text-center py-8">
+                <p className="text-gray-500">لا توجد أخبار يوتيوب متاحة حالياً</p>
               </div>
-            ))}
+            )}
           </div>
         </section>
 
