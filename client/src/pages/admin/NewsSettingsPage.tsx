@@ -166,8 +166,7 @@ export default function NewsSettingsPage() {
       ...(selectedSubcategoryId && { subcategoryId: selectedSubcategoryId })
     };
     
-    console.log('Adding feed with data:', feedData);
-    console.log('Selected subcategory ID:', selectedSubcategoryId);
+
     
     addFeedMutation.mutate(feedData);
   };
