@@ -291,13 +291,15 @@ export function CategoryColumns() {
                         className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
                         onClick={() => trackEvent('article_click', category.nameEn || category.name, article.title)}
                       >
-                        <h3 className="font-medium text-gray-900 leading-tight mb-2 line-clamp-2">
-                          {article.title}
+                        <div className="mb-2">
+                          <h3 className="font-medium text-gray-900 leading-tight line-clamp-2 inline">
+                            {article.title}
+                          </h3>
                           {isTranslated && (
-                            <span className="inline-block bg-gradient-to-r from-purple-500 to-blue-500 text-white font-bold text-xs px-2 py-1 rounded-full ml-3" 
+                            <span className="inline-block bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium text-xs px-1.5 py-0.5 rounded-full ml-2 align-middle" 
                                   title="مترجم بواسطة OsfoorAI">مترجم</span>
                           )}
-                        </h3>
+                        </div>
                         <p className="text-gray-600 text-xs">{article.source}</p>
                       </a>
                     );
