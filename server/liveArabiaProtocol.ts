@@ -60,7 +60,7 @@ class LiveArabiaProtocol {
       // Step 3: Generate AI summary with OsfoorAI
       const aiSummary = await this.generateAISummary(extractedContent.content);
 
-      // Step 4: Create translated article object
+      // Step 4: Create translated article object with enhanced UI indicators
       const translatedArticle = {
         ...article,
         title: translation.translatedTitle,
@@ -73,7 +73,15 @@ class LiveArabiaProtocol {
         translationConfidence: translation.confidence,
         osfoorAISummary: aiSummary,
         readingTime: extractedContent.readingTime,
-        wordCount: extractedContent.wordCount
+        wordCount: extractedContent.wordCount,
+        // Enhanced UI metadata for gradient "مترجم" label
+        uiEnhancements: {
+          translationLabel: 'مترجم',
+          gradientStyle: 'from-purple-500 to-blue-500',
+          labelPosition: 'inline-end',
+          showTooltip: true,
+          tooltipContent: 'مترجم بواسطة OsfoorAI'
+        }
       };
 
       return {

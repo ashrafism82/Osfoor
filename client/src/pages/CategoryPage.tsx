@@ -3,6 +3,7 @@ import { ArrowRight, AlertCircle, Trophy, Laptop, Film, Briefcase, BookOpen, Fla
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SignInModal } from "@/components/SignInModal";
+import { LiveArabiaTooltip } from "@/components/LiveArabiaTooltip";
 import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 
@@ -19,9 +20,12 @@ export default function CategoryPage({ categoryId }: CategoryPageProps) {
     queryKey: [`/api/categories/${categoryId}`],
   });
 
-  // Fetch news for this category
+  // NewsBeat Protocol: Fetch category rollup news (latest 5 from all subcategories)
   const { data: news = [], isLoading } = useQuery({
-    queryKey: [`/api/news/category/${categoryId}`],
+    queryKey: [`/api/news/category/${categoryId}/rollup`],
+    queryFn: () => fetch(`/api/news/category/${categoryId}/rollup?limit=20`).then(res => res.json()),
+    staleTime: 30000, // 30 seconds
+    refetchOnMount: true,
   });
 
   // Category icon mapping
@@ -110,70 +114,81 @@ export default function CategoryPage({ categoryId }: CategoryPageProps) {
         {/* News Articles */}
         <div className="grid gap-6">
           {news.length > 0 ? (
-            news.map((article: any) => (
-              <article key={article.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-                <div className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex-1">
+            news.map((article: any) => {
+              // LiveArabia Protocol: Check if this is a translated English article
+              const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
+              
+              return (
+                <article key={article.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                  <div className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1">
+                        <a 
+                          href={article.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block hover:text-[#EC4E20] transition-colors"
+                          onClick={() => trackEvent('article_click', 'category', article.title)}
+                        >
+                          <div className="mb-3 flex items-center gap-3">
+                            <h2 className="text-xl font-semibold text-gray-900 dark:text-white leading-tight flex-1">
+                              {article.title}
+                            </h2>
+                            {isTranslated && (
+                              <span className="bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium text-xs px-1.5 py-0.5 rounded-full whitespace-nowrap" 
+                                    title="مترجم بواسطة OsfoorAI">مترجم</span>
+                            )}
+                          </div>
+                        </a>
+                        
+                        {article.excerpt && (
+                          <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
+                            {article.excerpt}
+                          </p>
+                        )}
+                        
+                        <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+                          <div className="flex items-center space-x-4 space-x-reverse">
+                            <span>{article.source}</span>
+                            {article.author && <span>• {article.author}</span>}
+                          </div>
+                          {article.publishedAt && (
+                            <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
+                          )}
+                        </div>
+                      </div>
+                      
+                      {article.imageUrl && (
+                        <img 
+                          src={article.imageUrl} 
+                          alt={article.title}
+                          className="w-32 h-24 object-cover rounded-lg mr-6 flex-shrink-0"
+                        />
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
                       <a 
                         href={article.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block hover:text-[#EC4E20] transition-colors"
-                        onClick={() => trackEvent('article_click', category.name, article.title)}
+                        className="flex items-center text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
+                        onClick={() => trackEvent('article_read_more', 'category', article.title)}
                       >
-                        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-3 leading-tight">
-                          {article.title}
-                        </h2>
+                        <span className="ml-2">قراءة المزيد</span>
+                        <ArrowRight className="h-4 w-4" />
                       </a>
                       
-                      {article.excerpt && (
-                        <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                          {article.excerpt}
-                        </p>
+                      {article.views && (
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {article.views} مشاهدة
+                        </span>
                       )}
-                      
-                      <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
-                        <div className="flex items-center space-x-4 space-x-reverse">
-                          <span>{article.source}</span>
-                          {article.author && <span>• {article.author}</span>}
-                        </div>
-                        {article.publishedAt && (
-                          <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
-                        )}
-                      </div>
                     </div>
-                    
-                    {article.imageUrl && (
-                      <img 
-                        src={article.imageUrl} 
-                        alt={article.title}
-                        className="w-32 h-24 object-cover rounded-lg mr-6 flex-shrink-0"
-                      />
-                    )}
                   </div>
-                  
-                  <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
-                    <a 
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
-                      onClick={() => trackEvent('article_read_more', category.name, article.title)}
-                    >
-                      <span className="ml-2">قراءة المزيد</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </a>
-                    
-                    {article.views && (
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
-                        {article.views} مشاهدة
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))
+                </article>
+              );
+            })
           ) : (
             <div className="text-center py-12">
               <AlertCircle className="h-16 w-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
