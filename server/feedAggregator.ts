@@ -60,17 +60,23 @@ class FeedAggregator {
       const existingFeeds = await storage.getRssFeeds();
       if (existingFeeds.length > 0) {
         console.log(`Loading ${existingFeeds.length} existing feeds from database...`);
-        this.feeds = existingFeeds.map(feed => ({
-          id: feed.id.toString(),
-          name: feed.name,
-          url: feed.url,
-          categoryId: feed.categoryId || 1,
-          subcategoryId: feed.subcategoryId || undefined,
-          countryId: feed.countryId || undefined,
-          keywords: feed.keywords || [],
-          isActive: feed.isActive || true,
-          language: (feed.language || 'ar') as 'ar' | 'en'
-        }));
+        this.feeds = existingFeeds.map(feed => {
+          const mappedFeed = {
+            id: feed.id.toString(),
+            name: feed.name,
+            url: feed.url,
+            categoryId: feed.categoryId || 1,
+            subcategoryId: feed.subcategoryId || undefined,
+            countryId: feed.countryId || undefined,
+            keywords: feed.keywords || [],
+            isActive: feed.isActive || true,
+            language: (feed.language || 'ar') as 'ar' | 'en'
+          };
+          if (feed.subcategoryId) {
+            console.log(`Feed ${feed.name} configured for subcategory: ${feed.subcategoryId}`);
+          }
+          return mappedFeed;
+        });
         return;
       }
       
@@ -324,6 +330,9 @@ class FeedAggregator {
 
   private async saveArticle(article: ParsedArticle): Promise<void> {
     try {
+      if (article.subcategoryId) {
+        console.log(`Saving article with subcategoryId: ${article.subcategoryId}, title: ${article.title}`);
+      }
       await storage.createNewsItem({
         title: article.title,
         url: article.url,
