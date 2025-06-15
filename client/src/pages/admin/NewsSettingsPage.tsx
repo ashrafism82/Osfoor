@@ -173,7 +173,7 @@ export default function NewsSettingsPage() {
     }
   };
 
-  if (categoriesLoading || countriesLoading || subcategoriesLoading || feedsLoading) {
+  if (categoriesLoading || countriesLoading || feedsLoading) {
     return <LoadingSpinner />;
   }
 
@@ -184,7 +184,7 @@ export default function NewsSettingsPage() {
 
   // Get current subcategory data
   const currentSubcategoryData = selectedSubcategoryId 
-    ? subcategories.find(s => s.id === selectedSubcategoryId)
+    ? politicsSubcategories.find(s => s.id === selectedSubcategoryId)
     : null;
 
   return (
@@ -267,7 +267,7 @@ export default function NewsSettingsPage() {
               </label>
               <select
                 value={selectedSubcategoryId || ""}
-                onChange={(e) => setSelectedSubcategoryId(e.target.value ? parseInt(e.target.value) : null)}
+                onChange={(e) => setSelectedSubcategoryId(e.target.value || null)}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
               >
                 <option value="">-- التصنيف الرئيسي ({currentPageData?.nameAr}) --</option>
