@@ -331,13 +331,17 @@ class DatabaseStorage implements IStorage {
   }
 
   async createCategory(insertCategory: InsertCategory): Promise<Category> {
+    // Check if category already exists first
+    const existing = await this.getCategoryByName(insertCategory.name);
+    if (existing) return existing;
+    
     try {
       const [category] = await db.insert(categories).values(insertCategory).returning();
       return category;
     } catch (error) {
-      // If category exists, return existing one
-      const existing = await this.getCategoryByName(insertCategory.name);
-      if (existing) return existing;
+      // Double-check in case of race condition
+      const existingAfterError = await this.getCategoryByName(insertCategory.name);
+      if (existingAfterError) return existingAfterError;
       throw error;
     }
   }
