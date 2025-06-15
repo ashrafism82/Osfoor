@@ -28,6 +28,11 @@ interface ParsedArticle {
   categoryId?: number;
   subcategoryId?: string;
   countryId?: number;
+  language?: string;
+  isTranslated?: boolean;
+  originalLanguage?: string;
+  translationConfidence?: number;
+  osfoorAISummary?: string;
 }
 
 class FeedAggregator {

@@ -11,6 +11,7 @@ import {
 import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 
 // Icon mapping for categories
 const iconMap: Record<string, any> = {
@@ -271,21 +272,53 @@ export function CategoryColumns() {
                   );
                 }
 
-                // Display real news articles for other categories
+                // Display real news articles for other categories with LiveArabia Protocol support
                 return categoryNews.length > 0 ? (
-                  categoryNews.map((article: any) => (
-                    <a 
-                      key={article.id}
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
-                      onClick={() => trackEvent('article_click', category.nameEn || category.name, article.title)}
-                    >
-                      <h3 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">{article.title}</h3>
-                      <p className="text-gray-600 text-xs">{article.source}</p>
-                    </a>
-                  ))
+                  categoryNews.map((article: any) => {
+                    // Check if this is a translated English article (LiveArabia Protocol)
+                    const isTranslated = article.isTranslated || article.originalLanguage === 'en';
+                    
+                    const articleElement = (
+                      <a 
+                        key={article.id}
+                        href={article.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                        onClick={() => trackEvent('article_click', category.nameEn || category.name, article.title)}
+                      >
+                        <h3 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">
+                          {article.title}
+                          {isTranslated && (
+                            <span className="inline-block w-2 h-2 bg-blue-500 rounded-full ml-1 mb-1" 
+                                  title="مترجم بواسطة OsfoorAI" />
+                          )}
+                        </h3>
+                        <p className="text-gray-600 text-xs">{article.source}</p>
+                      </a>
+                    );
+
+                    // Wrap translated articles with LiveArabia tooltip
+                    if (isTranslated && article.osfoorAISummary) {
+                      return (
+                        <LiveArabiaTooltip
+                          key={article.id}
+                          article={{
+                            title: article.title,
+                            source: article.source,
+                            osfoorAISummary: article.osfoorAISummary,
+                            isTranslated: true,
+                            translationConfidence: article.translationConfidence,
+                            originalLanguage: article.originalLanguage
+                          }}
+                        >
+                          {articleElement}
+                        </LiveArabiaTooltip>
+                      );
+                    }
+
+                    return articleElement;
+                  })
                 ) : (
                   <div className="text-sm p-2">
                     <p className="text-gray-500 text-xs">لا توجد أخبار متاحة حالياً</p>

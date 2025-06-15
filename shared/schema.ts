@@ -115,7 +115,7 @@ export const newsItems = pgTable("news_items", {
   language: varchar("language", { length: 5 }).default("ar"),
   isTranslated: boolean("is_translated").default(false),
   originalLanguage: varchar("original_language", { length: 5 }),
-  translationConfidence: real("translation_confidence"),
+  translationConfidence: numeric("translation_confidence", { precision: 5, scale: 2 }),
   osfoorAISummary: text("osfoor_ai_summary"),
   createdAt: timestamp("created_at").defaultNow(),
 });
