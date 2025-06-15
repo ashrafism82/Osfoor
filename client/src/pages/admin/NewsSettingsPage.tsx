@@ -9,6 +9,7 @@ interface RssFeed {
   name: string;
   url: string;
   categoryId: number;
+  subcategoryId?: number;
   countryId?: number;
   isActive: boolean;
   language: 'ar' | 'en';
@@ -18,6 +19,13 @@ interface Category {
   id: number;
   name: string;
   nameAr: string;
+}
+
+interface Subcategory {
+  id: number;
+  name: string;
+  nameAr: string;
+  categoryId: number;
 }
 
 interface Country {
@@ -30,6 +38,7 @@ interface Country {
 export default function NewsSettingsPage() {
   const [selectedPageType, setSelectedPageType] = useState("categories");
   const [selectedPageId, setSelectedPageId] = useState<number | null>(null);
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null);
   const [editingFeed, setEditingFeed] = useState<RssFeed | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newFeedData, setNewFeedData] = useState({
