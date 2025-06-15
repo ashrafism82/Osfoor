@@ -9,7 +9,7 @@ interface RssFeed {
   name: string;
   url: string;
   categoryId: number;
-  subcategoryId?: number;
+  subcategoryId?: string; // Changed to string to match frontend subcategory IDs
   countryId?: number;
   isActive: boolean;
   language: 'ar' | 'en';
@@ -21,11 +21,11 @@ interface Category {
   nameAr: string;
 }
 
-interface Subcategory {
-  id: number;
-  name: string;
+interface FrontendSubcategory {
+  id: string;
   nameAr: string;
-  categoryId: number;
+  nameEn: string;
+  description: string;
 }
 
 interface Country {
@@ -35,10 +35,22 @@ interface Country {
   code: string;
 }
 
+// Define the actual subcategories that exist in the website structure
+const politicsSubcategories: FrontendSubcategory[] = [
+  { id: 'levant', nameAr: 'بلاد الشام', nameEn: 'Levant', description: 'أخبار من سوريا والأردن ولبنان وفلسطين' },
+  { id: 'gcc', nameAr: 'مجلس التعاون الخليجي', nameEn: 'GCC', description: 'أخبار دول الخليج العربي' },
+  { id: 'north-africa', nameAr: 'شمال أفريقيا', nameEn: 'North Africa', description: 'أخبار من المغرب وتونس والجزائر وليبيا' },
+  { id: 'egypt', nameAr: 'مصر', nameEn: 'Egypt', description: 'آخر الأخبار من جمهورية مصر العربية' },
+  { id: 'east-africa', nameAr: 'شرق أفريقيا', nameEn: 'East Africa', description: 'أخبار السودان والصومال وجيبوتي' },
+  { id: 'us', nameAr: 'الولايات المتحدة', nameEn: 'United States', description: 'أخبار الجالية العربية في أمريكا' },
+  { id: 'europe', nameAr: 'أوروبا', nameEn: 'Europe', description: 'أخبار الجالية العربية في أوروبا' },
+  { id: 'world', nameAr: 'العالم', nameEn: 'World', description: 'أخبار عالمية مترجمة للعربية' }
+];
+
 export default function NewsSettingsPage() {
   const [selectedPageType, setSelectedPageType] = useState("categories");
   const [selectedPageId, setSelectedPageId] = useState<number | null>(null);
-  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null);
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(null);
   const [editingFeed, setEditingFeed] = useState<RssFeed | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newFeedData, setNewFeedData] = useState({
@@ -59,9 +71,7 @@ export default function NewsSettingsPage() {
     queryKey: ['/api/countries'],
   });
 
-  const { data: subcategories = [], isLoading: subcategoriesLoading } = useQuery<Subcategory[]>({
-    queryKey: ['/api/subcategories'],
-  });
+  // No need to fetch subcategories from database since we use frontend-defined ones
 
   const { data: allFeeds = [], isLoading: feedsLoading } = useQuery<RssFeed[]>({
     queryKey: ['/api/rss-feeds'],
@@ -80,9 +90,9 @@ export default function NewsSettingsPage() {
     }
   }) : [];
 
-  // Get subcategories for selected category
-  const currentSubcategories = selectedPageId && selectedPageType === "categories" 
-    ? subcategories.filter(sub => sub.categoryId === selectedPageId)
+  // Get subcategories for Politics category (ID: 1) only
+  const currentSubcategories = selectedPageId === 1 && selectedPageType === "categories" 
+    ? politicsSubcategories
     : [];
 
   // Mutations for CRUD operations
