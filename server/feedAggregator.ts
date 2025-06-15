@@ -8,6 +8,7 @@ interface FeedConfig {
   name: string;
   url: string;
   categoryId: number;
+  subcategoryId?: string;
   countryId?: number;
   isActive: boolean;
   language: 'ar' | 'en';
@@ -23,7 +24,7 @@ interface ParsedArticle {
   author?: string;
   source: string;
   categoryId?: number;
-  subcategoryId?: number;
+  subcategoryId?: string;
   countryId?: number;
 }
 
@@ -63,6 +64,7 @@ class FeedAggregator {
           name: feed.name,
           url: feed.url,
           categoryId: feed.categoryId || 1,
+          subcategoryId: feed.subcategoryId || undefined,
           countryId: feed.countryId || undefined,
           isActive: feed.isActive || true,
           language: (feed.language || 'ar') as 'ar' | 'en'

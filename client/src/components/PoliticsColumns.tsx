@@ -81,7 +81,18 @@ export function PoliticsColumns() {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {politicsCategories.map((category) => {
         const IconComponent = category.icon;
-        const latestNews = Array.isArray(allNews) ? allNews.slice(0, 3) : [];
+        
+        // Filter news by subcategory - look for news items that have subcategory_id matching this category
+        const subcategoryNews = Array.isArray(allNews) 
+          ? allNews.filter((article: any) => article.subcategoryId === category.id)
+          : [];
+        
+        // If no subcategory-specific news, show general politics news but limit to 3
+        const latestNews = subcategoryNews.length > 0 
+          ? subcategoryNews.slice(0, 3)
+          : Array.isArray(allNews) 
+            ? allNews.filter((article: any) => article.categoryId === 1 && !article.subcategoryId).slice(0, 3)
+            : [];
         
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
