@@ -160,6 +160,7 @@ export const insertRssFeedSchema = createInsertSchema(rssFeeds).pick({
   name: true,
   url: true,
   categoryId: true,
+  subcategoryId: true,
   countryId: true,
   language: true,
   isActive: true,
