@@ -45,31 +45,19 @@ const sportsCategories = [
     id: 'volleyball',
     name: 'الكرة الطائرة',
     icon: Users,
-    articles: [
-      { title: 'البرازيل تفوز بكأس العالم للكرة الطائرة', source: 'FIVB' },
-      { title: 'المنتخب الإيطالي يتأهل للنهائي الأوروبي', source: 'CEV' },
-      { title: 'بطولة الأندية العربية تنطلق الأسبوع المقبل', source: 'الاتحاد العربي' }
-    ]
+
   },
   {
     id: 'car-racing',
     name: 'سباق السيارات',
     icon: Car,
-    articles: [
-      { title: 'لويس هاميلتون يفوز بسباق موناكو الكلاسيكي', source: 'Formula 1' },
-      { title: 'فريق فيراري يحقق انتصاراً مزدوجاً في إيطاليا', source: 'Ferrari' },
-      { title: 'سائق جديد ينضم لفريق ريد بُل الموسم المقبل', source: 'Red Bull Racing' }
-    ]
+
   },
   {
     id: 'swimming',
     name: 'السباحة',
     icon: Waves,
-    articles: [
-      { title: 'رقم قياسي جديد في سباق 100 متر حرة', source: 'World Aquatics' },
-      { title: 'المنتخب الأسترالي يهيمن على بطولة العالم', source: 'Swimming Australia' },
-      { title: 'السباح المصري يتأهل للنهائي الأولمبي', source: 'الاتحاد المصري' }
-    ]
+
   }
 ];
 
@@ -119,17 +107,9 @@ export function SportsColumns() {
                     </a>
                   ))
                 ) : (
-                  category.articles.map((article, index) => (
-                    <article key={index} className="border-b border-gray-100 last:border-b-0 pb-3 last:pb-0">
-                      <h4 className="text-sm font-semibold text-gray-900 leading-5 mb-2 hover:text-[#EC4E20] cursor-pointer transition-colors">
-                        {article.title}
-                      </h4>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-gray-500">{article.source}</span>
-                        <span className="text-xs text-gray-400">منذ {index + 1} ساعة</span>
-                      </div>
-                    </article>
-                  ))
+                  <div className="text-center text-gray-500 py-4">
+                    <p className="text-sm">لا توجد أخبار متاحة حالياً</p>
+                  </div>
                 )}
               </div>
             </div>
