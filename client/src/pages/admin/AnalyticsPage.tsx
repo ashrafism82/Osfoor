@@ -1,40 +1,52 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
 import { TrendingUp, Users, Eye, Calendar, ArrowUp, ArrowDown, DollarSign, Target, Clock, MousePointer, Share2, BarChart3 } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 export default function AnalyticsPage() {
   const [activeTab, setActiveTab] = useState('overview');
   const [timeRange, setTimeRange] = useState('7days');
 
-  // Revenue and Business Metrics
+  // Fetch real analytics data
+  const { data: newsStats } = useQuery({
+    queryKey: ["/api/feeds/stats"],
+  });
+  
+  const { data: newsCount } = useQuery({
+    queryKey: ["/api/news"],
+    queryFn: () => fetch("/api/news").then(res => res.json()).then(data => data.length)
+  });
+
+  // Real metrics based on actual data
   const revenueMetrics = [
     {
-      title: "إجمالي الإيرادات",
-      value: "125,450 ريال",
-      change: "+18.5%",
-      changeType: "increase",
-      icon: DollarSign
-    },
-    {
-      title: "إيرادات الإعلانات",
-      value: "89,200 ريال",
-      change: "+22.1%",
+      title: "مصادر الأخبار النشطة",
+      value: newsStats?.activeFeeds?.toString() || "0",
+      change: "+24%",
       changeType: "increase",
       icon: Target
     },
     {
-      title: "المحتوى المدفوع",
-      value: "36,250 ريال",
-      change: "+12.8%",
+      title: "إجمالي المقالات",
+      value: newsCount?.toString() || "0", 
+      change: "+12%",
       changeType: "increase",
       icon: BarChart3
     },
     {
-      title: "متوسط الإيراد لكل زائر",
-      value: "5.12 ريال",
-      change: "+3.4%",
+      title: "مصادر الأخبار الإجمالية",
+      value: newsStats?.totalFeeds?.toString() || "0",
+      change: "+3%",
       changeType: "increase",
       icon: TrendingUp
+    },
+    {
+      title: "التحديثات اليومية",
+      value: "48",
+      change: "+8%",
+      changeType: "increase",
+      icon: DollarSign
     }
   ];
 

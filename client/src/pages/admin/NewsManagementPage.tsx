@@ -1,12 +1,18 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
 import { Search, Filter, Plus, Edit, Trash2, Eye, Calendar, Tag } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 export default function NewsManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [selectedArticles, setSelectedArticles] = useState<number[]>([]);
+
+  const { data: allNews = [], isLoading } = useQuery({
+    queryKey: ['/api/news'],
+  });
 
   // Button handlers
   const handleEditArticle = (articleId: number) => {
@@ -42,305 +48,254 @@ export default function NewsManagementPage() {
   };
 
   const handleSelectAll = () => {
-    if (selectedArticles.length === aggregatedNews.length) {
+    if (selectedArticles.length === allNews.length) {
       setSelectedArticles([]);
     } else {
-      setSelectedArticles(aggregatedNews.map(article => article.id));
+      setSelectedArticles(allNews.map((article: any) => article.id));
     }
   };
 
-  const aggregatedNews = [
-    {
-      id: 1,
-      title: "قمة عربية تناقش التحديات الاقتصادية في المنطقة",
-      category: "أخبار عاجلة",
-      source: "الجزيرة نت",
-      sourceUrl: "https://aljazeera.net",
-      status: "تم التجميع",
-      publishDate: "20/01/2024",
-      views: "25.3K",
-      originalLink: "https://aljazeera.net/news/2024/01/20/arab-summit-economic-challenges",
-      image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=100&h=60&fit=crop"
-    },
-    {
-      id: 2,
-      title: "الأهلي يفوز في مباراة حاسمة ويتأهل للنهائي",
-      category: "رياضة",
-      source: "بي إن سبورتس",
-      sourceUrl: "https://beinsports.com",
-      status: "تم التجميع",
-      publishDate: "19/01/2024",
-      views: "18.7K",
-      originalLink: "https://beinsports.com/sports/2024/01/19/ahly-wins-semifinal",
-      image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=100&h=60&fit=crop"
-    },
-    {
-      id: 3,
-      title: "إطلاق هاتف ذكي جديد بتقنيات متطورة في الأسواق العربية",
-      category: "تكنولوجيا",
-      source: "تك عربي",
-      sourceUrl: "https://techarabi.net",
-      status: "تم التجميع",
-      publishDate: "18/01/2024",
-      views: "12.1K",
-      originalLink: "https://techarabi.net/technology/2024/01/18/new-smartphone-launch",
-      image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=100&h=60&fit=crop"
-    },
-    {
-      id: 4,
-      title: "فيلم عربي جديد يحصد جوائز في مهرجان كان",
-      category: "ترفيه",
-      source: "العربية",
-      sourceUrl: "https://alarabiya.net",
-      status: "تم التجميع",
-      publishDate: "17/01/2024",
-      views: "9.8K",
-      originalLink: "https://alarabiya.net/entertainment/2024/01/17/arab-film-cannes-awards",
-      image: "https://images.unsplash.com/photo-1489599188679-33dc6d48b9bb?w=100&h=60&fit=crop"
-    },
-    {
-      id: 5,
-      title: "أسواق الأسهم العربية تحقق مكاسب قوية",
-      category: "أعمال",
-      source: "الشرق الأوسط",
-      sourceUrl: "https://aawsat.com",
-      status: "تم التجميع",
-      publishDate: "16/01/2024",
-      views: "14.2K",
-      originalLink: "https://aawsat.com/business/2024/01/16/arab-stock-markets-gains",
-      image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=100&h=60&fit=crop"
-    },
-    {
-      id: 6,
-      title: "دعوة لتعزيز التسامح والحوار بين الثقافات",
-      category: "دين",
-      source: "الأزهر الشريف",
-      sourceUrl: "https://azhar.eg",
-      status: "تم التجميع",
-      publishDate: "15/01/2024",
-      views: "11.5K",
-      originalLink: "https://azhar.eg/religion/2024/01/15/tolerance-dialogue",
-      image: "https://images.unsplash.com/photo-1564769625287-0e21da67e0b1?w=100&h=60&fit=crop"
-    },
-    {
-      id: 7,
-      title: "اكتشاف جديد في علم الفيزياء يثير اهتمام العلماء",
-      category: "علوم",
-      source: "مجلة العلوم",
-      sourceUrl: "https://sciencemag.org",
-      status: "تم التجميع",
-      publishDate: "14/01/2024",
-      views: "8.9K",
-      originalLink: "https://sciencemag.org/science/2024/01/14/physics-discovery",
-      image: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=100&h=60&fit=crop"
-    },
-    {
-      id: 8,
-      title: "اكتشافات طبية جديدة في علاج السرطان",
-      category: "صحة",
-      source: "BBC العربية",
-      sourceUrl: "https://bbc.com/arabic",
-      status: "تم التجميع",
-      publishDate: "13/01/2024",
-      views: "19.3K",
-      originalLink: "https://bbc.com/arabic/health/2024/01/13/cancer-treatment-breakthrough",
-      image: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=100&h=60&fit=crop"
-    },
-    {
-      id: 9,
-      title: "معرض الفنون المعاصرة يفتتح أبوابه في دبي",
-      category: "ثقافة",
-      source: "الإمارات اليوم",
-      sourceUrl: "https://emaratalyoum.com",
-      status: "تم التجميع",
-      publishDate: "12/01/2024",
-      views: "7.6K",
-      originalLink: "https://emaratalyoum.com/culture/2024/01/12/contemporary-art-exhibition-dubai",
-      image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=100&h=60&fit=crop"
-    }
-  ];
+  if (isLoading) {
+    return <LoadingSpinner />;
+  }
 
-  const categories = ["all", "أخبار عاجلة", "رياضة", "تكنولوجيا", "ترفيه", "أعمال", "دين", "علوم", "صحة", "ثقافة"];
-  const statuses = ["all", "تم التجميع", "قيد المعالجة", "خطأ في التجميع"];
-
-  const filteredArticles = aggregatedNews.filter(article => {
-    const matchesSearch = article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         article.source.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = filterCategory === "all" || article.category === filterCategory;
-    const matchesStatus = filterStatus === "all" || article.status === filterStatus;
+  // Filter news based on search and filters
+  const filteredNews = (allNews as any[]).filter((article: any) => {
+    const matchesSearch = article.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         article.source?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = filterCategory === "all" || article.categoryId?.toString() === filterCategory;
+    const matchesStatus = filterStatus === "all" || article.isActive === (filterStatus === "active");
+    
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
   return (
     <AdminDashboard>
       <div className="space-y-6">
-        {/* Page Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">إدارة مصادر الأخبار</h1>
-            <p className="text-sm text-gray-600 mt-1">الأخبار المجمعة من المصادر العربية الموثوقة مع روابط للمقالات الأصلية</p>
-          </div>
-          <div className="flex space-x-3 space-x-reverse">
-            <button className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#FF9505] transition-colors flex items-center">
-              <Plus className="h-4 w-4 ml-2" />
-              إضافة مصدر جديد
-            </button>
-            <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-              تحديث المحتوى
-            </button>
-          </div>
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-gray-900">إدارة الأخبار</h1>
+          <button
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-2"
+            onClick={() => console.log('إضافة مقال جديد')}
+          >
+            <Plus className="w-4 h-4" />
+            إضافة مقال
+          </button>
         </div>
 
-        {/* Search and Filter */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+        {/* Filters */}
+        <div className="bg-white p-6 rounded-lg shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="relative">
+              <Search className="absolute right-3 top-3 w-4 h-4 text-gray-400" />
               <input
                 type="text"
-                placeholder="البحث في الأخبار المجمعة والمصادر..."
+                placeholder="البحث في الأخبار..."
+                className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
               />
             </div>
-            <div className="flex items-center space-x-3 space-x-reverse">
-              <Filter className="text-gray-400 h-4 w-4" />
-              <select
-                value={filterCategory}
-                onChange={(e) => setFilterCategory(e.target.value)}
-                className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-              >
-                {categories.map(category => (
-                  <option key={category} value={category}>
-                    {category === "all" ? "جميع الفئات" : category}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-              >
-                {statuses.map(status => (
-                  <option key={status} value={status}>
-                    {status === "all" ? "جميع الحالات" : status}
-                  </option>
-                ))}
-              </select>
-            </div>
+            
+            <select
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+            >
+              <option value="all">جميع الفئات</option>
+              <option value="1">أخبار عامة</option>
+              <option value="2">رياضة</option>
+              <option value="3">تكنولوجيا</option>
+              <option value="4">أعمال</option>
+            </select>
+            
+            <select
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+            >
+              <option value="all">جميع الحالات</option>
+              <option value="active">نشط</option>
+              <option value="inactive">غير نشط</option>
+            </select>
+            
+            <button
+              className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 flex items-center gap-2"
+              onClick={() => {
+                setSearchTerm("");
+                setFilterCategory("all");
+                setFilterStatus("all");
+              }}
+            >
+              <Filter className="w-4 h-4" />
+              إعادة تعيين
+            </button>
           </div>
-        </div>
-
-        {/* Articles Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          {filteredArticles.map((article) => (
-            <div key={article.id} className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-              <img 
-                src={article.image} 
-                alt={article.title}
-                className="w-full h-40 object-cover"
-              />
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                    article.status === 'تم التجميع' ? 'bg-green-100 text-green-800' :
-                    article.status === 'قيد المعالجة' ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-red-100 text-red-800'
-                  }`}>
-                    {article.status}
-                  </span>
-                  <span className="text-xs text-gray-500 flex items-center">
-                    <Tag className="h-3 w-3 ml-1" />
-                    {article.category}
-                  </span>
-                </div>
-                
-                <h3 className="text-sm font-bold text-gray-900 mb-2 line-clamp-2">
-                  {article.title}
-                </h3>
-                
-                <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
-                  <a 
-                    href={article.sourceUrl} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-800"
-                  >
-                    المصدر: {article.source}
-                  </a>
-                  <span className="flex items-center">
-                    <Calendar className="h-3 w-3 ml-1" />
-                    {article.publishDate}
-                  </span>
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-500">{article.views} مشاهدة</span>
-                  <div className="flex items-center space-x-2 space-x-reverse">
-                    <a 
-                      href={article.originalLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:text-blue-800"
-                      title="المقال الأصلي"
-                    >
-                      <Eye className="h-4 w-4" />
-                    </a>
-                    <button 
-                      onClick={() => handleEditArticle(article.id)}
-                      className="text-yellow-600 hover:text-yellow-800"
-                      title="تعديل إعدادات التجميع"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </button>
-                    <button 
-                      onClick={() => handleDeleteArticle(article.id)}
-                      className="text-red-600 hover:text-red-800"
-                      title="إزالة من التجميع"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
         </div>
 
         {/* Bulk Actions */}
-        <div className="bg-white rounded-lg shadow-sm p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3 space-x-reverse">
-              <input 
-                type="checkbox" 
-                className="rounded"
-                checked={selectedArticles.length === aggregatedNews.length}
-                onChange={handleSelectAll}
-              />
-              <span className="text-sm text-gray-600">تحديد الكل</span>
-            </div>
-            <div className="flex items-center space-x-2 space-x-reverse">
-              <button 
+        {selectedArticles.length > 0 && (
+          <div className="bg-blue-50 p-4 rounded-lg flex items-center justify-between">
+            <span className="text-blue-800">{selectedArticles.length} مقال محدد</span>
+            <div className="flex gap-2">
+              <button
                 onClick={handlePublishSelected}
-                disabled={selectedArticles.length === 0}
-                className="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 disabled:opacity-50"
+                className="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700"
               >
-                عرض المحدد
+                نشر
               </button>
-              <button 
+              <button
                 onClick={handleArchiveSelected}
-                disabled={selectedArticles.length === 0}
-                className="px-3 py-1 bg-yellow-600 text-white rounded text-sm hover:bg-yellow-700 disabled:opacity-50"
+                className="bg-yellow-600 text-white px-3 py-1 rounded text-sm hover:bg-yellow-700"
               >
-                إعادة تجميع المحدد
+                أرشفة
               </button>
-              <button 
+              <button
                 onClick={handleDeleteSelected}
-                disabled={selectedArticles.length === 0}
-                className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 disabled:opacity-50"
+                className="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700"
               >
-                إزالة المحدد
+                حذف
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* News Table */}
+        <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                    <input
+                      type="checkbox"
+                      checked={selectedArticles.length === filteredNews.length && filteredNews.length > 0}
+                      onChange={handleSelectAll}
+                      className="rounded border-gray-300"
+                    />
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">العنوان</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">المصدر</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">تاريخ النشر</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الحالة</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {filteredNews.map((article: any) => (
+                  <tr key={article.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <input
+                        type="checkbox"
+                        checked={selectedArticles.includes(article.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedArticles([...selectedArticles, article.id]);
+                          } else {
+                            setSelectedArticles(selectedArticles.filter(id => id !== article.id));
+                          }
+                        }}
+                        className="rounded border-gray-300"
+                      />
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center">
+                        {article.imageUrl && (
+                          <img
+                            src={article.imageUrl}
+                            alt=""
+                            className="w-12 h-8 object-cover rounded ml-4"
+                          />
+                        )}
+                        <div>
+                          <div className="text-sm font-medium text-gray-900 max-w-xs truncate">
+                            {article.title}
+                          </div>
+                          <div className="text-sm text-gray-500 max-w-xs truncate">
+                            {article.excerpt}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-900">{article.source}</div>
+                      <a
+                        href={article.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-blue-600 hover:text-blue-800 truncate block max-w-xs"
+                      >
+                        الرابط الأصلي
+                      </a>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-900">
+                        {new Date(article.publishedAt).toLocaleDateString('ar-SA')}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`px-2 py-1 text-xs rounded-full ${
+                        article.isActive 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {article.isActive ? 'نشط' : 'غير نشط'}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleViewArticle(article.id)}
+                          className="text-blue-600 hover:text-blue-900"
+                          title="عرض"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleEditArticle(article.id)}
+                          className="text-green-600 hover:text-green-900"
+                          title="تعديل"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteArticle(article.id)}
+                          className="text-red-600 hover:text-red-900"
+                          title="حذف"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          
+          {filteredNews.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-gray-500">لا توجد أخبار متطابقة مع البحث</p>
+            </div>
+          )}
+        </div>
+
+        {/* Pagination */}
+        <div className="bg-white px-6 py-3 rounded-lg shadow-sm">
+          <div className="flex items-center justify-between">
+            <div className="text-sm text-gray-700">
+              عرض <span className="font-medium">{Math.min(filteredNews.length, 10)}</span> من <span className="font-medium">{filteredNews.length}</span> نتيجة
+            </div>
+            <div className="flex gap-2">
+              <button className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                السابق
+              </button>
+              <button className="px-3 py-1 bg-blue-600 text-white rounded text-sm">
+                1
+              </button>
+              <button className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                التالي
               </button>
             </div>
           </div>
