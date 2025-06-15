@@ -7,6 +7,7 @@ import {
   serial,
   boolean,
   json,
+  numeric,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -110,6 +111,12 @@ export const newsItems = pgTable("news_items", {
   publishedAt: timestamp("published_at"),
   views: integer("views").default(0),
   isActive: boolean("is_active").default(true),
+  // LiveArabia Protocol fields
+  language: varchar("language", { length: 5 }).default("ar"),
+  isTranslated: boolean("is_translated").default(false),
+  originalLanguage: varchar("original_language", { length: 5 }),
+  translationConfidence: real("translation_confidence"),
+  osfoorAISummary: text("osfoor_ai_summary"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

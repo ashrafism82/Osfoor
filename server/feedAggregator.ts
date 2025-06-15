@@ -2,6 +2,7 @@ import Parser from 'rss-parser';
 import axios from 'axios';
 import * as cron from 'node-cron';
 import { storage } from './storage';
+import { liveArabiaProtocol } from './liveArabiaProtocol';
 
 interface FeedConfig {
   id: string;
@@ -330,21 +331,40 @@ class FeedAggregator {
 
   private async saveArticle(article: ParsedArticle): Promise<void> {
     try {
+      let processedArticle = article;
+
+      // LiveArabia Protocol: Auto-translate English news sources
+      if (liveArabiaProtocol.isEnglishNews(article)) {
+        try {
+          const liveArabiaResult = await liveArabiaProtocol.processEnglishNews(article);
+          processedArticle = liveArabiaResult.translatedArticle;
+          
+          console.log(`LiveArabia: Translated ${article.source} -> ${processedArticle.source}`);
+        } catch (liveArabiaError) {
+          console.warn('LiveArabia processing failed, using original:', liveArabiaError.message);
+          // Continue with original article if translation fails
+        }
+      }
 
       await storage.createNewsItem({
-        title: article.title,
-        url: article.url,
-        excerpt: article.excerpt,
-        content: article.content,
-        source: article.source,
-        sourceUrl: article.url,
-        author: article.author,
-        imageUrl: article.imageUrl,
-        categoryId: article.categoryId,
-        subcategoryId: article.subcategoryId,
-        countryId: article.countryId,
-        publishedAt: article.publishedAt,
-        isActive: true
+        title: processedArticle.title,
+        url: processedArticle.url,
+        excerpt: processedArticle.excerpt,
+        content: processedArticle.content,
+        source: processedArticle.source,
+        sourceUrl: processedArticle.url,
+        author: processedArticle.author,
+        imageUrl: processedArticle.imageUrl,
+        categoryId: processedArticle.categoryId,
+        subcategoryId: processedArticle.subcategoryId,
+        countryId: processedArticle.countryId,
+        publishedAt: processedArticle.publishedAt,
+        isActive: true,
+        // LiveArabia metadata
+        language: processedArticle.language || 'ar',
+        isTranslated: processedArticle.isTranslated || false,
+        osfoorAISummary: processedArticle.osfoorAISummary,
+        translationConfidence: processedArticle.translationConfidence
       });
     } catch (error) {
       // Ignore duplicates, just continue
