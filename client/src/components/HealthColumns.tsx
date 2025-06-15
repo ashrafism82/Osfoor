@@ -33,11 +33,7 @@ const healthCategories = [
     nameAr: 'علم النفس',
     icon: Brain,
     description: 'صحة نفسية ونصائح معنوية',
-    articles: [
-      { title: 'كيفية التعامل مع القلق والتوتر في العمل', source: 'المركز النفسي' },
-      { title: 'أهمية النوم الصحي للصحة النفسية', source: 'مستشفى دلة' },
-      { title: 'تقنيات التأمل لتحسين الصحة النفسية', source: 'عيادة الطب النفسي' }
-    ]
+
   },
   {
     id: 'mothers',
@@ -45,11 +41,7 @@ const healthCategories = [
     nameAr: 'صحة الأمهات',
     icon: Baby,
     description: 'رعاية الأمومة والطفولة',
-    articles: [
-      { title: 'التغذية السليمة أثناء فترة الحمل', source: 'مستشفى الولادة' },
-      { title: 'نصائح للعناية بالطفل في الأشهر الأولى', source: 'طب الأطفال' },
-      { title: 'أهمية الرضاعة الطبيعية لصحة الأم والطفل', source: 'منظمة الصحة العالمية' }
-    ]
+
   },
   {
     id: 'medicines',
@@ -57,11 +49,7 @@ const healthCategories = [
     nameAr: 'الأدوية',
     icon: Pill,
     description: 'معلومات دوائية ونصائح استخدام',
-    articles: [
-      { title: 'دليل الاستخدام الآمن للمضادات الحيوية', source: 'هيئة الغذاء والدواء' },
-      { title: 'أدوية جديدة لعلاج السكري النوع الثاني', source: 'المؤسسة العامة للغذاء والدواء' },
-      { title: 'تفاعلات دوائية يجب تجنبها', source: 'الصيدلة السريرية' }
-    ]
+
   },
   {
     id: 'diseases',
@@ -69,11 +57,7 @@ const healthCategories = [
     nameAr: 'الأمراض',
     icon: Activity,
     description: 'معلومات طبية حول الأمراض',
-    articles: [
-      { title: 'أعراض مرض السكري المبكرة وطرق الوقاية', source: 'جمعية السكري' },
-      { title: 'دليل شامل حول أمراض القلب وعوامل الخطر', source: 'مركز القلب' },
-      { title: 'الوقاية من السرطان: نصائح طبية مهمة', source: 'مركز الأورام' }
-    ]
+
   },
   {
     id: 'nutrition2',
@@ -81,11 +65,7 @@ const healthCategories = [
     nameAr: 'علم التغذية',
     icon: Utensils,
     description: 'دراسات وأبحاث تغذوية',
-    articles: [
-      { title: 'دراسة حديثة عن تأثير الفيتامينات على المناعة', source: 'معهد التغذية' },
-      { title: 'البروتينات النباتية وفوائدها الصحية', source: 'أكاديمية التغذية' },
-      { title: 'تأثير السكريات المضافة على صحة الأطفال', source: 'مجلة التغذية العلمية' }
-    ]
+
   },
   {
     id: 'firstaid',
@@ -93,11 +73,7 @@ const healthCategories = [
     nameAr: 'الإسعافات الأولية',
     icon: Heart,
     description: 'دليل الطوارئ والإسعافات',
-    articles: [
-      { title: 'خطوات الإنعاش القلبي الرئوي للمبتدئين', source: 'الهلال الأحمر' },
-      { title: 'كيفية التعامل مع الحروق البسيطة', source: 'دليل الطوارئ' },
-      { title: 'الإسعافات الأولية للاختناق عند الأطفال', source: 'طب الطوارئ' }
-    ]
+
   }
 ];
 
@@ -139,12 +115,9 @@ export function HealthColumns() {
                   </a>
                 ))
               ) : (
-                category.articles.map((article, index) => (
-                  <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                    <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
-                    <p className="text-xs text-gray-500">{article.source}</p>
-                  </div>
-                ))
+                <div className="text-center text-gray-500 py-4">
+                  <p className="text-sm">لا توجد أخبار متاحة حالياً</p>
+                </div>
               )}
             </div>
             
