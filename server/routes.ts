@@ -93,6 +93,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Debug endpoint to check subcategory data
+  app.get("/api/news/debug", async (req, res) => {
+    try {
+      const raNews = await storage.getNewsItems(10, 0);
+      const filtered = raNews.filter(item => item.source === 'Ra');
+      res.json({
+        total: raNews.length,
+        raArticles: filtered.length,
+        sample: filtered.slice(0, 3).map(item => ({
+          id: item.id,
+          title: item.title?.substring(0, 50),
+          source: item.source,
+          categoryId: item.categoryId,
+          subcategoryId: item.subcategoryId
+        }))
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/news/category/:categoryId", async (req, res) => {
     try {
       const categoryId = parseInt(req.params.categoryId);
