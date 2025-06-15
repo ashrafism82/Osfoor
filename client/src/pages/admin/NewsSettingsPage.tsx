@@ -12,6 +12,7 @@ interface RssFeed {
   categoryId: number;
   subcategoryId?: string; // Changed to string to match frontend subcategory IDs
   countryId?: number;
+  keywords?: string[]; // Keywords for filtering articles
   isActive: boolean;
   language: 'ar' | 'en';
 }
@@ -62,6 +63,7 @@ export default function NewsSettingsPage() {
     categoryId: null as number | null,
     subcategoryId: null as string | null,
     countryId: null as number | null,
+    keywords: [] as string[],
     isActive: true,
     language: "ar" as 'ar' | 'en'
   });
@@ -192,6 +194,7 @@ export default function NewsSettingsPage() {
       categoryId: null,
       subcategoryId: null,
       countryId: null,
+      keywords: [],
       isActive: true,
       language: "ar" as 'ar' | 'en'
     });
@@ -548,6 +551,22 @@ export default function NewsSettingsPage() {
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                   placeholder="https://example.com/rss"
                 />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  كلمات مفتاحية للفلترة (اختيارية)
+                </label>
+                <input
+                  type="text"
+                  value={newFeedData.keywords.join(', ')}
+                  onChange={(e) => setNewFeedData({...newFeedData, keywords: e.target.value.split(',').map(k => k.trim()).filter(k => k)})}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  placeholder="شام، لبنان، سوريا، أردن (فاصلة بين كل كلمة)"
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  استخدم هذه الكلمات لفلترة الأخبار وعرض المقالات المطابقة فقط
+                </p>
               </div>
               
               <div className="flex items-center justify-between">

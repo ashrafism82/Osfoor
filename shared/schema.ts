@@ -56,6 +56,7 @@ export const rssFeeds = pgTable("rss_feeds", {
   subcategoryId: varchar("subcategory_id", { length: 50 }), // Frontend subcategory IDs like 'levant', 'gcc'
   countryId: integer("country_id").references(() => countries.id),
   language: varchar("language", { length: 5 }).default("ar"),
+  keywords: json("keywords").$type<string[]>().default([]), // Keywords for filtering articles
   isActive: boolean("is_active").default(true),
   lastUpdated: timestamp("last_updated"),
   updateFrequency: integer("update_frequency").default(30), // minutes
