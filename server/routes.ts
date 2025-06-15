@@ -152,6 +152,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NewsBeat Protocol: Subcategory latest 5 news
+  app.get("/api/news/subcategory/:subcategoryId", async (req, res) => {
+    try {
+      const subcategoryId = req.params.subcategoryId;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
+      const news = await storage.getNewsItemsBySubcategory(subcategoryId, limit);
+      res.json(news);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/news/country/:countryId", async (req, res) => {
     try {
       const countryId = parseInt(req.params.countryId);
