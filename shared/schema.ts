@@ -104,7 +104,7 @@ export const newsItems = pgTable("news_items", {
   author: varchar("author", { length: 200 }),
   tags: json("tags").$type<string[]>().default([]),
   categoryId: integer("category_id").references(() => categories.id),
-  subcategoryId: integer("subcategory_id").references(() => subcategories.id),
+  subcategoryId: varchar("subcategory_id", { length: 50 }),
   countryId: integer("country_id").references(() => countries.id),
   imageUrl: varchar("image_url", { length: 1000 }),
   publishedAt: timestamp("published_at"),
