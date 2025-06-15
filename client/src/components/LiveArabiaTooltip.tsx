@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Globe, Sparkles } from "lucide-react";
+import { Target, Sparkles, DollarSign } from "lucide-react";
 
 interface LiveArabiaTooltipProps {
   children: React.ReactNode;
@@ -23,7 +23,14 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
   }
 
   const summary = article.osfoorAISummary || "ملخص غير متوفر";
-  const confidence = Math.round((article.translationConfidence || 0) * 100);
+  const confidence = article.translationConfidence || 0;
+
+  // Check if source is behind paywall
+  const isPaywalled = article.source?.includes('Times') || 
+                     article.source?.includes('WSJ') || 
+                     article.source?.includes('Bloomberg') ||
+                     article.source?.includes('Financial Times') ||
+                     article.source?.includes('Wall Street');
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -36,19 +43,11 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
           >
             {children}
             
-            {/* LiveArabia indicator badges */}
-            <div className="absolute top-1 right-1 flex items-center gap-1">
-              {/* Translation indicator */}
-              <div className="flex items-center bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-full text-xs font-medium">
-                <Globe className="w-3 h-3 mr-1" />
-                مترجم
-              </div>
-              
-              {/* OsfoorAI indicator */}
-              <div className="flex items-center bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900 dark:to-blue-900 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-full text-xs font-medium">
-                <Sparkles className="w-3 h-3 mr-1" />
-                OsfoorAI
-              </div>
+            {/* Simplified Arabic translation indicator - positioned at end of title */}
+            <div className="absolute top-2 left-2">
+              <span className="bg-blue-500 text-white px-2 py-1 rounded text-xs font-bold">
+                ع
+              </span>
             </div>
 
             {/* Hover hint for users */}
@@ -78,7 +77,7 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
               </div>
               
               <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
-                <Globe className="w-3 h-3 ml-1" />
+                <Target className="w-3 h-3 ml-1" />
                 {confidence}% دقة الترجمة
               </div>
             </div>
@@ -91,16 +90,16 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
             {/* Source information */}
             <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-100 dark:border-gray-700">
               <span>المصدر: {article.source}</span>
-              <span className="flex items-center">
-                <Globe className="w-3 h-3 ml-1" />
-                مترجم من الإنجليزية
-              </span>
+              <span>مترجم من الإنجليزية</span>
             </div>
 
-            {/* PayWall bypass indicator */}
-            <div className="text-xs text-green-600 dark:text-green-400 font-medium text-center">
-              ✓ تم تجاوز حاجز الدفع • محتوى كامل متاح
-            </div>
+            {/* PayWall bypass indicator - only show if behind paywall */}
+            {isPaywalled && (
+              <div className="flex items-center justify-center text-xs text-green-600 dark:text-green-400 font-medium">
+                <DollarSign className="w-3 h-3 ml-1" />
+                Paywall
+              </div>
+            )}
           </div>
         </TooltipContent>
       </Tooltip>
