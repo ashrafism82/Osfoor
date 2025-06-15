@@ -56,6 +56,9 @@ export default function NewsSettingsPage() {
   const [newFeedData, setNewFeedData] = useState({
     name: "",
     url: "",
+    categoryId: null as number | null,
+    subcategoryId: null as string | null,
+    countryId: null as number | null,
     isActive: true,
     language: "ar" as 'ar' | 'en'
   });
@@ -146,8 +149,11 @@ export default function NewsSettingsPage() {
     setNewFeedData({
       name: "",
       url: "",
+      categoryId: null,
+      subcategoryId: null,
+      countryId: null,
       isActive: true,
-      language: "ar"
+      language: "ar" as 'ar' | 'en'
     });
   };
 

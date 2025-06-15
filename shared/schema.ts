@@ -53,6 +53,7 @@ export const rssFeeds = pgTable("rss_feeds", {
   name: varchar("name", { length: 200 }).notNull(),
   url: varchar("url", { length: 1000 }).notNull().unique(),
   categoryId: integer("category_id").references(() => categories.id),
+  subcategoryId: varchar("subcategory_id", { length: 50 }), // Frontend subcategory IDs like 'levant', 'gcc'
   countryId: integer("country_id").references(() => countries.id),
   language: varchar("language", { length: 5 }).default("ar"),
   isActive: boolean("is_active").default(true),
