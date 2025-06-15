@@ -72,7 +72,7 @@ class FeedAggregator {
       
       // Create feeds that will populate ALL category and country pages using correct IDs
       const feedsToCreate = [
-        // General News Category (ID: 1)
+        // Politics News Category (ID: 1)
         {
           id: 'cnn-arabic-news',
           name: 'سي إن إن عربية - أخبار',
@@ -176,7 +176,7 @@ class FeedAggregator {
         id: `country-${country.code.toLowerCase()}`,
         name: `أخبار ${country.nameAr}`,
         url: 'https://feeds.bbci.co.uk/arabic/middleeast/rss.xml',
-        categoryId: categories.find(c => c.name === 'news')?.id || 1,
+        categoryId: categories.find(c => c.name === 'politics')?.id || 1,
         countryId: country.id,
         isActive: true,
         language: 'ar' as const
