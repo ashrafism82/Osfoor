@@ -3,108 +3,27 @@ import { Footer } from "../components/Footer";
 import { SignInModal } from "../components/SignInModal";
 import { useState } from "react";
 import { Play, Users, Eye, ThumbsUp, Clock } from "lucide-react";
-
-// Mock data for demonstration - in a real app, this would come from YouTube API
-const recommendedChannels = [
-  {
-    id: 'channel1',
-    name: 'قناة الدحيح',
-    subscribers: '7.2M',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-    description: 'محتوى علمي وثقافي مميز',
-    isVerified: true
-  },
-  {
-    id: 'channel2',
-    name: 'عائلة قدورة',
-    subscribers: '12M',
-    avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b5c5?w=100&h=100&fit=crop&crop=face',
-    description: 'محتوى عائلي ترفيهي',
-    isVerified: true
-  },
-  {
-    id: 'channel3',
-    name: 'أمين رغيب',
-    subscribers: '5.8M',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
-    description: 'فلوقات ومحتوى يومي',
-    isVerified: true
-  },
-  {
-    id: 'channel4',
-    name: 'جو شو',
-    subscribers: '9.1M',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face',
-    description: 'برامج حوارية وكوميديا',
-    isVerified: true
-  }
-];
-
-const trendingVideos = [
-  {
-    id: 'video1',
-    title: 'رحلة إلى أجمل الأماكن في المغرب | مغامرة لا تُنسى',
-    channel: 'مسافر عربي',
-    views: '2.3M',
-    duration: '15:42',
-    uploadTime: 'منذ يومين',
-    thumbnail: 'https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?w=400&h=225&fit=crop',
-    channelAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=40&h=40&fit=crop&crop=face'
-  },
-  {
-    id: 'video2',
-    title: 'طبخة رمضانية سهلة وسريعة | وصفة لا تفوتكم',
-    channel: 'مطبخ أم أحمد',
-    views: '1.8M',
-    duration: '12:30',
-    uploadTime: 'منذ 3 أيام',
-    thumbnail: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=225&fit=crop',
-    channelAvatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b5c5?w=40&h=40&fit=crop&crop=face'
-  },
-  {
-    id: 'video3',
-    title: 'تجربة أغرب مطاعم في دبي | تحدي الطعام الحار',
-    channel: 'فودي عربي',
-    views: '3.1M',
-    duration: '18:15',
-    uploadTime: 'منذ أسبوع',
-    thumbnail: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=225&fit=crop',
-    channelAvatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face'
-  },
-  {
-    id: 'video4',
-    title: 'نصائح لتعلم البرمجة من الصفر | دليل المبتدئين',
-    channel: 'مبرمج عربي',
-    views: '950K',
-    duration: '25:10',
-    uploadTime: 'منذ 4 أيام',
-    thumbnail: 'https://images.unsplash.com/photo-1484417894907-623942c8ee29?w=400&h=225&fit=crop',
-    channelAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=40&h=40&fit=crop&crop=face'
-  },
-  {
-    id: 'video5',
-    title: 'جولة في أكبر مول في الرياض | تسوق وترفيه',
-    channel: 'سياحة السعودية',
-    views: '1.5M',
-    duration: '20:45',
-    uploadTime: 'منذ 5 أيام',
-    thumbnail: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=225&fit=crop',
-    channelAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=40&h=40&fit=crop&crop=face'
-  },
-  {
-    id: 'video6',
-    title: 'تحدي الرياضة لمدة 30 يوم | تغيير جذري',
-    channel: 'فتنس عربي',
-    views: '2.7M',
-    duration: '14:20',
-    uploadTime: 'منذ أسبوع',
-    thumbnail: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=225&fit=crop',
-    channelAvatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=40&h=40&fit=crop&crop=face'
-  }
-];
+import { useQuery } from "@tanstack/react-query";
+import { LoadingSpinner } from "../components/LoadingSpinner";
 
 export default function YouTubePage() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  
+  const { data: allNews = [], isLoading } = useQuery({
+    queryKey: ['/api/news'],
+  });
+
+  // Filter news for YouTube category
+  const youtubeNews = allNews.filter(article => 
+    article.categoryId === 11 || // YouTube category ID
+    article.source?.toLowerCase().includes('youtube') ||
+    article.title?.toLowerCase().includes('يوتيوب') ||
+    article.title?.toLowerCase().includes('فيديو')
+  );
+
+  if (isLoading) {
+    return <LoadingSpinner />;
+  }
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
