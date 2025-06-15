@@ -195,25 +195,89 @@ export function CategoryColumns() {
 
             
             <div className="space-y-3">
-              <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                <h3 className="font-medium text-gray-900 leading-tight mb-1">
-                  {category.id === 'youtube' && 'قناة عصفور الإعلامية'}
-                  {category.id === 'twitter' && 'حساب عصفور الرسمي'}
-                  {category.id === 'sponsored' && 'محتوى ترويجي مميز'}
-                  {category.id !== 'youtube' && category.id !== 'twitter' && category.id !== 'sponsored' && `أحدث ${category.name}`}
-                </h3>
-                <p className="text-gray-600 text-xs">
-                  محتوى متاح من المصادر المعتمدة
-                </p>
-              </div>
-              <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                <h3 className="font-medium text-gray-900 leading-tight mb-1">
-                  تصفح المزيد
-                </h3>
-                <p className="text-gray-600 text-xs">
-                  انقر للاطلاع على جميع الأخبار
-                </p>
-              </div>
+              {(() => {
+                // Get latest news articles for this category
+                const categoryNews = Array.isArray(allNews) ? allNews
+                  .filter((article: any) => {
+                    if (category.id === 'politics' || category.id === 'news') return article.categoryId === 1;
+                    if (category.id === 'sports') return article.categoryId === 2;
+                    if (category.id === 'technology') return article.categoryId === 3;
+                    if (category.id === 'business') return article.categoryId === 4;
+                    if (category.id === 'entertainment') return article.categoryId === 6;
+                    if (category.id === 'religion') return article.categoryId === 5;
+                    if (category.id === 'science') return article.categoryId === 7;
+                    if (category.id === 'health') return article.categoryId === 8;
+                    if (category.id === 'culture') return article.categoryId === 9;
+                    return false;
+                  })
+                  .slice(0, 3) : [];
+
+                if (category.id === 'youtube') {
+                  return (
+                    <>
+                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                        <h3 className="font-medium text-gray-900 leading-tight mb-1">قناة عصفور الإعلامية</h3>
+                        <p className="text-gray-600 text-xs">محتوى مرئي حصري</p>
+                      </div>
+                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                        <h3 className="font-medium text-gray-900 leading-tight mb-1">أحدث المقاطع</h3>
+                        <p className="text-gray-600 text-xs">تابع آخر الفيديوهات</p>
+                      </div>
+                    </>
+                  );
+                }
+
+                if (category.id === 'twitter') {
+                  return (
+                    <>
+                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                        <h3 className="font-medium text-gray-900 leading-tight mb-1">حساب عصفور الرسمي</h3>
+                        <p className="text-gray-600 text-xs">تغريدات حصرية</p>
+                      </div>
+                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                        <h3 className="font-medium text-gray-900 leading-tight mb-1">الترندات الحالية</h3>
+                        <p className="text-gray-600 text-xs">أهم الهاشتاغات</p>
+                      </div>
+                    </>
+                  );
+                }
+
+                if (category.id === 'sponsored') {
+                  return (
+                    <>
+                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                        <h3 className="font-medium text-gray-900 leading-tight mb-1">محتوى ترويجي مميز</h3>
+                        <p className="text-gray-600 text-xs">عروض خاصة</p>
+                      </div>
+                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                        <h3 className="font-medium text-gray-900 leading-tight mb-1">شراكات إعلانية</h3>
+                        <p className="text-gray-600 text-xs">محتوى مدفوع</p>
+                      </div>
+                    </>
+                  );
+                }
+
+                // Display real news articles for other categories
+                return categoryNews.length > 0 ? (
+                  categoryNews.map((article: any) => (
+                    <a 
+                      key={article.id}
+                      href={article.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                      onClick={() => trackEvent('article_click', category.nameEn || category.name, article.title)}
+                    >
+                      <h3 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">{article.title}</h3>
+                      <p className="text-gray-600 text-xs">{article.source}</p>
+                    </a>
+                  ))
+                ) : (
+                  <div className="text-sm p-2">
+                    <p className="text-gray-500 text-xs">لا توجد أخبار متاحة حالياً</p>
+                  </div>
+                );
+              })()}
             </div>
             
             {/* Learn More Button */}
