@@ -123,10 +123,12 @@ export function CategoryColumns() {
     queryKey: ['/api/page-settings/main'],
   });
 
-  // Fetch latest news from all categories using NewsBeat protocol
+  // Fetch latest news from all categories using NewsBeat protocol with cache busting
   const { data: allNews = [], isLoading: newsLoading } = useQuery({
-    queryKey: ['/api/news'],
-    queryFn: () => fetch('/api/news?limit=100').then(res => res.json()),
+    queryKey: ['/api/news', Date.now()],
+    queryFn: () => fetch(`/api/news?limit=100&t=${Date.now()}`).then(res => res.json()),
+    staleTime: 0, // Always fetch fresh data
+    cacheTime: 0, // Don't cache
   });
 
   // Show loading state while data is being fetched
