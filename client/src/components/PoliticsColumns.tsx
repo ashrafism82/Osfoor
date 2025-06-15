@@ -82,16 +82,54 @@ export function PoliticsColumns() {
       {politicsCategories.map((category) => {
         const IconComponent = category.icon;
         
-        // Filter news by subcategory - look for news items that have subcategory_id matching this category
+        // Filter news by subcategory and implement balanced source distribution
         const subcategoryNews = Array.isArray(allNews) 
           ? allNews.filter((article: any) => article.subcategoryId === category.id)
           : [];
         
-        // If no subcategory-specific news, show general politics news but limit to 3
+        // Algorithm: Distribute articles across different RSS sources for diversity
+        const getBalancedNews = (articles: any[], maxArticles = 5) => {
+          if (articles.length === 0) return [];
+          
+          // Group articles by source
+          const sourceGroups = articles.reduce((groups: any, article: any) => {
+            const source = article.source || 'unknown';
+            if (!groups[source]) groups[source] = [];
+            groups[source].push(article);
+            return groups;
+          }, {});
+          
+          const sources = Object.keys(sourceGroups);
+          const result: any[] = [];
+          let sourceIndex = 0;
+          
+          // Round-robin distribution across sources
+          while (result.length < maxArticles && result.length < articles.length) {
+            const currentSource = sources[sourceIndex % sources.length];
+            const sourceArticles = sourceGroups[currentSource];
+            
+            // Find next available article from this source
+            const availableArticle = sourceArticles.find((article: any) => 
+              !result.some((selected: any) => selected.id === article.id)
+            );
+            
+            if (availableArticle) {
+              result.push(availableArticle);
+            }
+            
+            sourceIndex++;
+            
+            // Prevent infinite loop if no more articles available
+            if (sourceIndex > sources.length * maxArticles) break;
+          }
+          
+          return result;
+        };
+        
         const latestNews = subcategoryNews.length > 0 
-          ? subcategoryNews.slice(0, 3)
+          ? getBalancedNews(subcategoryNews, 5)
           : Array.isArray(allNews) 
-            ? allNews.filter((article: any) => article.categoryId === 1 && !article.subcategoryId).slice(0, 3)
+            ? getBalancedNews(allNews.filter((article: any) => article.categoryId === 1 && !article.subcategoryId), 5)
             : [];
         
         return (
