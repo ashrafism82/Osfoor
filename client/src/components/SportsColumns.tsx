@@ -15,51 +15,31 @@ const sportsCategories = [
     id: 'football',
     name: 'كرة القدم',
     icon: Trophy,
-    articles: [
-      { title: 'ريال مدريد يفوز بدوري أبطال أوروبا للمرة الخامسة عشرة', source: 'مارká' },
-      { title: 'المنتخب البرازيلي يتأهل لنهائي كوبا أمريكا', source: 'ESPN' },
-      { title: 'ميسي يحقق رقماً قياسياً جديداً في الدوري الأمريكي', source: 'MLS' }
-    ]
+
   },
   {
     id: 'basketball',
     name: 'كرة السلة',
     icon: Target,
-    articles: [
-      { title: 'ليبرون جيمس يقود ليكرز للفوز بالمباراة النهائية', source: 'NBA' },
-      { title: 'المنتخب الأمريكي يحقق الذهبية الأولمبية', source: 'أولمبيك' },
-      { title: 'ستيفن كاري يحطم رقم الثلاثيات في مباراة واحدة', source: 'ESPN' }
-    ]
+
   },
   {
     id: 'tennis',
     name: 'التنس',
     icon: Award,
-    articles: [
-      { title: 'نوفاك ديوكوفيتش يفوز ببطولة ويمبلدون', source: 'ATP' },
-      { title: 'سيرينا ويليامز تعلن اعتزالها رسمياً', source: 'WTA' },
-      { title: 'رافائيل نادال يحقق لقب روما المفتوحة', source: 'Roland Garros' }
-    ]
+
   },
   {
     id: 'olympics',
     name: 'الألعاب الأولمبية',
     icon: Medal,
-    articles: [
-      { title: 'مصر تحقق 3 ميداليات ذهبية في دورة باريس', source: 'أولمبيك' },
-      { title: 'أسرع رجل في العالم يحطم الرقم القياسي', source: 'IAAF' },
-      { title: 'السباحة الأمريكية تهيمن على منافسات الحوض', source: 'World Aquatics' }
-    ]
+
   },
   {
     id: 'martial-arts',
     name: 'الفنون القتالية',
     icon: Zap,
-    articles: [
-      { title: 'بطل العالم في الكاراتيه يحتفظ بلقبه', source: 'WKF' },
-      { title: 'منافسات شرسة في بطولة العالم للتايكوندو', source: 'World Taekwondo' },
-      { title: 'نجم الجودو المصري يحقق الميدالية الذهبية', source: 'IJF' }
-    ]
+
   },
   {
     id: 'volleyball',

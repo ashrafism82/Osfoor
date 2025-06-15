@@ -65,11 +65,7 @@ const technologyCategories = [
     nameAr: 'الحوسبة السحابية',
     icon: Cloud,
     description: 'خدمات السحابة والبنية التحتية الرقمية',
-    articles: [
-      { title: 'أمازون تفتتح مراكز بيانات جديدة في الشرق الأوسط', source: 'كلاود عربي' },
-      { title: 'مايكروسوفت تطلق خدمات Azure باللغة العربية', source: 'سحابة تقنية' },
-      { title: 'الحكومات العربية تتجه نحو الحلول السحابية', source: 'تحول رقمي' }
-    ]
+
   },
   {
     id: 'hardware',
@@ -77,11 +73,7 @@ const technologyCategories = [
     nameAr: 'الأجهزة',
     icon: Cpu,
     description: 'معالجات ومكونات الحاسوب والأجهزة الإلكترونية',
-    articles: [
-      { title: 'إنتل تكشف عن معالجات جديدة بتقنية 3 نانومتر', source: 'هاردوير عربي' },
-      { title: 'إنفيديا تطلق كروت رسومية متخصصة للذكاء الاصطناعي', source: 'جرافيكس نيوز' },
-      { title: 'AMD تنافس بمعالجات جديدة عالية الأداء', source: 'بروسيسور نيوز' }
-    ]
+
   }
 ];
 
@@ -123,12 +115,9 @@ export function TechnologyColumns() {
                   </a>
                 ))
               ) : (
-                category.articles.map((article, index) => (
-                  <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                    <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
-                    <p className="text-xs text-gray-500">{article.source}</p>
-                  </div>
-                ))
+                <div className="text-center text-gray-500 py-4">
+                  <p className="text-sm">لا توجد أخبار متاحة حالياً</p>
+                </div>
               )}
             </div>
             
