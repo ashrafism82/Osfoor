@@ -33,11 +33,7 @@ const entertainmentCategories = [
     nameAr: 'الموسيقى',
     icon: Music,
     description: 'الأغاني والألبومات الجديدة والحفلات الموسيقية',
-    articles: [
-      { title: 'محمد حماقي يطلق أغنية جديدة بالتعاون مع مطربة عالمية', source: 'موسيقى عربية' },
-      { title: 'حفل عمرو دياب في دبي يحطم الأرقام القياسية', source: 'حفلات موسيقية' },
-      { title: 'مهرجان الموسيقى العربية يعود بقوة هذا الصيف', source: 'مهرجانات فنية' }
-    ]
+
   },
   {
     id: 'celebrities',
@@ -45,11 +41,7 @@ const entertainmentCategories = [
     nameAr: 'المشاهير',
     icon: Star,
     description: 'أخبار النجوم والمشاهير في الوطن العربي',
-    articles: [
-      { title: 'نانسي عجرم تحتفل بعيد ميلادها الخمسين وسط أصدقائها', source: 'نجوم لبنان' },
-      { title: 'تامر حسني يكشف عن مشاريعه الفنية الجديدة', source: 'مشاهير مصر' },
-      { title: 'هيفاء وهبي تطلق مبادرة خيرية لدعم الأطفال المحتاجين', source: 'أخبار النجوم' }
-    ]
+
   },
   {
     id: 'theater',
@@ -57,11 +49,7 @@ const entertainmentCategories = [
     nameAr: 'المسرح',
     icon: Drama,
     description: 'العروض المسرحية والمواهب المسرحية العربية',
-    articles: [
-      { title: 'مسرحية جديدة تجمع نجوم الكوميديا العربية', source: 'مسرح عربي' },
-      { title: 'مهرجان المسرح الدولي يعرض أفضل الأعمال العربية', source: 'مهرجان مسرحي' },
-      { title: 'دار الأوبرا تستضيف عرضاً مسرحياً تراثياً مميزاً', source: 'فنون شعبية' }
-    ]
+
   },
   {
     id: 'art',
@@ -69,11 +57,7 @@ const entertainmentCategories = [
     nameAr: 'الفنون',
     icon: Palette,
     description: 'الفنون التشكيلية والمعارض والإبداعات الفنية',
-    articles: [
-      { title: 'معرض دولي للفن العربي المعاصر في متحف اللوفر', source: 'فنون تشكيلية' },
-      { title: 'فنان سعودي يحصد جائزة عالمية للرسم', source: 'إبداع عربي' },
-      { title: 'بينالي الشارقة يعرض أعمال فنانين من 50 دولة', source: 'معارض فنية' }
-    ]
+
   },
   {
     id: 'festivals',
@@ -81,11 +65,7 @@ const entertainmentCategories = [
     nameAr: 'المهرجانات',
     icon: PartyPopper,
     description: 'المهرجانات الثقافية والفنية في العالم العربي',
-    articles: [
-      { title: 'مهرجان دبي السينمائي يستقطب نجوماً عالميين', source: 'مهرجانات سينمائية' },
-      { title: 'مهرجان جرش للثقافة والفنون يحتفل بالذكرى الأربعين', source: 'مهرجانات ثقافية' },
-      { title: 'مهرجان الجونة السينمائي يعلن قائمة الأفلام المشاركة', source: 'سينما عربية' }
-    ]
+
   },
   {
     id: 'vod',
@@ -93,11 +73,7 @@ const entertainmentCategories = [
     nameAr: 'المشاهدة عند الطلب',
     icon: PlayCircle,
     description: 'منصات البث المباشر والمحتوى الرقمي',
-    articles: [
-      { title: 'شاهد VIP تطلق محتوى حصرياً باللغة العربية', source: 'منصات رقمية' },
-      { title: 'أمازون برايم تستثمر في المحتوى العربي الأصلي', source: 'بث رقمي' },
-      { title: 'منصة عربية جديدة تنافس نتفلكس في المنطقة', source: 'ستريمنج محلي' }
-    ]
+
   }
 ];
 
@@ -139,12 +115,9 @@ export function EntertainmentColumns() {
                   </a>
                 ))
               ) : (
-                category.articles.map((article, index) => (
-                  <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                    <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
-                    <p className="text-xs text-gray-500">{article.source}</p>
-                  </div>
-                ))
+                <div className="text-center text-gray-500 py-4">
+                  <p className="text-sm">لا توجد أخبار متاحة حالياً</p>
+                </div>
               )}
             </div>
             
