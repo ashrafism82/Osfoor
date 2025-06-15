@@ -280,7 +280,14 @@ export function CategoryColumns() {
                 return categoryNews.length > 0 ? (
                   categoryNews.map((article: any) => {
                     // Check if this is a translated English article (LiveArabia Protocol)
-                    const isTranslated = article.isTranslated || article.originalLanguage === 'en';
+                    const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
+                    console.log('Article translation check:', {
+                      id: article.id,
+                      title: article.title.substring(0, 30) + '...',
+                      isTranslated: article.isTranslated,
+                      originalLanguage: article.originalLanguage,
+                      showIndicator: isTranslated
+                    });
                     
                     const articleElement = (
                       <a 
