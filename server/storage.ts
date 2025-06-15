@@ -591,7 +591,14 @@ class DatabaseStorage implements IStorage {
 // Initialize database and replace memory storage
 const databaseStorage = new DatabaseStorage();
 
-// Initialize the database on startup
-databaseStorage.initializeDatabase().catch(console.error);
+// Initialize the database on startup with error handling
+(async () => {
+  try {
+    await databaseStorage.initializeDatabase();
+    console.log('Database initialization completed successfully');
+  } catch (error) {
+    console.error('Database initialization failed:', error);
+  }
+})();
 
 export const storage = databaseStorage;
