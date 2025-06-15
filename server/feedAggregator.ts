@@ -330,9 +330,7 @@ class FeedAggregator {
 
   private async saveArticle(article: ParsedArticle): Promise<void> {
     try {
-      if (article.subcategoryId) {
-        console.log(`Saving article with subcategoryId: ${article.subcategoryId}, title: ${article.title}`);
-      }
+
       await storage.createNewsItem({
         title: article.title,
         url: article.url,

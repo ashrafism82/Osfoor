@@ -491,9 +491,19 @@ class DatabaseStorage implements IStorage {
       const [newsItem] = await db.insert(newsItems).values(insertNewsItem).returning();
       return newsItem;
     } catch (error) {
-      // If duplicate URL, return existing
+      // If duplicate URL, update existing article with new subcategory if provided
       const existing = await db.select().from(newsItems).where(eq(newsItems.url, insertNewsItem.url));
-      if (existing[0]) return existing[0];
+      if (existing[0]) {
+        // Update subcategory if the new article has one and existing doesn't
+        if (insertNewsItem.subcategoryId && !existing[0].subcategoryId) {
+          const [updated] = await db.update(newsItems)
+            .set({ subcategoryId: insertNewsItem.subcategoryId })
+            .where(eq(newsItems.url, insertNewsItem.url))
+            .returning();
+          return updated;
+        }
+        return existing[0];
+      }
       throw error;
     }
   }
