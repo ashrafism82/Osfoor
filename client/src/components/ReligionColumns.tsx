@@ -33,11 +33,7 @@ const religionCategories = [
     nameAr: 'الفقه الإسلامي',
     icon: Scale,
     description: 'أحكام شرعية ومسائل فقهية معاصرة',
-    articles: [
-      { title: 'أحكام الصيام في الإسلام - دليل شامل', source: 'دار الإفتاء' },
-      { title: 'فقه المعاملات المالية في العصر الحديث', source: 'المجمع الفقهي' },
-      { title: 'أحكام الزكاة وحساب النصاب للعام الحالي', source: 'بيت الزكاة' }
-    ]
+
   },
   {
     id: 'lectures',
@@ -45,11 +41,7 @@ const religionCategories = [
     nameAr: 'المحاضرات',
     icon: Mic,
     description: 'محاضرات دينية ودروس من العلماء',
-    articles: [
-      { title: 'محاضرة "التوبة النصوح" للدكتور عمر عبد الكافي', source: 'قناة الرسالة' },
-      { title: 'درس مباشر: أسماء الله الحسنى مع الشيخ محمد راتب النابلسي', source: 'الجزيرة مباشر' },
-      { title: 'محاضرة "الصبر في القرآن" للشيخ مشاري العفاسي', source: 'المنبر الإسلامي' }
-    ]
+
   },
   {
     id: 'events',
@@ -57,11 +49,7 @@ const religionCategories = [
     nameAr: 'الفعاليات الدينية',
     icon: Calendar,
     description: 'مناسبات وفعاليات إسلامية',
-    articles: [
-      { title: 'الاحتفال بذكرى المولد النبوي الشريف في العالم الإسلامي', source: 'وكالة الأنباء الإسلامية' },
-      { title: 'فعاليات شهر رمضان المبارك في المساجد الكبرى', source: 'وزارة الأوقاف' },
-      { title: 'مؤتمر دولي حول "الوسطية في الإسلام" بالقاهرة', source: 'الأزهر الشريف' }
-    ]
+
   },
   {
     id: 'ethics',
@@ -69,11 +57,7 @@ const religionCategories = [
     nameAr: 'الأخلاق والقيم',
     icon: Heart,
     description: 'تعاليم إسلامية حول الأخلاق والقيم',
-    articles: [
-      { title: 'الصدق في القول والعمل - منهج إسلامي', source: 'موقع الأخلاق' },
-      { title: 'بر الوالدين في الإسلام: حقوق وواجبات', source: 'دار القاسم' },
-      { title: 'العدل في الإسلام: مبادئ وتطبيقات', source: 'مركز الدراسات الإسلامية' }
-    ]
+
   },
   {
     id: 'education',
@@ -81,11 +65,7 @@ const religionCategories = [
     nameAr: 'التعليم الديني',
     icon: GraduationCap,
     description: 'برامج تعليمية ومناهج دينية',
-    articles: [
-      { title: 'برنامج تحفيظ القرآن للأطفال - منهج تفاعلي', source: 'جمعية تحفيظ القرآن' },
-      { title: 'دورة تعليم التجويد للمبتدئين عبر الإنترنت', source: 'أكاديمية القرآن' },
-      { title: 'منهج تدريس العقيدة الإسلامية في المدارس', source: 'وزارة التعليم' }
-    ]
+
   },
   {
     id: 'dawah',
@@ -93,11 +73,7 @@ const religionCategories = [
     nameAr: 'الدعوة الإسلامية',
     icon: MessageSquare,
     description: 'أنشطة دعوية وتوعية إسلامية',
-    articles: [
-      { title: 'حملة "تعرف على الإسلام" تصل إلى 50 دولة', source: 'الدعوة العالمية' },
-      { title: 'ندوة حول "أساليب الدعوة في العصر الحديث"', source: 'مركز الدعوة' },
-      { title: 'برنامج إذاعي جديد للتعريف بتعاليم الإسلام', source: 'إذاعة القرآن الكريم' }
-    ]
+
   }
 ];
 
@@ -139,12 +115,9 @@ export function ReligionColumns() {
                   </a>
                 ))
               ) : (
-                category.articles.map((article, index) => (
-                  <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                    <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
-                    <p className="text-xs text-gray-500">{article.source}</p>
-                  </div>
-                ))
+                <div className="text-center text-gray-500 py-4">
+                  <p className="text-sm">لا توجد أخبار متاحة حالياً</p>
+                </div>
               )}
             </div>
             
