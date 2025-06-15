@@ -5,7 +5,7 @@ import { trackEvent } from "@/lib/analytics";
 
 const politicsCategories = [
   {
-    id: 'levant',
+    id: 951,
     nameAr: 'بلاد الشام',
     nameEn: 'Levant',
     description: 'أخبار من سوريا والأردن ولبنان وفلسطين',
@@ -13,7 +13,7 @@ const politicsCategories = [
     route: '/country/levant'
   },
   {
-    id: 'gcc',
+    id: 952,
     nameAr: 'مجلس التعاون الخليجي',
     nameEn: 'GCC',
     description: 'أخبار دول الخليج العربي',
@@ -21,7 +21,7 @@ const politicsCategories = [
     route: '/country/gcc'
   },
   {
-    id: 'north-africa',
+    id: 953,
     nameAr: 'شمال أفريقيا',
     nameEn: 'North Africa',
     description: 'أخبار من المغرب وتونس والجزائر وليبيا',
@@ -29,12 +29,12 @@ const politicsCategories = [
     route: '/country/north-africa'
   },
   {
-    id: 'egypt',
-    nameAr: 'مصر',
-    nameEn: 'Egypt',
-    description: 'آخر الأخبار من جمهورية مصر العربية',
+    id: 954,
+    nameAr: 'الجزيرة العربية',
+    nameEn: 'Arabia',
+    description: 'أخبار من الجزيرة العربية',
     icon: TrendingUp,
-    route: '/country/egypt'
+    route: '/country/arabia'
   },
   {
     id: 'east-africa',
