@@ -83,11 +83,21 @@ export default function NewsSettingsPage() {
     queryKey: ['/api/rss-feeds'],
   });
 
+  // Create mapping between frontend subcategory IDs and database IDs
+  const subcategoryMapping = {
+    'levant': '951',
+    'gcc': '952', 
+    'north-africa': '953',
+    'arabia': '954'
+  };
+
   // Filter feeds based on selected page and subcategory
   const currentFeeds = selectedPageId ? allFeeds.filter(feed => {
     if (selectedPageType === "categories") {
       if (selectedSubcategoryId) {
-        return feed.subcategoryId === selectedSubcategoryId;
+        // Map frontend subcategory ID to database ID for comparison
+        const dbSubcategoryId = subcategoryMapping[selectedSubcategoryId as keyof typeof subcategoryMapping];
+        return feed.subcategoryId === dbSubcategoryId;
       } else {
         return feed.categoryId === selectedPageId && !feed.countryId && !feed.subcategoryId;
       }
@@ -190,13 +200,16 @@ export default function NewsSettingsPage() {
   const handleAddFeed = () => {
     if (!selectedPageId || !newFeedData.name || !newFeedData.url) return;
     
+    // Map frontend subcategory ID to database ID when saving
+    const dbSubcategoryId = selectedSubcategoryId 
+      ? subcategoryMapping[selectedSubcategoryId as keyof typeof subcategoryMapping]
+      : null;
+    
     const feedData = {
       ...newFeedData,
       [selectedPageType === "categories" ? "categoryId" : "countryId"]: selectedPageId,
-      ...(selectedSubcategoryId && { subcategoryId: selectedSubcategoryId })
+      ...(dbSubcategoryId && { subcategoryId: dbSubcategoryId })
     };
-    
-
     
     addFeedMutation.mutate(feedData);
   };
