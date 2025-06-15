@@ -227,6 +227,16 @@ export function CategoryColumns() {
                   })
                   .slice(0, 3) : [];
 
+                // Debug logging for LiveArabia protocol
+                if (category.id === 'sports') {
+                  console.log('Sports category news:', categoryNews.map(a => ({
+                    id: a.id,
+                    title: a.title?.substring(0, 50),
+                    isTranslated: a.isTranslated,
+                    hasAISummary: !!a.osfoorAISummary
+                  })));
+                }
+
                 if (category.id === 'youtube') {
                   return (
                     <>
