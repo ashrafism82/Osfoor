@@ -281,13 +281,6 @@ export function CategoryColumns() {
                   categoryNews.map((article: any) => {
                     // Check if this is a translated English article (LiveArabia Protocol)
                     const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
-                    console.log('Article translation check:', {
-                      id: article.id,
-                      title: article.title.substring(0, 30) + '...',
-                      isTranslated: article.isTranslated,
-                      originalLanguage: article.originalLanguage,
-                      showIndicator: isTranslated
-                    });
                     
                     const articleElement = (
                       <a 
@@ -301,7 +294,7 @@ export function CategoryColumns() {
                         <h3 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">
                           {article.title}
                           {isTranslated && (
-                            <span className="inline-block text-purple-600 font-bold text-xs ml-1" 
+                            <span className="inline-block bg-gradient-to-r from-purple-500 to-blue-500 text-white font-bold text-xs px-1.5 py-0.5 rounded ml-2" 
                                   title="مترجم بواسطة OsfoorAI">ع</span>
                           )}
                         </h3>
