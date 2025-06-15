@@ -59,16 +59,31 @@ export default function NewsSettingsPage() {
     queryKey: ['/api/countries'],
   });
 
+  const { data: subcategories = [], isLoading: subcategoriesLoading } = useQuery<Subcategory[]>({
+    queryKey: ['/api/subcategories'],
+  });
+
   const { data: allFeeds = [], isLoading: feedsLoading } = useQuery<RssFeed[]>({
     queryKey: ['/api/rss-feeds'],
   });
 
-  // Filter feeds based on selected page
-  const currentFeeds = selectedPageId ? allFeeds.filter(feed => 
-    selectedPageType === "categories" 
-      ? feed.categoryId === selectedPageId && !feed.countryId
-      : feed.countryId === selectedPageId
-  ) : [];
+  // Filter feeds based on selected page and subcategory
+  const currentFeeds = selectedPageId ? allFeeds.filter(feed => {
+    if (selectedPageType === "categories") {
+      if (selectedSubcategoryId) {
+        return feed.subcategoryId === selectedSubcategoryId;
+      } else {
+        return feed.categoryId === selectedPageId && !feed.countryId && !feed.subcategoryId;
+      }
+    } else {
+      return feed.countryId === selectedPageId;
+    }
+  }) : [];
+
+  // Get subcategories for selected category
+  const currentSubcategories = selectedPageId && selectedPageType === "categories" 
+    ? subcategories.filter(sub => sub.categoryId === selectedPageId)
+    : [];
 
   // Mutations for CRUD operations
   const addFeedMutation = useMutation({
@@ -131,7 +146,8 @@ export default function NewsSettingsPage() {
     
     const feedData = {
       ...newFeedData,
-      [selectedPageType === "categories" ? "categoryId" : "countryId"]: selectedPageId
+      [selectedPageType === "categories" ? "categoryId" : "countryId"]: selectedPageId,
+      ...(selectedSubcategoryId && { subcategoryId: selectedSubcategoryId })
     };
     
     addFeedMutation.mutate(feedData);
@@ -147,7 +163,7 @@ export default function NewsSettingsPage() {
     }
   };
 
-  if (categoriesLoading || countriesLoading || feedsLoading) {
+  if (categoriesLoading || countriesLoading || subcategoriesLoading || feedsLoading) {
     return <LoadingSpinner />;
   }
 
@@ -155,6 +171,11 @@ export default function NewsSettingsPage() {
   const currentPageData = selectedPageType === "categories" 
     ? categories.find(c => c.id === selectedPageId)
     : countries.find(c => c.id === selectedPageId);
+
+  // Get current subcategory data
+  const currentSubcategoryData = selectedSubcategoryId 
+    ? subcategories.find(s => s.id === selectedSubcategoryId)
+    : null;
 
   return (
     <AdminDashboard>
@@ -210,7 +231,10 @@ export default function NewsSettingsPage() {
             </label>
             <select
               value={selectedPageId || ""}
-              onChange={(e) => setSelectedPageId(e.target.value ? parseInt(e.target.value) : null)}
+              onChange={(e) => {
+                setSelectedPageId(e.target.value ? parseInt(e.target.value) : null);
+                setSelectedSubcategoryId(null); // Reset subcategory when changing category
+              }}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
             >
               <option value="">-- اختر {selectedPageType === "categories" ? "التصنيف" : "الدولة"} --</option>
@@ -225,14 +249,39 @@ export default function NewsSettingsPage() {
             </select>
           </div>
 
+          {/* Subcategory Selector for Categories */}
+          {selectedPageType === "categories" && selectedPageId && currentSubcategories.length > 0 && (
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                اختر التصنيف الفرعي (اختياري):
+              </label>
+              <select
+                value={selectedSubcategoryId || ""}
+                onChange={(e) => setSelectedSubcategoryId(e.target.value ? parseInt(e.target.value) : null)}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              >
+                <option value="">-- التصنيف الرئيسي ({currentPageData?.nameAr}) --</option>
+                {currentSubcategories.map(subcat => (
+                  <option key={subcat.id} value={subcat.id}>{subcat.nameAr}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {/* Current Page Info */}
           {selectedPageId && currentPageData && (
             <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
               <h3 className="font-semibold text-blue-900 dark:text-blue-300 mb-2">
                 إعداد مصادر أخبار: {currentPageData.nameAr}
+                {currentSubcategoryData && (
+                  <span className="text-sm font-normal"> → {currentSubcategoryData.nameAr}</span>
+                )}
               </h3>
               <p className="text-blue-800 dark:text-blue-400 text-sm">
                 المصادر الحالية: {currentFeeds.length} | المصادر النشطة: {currentFeeds.filter(f => f.isActive).length}
+                {currentSubcategoryData && (
+                  <span className="block mt-1">مصادر التصنيف الفرعي: {currentSubcategoryData.nameAr}</span>
+                )}
               </p>
               
               <button
