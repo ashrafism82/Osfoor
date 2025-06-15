@@ -90,21 +90,27 @@ class DatabaseStorage implements IStorage {
   async initializeDatabase(): Promise<void> {
     console.log("Initializing database with comprehensive news categorization...");
 
-    // Create main categories
-    const categoryData = [
-      { name: "politics", nameAr: "سياسة", description: "Politics and government", icon: "newspaper", sortOrder: 1 },
-      { name: "sports", nameAr: "رياضة", description: "Sports news", icon: "trophy", sortOrder: 2 },
-      { name: "technology", nameAr: "تكنولوجيا", description: "Technology news", icon: "smartphone", sortOrder: 3 },
-      { name: "business", nameAr: "اقتصاد", description: "Business and economy", icon: "trending-up", sortOrder: 4 },
-      { name: "entertainment", nameAr: "ترفيه", description: "Entertainment news", icon: "film", sortOrder: 5 },
-      { name: "health", nameAr: "صحة", description: "Health and medical", icon: "heart", sortOrder: 6 },
-      { name: "science", nameAr: "علوم", description: "Science and research", icon: "microscope", sortOrder: 7 },
-      { name: "culture", nameAr: "ثقافة", description: "Culture and arts", icon: "book", sortOrder: 8 },
-      { name: "religion", nameAr: "دين", description: "Religious content", icon: "star", sortOrder: 9 },
-    ];
+    // Check if initialization has already been done
+    const existingCategories = await db.select().from(categories);
+    if (existingCategories.length >= 9) {
+      console.log("Database already initialized with categories, skipping category creation...");
+    } else {
+      // Create main categories only if not already present
+      const categoryData = [
+        { name: "politics", nameAr: "سياسة", description: "Politics and government", icon: "newspaper", sortOrder: 1 },
+        { name: "sports", nameAr: "رياضة", description: "Sports news", icon: "trophy", sortOrder: 2 },
+        { name: "technology", nameAr: "تكنولوجيا", description: "Technology news", icon: "smartphone", sortOrder: 3 },
+        { name: "business", nameAr: "اقتصاد", description: "Business and economy", icon: "trending-up", sortOrder: 4 },
+        { name: "entertainment", nameAr: "ترفيه", description: "Entertainment news", icon: "film", sortOrder: 5 },
+        { name: "health", nameAr: "صحة", description: "Health and medical", icon: "heart", sortOrder: 6 },
+        { name: "science", nameAr: "علوم", description: "Science and research", icon: "microscope", sortOrder: 7 },
+        { name: "culture", nameAr: "ثقافة", description: "Culture and arts", icon: "book", sortOrder: 8 },
+        { name: "religion", nameAr: "دين", description: "Religious content", icon: "star", sortOrder: 9 },
+      ];
 
-    for (const cat of categoryData) {
-      await this.createCategory(cat);
+      for (const cat of categoryData) {
+        await this.createCategory(cat);
+      }
     }
 
     // Create subcategories with keywords for intelligent categorization
