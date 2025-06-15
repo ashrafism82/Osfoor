@@ -62,12 +62,12 @@ export interface IStorage {
   // News operations
   getNewsItems(limit?: number, offset?: number): Promise<NewsItem[]>;
   getNewsItemsByCategory(categoryId: number, limit?: number): Promise<NewsItem[]>;
-  getNewsItemsBySubcategory(subcategoryId: number, limit?: number): Promise<NewsItem[]>;
+  getNewsItemsBySubcategory(subcategoryId: string, limit?: number): Promise<NewsItem[]>;
   getNewsItemsByCountry(countryId: number, limit?: number): Promise<NewsItem[]>;
   getNewsItemById(id: number): Promise<NewsItem | undefined>;
   createNewsItem(newsItem: InsertNewsItem): Promise<NewsItem>;
   searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
-  categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem>;
+  categorizeNewsItem(newsItemId: number, subcategoryId: string): Promise<NewsItem>;
   
   // Page settings operations
   getPageSettings(pageId: string): Promise<PageSettings | undefined>;
@@ -279,7 +279,7 @@ class DatabaseStorage implements IStorage {
   }
 
   // Smart categorization based on content analysis
-  private async smartCategorizeNews(title: string, content?: string): Promise<{ categoryId?: number; subcategoryId?: number }> {
+  private async smartCategorizeNews(title: string, content?: string): Promise<{ categoryId?: number; subcategoryId?: string }> {
     const text = `${title} ${content || ''}`.toLowerCase();
     
     // Get all subcategories with keywords
@@ -294,7 +294,7 @@ class DatabaseStorage implements IStorage {
         if (matchCount > 0) {
           return {
             categoryId: subcategory.categoryId,
-            subcategoryId: subcategory.id
+            subcategoryId: subcategory.id.toString()
           };
         }
       }
@@ -460,7 +460,7 @@ class DatabaseStorage implements IStorage {
       .limit(limit);
   }
 
-  async getNewsItemsBySubcategory(subcategoryId: number, limit = 20): Promise<NewsItem[]> {
+  async getNewsItemsBySubcategory(subcategoryId: string, limit = 20): Promise<NewsItem[]> {
     return await db.select().from(newsItems)
       .where(and(eq(newsItems.subcategoryId, subcategoryId), eq(newsItems.isActive, true)))
       .orderBy(desc(newsItems.publishedAt))
@@ -509,7 +509,7 @@ class DatabaseStorage implements IStorage {
   }
 
   // Intelligent news categorization based on keywords
-  async categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem> {
+  async categorizeNewsItem(newsItemId: number, subcategoryId: string): Promise<NewsItem> {
     const [updatedNews] = await db
       .update(newsItems)
       .set({ subcategoryId })
