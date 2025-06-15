@@ -3,6 +3,7 @@ import { Search, Edit, Trash2, Plus, Save, GripVertical, Eye, X, Globe, Flag } f
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
+import { useToast } from "../../hooks/use-toast";
 
 interface RssFeed {
   id: number;
@@ -53,6 +54,8 @@ export default function NewsSettingsPage() {
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(null);
   const [editingFeed, setEditingFeed] = useState<RssFeed | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  
+  const { toast } = useToast();
   const [newFeedData, setNewFeedData] = useState({
     name: "",
     url: "",
@@ -145,6 +148,33 @@ export default function NewsSettingsPage() {
     }
   });
 
+  const saveChangesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/feeds/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!response.ok) throw new Error('Failed to update feeds');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/news'] });
+      toast({
+        title: "تم حفظ التغييرات",
+        description: "تم تحديث مصادر الأخبار بنجاح",
+        variant: "default",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "خطأ في الحفظ",
+        description: error.message || "حدث خطأ أثناء تحديث المصادر",
+        variant: "destructive",
+      });
+    }
+  });
+
   const resetNewFeedData = () => {
     setNewFeedData({
       name: "",
@@ -181,6 +211,21 @@ export default function NewsSettingsPage() {
     }
   };
 
+  const handlePreviewChanges = () => {
+    if (!selectedPageId) return;
+    
+    const pageRoute = selectedPageType === "categories" 
+      ? `/${currentPageData?.name?.toLowerCase()}`
+      : `/country/${currentPageData?.name?.toLowerCase()}`;
+    
+    window.open(pageRoute, '_blank');
+  };
+
+  const handleSaveChanges = () => {
+    if (!selectedPageId) return;
+    saveChangesMutation.mutate();
+  };
+
   if (categoriesLoading || countriesLoading || feedsLoading) {
     return <LoadingSpinner />;
   }
@@ -205,6 +250,25 @@ export default function NewsSettingsPage() {
               <p className="text-gray-600 dark:text-gray-400 mt-2">
                 إدارة مصادر الأخبار لكل صفحة ({categories.length} تصنيف + {countries.length} دولة)
               </p>
+            </div>
+            
+            <div className="flex space-x-3 rtl:space-x-reverse">
+              <button
+                onClick={handlePreviewChanges}
+                className="flex items-center px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors"
+                disabled={!selectedPageId}
+              >
+                <Eye className="w-4 h-4 ml-2" />
+                معاينة التغييرات
+              </button>
+              <button
+                onClick={handleSaveChanges}
+                className="flex items-center px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
+                disabled={!selectedPageId || saveChangesMutation.isPending}
+              >
+                <Save className="w-4 h-4 ml-2" />
+                {saveChangesMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </button>
             </div>
           </div>
 
