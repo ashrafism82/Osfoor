@@ -122,9 +122,10 @@ export function CategoryColumns() {
     queryKey: ['/api/page-settings/main'],
   });
 
-  // Fetch all news for real content
+  // Fetch latest news from all categories using NewsBeat protocol
   const { data: allNews = [], isLoading: newsLoading } = useQuery({
     queryKey: ['/api/news'],
+    queryFn: () => fetch('/api/news?limit=100').then(res => res.json()),
   });
 
   // Show loading state while data is being fetched
@@ -158,8 +159,11 @@ export function CategoryColumns() {
   // Use only authentic data from API with proper type safety
   const displayCategories = (pageSettings?.categories || []) as any[];
 
+  // Debug log to check data structure
+  console.log('Page settings categories:', displayCategories);
+
   // If no categories are available, show empty state
-  if (displayCategories.length === 0) {
+  if (!displayCategories || displayCategories.length === 0) {
     return (
       <div className="text-center py-12">
         <div className="text-gray-500">
@@ -196,7 +200,17 @@ export function CategoryColumns() {
             
             <div className="space-y-3">
               {(() => {
-                // Get latest news articles for this category
+                // Get latest news articles for this category using NewsBeat protocol
+                const categoryId = category.id === 'politics' ? 1 : 
+                                  category.id === 'sports' ? 2 :
+                                  category.id === 'technology' ? 3 :
+                                  category.id === 'business' ? 4 :
+                                  category.id === 'entertainment' ? 6 :
+                                  category.id === 'religion' ? 7 :
+                                  category.id === 'science' ? 8 :
+                                  category.id === 'health' ? 5 :
+                                  category.id === 'culture' ? 9 : null;
+                
                 const categoryNews = Array.isArray(allNews) ? allNews
                   .filter((article: any) => {
                     if (category.id === 'politics' || category.id === 'news') return article.categoryId === 1;
