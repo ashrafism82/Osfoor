@@ -17,13 +17,13 @@ interface RssFeed {
 interface Category {
   id: number;
   name: string;
-  nameEn: string;
+  nameAr: string;
 }
 
 interface Country {
   id: number;
   name: string;
-  nameEn: string;
+  nameAr: string;
   code: string;
 }
 
@@ -207,10 +207,10 @@ export default function NewsSettingsPage() {
               <option value="">-- اختر {selectedPageType === "categories" ? "التصنيف" : "الدولة"} --</option>
               {selectedPageType === "categories" 
                 ? categories.map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                    <option key={cat.id} value={cat.id}>{cat.nameAr}</option>
                   ))
                 : countries.map(country => (
-                    <option key={country.id} value={country.id}>{country.name}</option>
+                    <option key={country.id} value={country.id}>{country.nameAr}</option>
                   ))
               }
             </select>
@@ -220,7 +220,7 @@ export default function NewsSettingsPage() {
           {selectedPageId && currentPageData && (
             <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
               <h3 className="font-semibold text-blue-900 dark:text-blue-300 mb-2">
-                إعداد مصادر أخبار: {currentPageData.name}
+                إعداد مصادر أخبار: {currentPageData.nameAr}
               </h3>
               <p className="text-blue-800 dark:text-blue-400 text-sm">
                 المصادر الحالية: {currentFeeds.length} | المصادر النشطة: {currentFeeds.filter(f => f.isActive).length}
