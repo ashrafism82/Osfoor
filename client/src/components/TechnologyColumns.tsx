@@ -8,6 +8,7 @@ import {
   Cloud, 
   Cpu 
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 const technologyCategories = [
   {
@@ -109,10 +110,18 @@ const technologyCategories = [
 ];
 
 export function TechnologyColumns() {
+  const { data: allNews = [] } = useQuery({
+    queryKey: ['/api/news'],
+  });
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {technologyCategories.map((category) => {
         const IconComponent = category.icon;
+        
+        const latestNews = Array.isArray(allNews) ? allNews
+          .filter((article: any) => article.categoryId === 3)
+          .slice(0, 3) : [];
         
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
@@ -124,12 +133,27 @@ export function TechnologyColumns() {
             <p className="text-sm text-gray-600 mb-4">{category.description}</p>
             
             <div className="space-y-3">
-              {category.articles.map((article, index) => (
-                <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
-                  <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
-                  <p className="text-xs text-gray-500">{article.source}</p>
-                </div>
-              ))}
+              {latestNews.length > 0 ? (
+                latestNews.map((article: any) => (
+                  <a 
+                    key={article.id}
+                    href={article.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block border-b border-gray-100 pb-3 last:border-0 last:pb-0 hover:bg-gray-50 p-2 rounded transition-colors"
+                  >
+                    <h3 className="text-sm font-medium text-gray-900 mb-1 line-clamp-2">{article.title}</h3>
+                    <p className="text-xs text-gray-500">{article.source}</p>
+                  </a>
+                ))
+              ) : (
+                category.articles.map((article, index) => (
+                  <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                    <h3 className="text-sm font-medium text-gray-900 mb-1">{article.title}</h3>
+                    <p className="text-xs text-gray-500">{article.source}</p>
+                  </div>
+                ))
+              )}
             </div>
             
           </div>

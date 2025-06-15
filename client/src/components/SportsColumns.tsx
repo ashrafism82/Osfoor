@@ -8,6 +8,7 @@ import {
   Car,
   Waves
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 const sportsCategories = [
   {
@@ -93,10 +94,19 @@ const sportsCategories = [
 ];
 
 export function SportsColumns() {
+  const { data: allNews = [] } = useQuery({
+    queryKey: ['/api/news'],
+  });
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {sportsCategories.map((category) => {
         const IconComponent = category.icon;
+        
+        const latestNews = Array.isArray(allNews) ? allNews
+          .filter((article: any) => article.categoryId === 2)
+          .slice(0, 3) : [];
+        
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
             {/* Category Header */}
@@ -110,17 +120,37 @@ export function SportsColumns() {
             {/* Articles */}
             <div className="p-4">
               <div className="space-y-4">
-                {category.articles.map((article, index) => (
-                  <article key={index} className="border-b border-gray-100 last:border-b-0 pb-3 last:pb-0">
-                    <h4 className="text-sm font-semibold text-gray-900 leading-5 mb-2 hover:text-[#EC4E20] cursor-pointer transition-colors">
-                      {article.title}
-                    </h4>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500">{article.source}</span>
-                      <span className="text-xs text-gray-400">منذ {index + 1} ساعة</span>
-                    </div>
-                  </article>
-                ))}
+                {latestNews.length > 0 ? (
+                  latestNews.map((article: any) => (
+                    <a 
+                      key={article.id}
+                      href={article.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block border-b border-gray-100 last:border-b-0 pb-3 last:pb-0"
+                    >
+                      <h4 className="text-sm font-semibold text-gray-900 leading-5 mb-2 hover:text-[#EC4E20] cursor-pointer transition-colors line-clamp-2">
+                        {article.title}
+                      </h4>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-500">{article.source}</span>
+                        <span className="text-xs text-gray-400">منذ ساعات</span>
+                      </div>
+                    </a>
+                  ))
+                ) : (
+                  category.articles.map((article, index) => (
+                    <article key={index} className="border-b border-gray-100 last:border-b-0 pb-3 last:pb-0">
+                      <h4 className="text-sm font-semibold text-gray-900 leading-5 mb-2 hover:text-[#EC4E20] cursor-pointer transition-colors">
+                        {article.title}
+                      </h4>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-500">{article.source}</span>
+                        <span className="text-xs text-gray-400">منذ {index + 1} ساعة</span>
+                      </div>
+                    </article>
+                  ))
+                )}
               </div>
             </div>
           </div>
