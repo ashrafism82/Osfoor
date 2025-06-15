@@ -192,7 +192,7 @@ export function CategoryColumns() {
               )}
             </div>
             
-            <p className="text-sm text-gray-600 mb-4">{`تصفح أحدث أخبار ${category.name}`}</p>
+
             
             <div className="space-y-3">
               <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
