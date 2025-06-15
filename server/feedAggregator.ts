@@ -54,8 +54,24 @@ class FeedAggregator {
       
       console.log('Setting up comprehensive news feeds for all pages...');
       
+      // Check if feeds already exist in database
+      const existingFeeds = await storage.getRssFeeds();
+      if (existingFeeds.length > 0) {
+        console.log(`Loading ${existingFeeds.length} existing feeds from database...`);
+        this.feeds = existingFeeds.map(feed => ({
+          id: feed.id.toString(),
+          name: feed.name,
+          url: feed.url,
+          categoryId: feed.categoryId || 1,
+          countryId: feed.countryId || undefined,
+          isActive: feed.isActive || true,
+          language: (feed.language || 'ar') as 'ar' | 'en'
+        }));
+        return;
+      }
+      
       // Create feeds that will populate ALL category and country pages using correct IDs
-      this.feeds = [
+      const feedsToCreate = [
         // General News Category (ID: 1)
         {
           id: 'cnn-arabic-news',
@@ -166,7 +182,36 @@ class FeedAggregator {
         language: 'ar' as const
       }));
       
-      this.feeds.push(...countryFeeds);
+      const allFeeds = [...feedsToCreate, ...countryFeeds];
+      
+      // Save all feeds to database so they appear in admin panel
+      console.log('Saving feeds to database for admin panel access...');
+      for (const feed of allFeeds) {
+        try {
+          await storage.createRssFeed({
+            name: feed.name,
+            url: feed.url,
+            categoryId: feed.categoryId,
+            countryId: feed.countryId,
+            isActive: feed.isActive,
+            language: feed.language
+          });
+        } catch (error) {
+          console.log(`Feed ${feed.name} already exists in database`);
+        }
+      }
+      
+      // Load feeds from database into memory
+      const dbFeeds = await storage.getRssFeeds();
+      this.feeds = dbFeeds.map(feed => ({
+        id: feed.id.toString(),
+        name: feed.name,
+        url: feed.url,
+        categoryId: feed.categoryId || 1,
+        countryId: feed.countryId || undefined,
+        isActive: feed.isActive || true,
+        language: (feed.language || 'ar') as 'ar' | 'en'
+      }));
       
       console.log(`Initialized ${this.feeds.length} feeds for comprehensive coverage across all ${categories.length} categories and ${countries.length} countries`);
       
