@@ -296,7 +296,7 @@ export function CategoryColumns() {
                             {article.title}
                           </h3>
                           {isTranslated && (
-                            <span className="inline-block bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium text-xs px-1.5 py-0.5 rounded-full ml-2 align-middle" 
+                            <span className="inline-block bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium text-xs px-1.5 py-0.5 rounded-full ml-4 align-middle" 
                                   title="مترجم بواسطة OsfoorAI">مترجم</span>
                           )}
                         </div>
