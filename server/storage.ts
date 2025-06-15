@@ -529,6 +529,18 @@ class DatabaseStorage implements IStorage {
     return updatedNews;
   }
 
+  // NewsBeat Protocol: Category rollup - latest 5 news from all subcategories
+  async getCategoryRollupNews(categoryId: number, limit = 5): Promise<NewsItem[]> {
+    return await db.select().from(newsItems)
+      .where(and(
+        eq(newsItems.categoryId, categoryId),
+        eq(newsItems.isActive, true),
+        isNotNull(newsItems.subcategoryId)
+      ))
+      .orderBy(desc(newsItems.publishedAt))
+      .limit(limit);
+  }
+
   // Page settings operations  
   async getPageSettings(pageId: string): Promise<PageSettings | undefined> {
     const result = await db.select().from(pageSettings).where(eq(pageSettings.pageId, pageId));
