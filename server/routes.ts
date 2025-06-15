@@ -164,6 +164,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NewsBeat Protocol: Category rollup - latest 5 from all subcategories
+  app.get("/api/news/category/:categoryId/rollup", async (req, res) => {
+    try {
+      const categoryId = parseInt(req.params.categoryId);
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
+      const news = await storage.getCategoryRollupNews(categoryId, limit);
+      res.json(news);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/news/country/:countryId", async (req, res) => {
     try {
       const countryId = parseInt(req.params.countryId);

@@ -68,6 +68,7 @@ export interface IStorage {
   createNewsItem(newsItem: InsertNewsItem): Promise<NewsItem>;
   searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
   categorizeNewsItem(newsItemId: number, subcategoryId: string): Promise<NewsItem>;
+  getCategoryRollupNews(categoryId: number, limit?: number): Promise<NewsItem[]>;
   
   // Page settings operations
   getPageSettings(pageId: string): Promise<PageSettings | undefined>;
