@@ -187,6 +187,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // LiveArabia Protocol: Manual translation trigger
+  app.post("/api/livearabia/translate", async (req, res) => {
+    try {
+      const { liveArabiaService } = await import('./liveArabiaService');
+      const stats = await liveArabiaService.getTranslationStats();
+      res.json({ message: "Translation service running", stats });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/news/search", async (req, res) => {
     try {
       const query = req.query.q as string;

@@ -4,7 +4,7 @@
  */
 
 import { db } from './db';
-import { newsItems } from '@/shared/schema';
+import { newsItems } from '../shared/schema.js';
 import { eq, and, isNull, or } from 'drizzle-orm';
 import { liveArabiaProtocol } from './liveArabiaProtocol';
 
