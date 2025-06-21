@@ -1,5 +1,8 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Search, Edit, Trash2, Plus, Save, GripVertical, Eye, X, Globe, Flag } from "lucide-react";
+import { 
+  Search, Edit, Trash2, Plus, Save, GripVertical, Eye, X, Globe, Flag, 
+  ChevronUp, ChevronDown, Info 
+} from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
@@ -673,6 +676,184 @@ export default function NewsSettingsPage() {
                     </div>
                   </div>
                 ))
+              )}
+            </div>
+          )}
+
+          {/* Subcategory Management Section */}
+          {selectedPageId && currentSubcategories.length > 0 && (
+            <div className="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  إدارة التصنيفات الفرعية - {currentPageData?.nameAr}
+                </h3>
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  {orderedSubcategories.length} تصنيف فرعي
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {orderedSubcategories.map((subcategory, index) => {
+                  const subcategoryFeeds = allFeeds.filter(feed => {
+                    if (selectedPageType === "categories") {
+                      const dbSubcategoryId = subcategoryMapping[subcategory.id as keyof typeof subcategoryMapping];
+                      return feed.categoryId === selectedPageId && feed.subcategoryId === dbSubcategoryId;
+                    } else {
+                      return feed.countryId === selectedPageId && feed.subcategoryId === subcategory.id;
+                    }
+                  });
+
+                  return (
+                    <div
+                      key={subcategory.id}
+                      draggable
+                      onDragStart={() => handleDragStart(subcategory.id)}
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, subcategory.id)}
+                      className={`
+                        p-4 border border-gray-200 dark:border-gray-600 rounded-lg
+                        ${draggedSubcategory === subcategory.id ? 'opacity-50' : ''}
+                        ${selectedSubcategoryId === subcategory.id ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-600' : 'bg-gray-50 dark:bg-gray-700'}
+                        hover:bg-gray-100 dark:hover:bg-gray-600 cursor-move transition-colors
+                      `}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-3 space-x-reverse">
+                            <div className="flex items-center space-x-2 space-x-reverse text-gray-400">
+                              <GripVertical className="w-4 h-4" />
+                              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                                #{index + 1}
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="font-medium text-gray-900 dark:text-white">
+                                {subcategory.nameAr}
+                              </h4>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">
+                                {subcategory.description}
+                              </p>
+                            </div>
+                          </div>
+                          
+                          <div className="mt-2 flex items-center space-x-4 space-x-reverse text-sm text-gray-500 dark:text-gray-400">
+                            <span>المصادر: {subcategoryFeeds.length}</span>
+                            <span>النشطة: {subcategoryFeeds.filter(f => f.isActive).length}</span>
+                            <span className="px-2 py-1 bg-gray-200 dark:bg-gray-600 rounded text-xs">
+                              {subcategory.nameEn}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center space-x-2 space-x-reverse">
+                          {/* Select subcategory for editing */}
+                          <button
+                            onClick={() => setSelectedSubcategoryId(
+                              selectedSubcategoryId === subcategory.id ? null : subcategory.id
+                            )}
+                            className={`
+                              px-3 py-1 text-xs rounded-full border transition-colors
+                              ${selectedSubcategoryId === subcategory.id 
+                                ? 'bg-blue-500 text-white border-blue-500' 
+                                : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20'
+                              }
+                            `}
+                          >
+                            {selectedSubcategoryId === subcategory.id ? 'مُحدد' : 'تحديد'}
+                          </button>
+
+                          {/* Reorder buttons */}
+                          <div className="flex items-center space-x-1 space-x-reverse">
+                            <button
+                              onClick={() => moveSubcategoryUp(subcategory.id)}
+                              disabled={index === 0}
+                              className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="نقل للأعلى"
+                            >
+                              <ChevronUp className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => moveSubcategoryDown(subcategory.id)}
+                              disabled={index === orderedSubcategories.length - 1}
+                              className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="نقل للأسفل"
+                            >
+                              <ChevronDown className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Show feeds for selected subcategory */}
+                      {selectedSubcategoryId === subcategory.id && subcategoryFeeds.length > 0 && (
+                        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
+                          <h5 className="text-sm font-medium text-gray-900 dark:text-white mb-3">
+                            مصادر RSS للتصنيف الفرعي:
+                          </h5>
+                          <div className="space-y-2">
+                            {subcategoryFeeds.map(feed => (
+                              <div
+                                key={feed.id}
+                                className="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-600"
+                              >
+                                <div className="flex-1">
+                                  <div className="flex items-center space-x-3 space-x-reverse">
+                                    <span className={`
+                                      w-2 h-2 rounded-full
+                                      ${feed.isActive ? 'bg-green-500' : 'bg-red-500'}
+                                    `}></span>
+                                    <span className="font-medium text-gray-900 dark:text-white">
+                                      {feed.name}
+                                    </span>
+                                    <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">
+                                      {feed.language === 'ar' ? 'عربي' : 'English'}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    {feed.url}
+                                  </p>
+                                </div>
+                                <div className="flex items-center space-x-2 space-x-reverse">
+                                  <button
+                                    onClick={() => setEditingFeed(feed)}
+                                    className="p-1 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 rounded"
+                                  >
+                                    <Edit className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteFeed(feed.id)}
+                                    className="p-1 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {orderedSubcategories.length > 0 && (
+                <div className="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                  <div className="flex items-start space-x-3 space-x-reverse">
+                    <Info className="w-5 h-5 text-yellow-600 dark:text-yellow-400 mt-0.5" />
+                    <div>
+                      <h4 className="text-sm font-medium text-yellow-800 dark:text-yellow-300">
+                        إرشادات إدارة التصنيفات الفرعية:
+                      </h4>
+                      <ul className="text-xs text-yellow-700 dark:text-yellow-400 mt-2 space-y-1">
+                        <li>• اسحب التصنيفات لإعادة ترتيبها أو استخدم أزرار الأسهم</li>
+                        <li>• اختر تصنيف فرعي لإدارة مصادر RSS الخاصة به</li>
+                        <li>• كل تصنيف فرعي يمكن أن يحتوي على مصادر RSS منفصلة</li>
+                        <li>• التصنيفات الفرعية تظهر بنفس الترتيب في الموقع</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
               )}
             </div>
           )}
