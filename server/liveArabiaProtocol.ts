@@ -60,7 +60,7 @@ class LiveArabiaProtocol {
       // Step 3: Generate AI summary with OsfoorAI
       const aiSummary = await this.generateAISummary(extractedContent.content);
 
-      // Step 4: Create translated article object with enhanced UI indicators
+      // Step 4: Create translated article object with complete LiveArabia metadata
       const translatedArticle = {
         ...article,
         title: translation.translatedTitle,
@@ -70,6 +70,11 @@ class LiveArabiaProtocol {
         language: 'ar',
         originalLanguage: 'en',
         isTranslated: true,
+        // Complete LiveArabia translation metadata
+        originalTitle: article.title,
+        translatedTitle: translation.translatedTitle,
+        originalSource: article.source,
+        translatedSource: translation.translatedSource,
         translationConfidence: translation.confidence,
         osfoorAISummary: aiSummary,
         readingTime: extractedContent.readingTime,

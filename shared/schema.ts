@@ -115,6 +115,10 @@ export const newsItems = pgTable("news_items", {
   language: varchar("language", { length: 5 }).default("ar"),
   isTranslated: boolean("is_translated").default(false),
   originalLanguage: varchar("original_language", { length: 5 }),
+  originalTitle: varchar("original_title", { length: 500 }),
+  translatedTitle: varchar("translated_title", { length: 500 }),
+  originalSource: varchar("original_source", { length: 200 }),
+  translatedSource: varchar("translated_source", { length: 200 }),
   translationConfidence: numeric("translation_confidence", { precision: 5, scale: 2 }),
   osfoorAISummary: text("osfoor_ai_summary"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -190,6 +194,16 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   imageUrl: true,
   publishedAt: true,
   isActive: true,
+  // LiveArabia Protocol fields
+  language: true,
+  isTranslated: true,
+  originalLanguage: true,
+  originalTitle: true,
+  translatedTitle: true,
+  originalSource: true,
+  translatedSource: true,
+  translationConfidence: true,
+  osfoorAISummary: true,
 });
 
 export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({
