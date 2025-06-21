@@ -106,13 +106,13 @@ export function PoliticsColumns() {
         // Get RSS-validated news for each subcategory
         const subcategoryNews = (() => {
           switch (category.id) {
-            case '951':
+            case 951:
               return localPoliticsNews;
-            case '952':
+            case 952:
               return gulfNews;
-            case '953':
+            case 953:
               return northAfricaNews;
-            case '954':
+            case 954:
               return peninsulaNews;
             default:
               return [];

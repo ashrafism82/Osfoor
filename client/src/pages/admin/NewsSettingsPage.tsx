@@ -40,40 +40,28 @@ interface Country {
   code: string;
 }
 
-// Define subcategories for all topic pages - 8 subcategories each
+// Define subcategories for all topic pages - using actual RSS feed subcategory IDs
 const categorySubcategories: Record<number, FrontendSubcategory[]> = {
-  // Politics (1)
+  // Politics (1) - using actual RSS feed subcategory IDs
   1: [
-    { id: 'domestic', nameAr: 'السياسة المحلية', nameEn: 'Domestic Politics', description: 'أخبار السياسة المحلية والحكومة' },
-    { id: 'regional', nameAr: 'السياسة الإقليمية', nameEn: 'Regional Politics', description: 'أخبار سياسية إقليمية' },
-    { id: 'international', nameAr: 'السياسة الدولية', nameEn: 'International Politics', description: 'أخبار السياسة العالمية' },
-    { id: 'elections', nameAr: 'الانتخابات', nameEn: 'Elections', description: 'أخبار الانتخابات والاستفتاءات' },
-    { id: 'diplomacy', nameAr: 'الدبلوماسية', nameEn: 'Diplomacy', description: 'أخبار دبلوماسية وعلاقات خارجية' },
-    { id: 'security', nameAr: 'الأمن والدفاع', nameEn: 'Security & Defense', description: 'أخبار الأمن والدفاع' },
-    { id: 'parliament', nameAr: 'البرلمان', nameEn: 'Parliament', description: 'أخبار البرلمان والتشريع' },
-    { id: 'analysis', nameAr: 'تحليل سياسي', nameEn: 'Political Analysis', description: 'تحليلات وآراء سياسية' }
+    { id: '951', nameAr: 'بلاد الشام', nameEn: 'Levant', description: 'أخبار من سوريا والأردن ولبنان وفلسطين' },
+    { id: '952', nameAr: 'مجلس التعاون الخليجي', nameEn: 'GCC', description: 'أخبار دول الخليج العربي' },
+    { id: '953', nameAr: 'شمال أفريقيا', nameEn: 'North Africa', description: 'أخبار من المغرب وتونس والجزائر وليبيا' },
+    { id: '954', nameAr: 'الجزيرة العربية', nameEn: 'Arabia', description: 'أخبار من الجزيرة العربية' }
   ],
-  // Sports (2)
+  // Sports (2) - using actual RSS feed subcategory IDs
   2: [
-    { id: 'football', nameAr: 'كرة القدم', nameEn: 'Football', description: 'أخبار كرة القدم المحلية والعالمية' },
-    { id: 'basketball', nameAr: 'كرة السلة', nameEn: 'Basketball', description: 'أخبار كرة السلة' },
-    { id: 'olympics', nameAr: 'الألعاب الأولمبية', nameEn: 'Olympics', description: 'أخبار الألعاب الأولمبية' },
-    { id: 'formula1', nameAr: 'الفورمولا 1', nameEn: 'Formula 1', description: 'أخبار سباقات الفورمولا 1' },
-    { id: 'tennis', nameAr: 'التنس', nameEn: 'Tennis', description: 'أخبار التنس العالمي' },
-    { id: 'athletics', nameAr: 'ألعاب القوى', nameEn: 'Athletics', description: 'أخبار ألعاب القوى' },
-    { id: 'swimming', nameAr: 'السباحة', nameEn: 'Swimming', description: 'أخبار السباحة والرياضات المائية' },
-    { id: 'local-sports', nameAr: 'الرياضة المحلية', nameEn: 'Local Sports', description: 'أخبار الرياضة المحلية' }
+    { id: '955', nameAr: 'كرة القدم', nameEn: 'Football', description: 'أخبار كرة القدم المحلية والعالمية' },
+    { id: '956', nameAr: 'كرة السلة', nameEn: 'Basketball', description: 'أخبار كرة السلة' },
+    { id: '957', nameAr: 'الألعاب الأولمبية', nameEn: 'Olympics', description: 'أخبار الألعاب الأولمبية' },
+    { id: '958', nameAr: 'الفورمولا 1', nameEn: 'Formula 1', description: 'أخبار سباقات الفورمولا 1' }
   ],
-  // Technology (3)
+  // Technology (3) - using actual RSS feed subcategory IDs
   3: [
-    { id: 'ai', nameAr: 'الذكاء الاصطناعي', nameEn: 'Artificial Intelligence', description: 'أخبار الذكاء الاصطناعي' },
-    { id: 'mobile', nameAr: 'الهواتف المحمولة', nameEn: 'Mobile Phones', description: 'أخبار الهواتف الذكية' },
-    { id: 'internet', nameAr: 'الإنترنت', nameEn: 'Internet', description: 'أخبار الإنترنت والويب' },
-    { id: 'gaming', nameAr: 'الألعاب', nameEn: 'Gaming', description: 'أخبار الألعاب الإلكترونية' },
-    { id: 'startups', nameAr: 'الشركات الناشئة', nameEn: 'Startups', description: 'أخبار الشركات الناشئة التقنية' },
-    { id: 'cybersecurity', nameAr: 'الأمن السيبراني', nameEn: 'Cybersecurity', description: 'أخبار الأمن السيبراني' },
-    { id: 'blockchain', nameAr: 'البلوك تشين', nameEn: 'Blockchain', description: 'أخبار البلوك تشين والعملات الرقمية' },
-    { id: 'reviews', nameAr: 'المراجعات', nameEn: 'Reviews', description: 'مراجعات المنتجات التقنية' }
+    { id: '959', nameAr: 'الذكاء الاصطناعي', nameEn: 'Artificial Intelligence', description: 'أخبار الذكاء الاصطناعي' },
+    { id: '960', nameAr: 'الهواتف المحمولة', nameEn: 'Mobile Phones', description: 'أخبار الهواتف الذكية' },
+    { id: '961', nameAr: 'الإنترنت', nameEn: 'Internet', description: 'أخبار الإنترنت والويب' },
+    { id: '962', nameAr: 'الألعاب', nameEn: 'Gaming', description: 'أخبار الألعاب الإلكترونية' }
   ],
   // Business (4)
   4: [
