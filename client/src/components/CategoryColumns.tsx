@@ -279,13 +279,8 @@ export function CategoryColumns() {
                 // Display real news articles for other categories with LiveArabia Protocol support
                 return categoryNews.length > 0 ? (
                   categoryNews.map((article: any) => {
-                    // LiveArabia Protocol: Only show translation indicator for articles that were actually translated
-                    // Check for specific LiveArabia translation markers
-                    const isTranslated = article.isTranslated === true && 
-                                         article.originalLanguage === 'en' &&
-                                         article.translatedTitle &&
-                                         article.originalTitle &&
-                                         article.translatedTitle !== article.originalTitle;
+                    // Check if this is a translated English article (LiveArabia Protocol)
+                    const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
                     
                     const articleElement = (
                       <a 

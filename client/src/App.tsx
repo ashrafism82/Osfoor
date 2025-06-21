@@ -54,69 +54,31 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
-      <Route path="/news">
-        {() => <CategoryPage categoryId="politics" />}
-      </Route>
-      <Route path="/politics">
-        {() => <CategoryPage categoryId="politics" />}
-      </Route>
-      <Route path="/general">
-        {() => <CategoryPage categoryId="politics" />}
-      </Route>
-      <Route path="/business">
-        {() => <CategoryPage categoryId="business" />}
-      </Route>
-      <Route path="/sports">
-        {() => <CategoryPage categoryId="sports" />}
-      </Route>
-      <Route path="/technology">
-        {() => <CategoryPage categoryId="technology" />}
-      </Route>
-      <Route path="/entertainment">
-        {() => <CategoryPage categoryId="entertainment" />}
-      </Route>
-      <Route path="/science">
-        {() => <CategoryPage categoryId="science" />}
-      </Route>
-      <Route path="/health">
-        {() => <CategoryPage categoryId="health" />}
-      </Route>
-      <Route path="/culture">
-        {() => <CategoryPage categoryId="culture" />}
-      </Route>
-      <Route path="/religion">
-        {() => <CategoryPage categoryId="religion" />}
-      </Route>
+      <Route path="/news" component={PoliticsPage} />
+      <Route path="/politics" component={PoliticsPage} />
+      <Route path="/general" component={PoliticsPage} />
+      <Route path="/business" component={BusinessPage} />
+      <Route path="/sports" component={SportsPage} />
+      <Route path="/technology" component={TechnologyPage} />
+      <Route path="/entertainment" component={EntertainmentPage} />
+      <Route path="/science" component={SciencePage} />
+      <Route path="/health" component={HealthPage} />
+      <Route path="/culture" component={CulturePage} />
+      <Route path="/religion" component={ReligionPage} />
       <Route path="/youtube" component={YouTubePage} />
       <Route path="/twitter" component={TwitterPage} />
       
       {/* Legacy Arabic routes */}
-      <Route path="/category/رياضة">
-        {() => <CategoryPage categoryId="sports" />}
-      </Route>
-      <Route path="/category/تكنولوجيا">
-        {() => <CategoryPage categoryId="technology" />}
-      </Route>
-      <Route path="/category/ترفيه">
-        {() => <CategoryPage categoryId="entertainment" />}
-      </Route>
-      <Route path="/category/أعمال">
-        {() => <CategoryPage categoryId="business" />}
-      </Route>
+      <Route path="/category/رياضة" component={SportsPage} />
+      <Route path="/category/تكنولوجيا" component={TechnologyPage} />
+      <Route path="/category/ترفيه" component={EntertainmentPage} />
+      <Route path="/category/أعمال" component={BusinessPage} />
       <Route path="/category/يوتيوب" component={YouTubePage} />
       <Route path="/category/تويتر" component={TwitterPage} />
-      <Route path="/category/دين">
-        {() => <CategoryPage categoryId="religion" />}
-      </Route>
-      <Route path="/category/علوم">
-        {() => <CategoryPage categoryId="science" />}
-      </Route>
-      <Route path="/category/صحة">
-        {() => <CategoryPage categoryId="health" />}
-      </Route>
-      <Route path="/category/ثقافة">
-        {() => <CategoryPage categoryId="culture" />}
-      </Route>
+      <Route path="/category/دين" component={ReligionPage} />
+      <Route path="/category/علوم" component={SciencePage} />
+      <Route path="/category/صحة" component={HealthPage} />
+      <Route path="/category/ثقافة" component={CulturePage} />
       <Route path="/countries" component={CountriesPage} />
       
       {/* All 22 Arab Countries */}

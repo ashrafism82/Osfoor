@@ -365,14 +365,9 @@ class FeedAggregator {
         countryId: processedArticle.countryId,
         publishedAt: processedArticle.publishedAt,
         isActive: true,
-        // LiveArabia Protocol metadata
+        // LiveArabia metadata
         language: processedArticle.language || 'ar',
         isTranslated: processedArticle.isTranslated || false,
-        originalLanguage: processedArticle.originalLanguage,
-        originalTitle: processedArticle.originalTitle,
-        originalSource: processedArticle.originalSource,
-        translatedTitle: processedArticle.translatedTitle,
-        translatedSource: processedArticle.translatedSource,
         osfoorAISummary: processedArticle.osfoorAISummary,
         translationConfidence: processedArticle.translationConfidence
       });
