@@ -207,10 +207,14 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
                   categoryNews.map((article: any, index: number) => (
                     <div key={index} className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
                       <LiveArabiaTooltip 
-                        originalText={article.originalTitle}
-                        isTranslated={article.isTranslated}
-                        translationConfidence={article.translationConfidence}
-                        originalLanguage={article.originalLanguage}
+                        article={{
+                          title: article.title,
+                          source: article.source,
+                          osfoorAISummary: article.osfoorAISummary,
+                          isTranslated: article.isTranslated,
+                          translationConfidence: article.translationConfidence,
+                          originalLanguage: article.originalLanguage
+                        }}
                       >
                         <h4 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">
                           {article.title}

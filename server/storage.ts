@@ -25,7 +25,7 @@ import {
   type InsertContactMessage,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, ilike, and } from "drizzle-orm";
+import { eq, desc, ilike, and, isNotNull } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -542,8 +542,34 @@ class DatabaseStorage implements IStorage {
   }
 
   async getCategoryCountryNews(categoryId: number, countryId: string, limit = 5): Promise<NewsItem[]> {
-    // Convert country slug to country ID if needed
-    const country = await this.getCountryByCode(countryId);
+    // Map country slug to country code
+    const countryCodeMap: Record<string, string> = {
+      'saudi-arabia': 'SA',
+      'uae': 'AE', 
+      'egypt': 'EG',
+      'qatar': 'QA',
+      'kuwait': 'KW',
+      'bahrain': 'BH',
+      'oman': 'OM',
+      'jordan': 'JO',
+      'lebanon': 'LB',
+      'syria': 'SY',
+      'palestine': 'PS',
+      'iraq': 'IQ',
+      'libya': 'LY',
+      'tunisia': 'TN',
+      'algeria': 'DZ',
+      'morocco': 'MA',
+      'sudan': 'SD',
+      'somalia': 'SO',
+      'djibouti': 'DJ',
+      'comoros': 'KM',
+      'mauritania': 'MR',
+      'yemen': 'YE'
+    };
+    
+    const countryCode = countryCodeMap[countryId] || countryId.toUpperCase();
+    const country = await this.getCountryByCode(countryCode);
     const numericCountryId = country?.id;
     
     return await db.select().from(newsItems)
