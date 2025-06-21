@@ -12,36 +12,32 @@ import { useQuery } from "@tanstack/react-query";
 
 const entertainmentCategories = [
   {
-    id: 'cinema',
+    id: '971',
     name: 'السينما',
     nameAr: 'السينما',
     icon: Film,
     description: 'أحدث الأفلام العربية والعالمية والمراجعات السينمائية',
-
   },
   {
-    id: 'tv-shows',
-    name: 'المسلسلات',
-    nameAr: 'المسلسلات', 
-    icon: Tv,
-    description: 'المسلسلات العربية والعالمية والدراما التلفزيونية',
-
-  },
-  {
-    id: 'music',
+    id: '972',
     name: 'الموسيقى',
     nameAr: 'الموسيقى',
     icon: Music,
     description: 'الأغاني والألبومات الجديدة والحفلات الموسيقية',
-
   },
   {
-    id: 'celebrities',
+    id: '973',
     name: 'المشاهير',
     nameAr: 'المشاهير',
     icon: Star,
     description: 'أخبار النجوم والمشاهير في الوطن العربي',
-
+  },
+  {
+    id: '974',
+    name: 'التلفزيون',
+    nameAr: 'التلفزيون', 
+    icon: Tv,
+    description: 'المسلسلات العربية والعالمية والدراما التلفزيونية',
   },
   {
     id: 'theater',
@@ -78,8 +74,29 @@ const entertainmentCategories = [
 ];
 
 export function EntertainmentColumns() {
-  const { data: allNews = [] } = useQuery({
-    queryKey: ['/api/news'],
+  // Use RSS-validated subcategory endpoints
+  const { data: cinemaNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/971'],
+    queryFn: () => fetch('/api/news/subcategory/971?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: musicNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/972'],
+    queryFn: () => fetch('/api/news/subcategory/972?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: celebritiesNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/973'],
+    queryFn: () => fetch('/api/news/subcategory/973?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: tvNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/974'],
+    queryFn: () => fetch('/api/news/subcategory/974?limit=3').then(res => res.json()),
+    staleTime: 30000,
   });
 
   return (
@@ -87,9 +104,21 @@ export function EntertainmentColumns() {
       {entertainmentCategories.map((category) => {
         const IconComponent = category.icon;
         
-        const latestNews = Array.isArray(allNews) ? allNews
-          .filter((article: any) => article.categoryId === 6)
-          .slice(0, 3) : [];
+        // Get RSS-validated news for each subcategory
+        const latestNews = (() => {
+          switch (category.id) {
+            case '971':
+              return cinemaNews;
+            case '972':
+              return musicNews;
+            case '973':
+              return celebritiesNews;
+            case '974':
+              return tvNews;
+            default:
+              return [];
+          }
+        })();
         
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">

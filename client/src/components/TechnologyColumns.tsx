@@ -74,8 +74,29 @@ const technologyCategories = [
 ];
 
 export function TechnologyColumns() {
-  const { data: allNews = [] } = useQuery({
-    queryKey: ['/api/news'],
+  // Use RSS-validated subcategory endpoints
+  const { data: aiNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/959'],
+    queryFn: () => fetch('/api/news/subcategory/959?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: mobileNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/960'],
+    queryFn: () => fetch('/api/news/subcategory/960?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: internetNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/961'],
+    queryFn: () => fetch('/api/news/subcategory/961?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: gamingNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/962'],
+    queryFn: () => fetch('/api/news/subcategory/962?limit=3').then(res => res.json()),
+    staleTime: 30000,
   });
 
   return (
@@ -83,9 +104,21 @@ export function TechnologyColumns() {
       {technologyCategories.map((category) => {
         const IconComponent = category.icon;
         
-        const latestNews = Array.isArray(allNews) ? allNews
-          .filter((article: any) => article.categoryId === 3)
-          .slice(0, 3) : [];
+        // Get RSS-validated news for each subcategory
+        const latestNews = (() => {
+          switch (category.id) {
+            case '959':
+              return aiNews;
+            case '960':
+              return mobileNews;
+            case '961':
+              return internetNews;
+            case '962':
+              return gamingNews;
+            default:
+              return [];
+          }
+        })();
         
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
