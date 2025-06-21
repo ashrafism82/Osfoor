@@ -188,6 +188,7 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   categoryId: true,
   subcategoryId: true,
   countryId: true,
+  feedId: true,
   imageUrl: true,
   publishedAt: true,
   isActive: true,

@@ -371,7 +371,7 @@ class DatabaseStorage implements IStorage {
 
   async createSubcategory(insertSubcategory: InsertSubcategory): Promise<Subcategory> {
     try {
-      const [subcategory] = await db.insert(subcategories).values(insertSubcategory).returning();
+      const [subcategory] = await db.insert(subcategories).values([insertSubcategory]).returning();
       return subcategory;
     } catch (error) {
       // If exists, return existing
@@ -509,7 +509,7 @@ class DatabaseStorage implements IStorage {
     }
 
     try {
-      const [newsItem] = await db.insert(newsItems).values(insertNewsItem).returning();
+      const [newsItem] = await db.insert(newsItems).values([insertNewsItem]).returning();
       return newsItem;
     } catch (error) {
       // If duplicate URL, update existing article with new subcategory if provided
@@ -549,13 +549,30 @@ class DatabaseStorage implements IStorage {
     return updatedNews;
   }
 
-  // NewsBeat Protocol: Category rollup - latest 5 news from all subcategories
+  // NewsBeat Protocol: Category rollup - latest 5 news from all subcategories with active RSS feeds
   async getCategoryRollupNews(categoryId: number, limit = 5): Promise<NewsItem[]> {
+    // Get all active RSS feeds for this category
+    const activeFeeds = await db.select().from(rssFeeds)
+      .where(and(
+        eq(rssFeeds.categoryId, categoryId),
+        eq(rssFeeds.isActive, true)
+      ));
+    
+    // If no active RSS feeds exist for this category, return empty array
+    if (activeFeeds.length === 0) {
+      return [];
+    }
+    
+    // Get the RSS feed IDs to filter articles
+    const feedIds = activeFeeds.map(feed => feed.id);
+    
+    // Only return articles that came from configured RSS feeds
     return await db.select().from(newsItems)
       .where(and(
         eq(newsItems.categoryId, categoryId),
         eq(newsItems.isActive, true),
-        isNotNull(newsItems.subcategoryId)
+        isNotNull(newsItems.subcategoryId),
+        feedIds.length > 0 ? inArray(newsItems.feedId, feedIds) : sql`false`
       ))
       .orderBy(desc(newsItems.publishedAt))
       .limit(limit);

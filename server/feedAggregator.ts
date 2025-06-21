@@ -266,11 +266,16 @@ class FeedAggregator {
     try {
       console.log(`Updating feed: ${feed.name}`);
       
+      // Get the database RSS feed ID for tracking
+      const dbFeeds = await storage.getRssFeeds();
+      const dbFeed = dbFeeds.find(f => f.url === feed.url);
+      const feedDbId = dbFeed?.id;
+      
       const response = await this.parser.parseURL(feed.url);
       const articles = await this.parseArticles(response, feed);
       
       for (const article of articles) {
-        await this.saveArticle(article);
+        await this.saveArticle(article, feedDbId);
       }
       
       this.lastUpdateTime.set(feed.id, new Date());
@@ -334,7 +339,7 @@ class FeedAggregator {
     return articles;
   }
 
-  private async saveArticle(article: ParsedArticle): Promise<void> {
+  private async saveArticle(article: ParsedArticle, feedId?: number): Promise<void> {
     try {
       let processedArticle = article;
 
@@ -363,6 +368,7 @@ class FeedAggregator {
         categoryId: processedArticle.categoryId,
         subcategoryId: processedArticle.subcategoryId,
         countryId: processedArticle.countryId,
+        feedId: feedId, // Track which RSS feed this article came from
         publishedAt: processedArticle.publishedAt,
         isActive: true,
         // LiveArabia metadata
