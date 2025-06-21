@@ -37,16 +37,119 @@ interface Country {
   code: string;
 }
 
-// Define the actual subcategories that exist in the website structure
-const politicsSubcategories: FrontendSubcategory[] = [
-  { id: 'levant', nameAr: 'بلاد الشام', nameEn: 'Levant', description: 'أخبار من سوريا والأردن ولبنان وفلسطين' },
-  { id: 'gcc', nameAr: 'مجلس التعاون الخليجي', nameEn: 'GCC', description: 'أخبار دول الخليج العربي' },
-  { id: 'north-africa', nameAr: 'شمال أفريقيا', nameEn: 'North Africa', description: 'أخبار من المغرب وتونس والجزائر وليبيا' },
-  { id: 'egypt', nameAr: 'مصر', nameEn: 'Egypt', description: 'آخر الأخبار من جمهورية مصر العربية' },
-  { id: 'east-africa', nameAr: 'شرق أفريقيا', nameEn: 'East Africa', description: 'أخبار السودان والصومال وجيبوتي' },
-  { id: 'us', nameAr: 'الولايات المتحدة', nameEn: 'United States', description: 'أخبار الجالية العربية في أمريكا' },
-  { id: 'europe', nameAr: 'أوروبا', nameEn: 'Europe', description: 'أخبار الجالية العربية في أوروبا' },
-  { id: 'world', nameAr: 'العالم', nameEn: 'World', description: 'أخبار عالمية مترجمة للعربية' }
+// Define subcategories for all topic pages - 8 subcategories each
+const categorySubcategories: Record<number, FrontendSubcategory[]> = {
+  // Politics (1)
+  1: [
+    { id: 'domestic', nameAr: 'السياسة المحلية', nameEn: 'Domestic Politics', description: 'أخبار السياسة المحلية والحكومة' },
+    { id: 'regional', nameAr: 'السياسة الإقليمية', nameEn: 'Regional Politics', description: 'أخبار سياسية إقليمية' },
+    { id: 'international', nameAr: 'السياسة الدولية', nameEn: 'International Politics', description: 'أخبار السياسة العالمية' },
+    { id: 'elections', nameAr: 'الانتخابات', nameEn: 'Elections', description: 'أخبار الانتخابات والاستفتاءات' },
+    { id: 'diplomacy', nameAr: 'الدبلوماسية', nameEn: 'Diplomacy', description: 'أخبار دبلوماسية وعلاقات خارجية' },
+    { id: 'security', nameAr: 'الأمن والدفاع', nameEn: 'Security & Defense', description: 'أخبار الأمن والدفاع' },
+    { id: 'parliament', nameAr: 'البرلمان', nameEn: 'Parliament', description: 'أخبار البرلمان والتشريع' },
+    { id: 'analysis', nameAr: 'تحليل سياسي', nameEn: 'Political Analysis', description: 'تحليلات وآراء سياسية' }
+  ],
+  // Sports (2)
+  2: [
+    { id: 'football', nameAr: 'كرة القدم', nameEn: 'Football', description: 'أخبار كرة القدم المحلية والعالمية' },
+    { id: 'basketball', nameAr: 'كرة السلة', nameEn: 'Basketball', description: 'أخبار كرة السلة' },
+    { id: 'olympics', nameAr: 'الألعاب الأولمبية', nameEn: 'Olympics', description: 'أخبار الألعاب الأولمبية' },
+    { id: 'formula1', nameAr: 'الفورمولا 1', nameEn: 'Formula 1', description: 'أخبار سباقات الفورمولا 1' },
+    { id: 'tennis', nameAr: 'التنس', nameEn: 'Tennis', description: 'أخبار التنس العالمي' },
+    { id: 'athletics', nameAr: 'ألعاب القوى', nameEn: 'Athletics', description: 'أخبار ألعاب القوى' },
+    { id: 'swimming', nameAr: 'السباحة', nameEn: 'Swimming', description: 'أخبار السباحة والرياضات المائية' },
+    { id: 'local-sports', nameAr: 'الرياضة المحلية', nameEn: 'Local Sports', description: 'أخبار الرياضة المحلية' }
+  ],
+  // Technology (3)
+  3: [
+    { id: 'ai', nameAr: 'الذكاء الاصطناعي', nameEn: 'Artificial Intelligence', description: 'أخبار الذكاء الاصطناعي' },
+    { id: 'mobile', nameAr: 'الهواتف المحمولة', nameEn: 'Mobile Phones', description: 'أخبار الهواتف الذكية' },
+    { id: 'internet', nameAr: 'الإنترنت', nameEn: 'Internet', description: 'أخبار الإنترنت والويب' },
+    { id: 'gaming', nameAr: 'الألعاب', nameEn: 'Gaming', description: 'أخبار الألعاب الإلكترونية' },
+    { id: 'startups', nameAr: 'الشركات الناشئة', nameEn: 'Startups', description: 'أخبار الشركات الناشئة التقنية' },
+    { id: 'cybersecurity', nameAr: 'الأمن السيبراني', nameEn: 'Cybersecurity', description: 'أخبار الأمن السيبراني' },
+    { id: 'blockchain', nameAr: 'البلوك تشين', nameEn: 'Blockchain', description: 'أخبار البلوك تشين والعملات الرقمية' },
+    { id: 'reviews', nameAr: 'المراجعات', nameEn: 'Reviews', description: 'مراجعات المنتجات التقنية' }
+  ],
+  // Business (4)
+  4: [
+    { id: 'markets', nameAr: 'الأسواق', nameEn: 'Markets', description: 'أخبار الأسواق المالية' },
+    { id: 'economy', nameAr: 'الاقتصاد', nameEn: 'Economy', description: 'أخبار اقتصادية عامة' },
+    { id: 'business-startups', nameAr: 'الشركات الناشئة', nameEn: 'Business Startups', description: 'أخبار الشركات الناشئة' },
+    { id: 'energy', nameAr: 'الطاقة', nameEn: 'Energy', description: 'أخبار قطاع الطاقة' },
+    { id: 'banking', nameAr: 'المصرفية', nameEn: 'Banking', description: 'أخبار القطاع المصرفي' },
+    { id: 'real-estate', nameAr: 'العقارات', nameEn: 'Real Estate', description: 'أخبار سوق العقارات' },
+    { id: 'trade', nameAr: 'التجارة', nameEn: 'Trade', description: 'أخبار التجارة والاستيراد والتصدير' },
+    { id: 'investment', nameAr: 'الاستثمار', nameEn: 'Investment', description: 'أخبار الاستثمار وصناديق الاستثمار' }
+  ],
+  // Health (5)
+  5: [
+    { id: 'medical-news', nameAr: 'الأخبار الطبية', nameEn: 'Medical News', description: 'آخر الأخبار الطبية والصحية' },
+    { id: 'nutrition', nameAr: 'التغذية', nameEn: 'Nutrition', description: 'أخبار التغذية والحمية' },
+    { id: 'fitness', nameAr: 'اللياقة البدنية', nameEn: 'Fitness', description: 'أخبار اللياقة البدنية والرياضة' },
+    { id: 'mental-health', nameAr: 'الصحة النفسية', nameEn: 'Mental Health', description: 'أخبار الصحة النفسية' },
+    { id: 'pharmacy', nameAr: 'الصيدلة', nameEn: 'Pharmacy', description: 'أخبار الأدوية والصيدلة' },
+    { id: 'research', nameAr: 'البحوث الطبية', nameEn: 'Medical Research', description: 'أحدث البحوث الطبية' },
+    { id: 'diseases', nameAr: 'الأمراض', nameEn: 'Diseases', description: 'أخبار الأمراض والأوبئة' },
+    { id: 'healthcare', nameAr: 'الرعاية الصحية', nameEn: 'Healthcare', description: 'أخبار أنظمة الرعاية الصحية' }
+  ],
+  // Entertainment (6)
+  6: [
+    { id: 'cinema', nameAr: 'السينما', nameEn: 'Cinema', description: 'أخبار السينما والأفلام' },
+    { id: 'music', nameAr: 'الموسيقى', nameEn: 'Music', description: 'أخبار الموسيقى والفنانين' },
+    { id: 'celebrities', nameAr: 'المشاهير', nameEn: 'Celebrities', description: 'أخبار المشاهير والفنانين' },
+    { id: 'tv', nameAr: 'التلفزيون', nameEn: 'Television', description: 'أخبار التلفزيون والمسلسلات' },
+    { id: 'theater', nameAr: 'المسرح', nameEn: 'Theater', description: 'أخبار المسرح والعروض المسرحية' },
+    { id: 'festivals', nameAr: 'المهرجانات', nameEn: 'Festivals', description: 'أخبار المهرجانات الفنية' },
+    { id: 'events', nameAr: 'الفعاليات', nameEn: 'Events', description: 'أخبار الفعاليات الترفيهية' },
+    { id: 'fashion', nameAr: 'الموضة', nameEn: 'Fashion', description: 'أخبار الموضة والأزياء' }
+  ],
+  // Religion (7)
+  7: [
+    { id: 'islamic', nameAr: 'الإسلام', nameEn: 'Islam', description: 'أخبار إسلامية' },
+    { id: 'christian', nameAr: 'المسيحية', nameEn: 'Christianity', description: 'أخبار مسيحية' },
+    { id: 'interfaith', nameAr: 'الحوار بين الأديان', nameEn: 'Interfaith Dialogue', description: 'أخبار الحوار بين الأديان' },
+    { id: 'religious-events', nameAr: 'المناسبات الدينية', nameEn: 'Religious Events', description: 'أخبار المناسبات والأعياد الدينية' },
+    { id: 'pilgrimage', nameAr: 'الحج والعمرة', nameEn: 'Pilgrimage', description: 'أخبار الحج والعمرة والزيارات المقدسة' },
+    { id: 'religious-education', nameAr: 'التعليم الديني', nameEn: 'Religious Education', description: 'أخبار التعليم الديني' },
+    { id: 'fatwa', nameAr: 'الفتاوى', nameEn: 'Religious Rulings', description: 'الفتاوى والأحكام الدينية' },
+    { id: 'charity', nameAr: 'الأعمال الخيرية', nameEn: 'Charity Work', description: 'أخبار الأعمال الخيرية الدينية' }
+  ],
+  // Science (8)
+  8: [
+    { id: 'space', nameAr: 'أخبار الفضاء', nameEn: 'Space News', description: 'أخبار الفضاء والاستكشاف' },
+    { id: 'environment', nameAr: 'البيئة', nameEn: 'Environment', description: 'أخبار البيئة والتغير المناخي' },
+    { id: 'physics', nameAr: 'الفيزياء', nameEn: 'Physics', description: 'أخبار الفيزياء والاكتشافات' },
+    { id: 'biology', nameAr: 'الأحياء', nameEn: 'Biology', description: 'أخبار علم الأحياء' },
+    { id: 'chemistry', nameAr: 'الكيمياء', nameEn: 'Chemistry', description: 'أخبار الكيمياء والابتكارات' },
+    { id: 'archaeology', nameAr: 'الآثار', nameEn: 'Archaeology', description: 'أخبار الاكتشافات الأثرية' },
+    { id: 'climate', nameAr: 'المناخ', nameEn: 'Climate', description: 'أخبار المناخ والطقس' },
+    { id: 'innovations', nameAr: 'الابتكارات', nameEn: 'Innovations', description: 'أحدث الابتكارات العلمية' }
+  ],
+  // Culture (9)
+  9: [
+    { id: 'arts', nameAr: 'الفنون', nameEn: 'Arts', description: 'أخبار الفنون والإبداع' },
+    { id: 'literature', nameAr: 'الأدب', nameEn: 'Literature', description: 'أخبار الأدب والكتابة' },
+    { id: 'heritage', nameAr: 'التراث', nameEn: 'Heritage', description: 'أخبار التراث والثقافة الشعبية' },
+    { id: 'museums', nameAr: 'المتاحف', nameEn: 'Museums', description: 'أخبار المتاحف والمعارض' },
+    { id: 'philosophy', nameAr: 'الفلسفة', nameEn: 'Philosophy', description: 'أخبار الفلسفة والفكر' },
+    { id: 'education', nameAr: 'التعليم', nameEn: 'Education', description: 'أخبار التعليم والجامعات' },
+    { id: 'cultural-events', nameAr: 'الفعاليات الثقافية', nameEn: 'Cultural Events', description: 'أخبار الفعاليات الثقافية' },
+    { id: 'books', nameAr: 'الكتب', nameEn: 'Books', description: 'أخبار الكتب والمؤلفين' }
+  ]
+};
+
+// Define subcategories for country pages - 8 subcategories each
+const countrySubcategories: FrontendSubcategory[] = [
+  { id: 'politics', nameAr: 'السياسة', nameEn: 'Politics', description: 'أخبار سياسية محلية' },
+  { id: 'economy', nameAr: 'الاقتصاد', nameEn: 'Economy', description: 'أخبار اقتصادية محلية' },
+  { id: 'society', nameAr: 'المجتمع', nameEn: 'Society', description: 'أخبار اجتماعية' },
+  { id: 'sports', nameAr: 'الرياضة', nameEn: 'Sports', description: 'أخبار رياضية محلية' },
+  { id: 'culture', nameAr: 'الثقافة', nameEn: 'Culture', description: 'أخبار ثقافية محلية' },
+  { id: 'health', nameAr: 'الصحة', nameEn: 'Health', description: 'أخبار صحية محلية' },
+  { id: 'education', nameAr: 'التعليم', nameEn: 'Education', description: 'أخبار التعليم المحلي' },
+  { id: 'technology', nameAr: 'التكنولوجيا', nameEn: 'Technology', description: 'أخبار تقنية محلية' }
 ];
 
 export default function NewsSettingsPage() {
@@ -55,6 +158,8 @@ export default function NewsSettingsPage() {
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(null);
   const [editingFeed, setEditingFeed] = useState<RssFeed | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [subcategoryOrder, setSubcategoryOrder] = useState<Record<string, FrontendSubcategory[]>>({});
+  const [draggedSubcategory, setDraggedSubcategory] = useState<string | null>(null);
   
   const { toast } = useToast();
   const [newFeedData, setNewFeedData] = useState({
@@ -108,10 +213,21 @@ export default function NewsSettingsPage() {
     }
   }) : [];
 
-  // Get subcategories for Politics category (ID: 1) only
-  const currentSubcategories = selectedPageId === 1 && selectedPageType === "categories" 
-    ? politicsSubcategories
-    : [];
+  // Get subcategories for selected page
+  const getCurrentSubcategories = (): FrontendSubcategory[] => {
+    if (selectedPageType === "categories" && selectedPageId) {
+      return categorySubcategories[selectedPageId] || [];
+    } else if (selectedPageType === "countries" && selectedPageId) {
+      return countrySubcategories;
+    }
+    return [];
+  };
+
+  const currentSubcategories = getCurrentSubcategories();
+
+  // Initialize subcategory order if not set
+  const pageKey = `${selectedPageType}-${selectedPageId}`;
+  const orderedSubcategories = subcategoryOrder[pageKey] || currentSubcategories;
 
   // Mutations for CRUD operations
   const addFeedMutation = useMutation({
@@ -242,6 +358,62 @@ export default function NewsSettingsPage() {
     saveChangesMutation.mutate();
   };
 
+  // Subcategory reordering functions
+  const handleDragStart = (subcategoryId: string) => {
+    setDraggedSubcategory(subcategoryId);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e: React.DragEvent, targetSubcategoryId: string) => {
+    e.preventDefault();
+    if (!draggedSubcategory || draggedSubcategory === targetSubcategoryId) return;
+
+    const currentOrder = [...orderedSubcategories];
+    const draggedIndex = currentOrder.findIndex(sub => sub.id === draggedSubcategory);
+    const targetIndex = currentOrder.findIndex(sub => sub.id === targetSubcategoryId);
+
+    if (draggedIndex !== -1 && targetIndex !== -1) {
+      const [draggedItem] = currentOrder.splice(draggedIndex, 1);
+      currentOrder.splice(targetIndex, 0, draggedItem);
+
+      setSubcategoryOrder({
+        ...subcategoryOrder,
+        [pageKey]: currentOrder
+      });
+    }
+
+    setDraggedSubcategory(null);
+  };
+
+  const moveSubcategoryUp = (subcategoryId: string) => {
+    const currentOrder = [...orderedSubcategories];
+    const index = currentOrder.findIndex(sub => sub.id === subcategoryId);
+    
+    if (index > 0) {
+      [currentOrder[index], currentOrder[index - 1]] = [currentOrder[index - 1], currentOrder[index]];
+      setSubcategoryOrder({
+        ...subcategoryOrder,
+        [pageKey]: currentOrder
+      });
+    }
+  };
+
+  const moveSubcategoryDown = (subcategoryId: string) => {
+    const currentOrder = [...orderedSubcategories];
+    const index = currentOrder.findIndex(sub => sub.id === subcategoryId);
+    
+    if (index < currentOrder.length - 1) {
+      [currentOrder[index], currentOrder[index + 1]] = [currentOrder[index + 1], currentOrder[index]];
+      setSubcategoryOrder({
+        ...subcategoryOrder,
+        [pageKey]: currentOrder
+      });
+    }
+  };
+
   if (categoriesLoading || countriesLoading || feedsLoading) {
     return <LoadingSpinner />;
   }
@@ -253,7 +425,7 @@ export default function NewsSettingsPage() {
 
   // Get current subcategory data
   const currentSubcategoryData = selectedSubcategoryId 
-    ? politicsSubcategories.find(s => s.id === selectedSubcategoryId)
+    ? currentSubcategories.find((s: FrontendSubcategory) => s.id === selectedSubcategoryId)
     : null;
 
   return (
