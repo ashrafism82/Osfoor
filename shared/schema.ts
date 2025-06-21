@@ -107,6 +107,7 @@ export const newsItems = pgTable("news_items", {
   categoryId: integer("category_id").references(() => categories.id),
   subcategoryId: varchar("subcategory_id", { length: 50 }),
   countryId: integer("country_id").references(() => countries.id),
+  feedId: integer("feed_id").references(() => rssFeeds.id),
   imageUrl: varchar("image_url", { length: 1000 }),
   publishedAt: timestamp("published_at"),
   views: integer("views").default(0),

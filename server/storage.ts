@@ -25,7 +25,7 @@ import {
   type InsertContactMessage,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, ilike, and, isNotNull } from "drizzle-orm";
+import { eq, desc, ilike, and, isNotNull, inArray, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -462,8 +462,28 @@ class DatabaseStorage implements IStorage {
   }
 
   async getNewsItemsBySubcategory(subcategoryId: string, limit = 20): Promise<NewsItem[]> {
+    // First, check if there are any active RSS feeds for this subcategory
+    const activeFeeds = await db.select().from(rssFeeds)
+      .where(and(
+        eq(rssFeeds.subcategoryId, subcategoryId),
+        eq(rssFeeds.isActive, true)
+      ));
+    
+    // If no active RSS feeds exist for this subcategory, return empty array
+    if (activeFeeds.length === 0) {
+      return [];
+    }
+    
+    // Get the RSS feed IDs to filter articles
+    const feedIds = activeFeeds.map(feed => feed.id);
+    
+    // Only return articles that came from the configured RSS feeds for this subcategory
     return await db.select().from(newsItems)
-      .where(and(eq(newsItems.subcategoryId, subcategoryId), eq(newsItems.isActive, true)))
+      .where(and(
+        eq(newsItems.subcategoryId, subcategoryId), 
+        eq(newsItems.isActive, true),
+        feedIds.length > 0 ? inArray(newsItems.feedId, feedIds) : sql`false`
+      ))
       .orderBy(desc(newsItems.publishedAt))
       .limit(limit);
   }
