@@ -557,128 +557,13 @@ export default function NewsSettingsPage() {
                 )}
               </p>
               
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="mt-3 flex items-center px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
-              >
-                <Plus className="w-4 h-4 ml-2" />
-                إضافة مصدر جديد
-              </button>
+              <div className="mt-3 text-sm text-blue-600 dark:text-blue-400">
+                💡 لإضافة مصادر RSS، اختر التصنيف الفرعي المناسب أدناه واضغط على "إضافة مصدر"
+              </div>
             </div>
           )}
 
-          {/* RSS Feeds List */}
-          {selectedPageId && (
-            <div className="space-y-4">
-              {currentFeeds.length === 0 ? (
-                <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-                  لا توجد مصادر أخبار لهذه الصفحة
-                </div>
-              ) : (
-                currentFeeds.map(feed => (
-                  <div
-                    key={feed.id}
-                    className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600"
-                  >
-                    <div className="flex-1">
-                      {editingFeed?.id === feed.id ? (
-                        <div className="space-y-3">
-                          <input
-                            type="text"
-                            value={editingFeed.name}
-                            onChange={(e) => setEditingFeed({...editingFeed, name: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                            placeholder="اسم المصدر"
-                          />
-                          <input
-                            type="url"
-                            value={editingFeed.url}
-                            onChange={(e) => setEditingFeed({...editingFeed, url: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                            placeholder="رابط RSS"
-                          />
-                          <input
-                            type="text"
-                            value={(editingFeed.keywords || []).join(', ')}
-                            onChange={(e) => setEditingFeed({...editingFeed, keywords: e.target.value.split(',').map(k => k.trim()).filter(k => k)})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                            placeholder="كلمات مفتاحية للفلترة (شام، لبنان، سوريا)"
-                          />
-                          <div className="flex items-center space-x-4 rtl:space-x-reverse">
-                            <label className="flex items-center">
-                              <input
-                                type="checkbox"
-                                checked={editingFeed.isActive}
-                                onChange={(e) => setEditingFeed({...editingFeed, isActive: e.target.checked})}
-                                className="ml-2"
-                              />
-                              نشط
-                            </label>
-                            <select
-                              value={editingFeed.language}
-                              onChange={(e) => setEditingFeed({...editingFeed, language: e.target.value as 'ar' | 'en'})}
-                              className="px-2 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800"
-                            >
-                              <option value="ar">عربي</option>
-                              <option value="en">English</option>
-                            </select>
-                          </div>
-                          <div className="flex space-x-2 rtl:space-x-reverse">
-                            <button
-                              onClick={() => handleUpdateFeed(editingFeed)}
-                              className="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600"
-                              disabled={updateFeedMutation.isPending}
-                            >
-                              حفظ
-                            </button>
-                            <button
-                              onClick={() => setEditingFeed(null)}
-                              className="px-3 py-1 bg-gray-500 text-white rounded hover:bg-gray-600"
-                            >
-                              إلغاء
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div>
-                          <h4 className="font-semibold text-gray-900 dark:text-white">{feed.name}</h4>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{feed.url}</p>
-                          <div className="flex items-center mt-2 space-x-4 rtl:space-x-reverse">
-                            <span className={`px-2 py-1 rounded text-xs font-medium ${
-                              feed.isActive 
-                                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-                                : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300'
-                            }`}>
-                              {feed.isActive ? 'نشط' : 'غير نشط'}
-                            </span>
-                            <span className="px-2 py-1 bg-gray-100 dark:bg-gray-600 text-gray-800 dark:text-gray-300 rounded text-xs">
-                              {feed.language === 'ar' ? 'عربي' : 'English'}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="flex items-center space-x-2 rtl:space-x-reverse">
-                      <button
-                        onClick={() => setEditingFeed(feed)}
-                        className="p-2 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 rounded"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteFeed(feed.id)}
-                        className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded"
-                        disabled={deleteFeedMutation.isPending}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
+
 
           {/* Subcategory Management Section */}
           {selectedPageId && currentSubcategories.length > 0 && (
@@ -784,54 +669,139 @@ export default function NewsSettingsPage() {
                         </div>
                       </div>
 
-                      {/* Show feeds for selected subcategory */}
-                      {selectedSubcategoryId === subcategory.id && subcategoryFeeds.length > 0 && (
-                        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
-                          <h5 className="text-sm font-medium text-gray-900 dark:text-white mb-3">
-                            مصادر RSS للتصنيف الفرعي:
+                      {/* Always show feeds for each subcategory */}
+                      <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
+                        <div className="flex items-center justify-between mb-3">
+                          <h5 className="text-sm font-medium text-gray-900 dark:text-white">
+                            مصادر RSS ({subcategoryFeeds.length})
                           </h5>
+                          <button
+                            onClick={() => {
+                              setSelectedSubcategoryId(subcategory.id);
+                              setShowAddModal(true);
+                            }}
+                            className="px-2 py-1 text-xs bg-green-500 text-white rounded hover:bg-green-600 transition-colors"
+                          >
+                            + إضافة مصدر
+                          </button>
+                        </div>
+                        
+                        {subcategoryFeeds.length === 0 ? (
+                          <div className="text-center py-4 text-gray-500 dark:text-gray-400 text-sm">
+                            لا توجد مصادر RSS لهذا التصنيف الفرعي
+                          </div>
+                        ) : (
                           <div className="space-y-2">
                             {subcategoryFeeds.map(feed => (
                               <div
                                 key={feed.id}
-                                className="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-600"
+                                className="p-3 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-600"
                               >
-                                <div className="flex-1">
-                                  <div className="flex items-center space-x-3 space-x-reverse">
-                                    <span className={`
-                                      w-2 h-2 rounded-full
-                                      ${feed.isActive ? 'bg-green-500' : 'bg-red-500'}
-                                    `}></span>
-                                    <span className="font-medium text-gray-900 dark:text-white">
-                                      {feed.name}
-                                    </span>
-                                    <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">
-                                      {feed.language === 'ar' ? 'عربي' : 'English'}
-                                    </span>
+                                {editingFeed?.id === feed.id ? (
+                                  <div className="space-y-3">
+                                    <input
+                                      type="text"
+                                      value={editingFeed.name}
+                                      onChange={(e) => setEditingFeed({...editingFeed, name: e.target.value})}
+                                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                      placeholder="اسم المصدر"
+                                    />
+                                    <input
+                                      type="url"
+                                      value={editingFeed.url}
+                                      onChange={(e) => setEditingFeed({...editingFeed, url: e.target.value})}
+                                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                      placeholder="رابط RSS"
+                                    />
+                                    <input
+                                      type="text"
+                                      value={(editingFeed.keywords || []).join(', ')}
+                                      onChange={(e) => setEditingFeed({...editingFeed, keywords: e.target.value.split(',').map(k => k.trim()).filter(k => k)})}
+                                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                                      placeholder="كلمات مفتاحية للفلترة"
+                                    />
+                                    <div className="flex items-center space-x-4 space-x-reverse">
+                                      <label className="flex items-center space-x-2 space-x-reverse">
+                                        <input
+                                          type="checkbox"
+                                          checked={editingFeed.isActive}
+                                          onChange={(e) => setEditingFeed({...editingFeed, isActive: e.target.checked})}
+                                          className="rounded"
+                                        />
+                                        <span className="text-sm text-gray-700 dark:text-gray-300">نشط</span>
+                                      </label>
+                                      <select
+                                        value={editingFeed.language}
+                                        onChange={(e) => setEditingFeed({...editingFeed, language: e.target.value as 'ar' | 'en'})}
+                                        className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
+                                      >
+                                        <option value="ar">عربي</option>
+                                        <option value="en">English</option>
+                                      </select>
+                                    </div>
+                                    <div className="flex space-x-2 space-x-reverse">
+                                      <button
+                                        onClick={() => handleUpdateFeed(editingFeed)}
+                                        disabled={updateFeedMutation.isPending}
+                                        className="px-3 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600 disabled:opacity-50"
+                                      >
+                                        {updateFeedMutation.isPending ? 'حفظ...' : 'حفظ'}
+                                      </button>
+                                      <button
+                                        onClick={() => setEditingFeed(null)}
+                                        className="px-3 py-1 bg-gray-500 text-white rounded text-sm hover:bg-gray-600"
+                                      >
+                                        إلغاء
+                                      </button>
+                                    </div>
                                   </div>
-                                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                    {feed.url}
-                                  </p>
-                                </div>
-                                <div className="flex items-center space-x-2 space-x-reverse">
-                                  <button
-                                    onClick={() => setEditingFeed(feed)}
-                                    className="p-1 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 rounded"
-                                  >
-                                    <Edit className="w-3 h-3" />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteFeed(feed.id)}
-                                    className="p-1 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded"
-                                  >
-                                    <Trash2 className="w-3 h-3" />
-                                  </button>
-                                </div>
+                                ) : (
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex-1">
+                                      <div className="flex items-center space-x-3 space-x-reverse">
+                                        <span className={`
+                                          w-2 h-2 rounded-full
+                                          ${feed.isActive ? 'bg-green-500' : 'bg-red-500'}
+                                        `}></span>
+                                        <span className="font-medium text-gray-900 dark:text-white text-sm">
+                                          {feed.name}
+                                        </span>
+                                        <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">
+                                          {feed.language === 'ar' ? 'عربي' : 'English'}
+                                        </span>
+                                      </div>
+                                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                        {feed.url}
+                                      </p>
+                                      {feed.keywords && feed.keywords.length > 0 && (
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                          الكلمات المفتاحية: {feed.keywords.join(', ')}
+                                        </p>
+                                      )}
+                                    </div>
+                                    <div className="flex items-center space-x-2 space-x-reverse">
+                                      <button
+                                        onClick={() => setEditingFeed(feed)}
+                                        className="p-1 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 rounded"
+                                        title="تعديل"
+                                      >
+                                        <Edit className="w-3 h-3" />
+                                      </button>
+                                      <button
+                                        onClick={() => handleDeleteFeed(feed.id)}
+                                        className="p-1 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded"
+                                        title="حذف"
+                                      >
+                                        <Trash2 className="w-3 h-3" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             ))}
                           </div>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </div>
                   );
                 })}
