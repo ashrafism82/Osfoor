@@ -116,8 +116,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/news/category/:categoryId", async (req, res) => {
     try {
-      const categoryId = parseInt(req.params.categoryId);
+      const categoryParam = req.params.categoryId;
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+      
+      // NewsBeat Protocol: Handle both numeric IDs and string category names
+      let categoryId: number;
+      
+      const numericId = parseInt(categoryParam);
+      if (isNaN(numericId)) {
+        // String category name - find the category by name mapping
+        const categoryMap: Record<string, number> = {
+          'politics': 1,
+          'sports': 2, 
+          'technology': 3,
+          'business': 4,
+          'entertainment': 5,
+          'health': 6,
+          'science': 7,
+          'culture': 8,
+          'religion': 9
+        };
+        
+        categoryId = categoryMap[categoryParam];
+        if (!categoryId) {
+          return res.status(404).json({ message: "Category not found" });
+        }
+      } else {
+        categoryId = numericId;
+      }
+      
       const news = await storage.getNewsItemsByCategory(categoryId, limit);
       res.json(news);
     } catch (error: any) {

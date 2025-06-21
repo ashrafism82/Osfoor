@@ -30,16 +30,27 @@ export default function CategoryPage({ categoryId }: CategoryPageProps) {
 
   const category = categoryMap[categoryId] || { nameAr: categoryId, description: `أخبار ${categoryId}`, name: categoryId };
 
-  // NewsBeat Protocol: Fetch category rollup news (latest from all subcategories)
-  const { data: news = [], isLoading } = useQuery({
-    queryKey: [`/api/news`],
-    queryFn: () => fetch(`/api/news?limit=50`).then(res => res.json()),
+  // NewsBeat Protocol: Fetch category-specific rollup news from all subcategories
+  const { data: categoryNews = [], isLoading } = useQuery({
+    queryKey: [`/api/news/category/${categoryId}`],
+    queryFn: async () => {
+      try {
+        const response = await fetch(`/api/news/category/${categoryId}?limit=20`);
+        if (!response.ok) {
+          // Fallback to general news if category endpoint doesn't exist
+          const fallbackResponse = await fetch(`/api/news?limit=20`);
+          return fallbackResponse.json();
+        }
+        return response.json();
+      } catch (error) {
+        console.warn(`Category ${categoryId} endpoint not available, using general news`);
+        const fallbackResponse = await fetch(`/api/news?limit=20`);
+        return fallbackResponse.json();
+      }
+    },
     staleTime: 30000, // 30 seconds
     refetchOnMount: true,
   });
-
-  // Filter news by category for demonstration
-  const categoryNews = Array.isArray(news) ? news.slice(0, 10) : [];
 
   // Category icon mapping
   const categoryIconMap: Record<string, any> = {
@@ -128,8 +139,13 @@ export default function CategoryPage({ categoryId }: CategoryPageProps) {
         <div className="grid gap-6">
           {categoryNews.length > 0 ? (
             categoryNews.map((article: any) => {
-              // LiveArabia Protocol: Check if this is a translated English article
-              const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
+              // LiveArabia Protocol: Only show translation indicator for articles that were actually translated
+              // Check for specific LiveArabia translation markers
+              const isTranslated = article.isTranslated === true && 
+                                   article.originalLanguage === 'en' &&
+                                   article.translatedTitle &&
+                                   article.originalTitle &&
+                                   article.translatedTitle !== article.originalTitle;
               
               return (
                 <article key={article.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow">
