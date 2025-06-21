@@ -40,42 +40,72 @@ interface Country {
   code: string;
 }
 
-// Define subcategories for all topic pages - using actual RSS feed subcategory IDs
+// Define subcategories for all topic pages - using actual RSS feed subcategory IDs from database
 const categorySubcategories: Record<number, FrontendSubcategory[]> = {
-  // Politics (1) - using actual RSS feed subcategory IDs
+  // Politics (1) - actual RSS feed subcategories
   1: [
     { id: '951', nameAr: 'بلاد الشام', nameEn: 'Levant', description: 'أخبار من سوريا والأردن ولبنان وفلسطين' },
     { id: '952', nameAr: 'مجلس التعاون الخليجي', nameEn: 'GCC', description: 'أخبار دول الخليج العربي' },
     { id: '953', nameAr: 'شمال أفريقيا', nameEn: 'North Africa', description: 'أخبار من المغرب وتونس والجزائر وليبيا' },
     { id: '954', nameAr: 'الجزيرة العربية', nameEn: 'Arabia', description: 'أخبار من الجزيرة العربية' }
   ],
-  // Sports (2) - using actual RSS feed subcategory IDs
+  // Sports (2) - actual RSS feed subcategories
   2: [
     { id: '955', nameAr: 'كرة القدم', nameEn: 'Football', description: 'أخبار كرة القدم المحلية والعالمية' },
     { id: '956', nameAr: 'كرة السلة', nameEn: 'Basketball', description: 'أخبار كرة السلة' },
     { id: '957', nameAr: 'الألعاب الأولمبية', nameEn: 'Olympics', description: 'أخبار الألعاب الأولمبية' },
     { id: '958', nameAr: 'الفورمولا 1', nameEn: 'Formula 1', description: 'أخبار سباقات الفورمولا 1' }
   ],
-  // Technology (3) - using actual RSS feed subcategory IDs
+  // Technology (3) - actual RSS feed subcategories
   3: [
     { id: '959', nameAr: 'الذكاء الاصطناعي', nameEn: 'Artificial Intelligence', description: 'أخبار الذكاء الاصطناعي' },
     { id: '960', nameAr: 'الهواتف المحمولة', nameEn: 'Mobile Phones', description: 'أخبار الهواتف الذكية' },
     { id: '961', nameAr: 'الإنترنت', nameEn: 'Internet', description: 'أخبار الإنترنت والويب' },
     { id: '962', nameAr: 'الألعاب', nameEn: 'Gaming', description: 'أخبار الألعاب الإلكترونية' }
   ],
-  // Business (4)
+  // Business (4) - actual RSS feed subcategories
   4: [
-    { id: 'markets', nameAr: 'الأسواق', nameEn: 'Markets', description: 'أخبار الأسواق المالية' },
-    { id: 'economy', nameAr: 'الاقتصاد', nameEn: 'Economy', description: 'أخبار اقتصادية عامة' },
-    { id: 'business-startups', nameAr: 'الشركات الناشئة', nameEn: 'Business Startups', description: 'أخبار الشركات الناشئة' },
-    { id: 'energy', nameAr: 'الطاقة', nameEn: 'Energy', description: 'أخبار قطاع الطاقة' },
-    { id: 'banking', nameAr: 'المصرفية', nameEn: 'Banking', description: 'أخبار القطاع المصرفي' },
-    { id: 'real-estate', nameAr: 'العقارات', nameEn: 'Real Estate', description: 'أخبار سوق العقارات' },
-    { id: 'trade', nameAr: 'التجارة', nameEn: 'Trade', description: 'أخبار التجارة والاستيراد والتصدير' },
-    { id: 'investment', nameAr: 'الاستثمار', nameEn: 'Investment', description: 'أخبار الاستثمار وصناديق الاستثمار' }
+    { id: '963', nameAr: 'الأسواق', nameEn: 'Markets', description: 'أخبار الأسواق المالية' },
+    { id: '964', nameAr: 'الاقتصاد', nameEn: 'Economy', description: 'أخبار الاقتصاد العالمي' },
+    { id: '965', nameAr: 'الشركات الناشئة', nameEn: 'Startups', description: 'أخبار الشركات الناشئة' },
+    { id: '966', nameAr: 'الطاقة', nameEn: 'Energy', description: 'أخبار قطاع الطاقة' }
   ],
-  // Health (5)
+  // Health (5) - actual RSS feed subcategories
   5: [
+    { id: '967', nameAr: 'الأخبار الطبية', nameEn: 'Medical News', description: 'آخر الأخبار الطبية' },
+    { id: '968', nameAr: 'الصحة العامة', nameEn: 'Public Health', description: 'أخبار الصحة العامة' },
+    { id: '969', nameAr: 'التغذية', nameEn: 'Nutrition', description: 'أخبار التغذية والحمية' },
+    { id: '970', nameAr: 'علم النفس', nameEn: 'Psychology', description: 'أخبار علم النفس والصحة النفسية' }
+  ],
+  // Entertainment (6) - actual RSS feed subcategories
+  6: [
+    { id: '971', nameAr: 'السينما', nameEn: 'Cinema', description: 'أخبار السينما والأفلام' },
+    { id: '972', nameAr: 'الموسيقى', nameEn: 'Music', description: 'أخبار الموسيقى والفنانين' },
+    { id: '973', nameAr: 'المشاهير', nameEn: 'Celebrities', description: 'أخبار المشاهير والنجوم' },
+    { id: '974', nameAr: 'التلفزيون', nameEn: 'Television', description: 'أخبار التلفزيون والمسلسلات' }
+  ],
+  // Religion (7) - actual RSS feed subcategories
+  7: [
+    { id: '975', nameAr: 'الإسلام', nameEn: 'Islam', description: 'أخبار إسلامية' },
+    { id: '976', nameAr: 'المسيحية', nameEn: 'Christianity', description: 'أخبار مسيحية' },
+    { id: '977', nameAr: 'الأديان العامة', nameEn: 'General Religion', description: 'أخبار الأديان المختلفة' },
+    { id: '978', nameAr: 'الفاتيكان', nameEn: 'Vatican', description: 'أخبار الفاتيكان' }
+  ],
+  // Science (8) - actual RSS feed subcategories
+  8: [
+    { id: '979', nameAr: 'الفضاء', nameEn: 'Space', description: 'أخبار الفضاء والفلك' },
+    { id: '980', nameAr: 'البيئة', nameEn: 'Environment', description: 'أخبار البيئة والمناخ' },
+    { id: '981', nameAr: 'البحوث العلمية', nameEn: 'Scientific Research', description: 'آخر البحوث والاكتشافات' },
+    { id: '982', nameAr: 'المناخ', nameEn: 'Climate', description: 'أخبار المناخ والطقس' }
+  ],
+  // Culture (9) - actual RSS feed subcategories
+  9: [
+    { id: '983', nameAr: 'الفنون', nameEn: 'Arts', description: 'أخبار الفنون والإبداع' },
+    { id: '984', nameAr: 'الأدب', nameEn: 'Literature', description: 'أخبار الأدب والكتابة' },
+    { id: '985', nameAr: 'التراث', nameEn: 'Heritage', description: 'أخبار التراث والثقافة الشعبية' },
+    { id: '986', nameAr: 'المهرجانات', nameEn: 'Festivals', description: 'أخبار المهرجانات الثقافية' }
+  ]
+};
     { id: 'medical-news', nameAr: 'الأخبار الطبية', nameEn: 'Medical News', description: 'آخر الأخبار الطبية والصحية' },
     { id: 'nutrition', nameAr: 'التغذية', nameEn: 'Nutrition', description: 'أخبار التغذية والحمية' },
     { id: 'fitness', nameAr: 'اللياقة البدنية', nameEn: 'Fitness', description: 'أخبار اللياقة البدنية والرياضة' },
