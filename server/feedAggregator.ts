@@ -208,7 +208,7 @@ class FeedAggregator {
             name: feed.name,
             url: feed.url,
             categoryId: feed.categoryId,
-            countryId: feed.countryId,
+            countryId: feed.countryId || undefined,
             isActive: feed.isActive,
             language: feed.language
           });

@@ -638,7 +638,7 @@ class DatabaseStorage implements IStorage {
         .returning();
       return updated;
     } else {
-      const [created] = await db.insert(pageSettings).values(pageSettingsData).returning();
+      const [created] = await db.insert(pageSettings).values([pageSettingsData]).returning();
       return created;
     }
   }
