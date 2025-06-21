@@ -596,9 +596,8 @@ export default function NewsSettingsPage() {
                       onDragOver={handleDragOver}
                       onDrop={(e) => handleDrop(e, subcategory.id)}
                       className={`
-                        p-4 border border-gray-200 dark:border-gray-600 rounded-lg
+                        p-4 border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700
                         ${draggedSubcategory === subcategory.id ? 'opacity-50' : ''}
-                        ${selectedSubcategoryId === subcategory.id ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-600' : 'bg-gray-50 dark:bg-gray-700'}
                         hover:bg-gray-100 dark:hover:bg-gray-600 cursor-move transition-colors
                       `}
                     >
@@ -631,22 +630,6 @@ export default function NewsSettingsPage() {
                         </div>
 
                         <div className="flex items-center space-x-2 space-x-reverse">
-                          {/* Select subcategory for editing */}
-                          <button
-                            onClick={() => setSelectedSubcategoryId(
-                              selectedSubcategoryId === subcategory.id ? null : subcategory.id
-                            )}
-                            className={`
-                              px-3 py-1 text-xs rounded-full border transition-colors
-                              ${selectedSubcategoryId === subcategory.id 
-                                ? 'bg-blue-500 text-white border-blue-500' 
-                                : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20'
-                              }
-                            `}
-                          >
-                            {selectedSubcategoryId === subcategory.id ? 'مُحدد' : 'تحديد'}
-                          </button>
-
                           {/* Reorder buttons */}
                           <div className="flex items-center space-x-1 space-x-reverse">
                             <button
