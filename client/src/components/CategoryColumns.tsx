@@ -123,13 +123,63 @@ export function CategoryColumns() {
     queryKey: ['/api/page-settings/main'],
   });
 
-  // Fetch latest news from all categories using NewsBeat protocol
-  const { data: allNews = [], isLoading: newsLoading } = useQuery({
-    queryKey: ['/api/news'],
-    queryFn: () => fetch('/api/news?limit=100').then(res => res.json()),
-    staleTime: 30000, // 30 seconds
-    refetchOnMount: true,
+  // Fetch category-specific news using NewsBeat Protocol rollup endpoints
+  const { data: politicsNews = [], isLoading: politicsLoading } = useQuery({
+    queryKey: ['/api/news/category/1/rollup'],
+    queryFn: () => fetch('/api/news/category/1/rollup?limit=3').then(res => res.json()),
+    staleTime: 30000,
   });
+
+  const { data: sportsNews = [], isLoading: sportsLoading } = useQuery({
+    queryKey: ['/api/news/category/2/rollup'],
+    queryFn: () => fetch('/api/news/category/2/rollup?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: technologyNews = [], isLoading: technologyLoading } = useQuery({
+    queryKey: ['/api/news/category/3/rollup'],
+    queryFn: () => fetch('/api/news/category/3/rollup?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: businessNews = [], isLoading: businessLoading } = useQuery({
+    queryKey: ['/api/news/category/4/rollup'],
+    queryFn: () => fetch('/api/news/category/4/rollup?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: entertainmentNews = [], isLoading: entertainmentLoading } = useQuery({
+    queryKey: ['/api/news/category/6/rollup'],
+    queryFn: () => fetch('/api/news/category/6/rollup?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: healthNews = [], isLoading: healthLoading } = useQuery({
+    queryKey: ['/api/news/category/5/rollup'],
+    queryFn: () => fetch('/api/news/category/5/rollup?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: scienceNews = [], isLoading: scienceLoading } = useQuery({
+    queryKey: ['/api/news/category/8/rollup'],
+    queryFn: () => fetch('/api/news/category/8/rollup?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: cultureNews = [], isLoading: cultureLoading } = useQuery({
+    queryKey: ['/api/news/category/9/rollup'],
+    queryFn: () => fetch('/api/news/category/9/rollup?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: religionNews = [], isLoading: religionLoading } = useQuery({
+    queryKey: ['/api/news/category/7/rollup'],
+    queryFn: () => fetch('/api/news/category/7/rollup?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const newsLoading = politicsLoading || sportsLoading || technologyLoading || businessLoading || 
+                     entertainmentLoading || healthLoading || scienceLoading || cultureLoading || religionLoading;
 
   // Show loading state while data is being fetched
   if (pageSettingsLoading || newsLoading) {
@@ -203,31 +253,32 @@ export function CategoryColumns() {
             
             <div className="space-y-3">
               {(() => {
-                // Get latest news articles for this category using NewsBeat protocol
-                const categoryId = category.id === 'politics' ? 1 : 
-                                  category.id === 'sports' ? 2 :
-                                  category.id === 'technology' ? 3 :
-                                  category.id === 'business' ? 4 :
-                                  category.id === 'entertainment' ? 6 :
-                                  category.id === 'religion' ? 7 :
-                                  category.id === 'science' ? 8 :
-                                  category.id === 'health' ? 5 :
-                                  category.id === 'culture' ? 9 : null;
-                
-                const categoryNews = Array.isArray(allNews) ? allNews
-                  .filter((article: any) => {
-                    if (category.id === 'politics' || category.id === 'news') return article.categoryId === 1;
-                    if (category.id === 'sports') return article.categoryId === 2;
-                    if (category.id === 'technology') return article.categoryId === 3;
-                    if (category.id === 'business') return article.categoryId === 4;
-                    if (category.id === 'entertainment') return article.categoryId === 6;
-                    if (category.id === 'religion') return article.categoryId === 5;
-                    if (category.id === 'science') return article.categoryId === 7;
-                    if (category.id === 'health') return article.categoryId === 8;
-                    if (category.id === 'culture') return article.categoryId === 9;
-                    return false;
-                  })
-                  .slice(0, 3) : [];
+                // Get category-specific news from NewsBeat Protocol RSS feeds
+                const categoryNews = (() => {
+                  switch (category.id) {
+                    case 'politics':
+                    case 'news':
+                      return politicsNews;
+                    case 'sports':
+                      return sportsNews;
+                    case 'technology':
+                      return technologyNews;
+                    case 'business':
+                      return businessNews;
+                    case 'entertainment':
+                      return entertainmentNews;
+                    case 'health':
+                      return healthNews;
+                    case 'science':
+                      return scienceNews;
+                    case 'culture':
+                      return cultureNews;
+                    case 'religion':
+                      return religionNews;
+                    default:
+                      return [];
+                  }
+                })();
 
 
 
