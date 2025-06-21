@@ -541,6 +541,21 @@ class DatabaseStorage implements IStorage {
       .limit(limit);
   }
 
+  async getCategoryCountryNews(categoryId: number, countryId: string, limit = 5): Promise<NewsItem[]> {
+    // Convert country slug to country ID if needed
+    const country = await this.getCountryByCode(countryId);
+    const numericCountryId = country?.id;
+    
+    return await db.select().from(newsItems)
+      .where(and(
+        eq(newsItems.categoryId, categoryId),
+        eq(newsItems.isActive, true),
+        numericCountryId ? eq(newsItems.countryId, numericCountryId) : undefined
+      ))
+      .orderBy(desc(newsItems.publishedAt))
+      .limit(limit);
+  }
+
   // Page settings operations  
   async getPageSettings(pageId: string): Promise<PageSettings | undefined> {
     const result = await db.select().from(pageSettings).where(eq(pageSettings.pageId, pageId));

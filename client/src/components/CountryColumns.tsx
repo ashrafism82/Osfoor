@@ -1,4 +1,7 @@
 import { Building2, Users, Activity, Trophy, Cpu, Heart, GraduationCap, MapPin, DollarSign } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { trackEvent } from "@/lib/analytics";
+import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 
 interface CountryCategory {
   id: string;
@@ -6,147 +9,229 @@ interface CountryCategory {
   nameAr: string;
   icon: React.ComponentType<{ className?: string }>;
   description: string;
-  articles: Array<{
-    title: string;
-    source: string;
-  }>;
 }
 
-const getCountryCategories = (countryId: string): CountryCategory[] => {
-  const baseCategories = [
+interface CountryColumnsProps {
+  countryId: string;
+}
+
+const getCountryCategories = (): CountryCategory[] => {
+  return [
     {
-      id: 'news',
-      name: 'News',
-      nameAr: 'الأخبار',
+      id: 'politics',
+      name: 'Politics',
+      nameAr: 'السياسة',
       icon: Building2,
-      description: 'آخر الأخبار والمستجدات',
-      articles: [
-        { title: 'تطورات سياسية مهمة في المنطقة', source: 'وكالة الأنباء' },
-        { title: 'قرارات حكومية جديدة تهم المواطنين', source: 'الجريدة الرسمية' },
-        { title: 'أحداث محلية مؤثرة في المجتمع', source: 'إذاعة محلية' }
-      ]
-    },
-    {
-      id: 'economy',
-      name: 'Economy',
-      nameAr: 'الاقتصاد',
-      icon: DollarSign,
-      description: 'الأخبار الاقتصادية والتجارية',
-      articles: [
-        { title: 'نمو اقتصادي ملحوظ في القطاعات الرئيسية', source: 'وزارة الاقتصاد' },
-        { title: 'استثمارات جديدة تعزز الاقتصاد الوطني', source: 'غرفة التجارة' },
-        { title: 'مؤشرات إيجابية في الأسواق المالية', source: 'البنك المركزي' }
-      ]
-    },
-    {
-      id: 'society',
-      name: 'Society',
-      nameAr: 'المجتمع',
-      icon: Users,
-      description: 'الأخبار الاجتماعية والثقافية',
-      articles: [
-        { title: 'مبادرات مجتمعية تعزز التماسك الاجتماعي', source: 'وزارة الشؤون الاجتماعية' },
-        { title: 'فعاليات ثقافية تحتفي بالتراث الوطني', source: 'وزارة الثقافة' },
-        { title: 'برامج تطوعية تخدم فئات المجتمع', source: 'منظمات المجتمع المدني' }
-      ]
+      description: 'آخر الأخبار السياسية والحكومية'
     },
     {
       id: 'sports',
       name: 'Sports',
       nameAr: 'الرياضة',
       icon: Trophy,
-      description: 'الأخبار الرياضية والبطولات',
-      articles: [
-        { title: 'إنجازات رياضية مميزة في البطولات الدولية', source: 'الاتحاد الرياضي' },
-        { title: 'استعدادات للمشاركة في دورة الألعاب العربية', source: 'اللجنة الأولمبية' },
-        { title: 'افتتاح مرافق رياضية حديثة للشباب', source: 'وزارة الشباب والرياضة' }
-      ]
+      description: 'الأخبار الرياضية والبطولات'
     },
     {
       id: 'technology',
       name: 'Technology',
       nameAr: 'التكنولوجيا',
       icon: Cpu,
-      description: 'التطورات التقنية والرقمية',
-      articles: [
-        { title: 'مشاريع تقنية طموحة لتطوير البنية الرقمية', source: 'وزارة التقنية' },
-        { title: 'شراكات استراتيجية مع عمالقة التكنولوجيا', source: 'هيئة التقنية الرقمية' },
-        { title: 'ابتكارات محلية في مجال الذكاء الاصطناعي', source: 'مراكز الأبحاث' }
-      ]
+      description: 'التطورات التقنية والرقمية'
+    },
+    {
+      id: 'business',
+      name: 'Business',
+      nameAr: 'الأعمال',
+      icon: DollarSign,
+      description: 'الأخبار الاقتصادية والتجارية'
     },
     {
       id: 'health',
       name: 'Health',
       nameAr: 'الصحة',
       icon: Heart,
-      description: 'أخبار الصحة والرعاية الطبية',
-      articles: [
-        { title: 'تطوير الخدمات الصحية وتحسين الرعاية', source: 'وزارة الصحة' },
-        { title: 'إطلاق برامج الوقاية والتوعية الصحية', source: 'المستشفيات الحكومية' },
-        { title: 'استقدام أحدث التقنيات الطبية', source: 'المراكز الطبية المتخصصة' }
-      ]
+      description: 'أخبار الصحة والرعاية الطبية'
     },
     {
-      id: 'education',
-      name: 'Education',
-      nameAr: 'التعليم',
+      id: 'entertainment',
+      name: 'Entertainment',
+      nameAr: 'الترفيه',
+      icon: Activity,
+      description: 'أخبار الترفيه والثقافة'
+    },
+    {
+      id: 'science',
+      name: 'Science',
+      nameAr: 'العلوم',
       icon: GraduationCap,
-      description: 'أخبار التعليم والجامعات',
-      articles: [
-        { title: 'خطط تطوير شاملة للمناهج التعليمية', source: 'وزارة التعليم' },
-        { title: 'افتتاح جامعات ومعاهد علمية متقدمة', source: 'وزارة التعليم العالي' },
-        { title: 'برامج التبادل الأكاديمي مع الجامعات العالمية', source: 'الجامعات الوطنية' }
-      ]
+      description: 'الأخبار العلمية والبحوث'
     },
     {
-      id: 'tourism',
-      name: 'Tourism',
-      nameAr: 'السياحة',
+      id: 'religion',
+      name: 'Religion',
+      nameAr: 'الدين',
       icon: MapPin,
-      description: 'السياحة والآثار والمواقع التراثية',
-      articles: [
-        { title: 'مشاريع سياحية جديدة تجذب الزوار العرب والأجانب', source: 'هيئة السياحة' },
-        { title: 'المحافظة على المواقع التراثية والأثرية', source: 'وزارة التراث' },
-        { title: 'فعاليات سياحية موسمية تبرز الهوية الثقافية', source: 'مجلس السياحة' }
-      ]
+      description: 'الأخبار الدينية والروحانية'
+    },
+    {
+      id: 'culture',
+      name: 'Culture',
+      nameAr: 'الثقافة',
+      icon: Users,
+      description: 'أخبار الثقافة والتراث'
     }
   ];
-
-  return baseCategories;
 };
 
-interface CountryColumnsProps {
-  countryId: string;
-}
-
 export function CountryColumns({ countryId }: CountryColumnsProps) {
-  const categories = getCountryCategories(countryId);
+  const categories = getCountryCategories();
+
+  // Fetch news for each category using NewsBeat Protocol country-specific endpoints
+  const { data: politicsNews = [], isLoading: politicsLoading } = useQuery({
+    queryKey: ['/api/news/category/1/country', countryId],
+    queryFn: () => fetch(`/api/news/category/1/country/${countryId}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: sportsNews = [], isLoading: sportsLoading } = useQuery({
+    queryKey: ['/api/news/category/2/country', countryId],
+    queryFn: () => fetch(`/api/news/category/2/country/${countryId}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: technologyNews = [], isLoading: technologyLoading } = useQuery({
+    queryKey: ['/api/news/category/3/country', countryId],
+    queryFn: () => fetch(`/api/news/category/3/country/${countryId}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: businessNews = [], isLoading: businessLoading } = useQuery({
+    queryKey: ['/api/news/category/4/country', countryId],
+    queryFn: () => fetch(`/api/news/category/4/country/${countryId}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: healthNews = [], isLoading: healthLoading } = useQuery({
+    queryKey: ['/api/news/category/5/country', countryId],
+    queryFn: () => fetch(`/api/news/category/5/country/${countryId}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: entertainmentNews = [], isLoading: entertainmentLoading } = useQuery({
+    queryKey: ['/api/news/category/6/country', countryId],
+    queryFn: () => fetch(`/api/news/category/6/country/${countryId}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: scienceNews = [], isLoading: scienceLoading } = useQuery({
+    queryKey: ['/api/news/category/8/country', countryId],
+    queryFn: () => fetch(`/api/news/category/8/country/${countryId}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: religionNews = [], isLoading: religionLoading } = useQuery({
+    queryKey: ['/api/news/category/7/country', countryId],
+    queryFn: () => fetch(`/api/news/category/7/country/${countryId}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: cultureNews = [], isLoading: cultureLoading } = useQuery({
+    queryKey: ['/api/news/category/9/country', countryId],
+    queryFn: () => fetch(`/api/news/category/9/country/${countryId}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const isLoading = politicsLoading || sportsLoading || technologyLoading || businessLoading || 
+                   healthLoading || entertainmentLoading || scienceLoading || religionLoading || cultureLoading;
+
+  const getCategoryNews = (categoryId: string) => {
+    switch (categoryId) {
+      case 'politics':
+        return politicsNews;
+      case 'sports':
+        return sportsNews;
+      case 'technology':
+        return technologyNews;
+      case 'business':
+        return businessNews;
+      case 'health':
+        return healthNews;
+      case 'entertainment':
+        return entertainmentNews;
+      case 'science':
+        return scienceNews;
+      case 'religion':
+        return religionNews;
+      case 'culture':
+        return cultureNews;
+      default:
+        return [];
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {[...Array(9)].map((_, i) => (
+          <div key={i} className="bg-white rounded-lg shadow-md p-6 animate-pulse">
+            <div className="h-6 bg-gray-200 rounded mb-4"></div>
+            <div className="space-y-3">
+              <div className="h-4 bg-gray-200 rounded"></div>
+              <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+              <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {categories.map((category) => {
-        const IconComponent = category.icon;
-        
+        const Icon = category.icon;
+        const categoryNews = getCategoryNews(category.id);
+
         return (
-          <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-center mb-4">
-              <IconComponent className="h-6 w-6 text-[#EC4E20] ml-3" />
-              <h3 className="font-bold text-lg text-gray-900">{category.nameAr}</h3>
-            </div>
-            
-            <p className="text-gray-600 text-sm mb-4 leading-relaxed">
-              {category.description}
-            </p>
-            
-            <div className="space-y-3">
-              {category.articles.map((article, index) => (
-                <div key={index} className="pr-3">
-                  <h4 className="text-sm font-medium text-gray-800 mb-1 leading-snug">
-                    {article.title}
-                  </h4>
-                  <p className="text-xs text-gray-500">{article.source}</p>
-                </div>
-              ))}
+          <div key={category.id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
+            <div className="p-6">
+              <div className="flex items-center mb-4">
+                <Icon className="w-6 h-6 text-blue-600 ml-3" />
+                <h3 className="text-lg font-semibold text-gray-900">{category.nameAr}</h3>
+              </div>
+              
+              <p className="text-gray-600 text-sm mb-4">{category.description}</p>
+              
+              <div className="space-y-3">
+                {categoryNews.length > 0 ? (
+                  categoryNews.map((article: any, index: number) => (
+                    <div key={index} className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                      <LiveArabiaTooltip 
+                        originalText={article.originalTitle}
+                        isTranslated={article.isTranslated}
+                        translationConfidence={article.translationConfidence}
+                        originalLanguage={article.originalLanguage}
+                      >
+                        <h4 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">
+                          {article.title}
+                        </h4>
+                      </LiveArabiaTooltip>
+                      <div className="flex items-center justify-between text-xs text-gray-500">
+                        <span>{article.source}</span>
+                        <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
+                      </div>
+                      {article.excerpt && (
+                        <p className="text-gray-600 text-xs mt-1 line-clamp-2">{article.excerpt}</p>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-gray-500">
+                    <Icon className="w-12 h-12 mx-auto mb-2 opacity-30" />
+                    <p className="text-sm">لا توجد أخبار متاحة حالياً</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         );

@@ -125,28 +125,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // NewsBeat Protocol: Category rollup - fetch latest 5 from all subcategories
+  // NewsBeat Protocol: Category rollup - latest 5 from all subcategories
   app.get("/api/news/category/:categoryId/rollup", async (req, res) => {
     try {
       const categoryId = parseInt(req.params.categoryId);
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
-      
-      // Get all subcategories for this category
-      const subcategories = await storage.getSubcategoriesByCategory(categoryId);
-      
-      // Collect news from all subcategories
-      const allNews = [];
-      for (const subcategory of subcategories) {
-        const subcategoryNews = await storage.getNewsItemsBySubcategory(subcategory.id.toString(), 5);
-        allNews.push(...subcategoryNews);
-      }
-      
-      // Sort by publish date and return latest 5
-      const sortedNews = allNews
-        .sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime())
-        .slice(0, limit);
-        
-      res.json(sortedNews);
+      const news = await storage.getCategoryRollupNews(categoryId, limit);
+      res.json(news);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // NewsBeat Protocol: Category news filtered by country
+  app.get("/api/news/category/:categoryId/country/:countryId", async (req, res) => {
+    try {
+      const categoryId = parseInt(req.params.categoryId);
+      const countryId = req.params.countryId;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
+      const news = await storage.getCategoryCountryNews(categoryId, countryId, limit);
+      res.json(news);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -158,18 +156,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const subcategoryId = req.params.subcategoryId;
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
       const news = await storage.getNewsItemsBySubcategory(subcategoryId, limit);
-      res.json(news);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  // NewsBeat Protocol: Category rollup - latest 5 from all subcategories
-  app.get("/api/news/category/:categoryId/rollup", async (req, res) => {
-    try {
-      const categoryId = parseInt(req.params.categoryId);
-      const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
-      const news = await storage.getCategoryRollupNews(categoryId, limit);
       res.json(news);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
