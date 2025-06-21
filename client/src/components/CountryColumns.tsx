@@ -193,49 +193,47 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
         const categoryNews = getCategoryNews(category.id);
 
         return (
-          <div key={category.id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
-            <div className="p-6">
-              <div className="flex items-center mb-4">
-                <Icon className="w-6 h-6 text-blue-600 ml-3" />
-                <h3 className="text-lg font-semibold text-gray-900">{category.nameAr}</h3>
-              </div>
+          <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+            <div className="flex items-center mb-4">
+              <Icon className="h-6 w-6 text-[#EC4E20] ml-3" />
+              <h2 className="text-lg font-semibold text-gray-900">{category.nameAr}</h2>
+            </div>
               
-              <p className="text-gray-600 text-sm mb-4">{category.description}</p>
+            <p className="text-gray-600 text-sm mb-4">{category.description}</p>
               
-              <div className="space-y-3">
-                {categoryNews.length > 0 ? (
-                  categoryNews.map((article: any, index: number) => (
-                    <div key={index} className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                      <LiveArabiaTooltip 
-                        article={{
-                          title: article.title,
-                          source: article.source,
-                          osfoorAISummary: article.osfoorAISummary,
-                          isTranslated: article.isTranslated,
-                          translationConfidence: article.translationConfidence,
-                          originalLanguage: article.originalLanguage
-                        }}
-                      >
-                        <h4 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">
-                          {article.title}
-                        </h4>
-                      </LiveArabiaTooltip>
-                      <div className="flex items-center justify-between text-xs text-gray-500">
-                        <span>{article.source}</span>
-                        <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
-                      </div>
-                      {article.excerpt && (
-                        <p className="text-gray-600 text-xs mt-1 line-clamp-2">{article.excerpt}</p>
-                      )}
+            <div className="space-y-3">
+              {categoryNews.length > 0 ? (
+                categoryNews.map((article: any, index: number) => (
+                  <div key={index} className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
+                    <LiveArabiaTooltip 
+                      article={{
+                        title: article.title,
+                        source: article.source,
+                        osfoorAISummary: article.osfoorAISummary,
+                        isTranslated: article.isTranslated,
+                        translationConfidence: article.translationConfidence,
+                        originalLanguage: article.originalLanguage
+                      }}
+                    >
+                      <h4 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">
+                        {article.title}
+                      </h4>
+                    </LiveArabiaTooltip>
+                    <div className="flex items-center justify-between text-xs text-gray-500">
+                      <span>{article.source}</span>
+                      <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
                     </div>
-                  ))
-                ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    <Icon className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">لا توجد أخبار متاحة حالياً</p>
+                    {article.excerpt && (
+                      <p className="text-gray-600 text-xs mt-1 line-clamp-2">{article.excerpt}</p>
+                    )}
                   </div>
-                )}
-              </div>
+                ))
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <Icon className="w-12 h-12 mx-auto mb-2 opacity-30" />
+                  <p className="text-sm">لا توجد أخبار متاحة حالياً</p>
+                </div>
+              )}
             </div>
           </div>
         );
