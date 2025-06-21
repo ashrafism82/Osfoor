@@ -190,6 +190,11 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   imageUrl: true,
   publishedAt: true,
   isActive: true,
+  language: true,
+  isTranslated: true,
+  originalLanguage: true,
+  translationConfidence: true,
+  osfoorAISummary: true,
 });
 
 export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({

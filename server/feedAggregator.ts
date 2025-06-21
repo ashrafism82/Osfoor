@@ -368,8 +368,9 @@ class FeedAggregator {
         // LiveArabia metadata
         language: processedArticle.language || 'ar',
         isTranslated: processedArticle.isTranslated || false,
+        originalLanguage: processedArticle.originalLanguage,
         osfoorAISummary: processedArticle.osfoorAISummary,
-        translationConfidence: processedArticle.translationConfidence
+        translationConfidence: processedArticle.translationConfidence ? String(processedArticle.translationConfidence) : undefined
       });
     } catch (error) {
       // Ignore duplicates, just continue

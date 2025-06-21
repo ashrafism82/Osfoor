@@ -397,11 +397,27 @@ class LiveArabiaProtocol {
   isEnglishNews(article: any): boolean {
     const englishSources = [
       'BBC', 'CNN', 'Reuters', 'Bloomberg', 'Financial Times',
-      'TechCrunch', 'ESPN', 'NASA', 'The Guardian', 'New York Times'
+      'TechCrunch', 'ESPN', 'NASA', 'The Guardian', 'New York Times',
+      'Associated Press', 'AP News', 'Sky News', 'Fox News',
+      'CNBC', 'ABC News', 'CBS News', 'NBC News', 'Time',
+      'Newsweek', 'The Washington Post', 'USA Today', 'Wall Street Journal'
     ];
     
-    return article.language === 'en' || 
-           englishSources.some(source => article.source?.includes(source));
+    // Check if article is explicitly marked as English
+    if (article.language === 'en') return true;
+    
+    // Check if source contains English news outlets
+    if (englishSources.some(source => article.source?.toLowerCase().includes(source.toLowerCase()))) {
+      return true;
+    }
+    
+    // Check if title contains predominantly English words
+    const englishWordPattern = /^[A-Za-z\s\-\.\,\!\?\:\;\'\"\(\)\d]+$/;
+    if (article.title && englishWordPattern.test(article.title.trim())) {
+      return true;
+    }
+    
+    return false;
   }
 
   /**
