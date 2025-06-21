@@ -12,28 +12,24 @@ import { useQuery } from "@tanstack/react-query";
 
 const sportsCategories = [
   {
-    id: 'football',
+    id: '955',
     name: 'كرة القدم',
     icon: Trophy,
-
   },
   {
-    id: 'basketball',
+    id: '956',
     name: 'كرة السلة',
     icon: Target,
-
   },
   {
-    id: 'tennis',
-    name: 'التنس',
-    icon: Award,
-
-  },
-  {
-    id: 'olympics',
+    id: '957',
     name: 'الألعاب الأولمبية',
     icon: Medal,
-
+  },
+  {
+    id: '958',
+    name: 'الفورمولا 1',
+    icon: Car,
   },
   {
     id: 'martial-arts',
@@ -62,8 +58,29 @@ const sportsCategories = [
 ];
 
 export function SportsColumns() {
-  const { data: allNews = [] } = useQuery({
-    queryKey: ['/api/news'],
+  // Use RSS-validated subcategory endpoints
+  const { data: footballNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/955'],
+    queryFn: () => fetch('/api/news/subcategory/955?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: basketballNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/956'],
+    queryFn: () => fetch('/api/news/subcategory/956?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: olympicsNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/957'],
+    queryFn: () => fetch('/api/news/subcategory/957?limit=3').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: formulaNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/958'],
+    queryFn: () => fetch('/api/news/subcategory/958?limit=3').then(res => res.json()),
+    staleTime: 30000,
   });
 
   return (
@@ -71,9 +88,21 @@ export function SportsColumns() {
       {sportsCategories.map((category) => {
         const IconComponent = category.icon;
         
-        const latestNews = Array.isArray(allNews) ? allNews
-          .filter((article: any) => article.categoryId === 2)
-          .slice(0, 3) : [];
+        // Get RSS-validated news for each subcategory
+        const latestNews = (() => {
+          switch (category.id) {
+            case '955':
+              return footballNews;
+            case '956':
+              return basketballNews;
+            case '957':
+              return olympicsNews;
+            case '958':
+              return formulaNews;
+            default:
+              return [];
+          }
+        })();
         
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">

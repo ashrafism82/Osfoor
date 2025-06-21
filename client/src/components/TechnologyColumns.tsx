@@ -12,36 +12,32 @@ import { useQuery } from "@tanstack/react-query";
 
 const technologyCategories = [
   {
-    id: 'ai',
+    id: '959',
     name: 'الذكاء الاصطناعي',
     nameAr: 'الذكاء الاصطناعي',
     icon: Brain,
     description: 'آخر التطورات في مجال الذكاء الاصطناعي والتعلم الآلي',
-
   },
   {
-    id: 'smartphones',
-    name: 'الهواتف الذكية',
-    nameAr: 'الهواتف الذكية', 
+    id: '960',
+    name: 'الهواتف المحمولة',
+    nameAr: 'الهواتف المحمولة', 
     icon: Smartphone,
     description: 'أحدث إصدارات الهواتف الذكية والمراجعات التقنية',
-
   },
   {
-    id: 'software',
-    name: 'البرمجيات',
-    nameAr: 'البرمجيات',
-    icon: Code,
-    description: 'تطوير البرمجيات ولغات البرمجة والأدوات الحديثة',
-
+    id: '961',
+    name: 'الإنترنت',
+    nameAr: 'الإنترنت',
+    icon: Cloud,
+    description: 'تطوير الإنترنت والشبكات والأدوات الحديثة',
   },
   {
-    id: 'startups',
-    name: 'الشركات الناشئة',
-    nameAr: 'الشركات الناشئة',
-    icon: Rocket,
-    description: 'أخبار الشركات الناشئة والاستثمارات التقنية',
-
+    id: '962',
+    name: 'الألعاب',
+    nameAr: 'الألعاب',
+    icon: Gamepad2,
+    description: 'أخبار الألعاب والتطوير والاستثمارات التقنية',
   },
   {
     id: 'cybersecurity',

@@ -73,8 +73,29 @@ const politicsCategories = [
 
 
 export function PoliticsColumns() {
-  const { data: allNews = [] } = useQuery({
-    queryKey: ['/api/news'],
+  // Use RSS-validated subcategory endpoints instead of filtering all news
+  const { data: localPoliticsNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/951'],
+    queryFn: () => fetch('/api/news/subcategory/951?limit=5').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: gulfNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/952'],
+    queryFn: () => fetch('/api/news/subcategory/952?limit=5').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: northAfricaNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/953'],
+    queryFn: () => fetch('/api/news/subcategory/953?limit=5').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  const { data: peninsulaNews = [] } = useQuery({
+    queryKey: ['/api/news/subcategory/954'],
+    queryFn: () => fetch('/api/news/subcategory/954?limit=5').then(res => res.json()),
+    staleTime: 30000,
   });
 
   return (
@@ -82,55 +103,24 @@ export function PoliticsColumns() {
       {politicsCategories.map((category) => {
         const IconComponent = category.icon;
         
-        // Filter news by subcategory and implement balanced source distribution
-        const subcategoryNews = Array.isArray(allNews) 
-          ? allNews.filter((article: any) => article.subcategoryId === category.id)
-          : [];
-        
-        // Algorithm: Distribute articles across different RSS sources for diversity
-        const getBalancedNews = (articles: any[], maxArticles = 5) => {
-          if (articles.length === 0) return [];
-          
-          // Group articles by source
-          const sourceGroups = articles.reduce((groups: any, article: any) => {
-            const source = article.source || 'unknown';
-            if (!groups[source]) groups[source] = [];
-            groups[source].push(article);
-            return groups;
-          }, {});
-          
-          const sources = Object.keys(sourceGroups);
-          const result: any[] = [];
-          let sourceIndex = 0;
-          
-          // Round-robin distribution across sources
-          while (result.length < maxArticles && result.length < articles.length) {
-            const currentSource = sources[sourceIndex % sources.length];
-            const sourceArticles = sourceGroups[currentSource];
-            
-            // Find next available article from this source
-            const availableArticle = sourceArticles.find((article: any) => 
-              !result.some((selected: any) => selected.id === article.id)
-            );
-            
-            if (availableArticle) {
-              result.push(availableArticle);
-            }
-            
-            sourceIndex++;
-            
-            // Prevent infinite loop if no more articles available
-            if (sourceIndex > sources.length * maxArticles) break;
+        // Get RSS-validated news for each subcategory
+        const subcategoryNews = (() => {
+          switch (category.id) {
+            case '951':
+              return localPoliticsNews;
+            case '952':
+              return gulfNews;
+            case '953':
+              return northAfricaNews;
+            case '954':
+              return peninsulaNews;
+            default:
+              return [];
           }
-          
-          return result;
-        };
+        })();
         
-        const latestNews = subcategoryNews.length > 0 
-          ? getBalancedNews(subcategoryNews, 5)
-          : Array.isArray(allNews) 
-            ? getBalancedNews(allNews.filter((article: any) => article.categoryId === 1 && !article.subcategoryId), 5)
-            : [];
+        // RSS-validated news is already filtered by the backend
+        const latestNews = subcategoryNews || [];
         
         return (
           <div key={category.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
