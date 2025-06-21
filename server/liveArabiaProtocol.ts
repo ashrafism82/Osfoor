@@ -363,7 +363,26 @@ class LiveArabiaProtocol {
     // Extract key topics and generate contextual Arabic headlines
     const text = englishText.toLowerCase();
     
-    // Technology headlines
+    // OpenAI/ChatGPT specific headlines
+    if (text.includes('openai') && text.includes('chatgpt')) {
+      return 'أوبن إيه آي تطور تشات جي بي تي بميزات جديدة';
+    }
+    if (text.includes('openai') && (text.includes('feature') || text.includes('model'))) {
+      return 'أوبن إيه آي تكتشف ميزات جديدة في نماذج الذكاء الاصطناعي';
+    }
+    if (text.includes('chatgpt') || text.includes('openai')) {
+      return 'تطورات جديدة في تشات جي بي تي من أوبن إيه آي';
+    }
+    
+    // xAI and other AI companies
+    if (text.includes('xai') && text.includes('lawsuit')) {
+      return 'شركة xAI تواجه دعوى قضائية بشأن التشغيل غير المرخص';
+    }
+    if (text.includes('scale ai') && text.includes('meta')) {
+      return 'أوبن إيه آي تنهي شراكتها مع Scale AI بعد صفقة ميتا';
+    }
+    
+    // General AI headlines
     if (text.includes('ai') || text.includes('artificial intelligence')) {
       return 'أخبار الذكاء الاصطناعي: تطورات تقنية جديدة';
     }
