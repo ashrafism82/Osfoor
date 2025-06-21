@@ -519,23 +519,38 @@ class LiveArabiaProtocol {
    * Check if article needs LiveArabia processing
    */
   isEnglishNews(article: any): boolean {
-    const englishSources = [
-      'BBC', 'CNN', 'Reuters', 'Bloomberg', 'Financial Times',
-      'TechCrunch', 'ESPN', 'NASA', 'The Guardian', 'New York Times',
-      'Associated Press', 'AP News', 'Sky News', 'Fox News',
-      'CNBC', 'ABC News', 'CBS News', 'NBC News', 'Time',
-      'Newsweek', 'The Washington Post', 'USA Today', 'Wall Street Journal'
+    // Exclude Arabic sources that should never be translated
+    const arabicSources = [
+      'بي بي سي', 'الجزيرة', 'العربية', 'سكاي نيوز عربية', 'Baghdad Today',
+      'أخبار', 'رياضة', 'اقتصاد', 'تكنولوجيا', 'صحة'
     ];
     
-    // Check if article is explicitly marked as English
-    if (article.language === 'en') return true;
+    // If source contains Arabic text, it's Arabic content
+    if (arabicSources.some(source => article.source?.includes(source))) {
+      return false;
+    }
     
-    // Check if source contains English news outlets
-    if (englishSources.some(source => article.source?.toLowerCase().includes(source.toLowerCase()))) {
+    // English sources that require translation
+    const englishSourceNames = [
+      'TechCrunch', 'Rolling Stone', 'ESPN', 'Formula 1', 'Reuters',
+      'Financial Times', 'CNN', 'Bloomberg', 'NASA', 'The Guardian',
+      'New York Times', 'Associated Press', 'Sky News', 'Fox News',
+      'CNBC', 'ABC News', 'CBS News', 'NBC News', 'Time', 'Newsweek',
+      'Washington Post', 'USA Today', 'Wall Street Journal', 'The Verge',
+      'Wired', 'IGN', 'Oil Price', 'Medical News Today', 'WebMD',
+      'Variety', 'People', 'Entertainment Weekly', 'Christian Post',
+      'Religion News Service', 'Vatican News', 'Environmental News',
+      'ScienceDaily', 'Climate Central', 'Art News', 'Literary Hub',
+      'UNESCO', 'Festival News'
+    ];
+    
+    // Check if source matches English outlets (exact match)
+    if (englishSourceNames.some(source => 
+      article.source?.toLowerCase().includes(source.toLowerCase()))) {
       return true;
     }
     
-    // Check if title contains predominantly English words
+    // Check if title is predominantly English
     const englishWordPattern = /^[A-Za-z\s\-\.\,\!\?\:\;\'\"\(\)\d]+$/;
     if (article.title && englishWordPattern.test(article.title.trim())) {
       return true;
