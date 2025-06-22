@@ -161,40 +161,45 @@ class YouTubeService {
     const arabicSearchTerms = [
       'أخبار عربية',
       'أخبار الشرق الأوسط',
-      'ثقافة عربية', 
-      'تراث عربي',
-      'مسلسلات عربية',
-      'أفلام عربية',
       'وثائقي عربي',
-      'برامج تلفزيونية',
-      'طبخ عربي',
-      'سفر عربي',
-      'تعليم عربي',
-      'تقنية عربية',
-      'رياضة عربية',
-      'مقابلات عربية',
-      'تقارير إخبارية'
+      'تقارير إخبارية',
+      'برامج إخبارية',
+      'مقابلات سياسية'
     ];
 
-    const searchTerm = arabicSearchTerms[Math.floor(Math.random() * arabicSearchTerms.length)];
+    let allVideos = [];
+    const videosPerSearch = Math.ceil((limit * 3) / arabicSearchTerms.length);
     
-    const searchUrl = `${this.BASE_URL}/search?` +
-      `part=snippet&type=video&maxResults=${Math.min(limit * 4, 50)}&` +
-      `q=${encodeURIComponent(searchTerm)}&` +
-      `regionCode=SA&relevanceLanguage=ar&` +
-      `order=relevance&publishedAfter=${this.getRecentDate()}&` +
-      `key=${this.API_KEY}`;
+    // Fetch from multiple search terms to get enough diverse content
+    for (const searchTerm of arabicSearchTerms.slice(0, 3)) {
+      try {
+        const searchUrl = `${this.BASE_URL}/search?` +
+          `part=snippet&type=video&maxResults=${videosPerSearch}&` +
+          `q=${encodeURIComponent(searchTerm)}&` +
+          `regionCode=SA&relevanceLanguage=ar&` +
+          `order=relevance&publishedAfter=${this.getRecentDate()}&` +
+          `key=${this.API_KEY}`;
 
-    const response = await fetch(searchUrl);
-    if (!response.ok) {
-      throw new Error(`YouTube API error: ${response.status}`);
+        const response = await fetch(searchUrl);
+        if (response.ok) {
+          const data = await response.json();
+          const videos = await this.enrichVideoData(data.items || []);
+          allVideos.push(...videos);
+        }
+      } catch (error) {
+        console.error(`Error fetching videos for term ${searchTerm}:`, error);
+      }
     }
-
-    const data = await response.json();
-    const videos = await this.enrichVideoData(data.items || []);
+    
+    // Remove duplicates based on videoId
+    const uniqueVideos = allVideos.filter((video, index, self) => 
+      index === self.findIndex(v => v.videoId === video.videoId)
+    );
     
     // Filter out music videos and limit to requested amount
-    const filteredVideos = videos.filter(video => !this.isMusicVideo(video)).slice(0, limit);
+    const filteredVideos = uniqueVideos
+      .filter(video => !this.isMusicVideo(video))
+      .slice(0, limit);
     
     this.cache.set(cacheKey, { data: filteredVideos, expires: Date.now() + this.CACHE_DURATION });
     return filteredVideos;
