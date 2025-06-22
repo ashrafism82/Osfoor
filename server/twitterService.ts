@@ -11,6 +11,7 @@ import {
   type InsertTwitterHashtag
 } from '@shared/schema';
 import { eq, desc, and, or, like, sql, count } from 'drizzle-orm';
+import { twitterApi } from './twitterApi';
 
 export class TwitterService {
   // Core Twitter functionality - profiles, tweets, hashtags only
@@ -242,7 +243,183 @@ export class TwitterService {
     };
   }
 
-  // Mock data generation for development
+  // Live Twitter API integration methods
+  async syncLiveProfiles(): Promise<void> {
+    try {
+      console.log('Fetching live Arabic Twitter profiles...');
+      const liveProfiles = await twitterApi.getFeaturedArabicProfiles();
+      
+      for (const profile of liveProfiles) {
+        const profileData: InsertTwitterProfile = {
+          username: profile.name,
+          handle: profile.username,
+          displayName: profile.name,
+          bio: profile.description || '',
+          bioAr: '',
+          avatar: profile.profile_image_url || '/api/placeholder/avatar1.jpg',
+          followersCount: profile.public_metrics.followers_count.toString(),
+          followingCount: profile.public_metrics.following_count.toString(),
+          tweetsCount: profile.public_metrics.tweet_count.toString(),
+          verified: profile.verified || false,
+          location: profile.location || '',
+          trendingScore: this.calculateProfileTrendingScore(profile),
+          engagementRate: this.calculateEngagementRate(profile),
+          arabicContentScore: 95.0,
+          isActive: true,
+          status: 'featured',
+          priority: 1,
+          adminNotes: 'Live data from Twitter API'
+        };
+
+        try {
+          await this.addProfile(profileData);
+        } catch (error: any) {
+          if (error.code === '23505') {
+            await this.updateProfileByHandle(profile.username, {
+              displayName: profile.name,
+              bio: profile.description || '',
+              followersCount: profile.public_metrics.followers_count.toString(),
+              followingCount: profile.public_metrics.following_count.toString(),
+              tweetsCount: profile.public_metrics.tweet_count.toString(),
+              trendingScore: this.calculateProfileTrendingScore(profile),
+              lastUpdated: new Date()
+            });
+          }
+        }
+      }
+      console.log(`Synced ${liveProfiles.length} live profiles`);
+    } catch (error) {
+      console.error('Error syncing live profiles:', error);
+    }
+  }
+
+  async syncLiveTweets(): Promise<void> {
+    try {
+      console.log('Fetching live Arabic trending tweets...');
+      const liveTweets = await twitterApi.getArabicTrendingTweets(30);
+      
+      for (const tweet of liveTweets) {
+        const tweetData: InsertTwitterTweet = {
+          tweetId: tweet.id,
+          username: 'TwitterUser',
+          handle: 'user',
+          content: tweet.text,
+          contentAr: tweet.text,
+          hasMedia: !!tweet.attachments?.media_keys?.length,
+          mediaUrls: [],
+          mediaType: tweet.attachments?.media_keys?.length ? 'photo' : null,
+          retweetCount: tweet.public_metrics.retweet_count,
+          likeCount: tweet.public_metrics.like_count,
+          replyCount: tweet.public_metrics.reply_count,
+          quoteCount: tweet.public_metrics.quote_count,
+          publishedAt: new Date(tweet.created_at),
+          tweetUrl: `https://twitter.com/user/status/${tweet.id}`,
+          isRetweet: false,
+          language: 'ar',
+          sentiment: 'neutral',
+          trendingScore: twitterApi.calculateTrendingScore(tweet),
+          engagementScore: this.calculateTweetEngagementScore(tweet),
+          arabicRelevance: twitterApi.calculateArabicRelevance(tweet.text),
+          status: 'trending',
+          priority: 1,
+          isActive: true,
+          hashtags: tweet.entities?.hashtags?.map(h => h.tag) || [],
+          mentions: tweet.entities?.mentions?.map(m => m.username) || [],
+          adminNotes: 'Live data from Twitter API'
+        };
+
+        try {
+          await this.addTweet(tweetData);
+        } catch (error: any) {
+          if (error.code === '23505') {
+            console.log(`Tweet ${tweet.id} already exists, skipping`);
+          }
+        }
+      }
+      console.log(`Synced ${liveTweets.length} live tweets`);
+    } catch (error) {
+      console.error('Error syncing live tweets:', error);
+    }
+  }
+
+  async syncLiveHashtags(): Promise<void> {
+    try {
+      console.log('Fetching live Arabic hashtags...');
+      const liveHashtags = await twitterApi.getArabicHashtags();
+      
+      for (const hashtag of liveHashtags) {
+        const hashtagData: InsertTwitterHashtag = {
+          hashtag: hashtag.tag,
+          hashtagAr: hashtag.tag,
+          description: `رائج الآن مع ${hashtag.count} تغريدة`,
+          descriptionAr: `رائج الآن مع ${hashtag.count} تغريدة`,
+          tweetCount: hashtag.count,
+          trendingScore: hashtag.count * 10,
+          isActive: true,
+          status: 'trending',
+          priority: 1,
+          adminNotes: 'Live data from Twitter API'
+        };
+
+        try {
+          await this.addHashtag(hashtagData);
+        } catch (error: any) {
+          if (error.code === '23505') {
+            await this.updateHashtagByName(hashtag.tag, {
+              tweetCount: hashtag.count,
+              trendingScore: hashtag.count * 10,
+              lastUpdated: new Date()
+            });
+          }
+        }
+      }
+      console.log(`Synced ${liveHashtags.length} live hashtags`);
+    } catch (error) {
+      console.error('Error syncing live hashtags:', error);
+    }
+  }
+
+  private calculateProfileTrendingScore(profile: any): number {
+    const followers = profile.public_metrics.followers_count;
+    const tweets = profile.public_metrics.tweet_count;
+    const engagement = followers > 0 ? (tweets / followers) * 1000 : 0;
+    return Math.min(100, engagement + Math.log10(followers || 1) * 10);
+  }
+
+  private calculateEngagementRate(profile: any): number {
+    const followers = profile.public_metrics.followers_count;
+    const tweets = profile.public_metrics.tweet_count;
+    return followers > 0 ? Math.min(100, (tweets / followers) * 100) : 0;
+  }
+
+  private calculateTweetEngagementScore(tweet: any): number {
+    const metrics = tweet.public_metrics;
+    return metrics.like_count + metrics.retweet_count + metrics.reply_count + metrics.quote_count;
+  }
+
+  private async updateProfileByHandle(handle: string, updates: Partial<InsertTwitterProfile>): Promise<void> {
+    await db.update(twitterProfiles)
+      .set({ ...updates, lastUpdated: new Date() })
+      .where(eq(twitterProfiles.handle, handle));
+  }
+
+  private async updateHashtagByName(hashtag: string, updates: Partial<InsertTwitterHashtag>): Promise<void> {
+    await db.update(twitterHashtags)
+      .set({ ...updates, lastUpdated: new Date() })
+      .where(eq(twitterHashtags.hashtag, hashtag));
+  }
+
+  async syncAllLiveData(): Promise<void> {
+    console.log('Starting live Twitter data sync...');
+    await Promise.all([
+      this.syncLiveProfiles(),
+      this.syncLiveTweets(),
+      this.syncLiveHashtags()
+    ]);
+    console.log('Live data sync completed');
+  }
+
+  // Mock data generation for development (fallback only)
   async generateMockData() {
     const mockProfiles: InsertTwitterProfile[] = [
       {

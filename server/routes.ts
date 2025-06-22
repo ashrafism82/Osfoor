@@ -1346,14 +1346,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Initialize Twitter mock data (development endpoint)
+  // Sync live Twitter data
+  app.post("/api/twitter/sync", async (req, res) => {
+    try {
+      await twitterService.syncAllLiveData();
+      res.json({ message: "Live Twitter data synced successfully" });
+    } catch (error) {
+      console.error("Error syncing live Twitter data:", error);
+      res.status(500).json({ message: "Failed to sync live Twitter data" });
+    }
+  });
+
+  // Initialize Twitter data (fallback to mock if live sync fails)
   app.post("/api/twitter/initialize", async (req, res) => {
     try {
-      await twitterService.generateMockData();
-      res.json({ message: "Twitter mock data initialized successfully" });
+      // Try live data first
+      await twitterService.syncAllLiveData();
+      res.json({ message: "Live Twitter data initialized successfully" });
     } catch (error) {
-      console.error("Error initializing Twitter data:", error);
-      res.status(500).json({ message: "Failed to initialize Twitter data" });
+      console.error("Live sync failed, using fallback:", error);
+      try {
+        await twitterService.generateMockData();
+        res.json({ message: "Twitter fallback data initialized" });
+      } catch (fallbackError) {
+        console.error("Error with fallback data:", fallbackError);
+        res.status(500).json({ message: "Failed to initialize Twitter data" });
+      }
     }
   });
 
