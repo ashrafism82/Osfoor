@@ -13,23 +13,7 @@ import {
 import { eq, desc, and, or, like, sql, count } from 'drizzle-orm';
 
 export class TwitterService {
-  // API rate limiting and metrics
-  private async logApiMetrics(endpointType: string, success: boolean, responseTime: number) {
-    try {
-      await db.insert(twitterApiMetrics).values({
-        endpointType,
-        requestCount: 1,
-        successCount: success ? 1 : 0,
-        errorCount: success ? 0 : 1,
-        lastRequest: new Date(),
-        lastSuccess: success ? new Date() : undefined,
-        lastError: success ? undefined : new Date(),
-        avgResponseTime: responseTime,
-      });
-    } catch (error) {
-      console.error('Failed to log API metrics:', error);
-    }
-  }
+  // Core Twitter functionality - profiles, tweets, hashtags only
 
   // Profile management
   async getProfiles(limit: number = 50, offset: number = 0): Promise<TwitterProfile[]> {
@@ -48,16 +32,16 @@ export class TwitterService {
         eq(twitterProfiles.isActive, true),
         eq(twitterProfiles.status, 'featured')
       ))
-      .orderBy(desc(twitterProfiles.trendingScore))
+      .orderBy(desc(twitterProfiles.priority), desc(twitterProfiles.trendingScore))
       .limit(limit);
   }
 
   async getProfileByHandle(handle: string): Promise<TwitterProfile | undefined> {
-    const results = await db.select()
+    const [profile] = await db.select()
       .from(twitterProfiles)
       .where(eq(twitterProfiles.handle, handle))
       .limit(1);
-    return results[0];
+    return profile;
   }
 
   async addProfile(profileData: InsertTwitterProfile): Promise<TwitterProfile> {
@@ -80,7 +64,7 @@ export class TwitterService {
     return await db.select()
       .from(twitterTweets)
       .where(eq(twitterTweets.isActive, true))
-      .orderBy(desc(twitterTweets.publishedAt), desc(twitterTweets.trendingScore))
+      .orderBy(desc(twitterTweets.trendingScore), desc(twitterTweets.postedAt))
       .limit(limit)
       .offset(offset);
   }
@@ -90,9 +74,9 @@ export class TwitterService {
       .from(twitterTweets)
       .where(and(
         eq(twitterTweets.isActive, true),
-        eq(twitterTweets.status, 'featured')
+        eq(twitterTweets.status, 'trending')
       ))
-      .orderBy(desc(twitterTweets.trendingScore), desc(twitterTweets.engagementScore))
+      .orderBy(desc(twitterTweets.trendingScore), desc(twitterTweets.engagementRate))
       .limit(limit);
   }
 
@@ -100,10 +84,10 @@ export class TwitterService {
     return await db.select()
       .from(twitterTweets)
       .where(and(
-        eq(twitterTweets.handle, handle),
+        eq(twitterTweets.profileHandle, handle),
         eq(twitterTweets.isActive, true)
       ))
-      .orderBy(desc(twitterTweets.publishedAt))
+      .orderBy(desc(twitterTweets.postedAt))
       .limit(limit);
   }
 
@@ -127,7 +111,7 @@ export class TwitterService {
     return await db.select()
       .from(twitterHashtags)
       .where(eq(twitterHashtags.isActive, true))
-      .orderBy(desc(twitterHashtags.trendingScore), desc(twitterHashtags.tweetCount))
+      .orderBy(desc(twitterHashtags.trendingScore), desc(twitterHashtags.usageCount))
       .limit(limit)
       .offset(offset);
   }
@@ -139,16 +123,16 @@ export class TwitterService {
         eq(twitterHashtags.isActive, true),
         eq(twitterHashtags.status, 'trending')
       ))
-      .orderBy(desc(twitterHashtags.trendingScore))
+      .orderBy(desc(twitterHashtags.trendingScore), desc(twitterHashtags.usageCount))
       .limit(limit);
   }
 
   async getHashtagByName(hashtag: string): Promise<TwitterHashtag | undefined> {
-    const results = await db.select()
+    const [tag] = await db.select()
       .from(twitterHashtags)
       .where(eq(twitterHashtags.hashtag, hashtag))
       .limit(1);
-    return results[0];
+    return tag;
   }
 
   async addHashtag(hashtagData: InsertTwitterHashtag): Promise<TwitterHashtag> {
@@ -166,22 +150,18 @@ export class TwitterService {
     return hashtag;
   }
 
-  // Removed trending topics functionality - not in original requirements
-
   // Search functionality
   async searchTweets(query: string, limit: number = 20): Promise<TwitterTweet[]> {
     return await db.select()
       .from(twitterTweets)
       .where(and(
+        eq(twitterTweets.isActive, true),
         or(
           like(twitterTweets.content, `%${query}%`),
-          like(twitterTweets.contentAr, `%${query}%`),
-          sql`${twitterTweets.hashtags} && ARRAY[${query}]`,
-          sql`${twitterTweets.mentions} && ARRAY[${query}]`
-        ),
-        eq(twitterTweets.isActive, true)
+          like(twitterTweets.contentAr, `%${query}%`)
+        )
       ))
-      .orderBy(desc(twitterTweets.trendingScore), desc(twitterTweets.publishedAt))
+      .orderBy(desc(twitterTweets.trendingScore))
       .limit(limit);
   }
 
@@ -189,97 +169,77 @@ export class TwitterService {
     return await db.select()
       .from(twitterProfiles)
       .where(and(
+        eq(twitterProfiles.isActive, true),
         or(
-          like(twitterProfiles.username, `%${query}%`),
           like(twitterProfiles.displayName, `%${query}%`),
+          like(twitterProfiles.username, `%${query}%`),
           like(twitterProfiles.bio, `%${query}%`),
           like(twitterProfiles.bioAr, `%${query}%`)
-        ),
-        eq(twitterProfiles.isActive, true)
+        )
       ))
       .orderBy(desc(twitterProfiles.trendingScore))
       .limit(limit);
   }
 
-  // Analytics and statistics
+  // Statistics
   async getProfileStats(): Promise<{ total: number; active: number; featured: number }> {
-    const [stats] = await db.select({
-      total: count(),
-      active: sql<number>`sum(case when ${twitterProfiles.isActive} = true then 1 else 0 end)`,
-      featured: sql<number>`sum(case when ${twitterProfiles.status} = 'featured' then 1 else 0 end)`
-    }).from(twitterProfiles);
+    const [totalResult] = await db.select({ count: count() }).from(twitterProfiles);
+    const [activeResult] = await db.select({ count: count() })
+      .from(twitterProfiles)
+      .where(eq(twitterProfiles.isActive, true));
+    const [featuredResult] = await db.select({ count: count() })
+      .from(twitterProfiles)
+      .where(and(
+        eq(twitterProfiles.isActive, true),
+        eq(twitterProfiles.status, 'featured')
+      ));
 
     return {
-      total: stats.total,
-      active: Number(stats.active),
-      featured: Number(stats.featured)
+      total: totalResult.count,
+      active: activeResult.count,
+      featured: featuredResult.count
     };
   }
 
   async getTweetStats(): Promise<{ total: number; active: number; trending: number }> {
-    const [stats] = await db.select({
-      total: count(),
-      active: sql<number>`sum(case when ${twitterTweets.isActive} = true then 1 else 0 end)`,
-      trending: sql<number>`sum(case when ${twitterTweets.status} = 'featured' then 1 else 0 end)`
-    }).from(twitterTweets);
+    const [totalResult] = await db.select({ count: count() }).from(twitterTweets);
+    const [activeResult] = await db.select({ count: count() })
+      .from(twitterTweets)
+      .where(eq(twitterTweets.isActive, true));
+    const [trendingResult] = await db.select({ count: count() })
+      .from(twitterTweets)
+      .where(and(
+        eq(twitterTweets.isActive, true),
+        eq(twitterTweets.status, 'trending')
+      ));
 
     return {
-      total: stats.total,
-      active: Number(stats.active),
-      trending: Number(stats.trending)
+      total: totalResult.count,
+      active: activeResult.count,
+      trending: trendingResult.count
     };
   }
 
   async getHashtagStats(): Promise<{ total: number; trending: number; activeToday: number }> {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const [stats] = await db.select({
-      total: count(),
-      trending: sql<number>`sum(case when ${twitterHashtags.status} = 'trending' then 1 else 0 end)`,
-      activeToday: sql<number>`sum(case when ${twitterHashtags.lastUpdated} >= ${today} then 1 else 0 end)`
-    }).from(twitterHashtags);
+    const [totalResult] = await db.select({ count: count() }).from(twitterHashtags);
+    const [trendingResult] = await db.select({ count: count() })
+      .from(twitterHashtags)
+      .where(and(
+        eq(twitterHashtags.isActive, true),
+        eq(twitterHashtags.status, 'trending')
+      ));
+    const [activeTodayResult] = await db.select({ count: count() })
+      .from(twitterHashtags)
+      .where(and(
+        eq(twitterHashtags.isActive, true),
+        sql`DATE(${twitterHashtags.lastTrendingDate}) = CURRENT_DATE`
+      ));
 
     return {
-      total: stats.total,
-      trending: Number(stats.trending),
-      activeToday: Number(stats.activeToday)
+      total: totalResult.count,
+      trending: trendingResult.count,
+      activeToday: activeTodayResult.count
     };
-  }
-
-  // Admin functions
-  async blacklistItem(itemType: 'profile' | 'tweet' | 'hashtag', itemId: string, itemValue: string, reason: string, adminUser: string) {
-    await db.insert(twitterBlacklist).values({
-      itemType,
-      itemId,
-      itemValue,
-      reason,
-      bannedBy: adminUser,
-      isActive: true
-    });
-
-    // Log admin action
-    await db.insert(twitterAdminLogs).values({
-      action: `blacklist_${itemType}`,
-      targetType: itemType,
-      targetId: itemId,
-      adminUser,
-      notes: reason
-    });
-  }
-
-  async removeFromBlacklist(id: number, adminUser: string) {
-    await db.update(twitterBlacklist)
-      .set({ isActive: false })
-      .where(eq(twitterBlacklist.id, id));
-
-    await db.insert(twitterAdminLogs).values({
-      action: 'remove_from_blacklist',
-      targetType: 'blacklist_entry',
-      targetId: id.toString(),
-      adminUser,
-      notes: 'Removed from blacklist'
-    });
   }
 
   // Mock data generation for development
@@ -300,199 +260,177 @@ export class TwitterService {
         location: 'الرياض، السعودية',
         status: 'featured',
         priority: 10,
-        trendingScore: 95.5,
-        engagementRate: 8.2,
-        arabicContentScore: 98.0,
-        isActive: true
-      },
-      {
-        username: 'AlJazeeraNews',
-        handle: '@AlJazeeraNews',
-        displayName: 'الجزيرة',
-        bio: 'قناة الجزيرة الإخبارية',
-        bioAr: 'قناة الجزيرة الإخبارية',
-        avatar: '/api/placeholder/50/50',
-        followersCount: '5.1M',
-        followingCount: '890',
-        tweetsCount: '78.2K',
-        verified: true,
-        profileUrl: 'https://twitter.com/AlJazeeraNews',
-        location: 'الدوحة، قطر',
-        status: 'featured',
-        priority: 9,
-        trendingScore: 92.3,
-        engagementRate: 9.1,
-        arabicContentScore: 99.5,
+        trendingScore: '95.5',
+        engagementRate: '8.2',
+        arabicContentScore: '98.0',
         isActive: true
       },
       {
         username: 'BBCArabic',
         handle: '@BBCArabic',
-        displayName: 'بي بي سي عربي',
-        bio: 'هيئة الإذاعة البريطانية - القسم العربي',
-        bioAr: 'هيئة الإذاعة البريطانية - القسم العربي',
-        avatar: '/api/placeholder/50/50',
+        displayName: 'BBC عربي',
+        bio: 'الأخبار العالمية باللغة العربية',
+        bioAr: 'الأخبار العالمية باللغة العربية',
+        avatar: '/api/placeholder/avatar2.jpg',
         followersCount: '3.8M',
-        followingCount: '1.5K',
-        tweetsCount: '52.1K',
+        followingCount: '890',
+        tweetsCount: '67.2K',
         verified: true,
         profileUrl: 'https://twitter.com/BBCArabic',
         location: 'لندن، المملكة المتحدة',
         status: 'featured',
-        priority: 8,
-        trendingScore: 88.7,
-        engagementRate: 7.5,
-        arabicContentScore: 97.8,
+        priority: 9,
+        trendingScore: '92.3',
+        engagementRate: '7.8',
+        arabicContentScore: '96.5',
+        isActive: true
+      },
+      {
+        username: 'AlJazeeraArabic',
+        handle: '@AlJazeeraArabic',
+        displayName: 'الجزيرة',
+        bio: 'قناة الجزيرة الإخبارية',
+        bioAr: 'قناة الجزيرة الإخبارية',
+        avatar: '/api/placeholder/avatar3.jpg',
+        followersCount: '5.1M',
+        followingCount: '1.5K',
+        tweetsCount: '89.4K',
+        verified: true,
+        profileUrl: 'https://twitter.com/AlJazeeraArabic',
+        location: 'الدوحة، قطر',
+        status: 'featured',
+        priority: 10,
+        trendingScore: '98.7',
+        engagementRate: '9.1',
+        arabicContentScore: '99.2',
         isActive: true
       }
     ];
 
+    for (const profile of mockProfiles) {
+      await this.addProfile(profile);
+    }
+
     const mockTweets: InsertTwitterTweet[] = [
       {
-        tweetId: 'tweet_001',
-        username: 'ArabNews24',
-        handle: '@ArabNews24',
-        content: 'عاجل: اجتماع طارئ لوزراء الخارجية العرب لمناقشة التطورات الإقليمية الأخيرة',
-        contentAr: 'عاجل: اجتماع طارئ لوزراء الخارجية العرب لمناقشة التطورات الإقليمية الأخيرة',
-        hasMedia: true,
-        mediaUrls: ['/api/placeholder/400/300'],
-        mediaType: 'photo',
-        retweetCount: 1250,
-        likeCount: 3420,
-        replyCount: 187,
-        quoteCount: 89,
-        publishedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-        tweetUrl: 'https://twitter.com/ArabNews24/status/tweet_001',
-        language: 'ar',
-        languageConfidence: 99.8,
-        sentiment: 'neutral',
-        trendingScore: 85.5,
-        engagementScore: 78.2,
-        arabicRelevance: 100.0,
-        status: 'featured',
-        priority: 9,
-        hashtags: ['#عاجل', '#العرب', '#سياسة'],
-        mentions: ['@ForeignMinistry'],
+        tweetId: '1234567890123456789',
+        content: 'Breaking: Major developments in the Middle East region',
+        contentAr: 'عاجل: تطورات مهمة في منطقة الشرق الأوسط',
+        profileHandle: '@ArabNews24',
+        authorName: 'عرب نيوز 24',
+        postedAt: new Date(),
+        likesCount: '2.5K',
+        retweetsCount: '890',
+        repliesCount: '340',
+        status: 'trending',
+        trendingScore: '94.2',
+        engagementRate: '8.7',
+        arabicContentScore: '97.5',
         isActive: true
       },
       {
-        tweetId: 'tweet_002',
-        username: 'AlJazeeraNews',
-        handle: '@AlJazeeraNews',
-        content: 'تقرير خاص: الاقتصاد العربي في مواجهة التحديات العالمية الجديدة',
-        contentAr: 'تقرير خاص: الاقتصاد العربي في مواجهة التحديات العالمية الجديدة',
-        hasMedia: false,
-        retweetCount: 890,
-        likeCount: 2150,
-        replyCount: 134,
-        quoteCount: 67,
-        publishedAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
-        tweetUrl: 'https://twitter.com/AlJazeeraNews/status/tweet_002',
-        language: 'ar',
-        languageConfidence: 98.5,
-        sentiment: 'neutral',
-        trendingScore: 72.3,
-        engagementScore: 65.8,
-        arabicRelevance: 95.0,
+        tweetId: '1234567890123456790',
+        content: 'Technology news update from the Arab world',
+        contentAr: 'آخر أخبار التكنولوجيا من العالم العربي',
+        profileHandle: '@BBCArabic',
+        authorName: 'BBC عربي',
+        postedAt: new Date(Date.now() - 3600000),
+        likesCount: '1.8K',
+        retweetsCount: '650',
+        repliesCount: '290',
         status: 'active',
-        priority: 7,
-        hashtags: ['#اقتصاد', '#العرب', '#تقرير'],
-        mentions: [],
+        trendingScore: '89.1',
+        engagementRate: '7.3',
+        arabicContentScore: '95.8',
         isActive: true
       },
       {
-        tweetId: 'tweet_003',
-        username: 'BBCArabic',
-        handle: '@BBCArabic',
-        content: 'الثقافة العربية تزدهر في المهرجانات الدولية: نظرة على الإنجازات الحديثة',
-        contentAr: 'الثقافة العربية تزدهر في المهرجانات الدولية: نظرة على الإنجازات الحديثة',
-        hasMedia: true,
-        mediaUrls: ['/api/placeholder/400/250'],
-        mediaType: 'photo',
-        retweetCount: 567,
-        likeCount: 1890,
-        replyCount: 95,
-        quoteCount: 43,
-        publishedAt: new Date(Date.now() - 6 * 60 * 60 * 1000),
-        tweetUrl: 'https://twitter.com/BBCArabic/status/tweet_003',
-        language: 'ar',
-        languageConfidence: 99.2,
-        sentiment: 'positive',
-        trendingScore: 68.9,
-        engagementScore: 72.1,
-        arabicRelevance: 98.5,
-        status: 'active',
-        priority: 6,
-        hashtags: ['#ثقافة', '#فن', '#مهرجانات'],
-        mentions: ['@CultureFest'],
+        tweetId: '1234567890123456791',
+        content: 'Sports highlights from around the region',
+        contentAr: 'أبرز الأحداث الرياضية من المنطقة',
+        profileHandle: '@AlJazeeraArabic',
+        authorName: 'الجزيرة',
+        postedAt: new Date(Date.now() - 7200000),
+        likesCount: '3.2K',
+        retweetsCount: '1.1K',
+        repliesCount: '450',
+        status: 'trending',
+        trendingScore: '96.8',
+        engagementRate: '9.5',
+        arabicContentScore: '98.9',
         isActive: true
       }
     ];
+
+    for (const tweet of mockTweets) {
+      await this.addTweet(tweet);
+    }
 
     const mockHashtags: InsertTwitterHashtag[] = [
       {
         hashtag: '#عاجل',
         hashtagAr: '#عاجل',
-        description: 'الأخبار العاجلة والمستجدات الهامة',
-        descriptionAr: 'الأخبار العاجلة والمستجدات الهامة',
-        tweetCount: 15420,
-        trendingScore: 95.8,
-        category: 'أخبار',
-        categoryAr: 'أخبار',
-        language: 'ar',
+        description: 'Breaking news hashtag',
+        descriptionAr: 'هاشتاغ الأخبار العاجلة',
+        usageCount: 45600,
         status: 'trending',
-        priority: 10,
+        trendingScore: '97.2',
+        category: 'news',
+        language: 'ar',
         isActive: true
       },
       {
-        hashtag: '#السعودية',
-        hashtagAr: '#السعودية',
-        description: 'أخبار وأحداث المملكة العربية السعودية',
-        descriptionAr: 'أخبار وأحداث المملكة العربية السعودية',
-        tweetCount: 12350,
-        trendingScore: 88.2,
-        category: 'دولة',
-        categoryAr: 'دولة',
-        language: 'ar',
+        hashtag: '#تكنولوجيا',
+        hashtagAr: '#تكنولوجيا',
+        description: 'Technology hashtag',
+        descriptionAr: 'هاشتاغ التكنولوجيا',
+        usageCount: 32400,
         status: 'trending',
-        priority: 9,
+        trendingScore: '89.5',
+        category: 'technology',
+        language: 'ar',
         isActive: true
       },
       {
-        hashtag: '#مصر',
-        hashtagAr: '#مصر',
-        description: 'أخبار وأحداث جمهورية مصر العربية',
-        descriptionAr: 'أخبار وأحداث جمهورية مصر العربية',
-        tweetCount: 9870,
-        trendingScore: 82.5,
-        category: 'دولة',
-        categoryAr: 'دولة',
+        hashtag: '#رياضة',
+        hashtagAr: '#رياضة',
+        description: 'Sports hashtag',
+        descriptionAr: 'هاشتاغ الرياضة',
+        usageCount: 28900,
+        status: 'active',
+        trendingScore: '85.3',
+        category: 'sports',
         language: 'ar',
+        isActive: true
+      },
+      {
+        hashtag: '#سياسة',
+        hashtagAr: '#سياسة',
+        description: 'Politics hashtag',
+        descriptionAr: 'هاشتاغ السياسة',
+        usageCount: 39200,
         status: 'trending',
-        priority: 8,
+        trendingScore: '92.8',
+        category: 'politics',
+        language: 'ar',
+        isActive: true
+      },
+      {
+        hashtag: '#اقتصاد',
+        hashtagAr: '#اقتصاد',
+        description: 'Economy hashtag',
+        descriptionAr: 'هاشتاغ الاقتصاد',
+        usageCount: 24700,
+        status: 'active',
+        trendingScore: '81.6',
+        category: 'business',
+        language: 'ar',
         isActive: true
       }
     ];
 
-    try {
-      // Insert mock profiles
-      for (const profile of mockProfiles) {
-        await this.addProfile(profile);
-      }
-
-      // Insert mock tweets
-      for (const tweet of mockTweets) {
-        await this.addTweet(tweet);
-      }
-
-      // Insert mock hashtags
-      for (const hashtag of mockHashtags) {
-        await this.addHashtag(hashtag);
-      }
-
-      console.log('Mock Twitter data generated successfully');
-    } catch (error) {
-      console.error('Error generating mock Twitter data:', error);
+    for (const hashtag of mockHashtags) {
+      await this.addHashtag(hashtag);
     }
   }
 }

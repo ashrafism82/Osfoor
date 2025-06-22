@@ -1301,22 +1301,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get Twitter trending topics
-  app.get("/api/twitter/trending", async (req, res) => {
-    try {
-      const { country, limit = 20 } = req.query;
-      
-      const topics = await twitterService.getTrendingTopics(
-        country as string, 
-        Number(limit)
-      );
-      
-      res.json(topics);
-    } catch (error) {
-      console.error("Error fetching Twitter trending topics:", error);
-      res.status(500).json({ message: "Failed to fetch Twitter trending topics" });
-    }
-  });
+  // Removed trending topics route - not in original requirements
 
   // Search Twitter content
   app.get("/api/twitter/search", async (req, res) => {
