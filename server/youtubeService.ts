@@ -218,8 +218,13 @@ class YouTubeService {
       'UCfBhakKVyGWSluiCHSoDlrQ', // Al Jazeera Arabic
       'UCpUkCnZSGWlSjgOJbfC6_aw', // Al Arabiya
       'UCelk6aHijZq-GJBBB9YpReA', // BBC Arabic
-      'UCYfdidRxbB8Qhf0Nx7ioOYw', // Sky News Arabia
+      'UCYfdidRxbB8Qhf0Nx7ioOYw', // YouTube News
       'UCJwMjrvMNzJ8aAOxdMrSMJQ', // MBC
+      'UC0aVoNkj4jKVmFkX8RZF6ZA', // Al Hadath
+      'UCrxZnwGfglb7j2qJZUdwb7A', // RT Arabic
+      'UC_6O_lnNHeCcbZAjJKQPBLg', // France 24 Arabic
+      'UCk6WcTFnqMKbM7OBUobKP8w', // DW Arabic
+      'UC6_-Q4Kh7f2tkwSGQR-WjSQ', // CNN Arabic
     ];
 
     const channelUrl = `${this.BASE_URL}/channels?` +
@@ -233,6 +238,10 @@ class YouTubeService {
     }
 
     const data = await response.json();
+    console.log(`YouTube API returned ${data.items?.length || 0} channels out of ${arabicChannelIds.length} requested`);
+    if (data.items?.length < arabicChannelIds.length) {
+      console.log('Some channel IDs may be invalid or unavailable');
+    }
     return this.formatChannelData(data.items || []);
   }
 
