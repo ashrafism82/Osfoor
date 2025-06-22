@@ -45,7 +45,7 @@ export default function ArabicBlogPage() {
   const [emailSubscription, setEmailSubscription] = useState("");
 
   const { data: posts, isLoading: postsLoading } = useQuery<BlogPost[]>({
-    queryKey: ["/api/arabic-blog/posts"],
+    queryKey: ["/api/blog/posts"],
     retry: false,
   });
 

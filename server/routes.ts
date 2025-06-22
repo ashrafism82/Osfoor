@@ -711,8 +711,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Arabic Blog API Routes
-  app.get("/api/arabic-blog/posts", async (req, res) => {
+  // Blog API Routes (Arabic Primary)
+  app.get("/api/blog/posts", async (req, res) => {
     try {
       // Mock data for Arabic blog posts with advanced SEO features
       const posts = [
@@ -793,7 +793,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/arabic-blog/categories", async (req, res) => {
+  app.get("/api/blog/categories", async (req, res) => {
     try {
       const categories = [
         {
@@ -825,7 +825,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/arabic-blog/subscribe", async (req, res) => {
+  app.post("/api/blog/subscribe", async (req, res) => {
     try {
       const { email, subscriptionType, preferences } = req.body;
       
@@ -841,7 +841,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/arabic-blog/search", async (req, res) => {
+  app.get("/api/blog/search", async (req, res) => {
     try {
       const query = req.query.q as string;
       
@@ -870,7 +870,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/arabic-blog/rss", async (req, res) => {
+  app.get("/api/blog/rss", async (req, res) => {
     try {
       const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">

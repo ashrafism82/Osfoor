@@ -161,13 +161,12 @@ function Router() {
       <Route path="/terms" component={TermsOfServicePage} />
       <Route path="/sponsored" component={SponsoredPage} />
       
-      {/* Blog Routes */}
-      <Route path="/blog" component={BlogPage} />
+      {/* Blog Routes - Arabic Blog as Primary */}
+      <Route path="/blog" component={ArabicBlogPage} />
+      <Route path="/مدونة" component={ArabicBlogPage} />
       <Route path="/blog/:slug">
         {(params) => <BlogPostPage slug={params.slug} />}
       </Route>
-      <Route path="/arabic-blog" component={ArabicBlogPage} />
-      <Route path="/مدونة" component={ArabicBlogPage} />
       
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
