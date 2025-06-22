@@ -3,14 +3,9 @@ import {
   twitterProfiles, 
   twitterTweets, 
   twitterHashtags, 
-  twitterTrendingTopics,
-  twitterBlacklist,
-  twitterAdminLogs,
-  twitterApiMetrics,
   type TwitterProfile,
   type TwitterTweet,
   type TwitterHashtag,
-  type TwitterTrendingTopic,
   type InsertTwitterProfile,
   type InsertTwitterTweet,
   type InsertTwitterHashtag
@@ -171,57 +166,7 @@ export class TwitterService {
     return hashtag;
   }
 
-  // Trending topics management
-  async getTrendingTopics(country?: string, limit: number = 20): Promise<TwitterTrendingTopic[]> {
-    try {
-      let query = db.select({
-        id: twitterTrendingTopics.id,
-        topic: twitterTrendingTopics.topic,
-        topicAr: twitterTrendingTopics.topicAr,
-        tweetVolume: twitterTrendingTopics.tweetVolume,
-        trendingRank: twitterTrendingTopics.trendingRank,
-        country: twitterTrendingTopics.country,
-        countryCode: twitterTrendingTopics.countryCode,
-        trendType: twitterTrendingTopics.trendType,
-        relatedHashtags: twitterTrendingTopics.relatedHashtags,
-        description: twitterTrendingTopics.description,
-        descriptionAr: twitterTrendingTopics.descriptionAr,
-        startTime: twitterTrendingTopics.startTime,
-        peakTime: twitterTrendingTopics.peakTime,
-        endTime: twitterTrendingTopics.endTime,
-        duration: twitterTrendingTopics.duration,
-        status: twitterTrendingTopics.status,
-        isActive: twitterTrendingTopics.isActive,
-        adminNotes: twitterTrendingTopics.adminNotes,
-        dateAdded: twitterTrendingTopics.dateAdded,
-        lastUpdated: twitterTrendingTopics.lastUpdated
-      })
-      .from(twitterTrendingTopics)
-      .where(eq(twitterTrendingTopics.isActive, true));
-
-      if (country) {
-        query = query.where(eq(twitterTrendingTopics.country, country));
-      }
-
-      return await query
-        .orderBy(desc(twitterTrendingTopics.trendingRank), desc(twitterTrendingTopics.tweetVolume))
-        .limit(limit);
-    } catch (error) {
-      console.error('Error fetching Twitter trending topics:', error);
-      return [];
-    }
-  }
-
-  async getTopicsByRegion(countryCode: string, limit: number = 10): Promise<TwitterTrendingTopic[]> {
-    return await db.select()
-      .from(twitterTrendingTopics)
-      .where(and(
-        eq(twitterTrendingTopics.countryCode, countryCode),
-        eq(twitterTrendingTopics.isActive, true)
-      ))
-      .orderBy(desc(twitterTrendingTopics.trendingRank))
-      .limit(limit);
-  }
+  // Removed trending topics functionality - not in original requirements
 
   // Search functionality
   async searchTweets(query: string, limit: number = 20): Promise<TwitterTweet[]> {

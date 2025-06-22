@@ -693,67 +693,7 @@ export const twitterHashtags = pgTable("twitter_hashtags", {
   lastUpdated: timestamp("last_updated").defaultNow(),
 });
 
-export const twitterTrendingTopics = pgTable("twitter_trending_topics", {
-  id: serial("id").primaryKey(),
-  topic: varchar("topic", { length: 300 }).notNull(),
-  topicAr: varchar("topic_ar", { length: 300 }),
-  tweetVolume: integer("tweet_volume").default(0),
-  trendingRank: integer("trending_rank"),
-  country: varchar("country", { length: 50 }),
-  countryCode: varchar("country_code", { length: 10 }),
-  woeid: integer("woeid"), // Where On Earth ID
-  trendType: varchar("trend_type", { length: 50 }), // hashtag, keyword, event
-  relatedHashtags: text("related_hashtags").array(),
-  description: text("description"),
-  descriptionAr: text("description_ar"),
-  startTime: timestamp("start_time"),
-  peakTime: timestamp("peak_time"),
-  endTime: timestamp("end_time"),
-  duration: integer("duration"), // in minutes
-  status: varchar("status", { length: 20 }).default("active"),
-  isActive: boolean("is_active").default(true),
-  adminNotes: text("admin_notes"),
-  dateAdded: timestamp("date_added").defaultNow(),
-  lastUpdated: timestamp("last_updated").defaultNow(),
-});
-
-export const twitterBlacklist = pgTable("twitter_blacklist", {
-  id: serial("id").primaryKey(),
-  itemType: varchar("item_type", { length: 50 }).notNull(), // profile, tweet, hashtag
-  itemId: varchar("item_id", { length: 100 }).notNull(),
-  itemValue: text("item_value").notNull(), // username, tweet content, hashtag
-  reason: text("reason"),
-  bannedBy: varchar("banned_by", { length: 100 }),
-  dateBanned: timestamp("date_banned").defaultNow(),
-  isActive: boolean("is_active").default(true),
-  notes: text("notes"),
-});
-
-export const twitterAdminLogs = pgTable("twitter_admin_logs", {
-  id: serial("id").primaryKey(),
-  action: varchar("action", { length: 100 }).notNull(),
-  targetType: varchar("target_type", { length: 50 }).notNull(), // profile, tweet, hashtag, topic
-  targetId: varchar("target_id", { length: 100 }).notNull(),
-  adminUser: varchar("admin_user", { length: 100 }),
-  timestamp: timestamp("timestamp").defaultNow(),
-  notes: text("notes"),
-  oldData: json("old_data"),
-  newData: json("new_data"),
-});
-
-export const twitterApiMetrics = pgTable("twitter_api_metrics", {
-  id: serial("id").primaryKey(),
-  endpointType: varchar("endpoint_type", { length: 100 }).notNull(),
-  requestCount: integer("request_count").default(0),
-  successCount: integer("success_count").default(0),
-  errorCount: integer("error_count").default(0),
-  rateLimitHits: integer("rate_limit_hits").default(0),
-  lastRequest: timestamp("last_request"),
-  lastSuccess: timestamp("last_success"),
-  lastError: timestamp("last_error"),
-  avgResponseTime: numeric("avg_response_time", { precision: 8, scale: 2 }),
-  date: timestamp("date").defaultNow(),
-});
+// Removed non-essential Twitter features: trending topics, blacklist, admin logs, API metrics
 
 // Twitter Zod schemas
 export const insertTwitterProfileSchema = createInsertSchema(twitterProfiles).pick({
@@ -833,10 +773,7 @@ export type TwitterTweet = typeof twitterTweets.$inferSelect;
 export type InsertTwitterTweet = z.infer<typeof insertTwitterTweetSchema>;
 export type TwitterHashtag = typeof twitterHashtags.$inferSelect;
 export type InsertTwitterHashtag = z.infer<typeof insertTwitterHashtagSchema>;
-export type TwitterTrendingTopic = typeof twitterTrendingTopics.$inferSelect;
-export type TwitterBlacklist = typeof twitterBlacklist.$inferSelect;
-export type TwitterAdminLog = typeof twitterAdminLogs.$inferSelect;
-export type TwitterApiMetric = typeof twitterApiMetrics.$inferSelect;
+// Removed unused Twitter type exports
 
 export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({
   pageId: true,
