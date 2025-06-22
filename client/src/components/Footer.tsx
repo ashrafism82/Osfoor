@@ -21,7 +21,8 @@ export function Footer() {
             <p className="text-gray-300 text-sm">
               موقع إخباري شامل يوفر آخر الأخبار من العالم العربي في جميع المجالات
             </p>
-            <div className="mt-3">
+            <div className="mt-3 space-y-2">
+              <a href="/blog" onClick={() => trackEvent('footer_link', 'footer', 'blog')} className="text-gray-300 hover:text-[#FF9505] text-sm block">مدونة المنتج</a>
               <a href="/experiments" onClick={() => trackEvent('footer_link', 'footer', 'experiments')} className="text-gray-300 hover:text-[#FF9505] text-sm flex items-center">
                 <Lightbulb className="w-4 h-4 ml-1" />
                 التجارب
@@ -94,7 +95,6 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">روابط مهمة</h3>
             <ul className="space-y-2">
-              <li><a href="/blog" onClick={() => trackEvent('footer_link', 'footer', 'blog')} className="text-gray-300 hover:text-[#FF9505] text-sm">مدونة المنتج</a></li>
               <li><a href="/contact" onClick={() => trackEvent('footer_link', 'footer', 'contact')} className="text-gray-300 hover:text-[#FF9505] text-sm">اتصل بنا</a></li>
               <li><a href="/privacy-policy" onClick={() => trackEvent('footer_link', 'footer', 'privacy')} className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
               <li><a href="/terms-of-service" onClick={() => trackEvent('footer_link', 'footer', 'terms')} className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
