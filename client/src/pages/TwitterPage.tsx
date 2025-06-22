@@ -260,14 +260,22 @@ export default function TwitterPage() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {tweets.slice(0, 10).map((tweet: TwitterTweet) => (
-                      <a
-                        key={tweet.id}
-                        href={tweet.tweetUrl || `https://twitter.com/${tweet.username}/status/${tweet.tweetId}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-                      >
+                    {tweets.slice(0, 10).map((tweet: TwitterTweet) => {
+                      // Check if this is a real Twitter tweet ID (should be all numbers and 15+ digits)
+                      const isRealTweetId = /^\d{15,}$/.test(tweet.tweetId);
+                      const tweetUrl = isRealTweetId && tweet.tweetUrl 
+                        ? tweet.tweetUrl 
+                        : `https://twitter.com/search?q=${encodeURIComponent(tweet.content.substring(0, 100))}`;
+                      
+                      return (
+                        <a
+                          key={tweet.id}
+                          href={tweetUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                          title={isRealTweetId ? "عرض التغريدة على تويتر" : "البحث عن محتوى مشابه على تويتر"}
+                        >
                         <div className="flex items-center gap-2 mb-2">
                           <span className="font-semibold text-sm">{tweet.username}</span>
                           <span className="text-gray-500 text-xs">@{tweet.handle}</span>
@@ -310,7 +318,8 @@ export default function TwitterPage() {
                           </Badge>
                         </div>
                       </a>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </ScrollArea>
