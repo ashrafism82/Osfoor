@@ -55,7 +55,7 @@ class YouTubeService {
   private readonly API_KEY: string;
   private readonly BASE_URL = 'https://www.googleapis.com/youtube/v3';
   private cache: Map<string, { data: any; expires: number }> = new Map();
-  private readonly CACHE_DURATION = 15 * 60 * 1000; // 15 minutes
+  private readonly CACHE_DURATION = 30 * 60 * 1000; // 30 minutes
 
   constructor() {
     this.API_KEY = process.env.YOUTUBE_API_KEY || '';
@@ -67,7 +67,7 @@ class YouTubeService {
   /**
    * Get trending Arabic videos with admin filtering
    */
-  async getTrendingVideos(limit: number = 8): Promise<any[]> {
+  async getTrendingVideos(limit: number = 12): Promise<any[]> {
     try {
       // Get blacklisted channels and videos
       const blacklistedChannels = await this.getBlacklistedChannels();
@@ -82,7 +82,7 @@ class YouTubeService {
       }
       
       // Fetch trending videos from YouTube API
-      const apiVideos = await this.fetchTrendingFromAPI(limit * 2); // Get extra to filter
+      const apiVideos = await this.fetchTrendingFromAPI(limit * 3); // Get extra to filter out music videos
       
       // Filter and combine with featured videos
       const filteredVideos = this.filterVideos(apiVideos, blacklistedChannels, blacklistedVideos);
@@ -504,6 +504,13 @@ class YouTubeService {
     const date = new Date();
     date.setDate(date.getDate() - 7); // Last 7 days
     return date.toISOString();
+  }
+
+  /**
+   * Clear cache for immediate updates
+   */
+  clearCache(): void {
+    this.cache.clear();
   }
 
   /**
