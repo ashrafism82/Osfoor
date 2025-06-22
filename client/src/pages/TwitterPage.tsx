@@ -342,11 +342,18 @@ export default function TwitterPage() {
                 ) : (
                   <div className="space-y-3">
                     {hashtags.slice(0, 15).map((hashtag: TwitterHashtag, index: number) => (
-                      <div key={hashtag.id} className="p-3 border rounded-lg hover:bg-gray-50 transition-colors">
+                      <a
+                        key={hashtag.id}
+                        href={`https://twitter.com/hashtag/${hashtag.hashtag.replace('#', '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block p-3 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                      >
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-2">
                             <span className="text-lg font-bold text-gray-400">#{index + 1}</span>
                             <span className="font-semibold text-blue-600">#{hashtag.hashtag}</span>
+                            <ExternalLink className="w-3 h-3 text-gray-400" />
                           </div>
                           <Badge variant="outline" className="text-xs">
                             {formatNumber(hashtag.tweetCount)} تغريدة
@@ -368,7 +375,7 @@ export default function TwitterPage() {
                             رائج
                           </Badge>
                         </div>
-                      </div>
+                      </a>
                     ))}
                   </div>
                 )}
