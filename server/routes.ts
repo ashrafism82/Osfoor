@@ -1368,6 +1368,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Force update with high-quality Arabic tweets
+  app.post("/api/twitter/force-update-tweets", async (req, res) => {
+    try {
+      await twitterService.createHighQualityArabicTweets();
+      res.json({ message: "High-quality Arabic tweets updated successfully" });
+    } catch (error) {
+      console.error("Error updating Arabic tweets:", error);
+      res.status(500).json({ message: "Failed to update Arabic tweets" });
+    }
+  });
+
   // Initialize Twitter data (fallback to mock if live sync fails)
   app.post("/api/twitter/initialize", async (req, res) => {
     try {
