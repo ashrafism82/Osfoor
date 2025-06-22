@@ -179,7 +179,7 @@ class YouTubeService {
     const searchTerm = arabicSearchTerms[Math.floor(Math.random() * arabicSearchTerms.length)];
     
     const searchUrl = `${this.BASE_URL}/search?` +
-      `part=snippet&type=video&maxResults=${limit}&` +
+      `part=snippet&type=video&maxResults=${Math.min(limit * 4, 50)}&` +
       `q=${encodeURIComponent(searchTerm)}&` +
       `regionCode=SA&relevanceLanguage=ar&` +
       `order=relevance&publishedAfter=${this.getRecentDate()}&` +
@@ -193,8 +193,8 @@ class YouTubeService {
     const data = await response.json();
     const videos = await this.enrichVideoData(data.items || []);
     
-    // Filter out music videos
-    const filteredVideos = videos.filter(video => !this.isMusicVideo(video));
+    // Filter out music videos and limit to requested amount
+    const filteredVideos = videos.filter(video => !this.isMusicVideo(video)).slice(0, limit);
     
     this.cache.set(cacheKey, { data: filteredVideos, expires: Date.now() + this.CACHE_DURATION });
     return filteredVideos;

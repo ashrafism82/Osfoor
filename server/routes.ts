@@ -517,9 +517,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // YouTube API routes
   app.get("/api/youtube/trending-videos", async (req, res) => {
     try {
-      const limit = parseInt(req.query.limit as string) || 8;
+      const limit = parseInt(req.query.limit as string) || 12;
       const videos = await youtubeService.getTrendingVideos(limit);
       res.json(videos);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/youtube/clear-cache", async (req, res) => {
+    try {
+      youtubeService.clearCache();
+      res.json({ message: "YouTube cache cleared successfully" });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
