@@ -157,16 +157,23 @@ class YouTubeService {
       return cached.data;
     }
 
-    // Arabic search terms for better content discovery
+    // Arabic search terms focused on news, culture, and educational content
     const arabicSearchTerms = [
       'أخبار عربية',
+      'أخبار الشرق الأوسط',
       'ثقافة عربية', 
       'تراث عربي',
       'مسلسلات عربية',
       'أفلام عربية',
-      'موسيقى عربية',
+      'وثائقي عربي',
+      'برامج تلفزيونية',
       'طبخ عربي',
-      'سفر عربي'
+      'سفر عربي',
+      'تعليم عربي',
+      'تقنية عربية',
+      'رياضة عربية',
+      'مقابلات عربية',
+      'تقارير إخبارية'
     ];
 
     const searchTerm = arabicSearchTerms[Math.floor(Math.random() * arabicSearchTerms.length)];
@@ -186,8 +193,11 @@ class YouTubeService {
     const data = await response.json();
     const videos = await this.enrichVideoData(data.items || []);
     
-    this.cache.set(cacheKey, { data: videos, expires: Date.now() + this.CACHE_DURATION });
-    return videos;
+    // Filter out music videos
+    const filteredVideos = videos.filter(video => !this.isMusicVideo(video));
+    
+    this.cache.set(cacheKey, { data: filteredVideos, expires: Date.now() + this.CACHE_DURATION });
+    return filteredVideos;
   }
 
   /**
@@ -289,6 +299,62 @@ class YouTubeService {
   }
 
   /**
+   * Check if a video is a music video based on title, description, and channel
+   */
+  private isMusicVideo(video: any): boolean {
+    const title = video.title?.toLowerCase() || '';
+    const description = video.description?.toLowerCase() || '';
+    const channelName = video.channelName?.toLowerCase() || '';
+
+    // Music-related keywords in Arabic and English
+    const musicKeywords = [
+      // Arabic music keywords
+      'أغنية', 'أغاني', 'موسيقى', 'فيديو كليب', 'كليب', 'مطرب', 'مطربة', 'فرقة',
+      'موسيقي', 'غناء', 'أداء موسيقي', 'حفلة موسيقية', 'أوبرا', 'راب', 'هيب هوب',
+      'بوب', 'روك', 'جاز', 'كلاسيكية', 'شعبي', 'تراثي', 'عود', 'بيانو', 'جيتار',
+      'طبلة', 'ناي', 'كمان', 'ساكسفون', 'ترومبيت', 'درامز', 'بيس',
+      
+      // English music keywords
+      'music', 'song', 'album', 'track', 'artist', 'band', 'singer', 'rapper',
+      'musician', 'concert', 'live performance', 'music video', 'mv', 'official video',
+      'audio', 'lyric', 'lyrics', 'cover', 'remix', 'acoustic', 'instrumental',
+      'piano', 'guitar', 'drums', 'bass', 'violin', 'saxophone', 'trumpet',
+      'hip hop', 'rap', 'pop', 'rock', 'jazz', 'classical', 'folk', 'country',
+      'electronic', 'edm', 'dance', 'house', 'techno', 'dubstep', 'trap',
+      'rnb', 'soul', 'blues', 'reggae', 'metal', 'punk', 'indie', 'alternative'
+    ];
+
+    // Music channel indicators
+    const musicChannelKeywords = [
+      'music', 'records', 'entertainment', 'vevo', 'official', 'موسيقى', 'أغاني'
+    ];
+
+    // Check title and description for music keywords
+    const haseMusicKeywords = musicKeywords.some(keyword => 
+      title.includes(keyword) || description.includes(keyword)
+    );
+
+    // Check channel name for music indicators
+    const isMusicChannel = musicChannelKeywords.some(keyword => 
+      channelName.includes(keyword)
+    );
+
+    // Additional checks for common music video patterns
+    const hasMusicVideoPattern = (
+      title.includes('official video') ||
+      title.includes('music video') ||
+      title.includes('mv') ||
+      title.includes('فيديو كليب') ||
+      title.includes('كليب رسمي') ||
+      /\b(ft\.|feat\.|featuring)\b/i.test(title) ||
+      /\[\s*(official|music|video|mv)\s*\]/i.test(title) ||
+      /\(\s*(official|music|video|mv)\s*\)/i.test(title)
+    );
+
+    return haseMusicKeywords || isMusicChannel || hasMusicVideoPattern;
+  }
+
+  /**
    * Format channel data from API response
    */
   private formatChannelData(channels: YouTubeAPIChannel[]): any[] {
@@ -369,9 +435,12 @@ class YouTubeService {
       .from(youtubeVideos)
       .where(eq(youtubeVideos.isActive, true))
       .orderBy(desc(youtubeVideos.priority), desc(youtubeVideos.dateAdded))
-      .limit(limit);
+      .limit(limit * 2); // Get extra to account for filtering
 
-    return videos;
+    // Filter out music videos from stored videos too
+    const filteredVideos = videos.filter(video => !this.isMusicVideo(video));
+    
+    return filteredVideos.slice(0, limit);
   }
 
   /**
@@ -388,12 +457,13 @@ class YouTubeService {
   }
 
   /**
-   * Filter videos based on admin controls
+   * Filter videos based on admin controls and content policies
    */
   private filterVideos(videos: any[], blacklistedChannels: string[], blacklistedVideos: string[]): any[] {
     return videos.filter(video => 
       !blacklistedChannels.includes(video.channelId) &&
-      !blacklistedVideos.includes(video.videoId)
+      !blacklistedVideos.includes(video.videoId) &&
+      !this.isMusicVideo(video)
     );
   }
 
