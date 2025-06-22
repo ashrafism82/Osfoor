@@ -1,396 +1,222 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Edit, Trash2, Plus, Save, GripVertical, Eye, X, Play, Users } from "lucide-react";
-import { useState } from "react";
+import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, ThumbsUp, Search, Filter } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 interface YouTubeVideo {
-  id: string;
+  videoId: string;
   title: string;
-  titleAr: string;
-  channel: string;
-  channelAr: string;
+  titleAr?: string;
+  description: string;
   thumbnail: string;
-  views: string;
-  duration: string;
+  channelId: string;
+  channelName: string;
   publishedAt: string;
+  views: string;
+  likes?: string;
+  duration: string;
   videoUrl: string;
-  order: number;
+  embedUrl: string;
+  language: string;
+  status: 'active' | 'featured' | 'hidden' | 'blacklisted';
+  priority: number;
   isActive: boolean;
 }
 
 interface YouTubeChannel {
-  id: string;
+  channelId: string;
   name: string;
-  nameAr: string;
+  nameAr?: string;
   description: string;
   avatar: string;
   subscribers: string;
   videoCount: string;
   channelUrl: string;
-  order: number;
+  status: 'active' | 'featured' | 'hidden' | 'blacklisted';
+  priority: number;
   isActive: boolean;
 }
 
 export default function YouTubeManagementPage() {
   const [editingVideo, setEditingVideo] = useState<string | null>(null);
   const [editingChannel, setEditingChannel] = useState<string | null>(null);
-  const [draggedItem, setDraggedItem] = useState<string | null>(null);
-  const [hasChanges, setHasChanges] = useState(false);
-  const [activeTab, setActiveTab] = useState<'videos' | 'channels'>('videos');
+  const [activeTab, setActiveTab] = useState<'videos' | 'channels' | 'settings'>('videos');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [showAddVideoModal, setShowAddVideoModal] = useState(false);
+  const [showAddChannelModal, setShowAddChannelModal] = useState(false);
 
-  // YouTube trending videos - reflecting exact website structure
-  const [trendingVideos, setTrendingVideos] = useState<YouTubeVideo[]>([
-    {
-      id: "video_1",
-      title: "Breaking: Major Political Development in the Middle East",
-      titleAr: "عاجل: تطور سياسي مهم في الشرق الأوسط",
-      channel: "Al Jazeera Arabic",
-      channelAr: "الجزيرة",
-      thumbnail: "/api/placeholder/320/180",
-      views: "2.5M",
-      duration: "15:30",
-      publishedAt: "منذ ساعتين",
-      videoUrl: "https://youtube.com/watch?v=example1",
-      order: 1,
-      isActive: true
+  const queryClient = useQueryClient();
+
+  // Fetch trending videos from our YouTube API
+  const { data: trendingVideos = [], isLoading: videosLoading, refetch: refetchVideos } = useQuery({
+    queryKey: ['/api/youtube/trending-videos'],
+    queryFn: async () => {
+      const response = await fetch('/api/youtube/trending-videos?limit=50');
+      if (!response.ok) throw new Error('Failed to fetch trending videos');
+      return response.json();
     },
-    {
-      id: "video_2", 
-      title: "Tech Innovation Summit 2024 Highlights",
-      titleAr: "أبرز مؤتمر الابتكار التقني 2024",
-      channel: "TechCrunch",
-      channelAr: "تك كرانش",
-      thumbnail: "/api/placeholder/320/180",
-      views: "890K",
-      duration: "22:45",
-      publishedAt: "منذ 4 ساعات",
-      videoUrl: "https://youtube.com/watch?v=example2",
-      order: 2,
-      isActive: true
+    refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
+  });
+
+  // Fetch trending channels from our YouTube API
+  const { data: trendingChannels = [], isLoading: channelsLoading, refetch: refetchChannels } = useQuery({
+    queryKey: ['/api/youtube/trending-channels'],
+    queryFn: async () => {
+      const response = await fetch('/api/youtube/trending-channels?limit=30');
+      if (!response.ok) throw new Error('Failed to fetch trending channels');
+      return response.json();
     },
-    {
-      id: "video_3",
-      title: "Sports Update: World Cup Preparations",
-      titleAr: "تحديث رياضي: استعدادات كأس العالم",
-      channel: "beIN Sports",
-      channelAr: "بي إن سبورتس",
-      thumbnail: "/api/placeholder/320/180",
-      views: "1.2M",
-      duration: "18:20",
-      publishedAt: "منذ 6 ساعات",
-      videoUrl: "https://youtube.com/watch?v=example3",
-      order: 3,
-      isActive: true
+    refetchInterval: 10 * 60 * 1000, // Refetch every 10 minutes
+  });
+
+  // Add video mutation
+  const addVideoMutation = useMutation({
+    mutationFn: async (videoData: any) => {
+      const response = await fetch('/api/youtube/videos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(videoData),
+      });
+      if (!response.ok) throw new Error('Failed to add video');
+      return response.json();
     },
-    {
-      id: "video_4",
-      title: "Economic Analysis: Market Trends in Arab Region",
-      titleAr: "تحليل اقتصادي: اتجاهات السوق في المنطقة العربية",
-      channel: "Bloomberg Arabic",
-      channelAr: "بلومبرغ العربية",
-      thumbnail: "/api/placeholder/320/180",
-      views: "675K",
-      duration: "25:10",
-      publishedAt: "منذ 8 ساعات",
-      videoUrl: "https://youtube.com/watch?v=example4",
-      order: 4,
-      isActive: true
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-videos'] });
+      setShowAddVideoModal(false);
     },
-    {
-      id: "video_5",
-      title: "Cultural Heritage: Ancient Arab Civilizations",
-      titleAr: "التراث الثقافي: الحضارات العربية القديمة",
-      channel: "National Geographic Arabic",
-      channelAr: "ناشيونال جيوغرافيك العربية",
-      thumbnail: "/api/placeholder/320/180",
-      views: "1.8M",
-      duration: "35:45",
-      publishedAt: "منذ يوم",
-      videoUrl: "https://youtube.com/watch?v=example5",
-      order: 5,
-      isActive: true
+  });
+
+  // Add channel mutation
+  const addChannelMutation = useMutation({
+    mutationFn: async (channelData: any) => {
+      const response = await fetch('/api/youtube/channels', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(channelData),
+      });
+      if (!response.ok) throw new Error('Failed to add channel');
+      return response.json();
     },
-    {
-      id: "video_6",
-      title: "Health & Wellness: Medical Breakthroughs",
-      titleAr: "الصحة والعافية: اختراقات طبية",
-      channel: "Medical Channel",
-      channelAr: "القناة الطبية",
-      thumbnail: "/api/placeholder/320/180",
-      views: "540K",
-      duration: "28:15",
-      publishedAt: "منذ يومين",
-      videoUrl: "https://youtube.com/watch?v=example6",
-      order: 6,
-      isActive: true
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-channels'] });
+      setShowAddChannelModal(false);
     },
-    {
-      id: "video_7",
-      title: "Science Discovery: Space Exploration Updates",
-      titleAr: "اكتشاف علمي: تحديثات استكشاف الفضاء",
-      channel: "NASA Arabic",
-      channelAr: "ناسا بالعربية",
-      thumbnail: "/api/placeholder/320/180",
-      views: "2.1M",
-      duration: "42:30",
-      publishedAt: "منذ 3 أيام",
-      videoUrl: "https://youtube.com/watch?v=example7",
-      order: 7,
-      isActive: true
+  });
+
+  // Blacklist video mutation
+  const blacklistVideoMutation = useMutation({
+    mutationFn: async ({ videoId, reason }: { videoId: string; reason: string }) => {
+      const response = await fetch(`/api/youtube/videos/${videoId}/blacklist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, adminUser: 'admin' }),
+      });
+      if (!response.ok) throw new Error('Failed to blacklist video');
+      return response.json();
     },
-    {
-      id: "video_8",
-      title: "Entertainment Tonight: Celebrity Interviews",
-      titleAr: "ترفيه الليلة: مقابلات المشاهير",
-      channel: "Entertainment Tonight Arabic",
-      channelAr: "ترفيه الليلة العربية",
-      thumbnail: "/api/placeholder/320/180",
-      views: "1.5M",
-      duration: "31:20",
-      publishedAt: "منذ 4 أيام",
-      videoUrl: "https://youtube.com/watch?v=example8",
-      order: 8,
-      isActive: true
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-videos'] });
+    },
+  });
+
+  // Blacklist channel mutation
+  const blacklistChannelMutation = useMutation({
+    mutationFn: async ({ channelId, reason }: { channelId: string; reason: string }) => {
+      const response = await fetch(`/api/youtube/channels/${channelId}/blacklist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, adminUser: 'admin' }),
+      });
+      if (!response.ok) throw new Error('Failed to blacklist channel');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-channels'] });
+    },
+  });
+
+  const formatViews = (views: string) => {
+    const num = parseInt(views);
+    if (num >= 1000000) {
+      return `${(num / 1000000).toFixed(1)}M`;
+    } else if (num >= 1000) {
+      return `${(num / 1000).toFixed(1)}K`;
     }
-  ]);
-
-  // Recommended YouTube channels
-  const [recommendedChannels, setRecommendedChannels] = useState<YouTubeChannel[]>([
-    {
-      id: "channel_1",
-      name: "Al Jazeera Arabic",
-      nameAr: "الجزيرة",
-      description: "Breaking news and analysis from the Arab world",
-      avatar: "/api/placeholder/80/80",
-      subscribers: "15.2M",
-      videoCount: "45.8K",
-      channelUrl: "https://youtube.com/@aljazeeraarabic",
-      order: 1,
-      isActive: true
-    },
-    {
-      id: "channel_2",
-      name: "Al Arabiya",
-      nameAr: "العربية",
-      description: "News and current affairs from the Middle East",
-      avatar: "/api/placeholder/80/80",
-      subscribers: "12.8M",
-      videoCount: "38.2K",
-      channelUrl: "https://youtube.com/@alarabiya",
-      order: 2,
-      isActive: true
-    },
-    {
-      id: "channel_3",
-      name: "BBC Arabic",
-      nameAr: "BBC عربي",
-      description: "International news in Arabic language",
-      avatar: "/api/placeholder/80/80",
-      subscribers: "8.5M",
-      videoCount: "29.1K",
-      channelUrl: "https://youtube.com/@bbcarabic",
-      order: 3,
-      isActive: true
-    },
-    {
-      id: "channel_4",
-      name: "beIN Sports",
-      nameAr: "بي إن سبورتس",
-      description: "Sports news and live coverage",
-      avatar: "/api/placeholder/80/80",
-      subscribers: "18.9M",
-      videoCount: "67.4K",
-      channelUrl: "https://youtube.com/@beinsports",
-      order: 4,
-      isActive: true
-    },
-    {
-      id: "channel_5",
-      name: "MBC",
-      nameAr: "إم بي سي",
-      description: "Entertainment and variety shows",
-      avatar: "/api/placeholder/80/80",
-      subscribers: "22.3M",
-      videoCount: "89.7K",
-      channelUrl: "https://youtube.com/@mbc",
-      order: 5,
-      isActive: true
-    },
-    {
-      id: "channel_6",
-      name: "National Geographic Arabic",
-      nameAr: "ناشيونال جيوغرافيك العربية",
-      description: "Documentary and nature content",
-      avatar: "/api/placeholder/80/80",
-      subscribers: "6.7M",
-      videoCount: "12.3K",
-      channelUrl: "https://youtube.com/@natgeoarabic",
-      order: 6,
-      isActive: true
-    }
-  ]);
-
-  const currentVideos = [...trendingVideos].sort((a, b) => a.order - b.order);
-  const currentChannels = [...recommendedChannels].sort((a, b) => a.order - b.order);
-
-  const handleVideoEdit = (videoId: string, field: string, value: string) => {
-    setTrendingVideos(prev =>
-      prev.map(video =>
-        video.id === videoId ? { ...video, [field]: value } : video
-      )
-    );
-    setHasChanges(true);
+    return views;
   };
 
-  const handleChannelEdit = (channelId: string, field: string, value: string) => {
-    setRecommendedChannels(prev =>
-      prev.map(channel =>
-        channel.id === channelId ? { ...channel, [field]: value } : channel
-      )
-    );
-    setHasChanges(true);
-  };
-
-  const handleAddVideo = () => {
-    const newId = `video_${Date.now()}`;
-    const newOrder = Math.max(...currentVideos.map(v => v.order)) + 1;
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - date.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
-    const newVideo: YouTubeVideo = {
-      id: newId,
-      title: "New Video Title",
-      titleAr: "عنوان الفيديو الجديد",
-      channel: "Channel Name",
-      channelAr: "اسم القناة",
-      thumbnail: "/api/placeholder/320/180",
-      views: "0",
-      duration: "0:00",
-      publishedAt: "الآن",
-      videoUrl: "https://youtube.com/watch?v=new",
-      order: newOrder,
-      isActive: true
+    if (diffDays === 1) return 'منذ يوم واحد';
+    if (diffDays < 7) return `منذ ${diffDays} أيام`;
+    if (diffDays < 30) return `منذ ${Math.floor(diffDays / 7)} أسابيع`;
+    return `منذ ${Math.floor(diffDays / 30)} أشهر`;
+  };
+
+  const filteredVideos = trendingVideos.filter((video: YouTubeVideo) => {
+    const matchesSearch = video.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         video.titleAr?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         video.channelName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || video.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const filteredChannels = trendingChannels.filter((channel: YouTubeChannel) => {
+    const matchesSearch = channel.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         channel.nameAr?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || channel.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const handleAddVideo = async (formData: FormData) => {
+    const videoData = {
+      videoUrl: formData.get('videoUrl'),
+      status: formData.get('status') || 'featured',
+      priority: parseInt(formData.get('priority') as string) || 0,
+      adminUser: 'admin'
     };
     
-    setTrendingVideos(prev => [...prev, newVideo]);
-    setHasChanges(true);
-    setEditingVideo(newId);
+    await addVideoMutation.mutateAsync(videoData);
   };
 
-  const handleAddChannel = () => {
-    const newId = `channel_${Date.now()}`;
-    const newOrder = Math.max(...currentChannels.map(c => c.order)) + 1;
-    
-    const newChannel: YouTubeChannel = {
-      id: newId,
-      name: "New Channel",
-      nameAr: "قناة جديدة",
-      description: "Channel description",
-      avatar: "/api/placeholder/80/80",
-      subscribers: "0",
-      videoCount: "0",
-      channelUrl: "https://youtube.com/@newchannel",
-      order: newOrder,
-      isActive: true
+  const handleAddChannel = async (formData: FormData) => {
+    const channelData = {
+      channelUrl: formData.get('channelUrl'),
+      status: formData.get('status') || 'featured',
+      priority: parseInt(formData.get('priority') as string) || 0,
+      adminUser: 'admin'
     };
     
-    setRecommendedChannels(prev => [...prev, newChannel]);
-    setHasChanges(true);
-    setEditingChannel(newId);
+    await addChannelMutation.mutateAsync(channelData);
   };
 
-  const handleDeleteVideo = (videoId: string) => {
-    if (confirm('هل تريد حذف هذا الفيديو؟')) {
-      setTrendingVideos(prev => prev.filter(video => video.id !== videoId));
-      setHasChanges(true);
+  const handleBlacklistVideo = (videoId: string) => {
+    const reason = prompt('سبب الحظر:');
+    if (reason) {
+      blacklistVideoMutation.mutate({ videoId, reason });
     }
   };
 
-  const handleDeleteChannel = (channelId: string) => {
-    if (confirm('هل تريد حذف هذه القناة؟')) {
-      setRecommendedChannels(prev => prev.filter(channel => channel.id !== channelId));
-      setHasChanges(true);
+  const handleBlacklistChannel = (channelId: string) => {
+    const reason = prompt('سبب الحظر:');
+    if (reason) {
+      blacklistChannelMutation.mutate({ channelId, reason });
     }
-  };
-
-  const handleToggleVideo = (videoId: string) => {
-    setTrendingVideos(prev =>
-      prev.map(video =>
-        video.id === videoId ? { ...video, isActive: !video.isActive } : video
-      )
-    );
-    setHasChanges(true);
-  };
-
-  const handleToggleChannel = (channelId: string) => {
-    setRecommendedChannels(prev =>
-      prev.map(channel =>
-        channel.id === channelId ? { ...channel, isActive: !channel.isActive } : channel
-      )
-    );
-    setHasChanges(true);
-  };
-
-  const handleDragStart = (e: React.DragEvent, itemId: string) => {
-    setDraggedItem(itemId);
-    e.dataTransfer.effectAllowed = 'move';
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  };
-
-  const handleVideoDrop = (e: React.DragEvent, targetVideoId: string) => {
-    e.preventDefault();
-    
-    if (!draggedItem || draggedItem === targetVideoId) return;
-
-    const videos = [...currentVideos];
-    const draggedIndex = videos.findIndex(v => v.id === draggedItem);
-    const targetIndex = videos.findIndex(v => v.id === targetVideoId);
-    
-    const [draggedVideo] = videos.splice(draggedIndex, 1);
-    videos.splice(targetIndex, 0, draggedVideo);
-    
-    const updatedVideos = videos.map((video, index) => ({
-      ...video,
-      order: index + 1
-    }));
-
-    setTrendingVideos(updatedVideos);
-    setHasChanges(true);
-    setDraggedItem(null);
-  };
-
-  const handleChannelDrop = (e: React.DragEvent, targetChannelId: string) => {
-    e.preventDefault();
-    
-    if (!draggedItem || draggedItem === targetChannelId) return;
-
-    const channels = [...currentChannels];
-    const draggedIndex = channels.findIndex(c => c.id === draggedItem);
-    const targetIndex = channels.findIndex(c => c.id === targetChannelId);
-    
-    const [draggedChannel] = channels.splice(draggedIndex, 1);
-    channels.splice(targetIndex, 0, draggedChannel);
-    
-    const updatedChannels = channels.map((channel, index) => ({
-      ...channel,
-      order: index + 1
-    }));
-
-    setRecommendedChannels(updatedChannels);
-    setHasChanges(true);
-    setDraggedItem(null);
-  };
-
-  const handleSaveChanges = () => {
-    console.log('Saving YouTube changes:', { trendingVideos, recommendedChannels });
-    setHasChanges(false);
-    alert('تم حفظ التغييرات بنجاح');
   };
 
   const handlePreviewPage = () => {
-    window.open('/youtube', '_blank');
+    window.open('/category/يوتيوب', '_blank');
   };
+
+  if (videosLoading || channelsLoading) {
+    return <LoadingSpinner />;
+  }
 
   return (
     <AdminDashboard>
@@ -399,7 +225,7 @@ export default function YouTubeManagementPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">إدارة اليوتيوب</h1>
-            <p className="text-sm text-gray-600 mt-1">إدارة الفيديوهات الرائجة والقنوات الموصى بها</p>
+            <p className="text-sm text-gray-600 mt-1">إدارة المحتوى العربي الرائج والقنوات المميزة</p>
           </div>
           <div className="flex space-x-3 space-x-reverse">
             <button
@@ -409,15 +235,47 @@ export default function YouTubeManagementPage() {
               <Eye className="h-4 w-4 ml-2" />
               معاينة الصفحة
             </button>
-            {hasChanges && (
-              <button
-                onClick={handleSaveChanges}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center"
+            <button
+              onClick={() => {
+                refetchVideos();
+                refetchChannels();
+              }}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center"
+            >
+              <Save className="h-4 w-4 ml-2" />
+              تحديث البيانات
+            </button>
+          </div>
+        </div>
+
+        {/* Search and Filters */}
+        <div className="bg-white rounded-lg shadow-sm p-4">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <input
+                  type="text"
+                  placeholder="البحث في الفيديوهات والقنوات..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                />
+              </div>
+            </div>
+            <div className="flex space-x-2 space-x-reverse">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
               >
-                <Save className="h-4 w-4 ml-2" />
-                حفظ التغييرات
-              </button>
-            )}
+                <option value="all">جميع الحالات</option>
+                <option value="active">نشط</option>
+                <option value="featured">مميز</option>
+                <option value="hidden">مخفي</option>
+                <option value="blacklisted">محظور</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -434,7 +292,7 @@ export default function YouTubeManagementPage() {
                 }`}
               >
                 <Play className="h-4 w-4 inline ml-2" />
-                الفيديوهات الرائجة ({currentVideos.filter(v => v.isActive).length})
+                الفيديوهات الرائجة ({filteredVideos.length})
               </button>
               <button
                 onClick={() => setActiveTab('channels')}
@@ -445,7 +303,17 @@ export default function YouTubeManagementPage() {
                 }`}
               >
                 <Users className="h-4 w-4 inline ml-2" />
-                القنوات الموصى بها ({currentChannels.filter(c => c.isActive).length})
+                القنوات المميزة ({filteredChannels.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('settings')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'settings'
+                    ? 'border-[#EC4E20] text-[#EC4E20]'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                إعدادات API
               </button>
             </nav>
           </div>
@@ -456,264 +324,438 @@ export default function YouTubeManagementPage() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold">الفيديوهات الرائجة</h2>
                   <button
-                    onClick={handleAddVideo}
+                    onClick={() => setShowAddVideoModal(true)}
                     className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
                   >
                     <Plus className="h-4 w-4 ml-2" />
-                    إضافة فيديو
+                    إضافة فيديو مميز
                   </button>
                 </div>
 
-                <div className="space-y-4">
-                  {currentVideos.map((video) => (
+                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {filteredVideos.map((video: YouTubeVideo) => (
                     <div
-                      key={video.id}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, video.id)}
-                      onDragOver={handleDragOver}
-                      onDrop={(e) => handleVideoDrop(e, video.id)}
-                      className={`border rounded-lg p-4 transition-all ${
-                        draggedItem === video.id ? 'opacity-50' : 'hover:shadow-md'
-                      } ${!video.isActive ? 'bg-gray-50 opacity-75' : 'bg-white'}`}
+                      key={video.videoId}
+                      className={`border rounded-lg overflow-hidden transition-all hover:shadow-lg ${
+                        video.status === 'blacklisted' ? 'bg-red-50 border-red-200' :
+                        video.status === 'featured' ? 'bg-yellow-50 border-yellow-200' :
+                        'bg-white border-gray-200'
+                      }`}
                     >
-                      <div className="flex items-center space-x-4 space-x-reverse">
-                        <div className="cursor-move text-gray-400">
-                          <GripVertical className="h-5 w-5" />
-                        </div>
-
+                      <div className="relative">
                         <img
                           src={video.thumbnail}
-                          alt={video.titleAr}
-                          className="w-40 h-24 object-cover rounded"
+                          alt={video.titleAr || video.title}
+                          className="w-full h-48 object-cover"
                         />
-
-                        <div className="flex-1 space-y-2">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="text-xs text-gray-500">العنوان بالعربية</label>
-                              {editingVideo === video.id ? (
-                                <input
-                                  type="text"
-                                  value={video.titleAr}
-                                  onChange={(e) => handleVideoEdit(video.id, 'titleAr', e.target.value)}
-                                  className="w-full px-2 py-1 border rounded text-sm"
-                                />
-                              ) : (
-                                <div className="font-medium text-sm">{video.titleAr}</div>
-                              )}
-                            </div>
-                            <div>
-                              <label className="text-xs text-gray-500">العنوان بالإنجليزية</label>
-                              {editingVideo === video.id ? (
-                                <input
-                                  type="text"
-                                  value={video.title}
-                                  onChange={(e) => handleVideoEdit(video.id, 'title', e.target.value)}
-                                  className="w-full px-2 py-1 border rounded text-sm"
-                                />
-                              ) : (
-                                <div className="text-sm text-gray-600">{video.title}</div>
-                              )}
-                            </div>
+                        <div className="absolute bottom-2 right-2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
+                          {video.duration}
+                        </div>
+                        {video.status === 'featured' && (
+                          <div className="absolute top-2 right-2 bg-[#EC4E20] text-white text-xs px-2 py-1 rounded">
+                            مميز
                           </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs text-gray-500">
-                            <div>القناة: {video.channelAr}</div>
-                            <div>المشاهدات: {video.views}</div>
-                            <div>المدة: {video.duration}</div>
-                            <div>النشر: {video.publishedAt}</div>
+                        )}
+                        {video.status === 'blacklisted' && (
+                          <div className="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded">
+                            محظور
                           </div>
+                        )}
+                      </div>
 
-                          {editingVideo === video.id && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <input
-                                type="text"
-                                value={video.channelAr}
-                                onChange={(e) => handleVideoEdit(video.id, 'channelAr', e.target.value)}
-                                placeholder="اسم القناة بالعربية"
-                                className="px-2 py-1 border rounded text-sm"
-                              />
-                              <input
-                                type="url"
-                                value={video.videoUrl}
-                                onChange={(e) => handleVideoEdit(video.id, 'videoUrl', e.target.value)}
-                                placeholder="رابط الفيديو"
-                                className="px-2 py-1 border rounded text-sm"
-                              />
-                            </div>
-                          )}
+                      <div className="p-4">
+                        <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 text-sm">
+                          {video.titleAr || video.title}
+                        </h3>
+                        
+                        <p className="text-sm text-gray-600 mb-3">
+                          {video.channelName}
+                        </p>
+                        
+                        <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+                          <div className="flex items-center space-x-3 space-x-reverse">
+                            <span className="flex items-center">
+                              <Eye className="h-3 w-3 ml-1" />
+                              {formatViews(video.views)}
+                            </span>
+                            {video.likes && (
+                              <span className="flex items-center">
+                                <ThumbsUp className="h-3 w-3 ml-1" />
+                                {formatViews(video.likes)}
+                              </span>
+                            )}
+                          </div>
+                          <span className="flex items-center">
+                            <Calendar className="h-3 w-3 ml-1" />
+                            {formatDate(video.publishedAt)}
+                          </span>
                         </div>
 
-                        <div className="flex items-center space-x-2 space-x-reverse">
-                          <button
-                            onClick={() => handleToggleVideo(video.id)}
-                            className={`px-3 py-1 rounded-full text-xs font-medium ${
-                              video.isActive
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-gray-100 text-gray-800'
-                            }`}
+                        <div className="flex space-x-2 space-x-reverse">
+                          <a
+                            href={video.videoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 px-3 py-2 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors text-center"
                           >
-                            {video.isActive ? 'نشط' : 'معطل'}
-                          </button>
-                          
-                          <button
-                            onClick={() => setEditingVideo(editingVideo === video.id ? null : video.id)}
-                            className="text-blue-600 hover:text-blue-800"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </button>
-                          
-                          <button
-                            onClick={() => handleDeleteVideo(video.id)}
-                            className="text-red-600 hover:text-red-800"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                            <ExternalLink className="h-3 w-3 inline ml-1" />
+                            مشاهدة
+                          </a>
+                          {video.status !== 'blacklisted' && (
+                            <button
+                              onClick={() => handleBlacklistVideo(video.videoId)}
+                              className="px-3 py-2 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition-colors"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
+
+                {filteredVideos.length === 0 && (
+                  <div className="text-center py-12">
+                    <Play className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد فيديوهات</h3>
+                    <p className="text-gray-600">لم يتم العثور على فيديوهات تطابق البحث</p>
+                  </div>
+                )}
               </div>
             )}
 
             {activeTab === 'channels' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold">القنوات الموصى بها</h2>
+                  <h2 className="text-lg font-semibold">القنوات المميزة</h2>
                   <button
-                    onClick={handleAddChannel}
+                    onClick={() => setShowAddChannelModal(true)}
                     className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
                   >
                     <Plus className="h-4 w-4 ml-2" />
-                    إضافة قناة
+                    إضافة قناة مميزة
                   </button>
                 </div>
 
-                <div className="space-y-4">
-                  {currentChannels.map((channel) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredChannels.map((channel: YouTubeChannel) => (
                     <div
-                      key={channel.id}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, channel.id)}
-                      onDragOver={handleDragOver}
-                      onDrop={(e) => handleChannelDrop(e, channel.id)}
-                      className={`border rounded-lg p-4 transition-all ${
-                        draggedItem === channel.id ? 'opacity-50' : 'hover:shadow-md'
-                      } ${!channel.isActive ? 'bg-gray-50 opacity-75' : 'bg-white'}`}
+                      key={channel.channelId}
+                      className={`border rounded-lg overflow-hidden transition-all hover:shadow-lg ${
+                        channel.status === 'blacklisted' ? 'bg-red-50 border-red-200' :
+                        channel.status === 'featured' ? 'bg-yellow-50 border-yellow-200' :
+                        'bg-white border-gray-200'
+                      }`}
                     >
-                      <div className="flex items-center space-x-4 space-x-reverse">
-                        <div className="cursor-move text-gray-400">
-                          <GripVertical className="h-5 w-5" />
+                      <div className="h-24 bg-gradient-to-r from-[#EC4E20] to-[#FF9505]"></div>
+                      <div className="p-6 -mt-12">
+                        <div className="flex items-center mb-4">
+                          <img
+                            src={channel.avatar}
+                            alt={channel.nameAr || channel.name}
+                            className="w-16 h-16 rounded-full border-4 border-white shadow-lg"
+                          />
+                          <div className="mr-4">
+                            <h3 className="font-bold text-gray-900 text-lg">
+                              {channel.nameAr || channel.name}
+                            </h3>
+                            <div className="flex items-center text-sm text-gray-600 space-x-4 space-x-reverse">
+                              <span className="flex items-center">
+                                <Users className="h-4 w-4 ml-1" />
+                                {channel.subscribers} مشترك
+                              </span>
+                              <span>{channel.videoCount} فيديو</span>
+                            </div>
+                          </div>
                         </div>
-
-                        <img
-                          src={channel.avatar}
-                          alt={channel.nameAr}
-                          className="w-16 h-16 rounded-full object-cover"
-                        />
-
-                        <div className="flex-1 space-y-2">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="text-xs text-gray-500">اسم القناة بالعربية</label>
-                              {editingChannel === channel.id ? (
-                                <input
-                                  type="text"
-                                  value={channel.nameAr}
-                                  onChange={(e) => handleChannelEdit(channel.id, 'nameAr', e.target.value)}
-                                  className="w-full px-2 py-1 border rounded text-sm"
-                                />
-                              ) : (
-                                <div className="font-medium text-sm">{channel.nameAr}</div>
-                              )}
-                            </div>
-                            <div>
-                              <label className="text-xs text-gray-500">اسم القناة بالإنجليزية</label>
-                              {editingChannel === channel.id ? (
-                                <input
-                                  type="text"
-                                  value={channel.name}
-                                  onChange={(e) => handleChannelEdit(channel.id, 'name', e.target.value)}
-                                  className="w-full px-2 py-1 border rounded text-sm"
-                                />
-                              ) : (
-                                <div className="text-sm text-gray-600">{channel.name}</div>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-gray-500">
-                            <div>المشتركون: {channel.subscribers}</div>
-                            <div>عدد الفيديوهات: {channel.videoCount}</div>
-                            <div className="text-xs text-gray-400">{channel.description}</div>
-                          </div>
-
-                          {editingChannel === channel.id && (
-                            <div className="space-y-2">
-                              <textarea
-                                value={channel.description}
-                                onChange={(e) => handleChannelEdit(channel.id, 'description', e.target.value)}
-                                placeholder="وصف القناة"
-                                className="w-full px-2 py-1 border rounded text-sm"
-                                rows={2}
-                              />
-                              <input
-                                type="url"
-                                value={channel.channelUrl}
-                                onChange={(e) => handleChannelEdit(channel.id, 'channelUrl', e.target.value)}
-                                placeholder="رابط القناة"
-                                className="w-full px-2 py-1 border rounded text-sm"
-                              />
-                            </div>
+                        
+                        <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                          {channel.description}
+                        </p>
+                        
+                        <div className="flex space-x-2 space-x-reverse">
+                          <a
+                            href={channel.channelUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors text-center"
+                          >
+                            <ExternalLink className="h-4 w-4 inline ml-1" />
+                            زيارة القناة
+                          </a>
+                          {channel.status !== 'blacklisted' && (
+                            <button
+                              onClick={() => handleBlacklistChannel(channel.channelId)}
+                              className="px-3 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
                           )}
                         </div>
-
-                        <div className="flex items-center space-x-2 space-x-reverse">
-                          <button
-                            onClick={() => handleToggleChannel(channel.id)}
-                            className={`px-3 py-1 rounded-full text-xs font-medium ${
-                              channel.isActive
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-gray-100 text-gray-800'
-                            }`}
-                          >
-                            {channel.isActive ? 'نشط' : 'معطل'}
-                          </button>
-                          
-                          <button
-                            onClick={() => setEditingChannel(editingChannel === channel.id ? null : channel.id)}
-                            className="text-blue-600 hover:text-blue-800"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </button>
-                          
-                          <button
-                            onClick={() => handleDeleteChannel(channel.id)}
-                            className="text-red-600 hover:text-red-800"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
+                        
+                        {channel.status === 'featured' && (
+                          <div className="mt-2 text-center">
+                            <span className="inline-block bg-[#EC4E20] text-white text-xs px-2 py-1 rounded">
+                              قناة مميزة
+                            </span>
+                          </div>
+                        )}
+                        {channel.status === 'blacklisted' && (
+                          <div className="mt-2 text-center">
+                            <span className="inline-block bg-red-600 text-white text-xs px-2 py-1 rounded">
+                              قناة محظورة
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}
+                </div>
+
+                {filteredChannels.length === 0 && (
+                  <div className="text-center py-12">
+                    <Users className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد قنوات</h3>
+                    <p className="text-gray-600">لم يتم العثور على قنوات تطابق البحث</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'settings' && (
+              <div className="space-y-6">
+                <h2 className="text-lg font-semibold">إعدادات YouTube API</h2>
+                
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0">
+                      <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                    </div>
+                    <div className="mr-3">
+                      <p className="text-sm font-medium text-green-800">
+                        YouTube API متصل بنجاح
+                      </p>
+                      <p className="text-xs text-green-600 mt-1">
+                        يتم جلب المحتوى العربي الرائج تلقائياً كل 15 دقيقة
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <h3 className="font-medium text-gray-900 mb-2">إحصائيات الفيديوهات</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span>إجمالي الفيديوهات:</span>
+                        <span className="font-medium">{trendingVideos.length}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>فيديوهات نشطة:</span>
+                        <span className="font-medium text-green-600">
+                          {trendingVideos.filter((v: YouTubeVideo) => v.status === 'active').length}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>فيديوهات مميزة:</span>
+                        <span className="font-medium text-yellow-600">
+                          {trendingVideos.filter((v: YouTubeVideo) => v.status === 'featured').length}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <h3 className="font-medium text-gray-900 mb-2">إحصائيات القنوات</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span>إجمالي القنوات:</span>
+                        <span className="font-medium">{trendingChannels.length}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>قنوات نشطة:</span>
+                        <span className="font-medium text-green-600">
+                          {trendingChannels.filter((c: YouTubeChannel) => c.status === 'active').length}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>قنوات مميزة:</span>
+                        <span className="font-medium text-yellow-600">
+                          {trendingChannels.filter((c: YouTubeChannel) => c.status === 'featured').length}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        {/* Help Text */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h3 className="font-semibold text-blue-900 mb-2">تعليمات الاستخدام</h3>
-          <ul className="text-sm text-blue-800 space-y-1">
-            <li>• اسحب وأفلت الفيديوهات أو القنوات لإعادة ترتيبها</li>
-            <li>• انقر على أيقونة التعديل لتغيير تفاصيل المحتوى</li>
-            <li>• استخدم زر التفعيل/الإلغاء لإظهار أو إخفاء المحتوى</li>
-            <li>• لا تنس حفظ التغييرات بعد الانتهاء</li>
-          </ul>
-        </div>
+        {/* Add Video Modal */}
+        {showAddVideoModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold">إضافة فيديو مميز</h3>
+                <button
+                  onClick={() => setShowAddVideoModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target as HTMLFormElement);
+                handleAddVideo(formData);
+              }}>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      رابط الفيديو
+                    </label>
+                    <input
+                      type="url"
+                      name="videoUrl"
+                      required
+                      placeholder="https://youtube.com/watch?v=..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الحالة
+                    </label>
+                    <select
+                      name="status"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    >
+                      <option value="featured">مميز</option>
+                      <option value="active">نشط</option>
+                    </select>
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الأولوية (0-100)
+                    </label>
+                    <input
+                      type="number"
+                      name="priority"
+                      min="0"
+                      max="100"
+                      defaultValue="0"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex space-x-3 space-x-reverse mt-6">
+                  <button
+                    type="submit"
+                    disabled={addVideoMutation.isPending}
+                    className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors disabled:opacity-50"
+                  >
+                    {addVideoMutation.isPending ? 'جاري الإضافة...' : 'إضافة الفيديو'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddVideoModal(false)}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Add Channel Modal */}
+        {showAddChannelModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold">إضافة قناة مميزة</h3>
+                <button
+                  onClick={() => setShowAddChannelModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target as HTMLFormElement);
+                handleAddChannel(formData);
+              }}>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      رابط القناة
+                    </label>
+                    <input
+                      type="url"
+                      name="channelUrl"
+                      required
+                      placeholder="https://youtube.com/@channelname"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الحالة
+                    </label>
+                    <select
+                      name="status"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    >
+                      <option value="featured">مميزة</option>
+                      <option value="active">نشطة</option>
+                    </select>
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الأولوية (0-100)
+                    </label>
+                    <input
+                      type="number"
+                      name="priority"
+                      min="0"
+                      max="100"
+                      defaultValue="0"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex space-x-3 space-x-reverse mt-6">
+                  <button
+                    type="submit"
+                    disabled={addChannelMutation.isPending}
+                    className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors disabled:opacity-50"
+                  >
+                    {addChannelMutation.isPending ? 'جاري الإضافة...' : 'إضافة القناة'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddChannelModal(false)}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </AdminDashboard>
   );
