@@ -46,6 +46,8 @@ import FeedManagementPage from "@/pages/admin/FeedManagementPage";
 import { AdminRSSManagement } from "@/pages/AdminRSSManagement";
 import CategoryPage from "@/pages/CategoryPage";
 import CountryPage from "@/pages/CountryPage";
+import BlogPage from "@/pages/BlogPage";
+import BlogPostPage from "@/pages/BlogPostPage";
 
 function Router() {
   // Track page views when routes change
@@ -155,6 +157,13 @@ function Router() {
       <Route path="/privacy" component={PrivacyPolicyPage} />
       <Route path="/terms" component={TermsOfServicePage} />
       <Route path="/sponsored" component={SponsoredPage} />
+      
+      {/* Blog Routes */}
+      <Route path="/blog" component={BlogPage} />
+      <Route path="/blog/:slug">
+        {(params) => <BlogPostPage slug={params.slug} />}
+      </Route>
+      
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
       <Route path="/admin/news" component={NewsManagementPage} />

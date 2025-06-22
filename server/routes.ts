@@ -580,6 +580,137 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Blog API Routes
+  const { blogService } = await import('./blogService');
+
+  // Get all blog posts
+  app.get('/api/blog/posts', async (req, res) => {
+    try {
+      const { status, limit } = req.query;
+      const posts = await blogService.getPosts(
+        status as string, 
+        limit ? parseInt(limit as string) : undefined
+      );
+      res.json(posts);
+    } catch (error) {
+      console.error('Error fetching blog posts:', error);
+      res.status(500).json({ message: 'Failed to fetch blog posts' });
+    }
+  });
+
+  // Get single blog post by slug
+  app.get('/api/blog/posts/:slug', async (req, res) => {
+    try {
+      const { slug } = req.params;
+      const post = await blogService.getPostBySlug(slug);
+      
+      if (!post) {
+        return res.status(404).json({ message: 'Post not found' });
+      }
+
+      // Increment view count
+      await blogService.incrementViews(post.id);
+      
+      res.json(post);
+    } catch (error) {
+      console.error('Error fetching blog post:', error);
+      res.status(500).json({ message: 'Failed to fetch blog post' });
+    }
+  });
+
+  // Create new blog post (admin only)
+  app.post('/api/blog/posts', async (req, res) => {
+    try {
+      const postData = req.body;
+      const newPost = await blogService.createPost(postData);
+      res.status(201).json(newPost);
+    } catch (error) {
+      console.error('Error creating blog post:', error);
+      res.status(500).json({ message: 'Failed to create blog post' });
+    }
+  });
+
+  // Update blog post (admin only)
+  app.put('/api/blog/posts/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const updatedPost = await blogService.updatePost(parseInt(id), updates);
+      
+      if (!updatedPost) {
+        return res.status(404).json({ message: 'Post not found' });
+      }
+      
+      res.json(updatedPost);
+    } catch (error) {
+      console.error('Error updating blog post:', error);
+      res.status(500).json({ message: 'Failed to update blog post' });
+    }
+  });
+
+  // Delete blog post (admin only)
+  app.delete('/api/blog/posts/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await blogService.deletePost(parseInt(id));
+      
+      if (!deleted) {
+        return res.status(404).json({ message: 'Post not found' });
+      }
+      
+      res.json({ message: 'Post deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting blog post:', error);
+      res.status(500).json({ message: 'Failed to delete blog post' });
+    }
+  });
+
+  // Get blog categories
+  app.get('/api/blog/categories', async (req, res) => {
+    try {
+      const categories = await blogService.getCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error('Error fetching blog categories:', error);
+      res.status(500).json({ message: 'Failed to fetch blog categories' });
+    }
+  });
+
+  // Create blog category (admin only)
+  app.post('/api/blog/categories', async (req, res) => {
+    try {
+      const categoryData = req.body;
+      const newCategory = await blogService.createCategory(categoryData);
+      res.status(201).json(newCategory);
+    } catch (error) {
+      console.error('Error creating blog category:', error);
+      res.status(500).json({ message: 'Failed to create blog category' });
+    }
+  });
+
+  // Get blog tags
+  app.get('/api/blog/tags', async (req, res) => {
+    try {
+      const tags = await blogService.getTags();
+      res.json(tags);
+    } catch (error) {
+      console.error('Error fetching blog tags:', error);
+      res.status(500).json({ message: 'Failed to fetch blog tags' });
+    }
+  });
+
+  // RSS Feed
+  app.get('/blog/rss.xml', async (req, res) => {
+    try {
+      const rssFeed = await blogService.generateRSSFeed();
+      res.set('Content-Type', 'application/rss+xml');
+      res.send(rssFeed);
+    } catch (error) {
+      console.error('Error generating RSS feed:', error);
+      res.status(500).json({ message: 'Failed to generate RSS feed' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
