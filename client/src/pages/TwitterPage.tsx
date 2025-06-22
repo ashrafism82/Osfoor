@@ -276,48 +276,48 @@ export default function TwitterPage() {
                           className="block p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
                           title={isRealTweetId ? "عرض التغريدة على تويتر" : "البحث عن محتوى مشابه على تويتر"}
                         >
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="font-semibold text-sm">{tweet.username}</span>
-                          <span className="text-gray-500 text-xs">@{tweet.handle}</span>
-                          <Clock className="w-3 h-3 text-gray-400" />
-                          <span className="text-gray-400 text-xs">{formatTimeAgo(tweet.publishedAt)}</span>
-                          <ExternalLink className="w-3 h-3 text-gray-400 mr-auto" />
-                        </div>
-                        
-                        <p className="text-sm mb-3 leading-relaxed">
-                          {tweet.contentAr || tweet.content}
-                        </p>
-                        
-                        {tweet.hashtags && tweet.hashtags.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mb-3">
-                            {tweet.hashtags.slice(0, 3).map((hashtag, index) => (
-                              <Badge key={index} variant="secondary" className="text-xs">
-                                #{hashtag}
-                              </Badge>
-                            ))}
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="font-semibold text-sm">{tweet.username}</span>
+                            <span className="text-gray-500 text-xs">@{tweet.handle}</span>
+                            <Clock className="w-3 h-3 text-gray-400" />
+                            <span className="text-gray-400 text-xs">{formatTimeAgo(tweet.publishedAt)}</span>
+                            <ExternalLink className="w-3 h-3 text-gray-400 mr-auto" />
                           </div>
-                        )}
-                        
-                        <div className="flex items-center justify-between text-xs text-gray-500">
-                          <div className="flex items-center gap-4">
-                            <div className="flex items-center gap-1">
-                              <Heart className="w-4 h-4" />
-                              <span>{formatNumber(tweet.likeCount)}</span>
+                          
+                          <p className="text-sm mb-3 leading-relaxed">
+                            {tweet.contentAr || tweet.content}
+                          </p>
+                          
+                          {tweet.hashtags && tweet.hashtags.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mb-3">
+                              {tweet.hashtags.slice(0, 3).map((hashtag, index) => (
+                                <Badge key={index} variant="secondary" className="text-xs">
+                                  #{hashtag}
+                                </Badge>
+                              ))}
                             </div>
-                            <div className="flex items-center gap-1">
-                              <Repeat2 className="w-4 h-4" />
-                              <span>{formatNumber(tweet.retweetCount)}</span>
+                          )}
+                          
+                          <div className="flex items-center justify-between text-xs text-gray-500">
+                            <div className="flex items-center gap-4">
+                              <div className="flex items-center gap-1">
+                                <Heart className="w-4 h-4" />
+                                <span>{formatNumber(tweet.likeCount)}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Repeat2 className="w-4 h-4" />
+                                <span>{formatNumber(tweet.retweetCount)}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <MessageSquare className="w-4 h-4" />
+                                <span>{formatNumber(tweet.replyCount)}</span>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-1">
-                              <MessageSquare className="w-4 h-4" />
-                              <span>{formatNumber(tweet.replyCount)}</span>
-                            </div>
+                            <Badge variant="outline" className="text-xs">
+                              نقاط: {Number(tweet.trendingScore).toFixed(1)}
+                            </Badge>
                           </div>
-                          <Badge variant="outline" className="text-xs">
-                            نقاط: {Number(tweet.trendingScore).toFixed(1)}
-                          </Badge>
-                        </div>
-                      </a>
+                        </a>
                       );
                     })}
                   </div>
