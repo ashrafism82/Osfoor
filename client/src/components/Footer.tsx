@@ -18,17 +18,13 @@ export function Footer() {
                 />
               </a>
             </div>
-            <p className="text-gray-300 text-sm">
-              موقع إخباري شامل يوفر آخر الأخبار من العالم العربي في جميع المجالات
-            </p>
-            <div className="mt-3 space-y-3">
+            <div className="space-y-2">
               <a href="/blog" onClick={() => trackEvent('footer_link', 'footer', 'blog')} className="text-gray-300 hover:text-[#FF9505] text-sm block">مدونة المنتج</a>
               <a href="/experiments" onClick={() => trackEvent('footer_link', 'footer', 'experiments')} className="text-gray-300 hover:text-[#FF9505] text-sm flex items-center">
                 <Lightbulb className="w-4 h-4 ml-1" />
                 التجارب
               </a>
-
-              <div className="flex space-x-3 space-x-reverse">
+              <div className="mt-[72px] flex space-x-3 space-x-reverse">
                 <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'twitter')} className="text-gray-300 hover:text-[#FF9505]">
                   <Twitter className="h-5 w-5" />
                 </a>
