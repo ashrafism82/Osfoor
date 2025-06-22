@@ -1,0 +1,517 @@
+/**
+ * YouTube Service - Arabic Content Trending Algorithm with Admin Controls
+ * Fetches trending Arabic YouTube content with comprehensive admin management
+ */
+
+import { db } from './db';
+import { 
+  youtubeChannels, 
+  youtubeVideos, 
+  youtubeChannelBlacklist, 
+  youtubeVideoBlacklist,
+  youtubeAdminLogs 
+} from '../shared/schema';
+import { eq, desc, and, notInArray, inArray } from 'drizzle-orm';
+
+interface YouTubeAPIVideo {
+  id: { videoId: string };
+  snippet: {
+    title: string;
+    description: string;
+    thumbnails: {
+      medium: { url: string };
+      high?: { url: string };
+    };
+    channelTitle: string;
+    channelId: string;
+    publishedAt: string;
+  };
+  statistics?: {
+    viewCount: string;
+    likeCount: string;
+  };
+  contentDetails?: {
+    duration: string;
+  };
+}
+
+interface YouTubeAPIChannel {
+  id: string;
+  snippet: {
+    title: string;
+    description: string;
+    thumbnails: {
+      medium: { url: string };
+      high?: { url: string };
+    };
+  };
+  statistics: {
+    subscriberCount: string;
+    videoCount: string;
+  };
+}
+
+class YouTubeService {
+  private readonly API_KEY: string;
+  private readonly BASE_URL = 'https://www.googleapis.com/youtube/v3';
+  private cache: Map<string, { data: any; expires: number }> = new Map();
+  private readonly CACHE_DURATION = 15 * 60 * 1000; // 15 minutes
+
+  constructor() {
+    this.API_KEY = process.env.YOUTUBE_API_KEY || '';
+    if (!this.API_KEY) {
+      console.warn('YouTube API key not configured. YouTube functionality will be limited.');
+    }
+  }
+
+  /**
+   * Get trending Arabic videos with admin filtering
+   */
+  async getTrendingVideos(limit: number = 8): Promise<any[]> {
+    try {
+      // Get blacklisted channels and videos
+      const blacklistedChannels = await this.getBlacklistedChannels();
+      const blacklistedVideos = await this.getBlacklistedVideos();
+      
+      // Get manually added featured videos first
+      const featuredVideos = await this.getFeaturedVideos(limit);
+      
+      // If we have enough featured videos, return them
+      if (featuredVideos.length >= limit) {
+        return featuredVideos.slice(0, limit);
+      }
+      
+      // Fetch trending videos from YouTube API
+      const apiVideos = await this.fetchTrendingFromAPI(limit * 2); // Get extra to filter
+      
+      // Filter and combine with featured videos
+      const filteredVideos = this.filterVideos(apiVideos, blacklistedChannels, blacklistedVideos);
+      
+      // Combine featured and API videos, prioritizing featured
+      const combinedVideos = [...featuredVideos];
+      for (const video of filteredVideos) {
+        if (combinedVideos.length >= limit) break;
+        if (!combinedVideos.find(v => v.videoId === video.videoId)) {
+          combinedVideos.push(video);
+        }
+      }
+      
+      return combinedVideos.slice(0, limit);
+    } catch (error) {
+      console.error('Error fetching trending videos:', error);
+      // Return stored videos as fallback
+      return await this.getStoredVideos(limit);
+    }
+  }
+
+  /**
+   * Get trending Arabic YouTube channels
+   */
+  async getTrendingChannels(limit: number = 6): Promise<any[]> {
+    try {
+      // Get whitelisted channels first
+      const whitelistedChannels = await this.getWhitelistedChannels(limit);
+      
+      if (whitelistedChannels.length >= limit) {
+        return whitelistedChannels.slice(0, limit);
+      }
+      
+      // Fetch trending channels from API
+      const apiChannels = await this.fetchTrendingChannelsFromAPI(limit * 2);
+      
+      // Get blacklisted channels
+      const blacklistedChannels = await this.getBlacklistedChannels();
+      
+      // Filter API channels
+      const filteredChannels = apiChannels.filter(channel => 
+        !blacklistedChannels.includes(channel.channelId)
+      );
+      
+      // Combine whitelisted and filtered API channels
+      const combinedChannels = [...whitelistedChannels];
+      for (const channel of filteredChannels) {
+        if (combinedChannels.length >= limit) break;
+        if (!combinedChannels.find(c => c.channelId === channel.channelId)) {
+          combinedChannels.push(channel);
+        }
+      }
+      
+      return combinedChannels.slice(0, limit);
+    } catch (error) {
+      console.error('Error fetching trending channels:', error);
+      return await this.getStoredChannels(limit);
+    }
+  }
+
+  /**
+   * Fetch trending videos from YouTube API
+   */
+  private async fetchTrendingFromAPI(limit: number): Promise<any[]> {
+    if (!this.API_KEY) {
+      throw new Error('YouTube API key not configured');
+    }
+
+    const cacheKey = `trending_videos_${limit}`;
+    const cached = this.cache.get(cacheKey);
+    if (cached && Date.now() < cached.expires) {
+      return cached.data;
+    }
+
+    // Arabic search terms for better content discovery
+    const arabicSearchTerms = [
+      'أخبار عربية',
+      'ثقافة عربية', 
+      'تراث عربي',
+      'مسلسلات عربية',
+      'أفلام عربية',
+      'موسيقى عربية',
+      'طبخ عربي',
+      'سفر عربي'
+    ];
+
+    const searchTerm = arabicSearchTerms[Math.floor(Math.random() * arabicSearchTerms.length)];
+    
+    const searchUrl = `${this.BASE_URL}/search?` +
+      `part=snippet&type=video&maxResults=${limit}&` +
+      `q=${encodeURIComponent(searchTerm)}&` +
+      `regionCode=SA&relevanceLanguage=ar&` +
+      `order=relevance&publishedAfter=${this.getRecentDate()}&` +
+      `key=${this.API_KEY}`;
+
+    const response = await fetch(searchUrl);
+    if (!response.ok) {
+      throw new Error(`YouTube API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const videos = await this.enrichVideoData(data.items || []);
+    
+    this.cache.set(cacheKey, { data: videos, expires: Date.now() + this.CACHE_DURATION });
+    return videos;
+  }
+
+  /**
+   * Fetch trending channels from YouTube API
+   */
+  private async fetchTrendingChannelsFromAPI(limit: number): Promise<any[]> {
+    if (!this.API_KEY) {
+      throw new Error('YouTube API key not configured');
+    }
+
+    // Popular Arabic channels
+    const arabicChannelIds = [
+      'UCfBhakKVyGWSluiCHSoDlrQ', // Al Jazeera Arabic
+      'UCpUkCnZSGWlSjgOJbfC6_aw', // Al Arabiya
+      'UCelk6aHijZq-GJBBB9YpReA', // BBC Arabic
+      'UCYfdidRxbB8Qhf0Nx7ioOYw', // Sky News Arabia
+      'UCJwMjrvMNzJ8aAOxdMrSMJQ', // MBC
+    ];
+
+    const channelUrl = `${this.BASE_URL}/channels?` +
+      `part=snippet,statistics&` +
+      `id=${arabicChannelIds.join(',')}&` +
+      `key=${this.API_KEY}`;
+
+    const response = await fetch(channelUrl);
+    if (!response.ok) {
+      throw new Error(`YouTube API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return this.formatChannelData(data.items || []);
+  }
+
+  /**
+   * Enrich video data with additional details
+   */
+  private async enrichVideoData(videos: YouTubeAPIVideo[]): Promise<any[]> {
+    if (!videos.length) return [];
+
+    const videoIds = videos.map(v => v.id.videoId).join(',');
+    const detailsUrl = `${this.BASE_URL}/videos?` +
+      `part=statistics,contentDetails&` +
+      `id=${videoIds}&` +
+      `key=${this.API_KEY}`;
+
+    try {
+      const response = await fetch(detailsUrl);
+      const detailsData = await response.json();
+      const detailsMap = new Map();
+      
+      detailsData.items?.forEach((item: any) => {
+        detailsMap.set(item.id, item);
+      });
+
+      return videos.map(video => {
+        const details = detailsMap.get(video.id.videoId);
+        return {
+          videoId: video.id.videoId,
+          title: video.snippet.title,
+          titleAr: video.snippet.title, // Will be translated if needed
+          description: video.snippet.description,
+          thumbnail: video.snippet.thumbnails.high?.url || video.snippet.thumbnails.medium.url,
+          channelId: video.snippet.channelId,
+          channelName: video.snippet.channelTitle,
+          publishedAt: new Date(video.snippet.publishedAt),
+          views: details?.statistics?.viewCount || '0',
+          likes: details?.statistics?.likeCount || '0',
+          duration: this.formatDuration(details?.contentDetails?.duration || 'PT0S'),
+          videoUrl: `https://www.youtube.com/watch?v=${video.id.videoId}`,
+          embedUrl: `https://www.youtube.com/embed/${video.id.videoId}`,
+          language: 'ar',
+          status: 'active',
+          priority: 0,
+          isActive: true
+        };
+      });
+    } catch (error) {
+      console.error('Error enriching video data:', error);
+      return videos.map(video => ({
+        videoId: video.id.videoId,
+        title: video.snippet.title,
+        titleAr: video.snippet.title,
+        description: video.snippet.description,
+        thumbnail: video.snippet.thumbnails.medium.url,
+        channelId: video.snippet.channelId,
+        channelName: video.snippet.channelTitle,
+        publishedAt: new Date(video.snippet.publishedAt),
+        views: '0',
+        likes: '0',
+        duration: '0:00',
+        videoUrl: `https://www.youtube.com/watch?v=${video.id.videoId}`,
+        embedUrl: `https://www.youtube.com/embed/${video.id.videoId}`,
+        language: 'ar',
+        status: 'active',
+        priority: 0,
+        isActive: true
+      }));
+    }
+  }
+
+  /**
+   * Format channel data from API response
+   */
+  private formatChannelData(channels: YouTubeAPIChannel[]): any[] {
+    return channels.map(channel => ({
+      channelId: channel.id,
+      name: channel.snippet.title,
+      nameAr: channel.snippet.title,
+      description: channel.snippet.description,
+      avatar: channel.snippet.thumbnails.high?.url || channel.snippet.thumbnails.medium.url,
+      subscribers: this.formatNumber(channel.statistics.subscriberCount),
+      videoCount: this.formatNumber(channel.statistics.videoCount),
+      channelUrl: `https://www.youtube.com/channel/${channel.id}`,
+      status: 'active',
+      priority: 0,
+      isActive: true
+    }));
+  }
+
+  /**
+   * Get featured/manually added videos
+   */
+  private async getFeaturedVideos(limit: number): Promise<any[]> {
+    const videos = await db.select()
+      .from(youtubeVideos)
+      .where(and(
+        eq(youtubeVideos.isActive, true),
+        eq(youtubeVideos.status, 'featured')
+      ))
+      .orderBy(desc(youtubeVideos.priority), desc(youtubeVideos.dateAdded))
+      .limit(limit);
+
+    return videos;
+  }
+
+  /**
+   * Get whitelisted channels
+   */
+  private async getWhitelistedChannels(limit: number): Promise<any[]> {
+    const channels = await db.select()
+      .from(youtubeChannels)
+      .where(and(
+        eq(youtubeChannels.isActive, true),
+        eq(youtubeChannels.status, 'whitelisted')
+      ))
+      .orderBy(desc(youtubeChannels.priority), desc(youtubeChannels.dateAdded))
+      .limit(limit);
+
+    return channels;
+  }
+
+  /**
+   * Get blacklisted channel IDs
+   */
+  private async getBlacklistedChannels(): Promise<string[]> {
+    const blacklisted = await db.select({ channelId: youtubeChannelBlacklist.channelId })
+      .from(youtubeChannelBlacklist)
+      .where(eq(youtubeChannelBlacklist.isActive, true));
+
+    return blacklisted.map(item => item.channelId);
+  }
+
+  /**
+   * Get blacklisted video IDs
+   */
+  private async getBlacklistedVideos(): Promise<string[]> {
+    const blacklisted = await db.select({ videoId: youtubeVideoBlacklist.videoId })
+      .from(youtubeVideoBlacklist)
+      .where(eq(youtubeVideoBlacklist.isActive, true));
+
+    return blacklisted.map(item => item.videoId);
+  }
+
+  /**
+   * Get stored videos as fallback
+   */
+  private async getStoredVideos(limit: number): Promise<any[]> {
+    const videos = await db.select()
+      .from(youtubeVideos)
+      .where(eq(youtubeVideos.isActive, true))
+      .orderBy(desc(youtubeVideos.priority), desc(youtubeVideos.dateAdded))
+      .limit(limit);
+
+    return videos;
+  }
+
+  /**
+   * Get stored channels as fallback
+   */
+  private async getStoredChannels(limit: number): Promise<any[]> {
+    const channels = await db.select()
+      .from(youtubeChannels)
+      .where(eq(youtubeChannels.isActive, true))
+      .orderBy(desc(youtubeChannels.priority), desc(youtubeChannels.dateAdded))
+      .limit(limit);
+
+    return channels;
+  }
+
+  /**
+   * Filter videos based on admin controls
+   */
+  private filterVideos(videos: any[], blacklistedChannels: string[], blacklistedVideos: string[]): any[] {
+    return videos.filter(video => 
+      !blacklistedChannels.includes(video.channelId) &&
+      !blacklistedVideos.includes(video.videoId)
+    );
+  }
+
+  /**
+   * Format duration from ISO 8601 to readable format
+   */
+  private formatDuration(isoDuration: string): string {
+    const match = isoDuration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+    if (!match) return '0:00';
+
+    const hours = parseInt(match[1] || '0');
+    const minutes = parseInt(match[2] || '0');
+    const seconds = parseInt(match[3] || '0');
+
+    if (hours > 0) {
+      return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+
+  /**
+   * Format subscriber/view counts
+   */
+  private formatNumber(numStr: string): string {
+    const num = parseInt(numStr);
+    if (num >= 1000000) {
+      return `${(num / 1000000).toFixed(1)}M`;
+    } else if (num >= 1000) {
+      return `${(num / 1000).toFixed(1)}K`;
+    }
+    return num.toString();
+  }
+
+  /**
+   * Get recent date for API filtering
+   */
+  private getRecentDate(): string {
+    const date = new Date();
+    date.setDate(date.getDate() - 7); // Last 7 days
+    return date.toISOString();
+  }
+
+  /**
+   * Admin method: Add channel to whitelist
+   */
+  async addChannelToWhitelist(channelData: any, adminUser: string): Promise<void> {
+    await db.insert(youtubeChannels).values({
+      ...channelData,
+      status: 'whitelisted'
+    });
+
+    await this.logAdminAction('add_channel_whitelist', 'channel', channelData.channelId, adminUser, {
+      action: 'Added channel to whitelist',
+      channelData
+    });
+  }
+
+  /**
+   * Admin method: Add video to featured list
+   */
+  async addVideoToFeatured(videoData: any, adminUser: string): Promise<void> {
+    await db.insert(youtubeVideos).values({
+      ...videoData,
+      status: 'featured',
+      manualAdd: true
+    });
+
+    await this.logAdminAction('add_video_featured', 'video', videoData.videoId, adminUser, {
+      action: 'Added video to featured list',
+      videoData
+    });
+  }
+
+  /**
+   * Admin method: Blacklist channel
+   */
+  async blacklistChannel(channelId: string, reason: string, adminUser: string): Promise<void> {
+    await db.insert(youtubeChannelBlacklist).values({
+      channelId,
+      reason,
+      bannedBy: adminUser
+    });
+
+    await this.logAdminAction('blacklist_channel', 'channel', channelId, adminUser, {
+      action: 'Blacklisted channel',
+      reason
+    });
+  }
+
+  /**
+   * Admin method: Blacklist video
+   */
+  async blacklistVideo(videoId: string, reason: string, adminUser: string): Promise<void> {
+    await db.insert(youtubeVideoBlacklist).values({
+      videoId,
+      reason,
+      bannedBy: adminUser
+    });
+
+    await this.logAdminAction('blacklist_video', 'video', videoId, adminUser, {
+      action: 'Blacklisted video',
+      reason
+    });
+  }
+
+  /**
+   * Log admin actions
+   */
+  private async logAdminAction(action: string, targetType: string, targetId: string, adminUser: string, data: any): Promise<void> {
+    await db.insert(youtubeAdminLogs).values({
+      action,
+      targetType,
+      targetId,
+      adminUser,
+      notes: data.action,
+      newData: data
+    });
+  }
+}
+
+export const youtubeService = new YouTubeService();

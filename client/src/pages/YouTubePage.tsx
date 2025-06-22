@@ -2,161 +2,227 @@ import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 import { SignInModal } from "../components/SignInModal";
 import { useState } from "react";
-import { Play, Users, Eye, ThumbsUp, Clock } from "lucide-react";
+import { Play, Users, Eye, ThumbsUp, Clock, ExternalLink, Calendar } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 
 export default function YouTubePage() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   
-  const { data: allNews = [], isLoading } = useQuery({
-    queryKey: ['/api/news'],
+  // Fetch trending videos from our YouTube API
+  const { data: trendingVideos = [], isLoading: videosLoading } = useQuery({
+    queryKey: ['/api/youtube/trending-videos'],
+    queryFn: async () => {
+      const response = await fetch('/api/youtube/trending-videos?limit=8');
+      if (!response.ok) throw new Error('Failed to fetch trending videos');
+      return response.json();
+    },
+    refetchInterval: 15 * 60 * 1000, // Refetch every 15 minutes
   });
 
-  // Filter news for YouTube category
-  const youtubeNews = allNews.filter(article => 
-    article.categoryId === 11 || // YouTube category ID
-    article.source?.toLowerCase().includes('youtube') ||
-    article.title?.toLowerCase().includes('يوتيوب') ||
-    article.title?.toLowerCase().includes('فيديو')
-  );
+  // Fetch trending channels from our YouTube API
+  const { data: trendingChannels = [], isLoading: channelsLoading } = useQuery({
+    queryKey: ['/api/youtube/trending-channels'],
+    queryFn: async () => {
+      const response = await fetch('/api/youtube/trending-channels?limit=6');
+      if (!response.ok) throw new Error('Failed to fetch trending channels');
+      return response.json();
+    },
+    refetchInterval: 30 * 60 * 1000, // Refetch every 30 minutes
+  });
 
-  if (isLoading) {
+  if (videosLoading || channelsLoading) {
     return <LoadingSpinner />;
   }
 
+  const formatViews = (views: string) => {
+    const num = parseInt(views);
+    if (num >= 1000000) {
+      return `${(num / 1000000).toFixed(1)}M`;
+    } else if (num >= 1000) {
+      return `${(num / 1000).toFixed(1)}K`;
+    }
+    return views;
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - date.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 1) return 'منذ يوم واحد';
+    if (diffDays < 7) return `منذ ${diffDays} أيام`;
+    if (diffDays < 30) return `منذ ${Math.floor(diffDays / 7)} أسابيع`;
+    return `منذ ${Math.floor(diffDays / 30)} أشهر`;
+  };
+
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
+      <Header 
+        onSignInClick={() => setIsAuthModalOpen(true)}
+        onCategorySelect={() => {}}
+        onCountrySelect={() => {}}
+        onProfileClick={() => {}}
+        isAuthenticated={false}
+      />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Title */}
         <section className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 text-center">يوتيوب عربي</h1>
-          <p className="text-gray-600 text-center">اكتشف أحدث المحتوى العربي على يوتيوب</p>
+          <h1 className="text-3xl font-bold text-[#EC4E20] mb-2">يوتيوب عربي</h1>
+          <p className="text-gray-600">اكتشف أحدث المحتوى العربي الرائج على يوتيوب</p>
         </section>
 
-        {/* Recommended Channels */}
+        {/* Trending Channels Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">قنوات مقترحة</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {recommendedChannels.map((channel) => (
-              <div key={channel.id} className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-                <div className="flex items-center mb-4">
-                  <img 
-                    src={channel.avatar} 
-                    alt={channel.name}
-                    className="w-16 h-16 rounded-full mr-4"
-                  />
-                  <div className="flex-1">
-                    <div className="flex items-center">
-                      <h3 className="font-semibold text-gray-900 ml-1">{channel.name}</h3>
-                      {channel.isVerified && (
-                        <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
-                          <div className="w-2 h-2 bg-white rounded-full"></div>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex items-center text-sm text-gray-500">
-                      <Users className="h-4 w-4 ml-1" />
-                      <span>{channel.subscribers} مشترك</span>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">القنوات الرائجة</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {trendingChannels.map((channel: any) => (
+              <div key={channel.channelId} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
+                <div className="h-24 bg-gradient-to-r from-[#EC4E20] to-[#FF9505]"></div>
+                <div className="p-6 -mt-12">
+                  <div className="flex items-center mb-4">
+                    <img 
+                      src={channel.avatar || '/api/placeholder/64/64'} 
+                      alt={channel.nameAr || channel.name}
+                      className="w-16 h-16 rounded-full border-4 border-white shadow-lg"
+                      onError={(e) => {
+                        e.currentTarget.src = '/api/placeholder/64/64';
+                      }}
+                    />
+                    <div className="mr-4">
+                      <h3 className="font-bold text-gray-900 text-lg">
+                        {channel.nameAr || channel.name}
+                      </h3>
+                      <div className="flex items-center text-sm text-gray-600 space-x-4 space-x-reverse">
+                        <span className="flex items-center">
+                          <Users className="h-4 w-4 ml-1" />
+                          {channel.subscribers} مشترك
+                        </span>
+                        <span>{channel.videoCount} فيديو</span>
+                      </div>
                     </div>
                   </div>
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                    {channel.description}
+                  </p>
+                  <a
+                    href={channel.channelUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors"
+                  >
+                    <ExternalLink className="h-4 w-4 ml-2" />
+                    زيارة القناة
+                  </a>
                 </div>
-                <p className="text-sm text-gray-600 mb-4">{channel.description}</p>
-                <button className="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition-colors">
-                  اشتراك
-                </button>
               </div>
             ))}
           </div>
-        </section>
-
-        {/* YouTube News */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">أخبار يوتيوب</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {youtubeNews.length > 0 ? (
-              youtubeNews.slice(0, 12).map((article) => (
-                <div key={article.id} className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-                  <div className="relative">
-                    {article.imageUrl && (
-                      <img 
-                        src={article.imageUrl} 
-                        alt={article.title}
-                        className="w-full h-48 object-cover"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
-                      <Play className="h-12 w-12 text-white opacity-0 hover:opacity-100 transition-opacity" fill="currentColor" />
-                    </div>
-                  </div>
-                  <div className="p-4">
-                    <a 
-                      href={article.url} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="block hover:text-blue-600 transition-colors"
-                    >
-                      <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">{article.title}</h3>
-                    </a>
-                    <div className="flex items-center mb-2">
-                      <span className="text-sm text-gray-600">{article.source}</span>
-                    </div>
-                    <div className="flex items-center text-sm text-gray-500">
-                      <Clock className="h-4 w-4 ml-1" />
-                      <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="col-span-full text-center py-8">
-                <p className="text-gray-500">لا توجد أخبار يوتيوب متاحة حالياً</p>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Advertisement Banner */}
-        <section className="mb-12">
-          <div className="relative bg-gradient-to-br from-red-600 via-pink-600 to-purple-600 rounded-lg h-32 text-white overflow-hidden shadow-lg">
-            <div className="absolute inset-0 bg-black bg-opacity-20"></div>
-            <div className="relative z-10 p-6 h-full flex items-center justify-between">
-              <div className="flex-1">
-                <div className="flex items-center mb-2">
-                  <div className="w-3 h-3 bg-white rounded-full animate-pulse mr-2"></div>
-                  <span className="text-xs font-medium bg-yellow-400 text-yellow-900 px-2 py-1 rounded-full">
-                    مدفوع
-                  </span>
-                </div>
-                <h3 className="text-xl font-bold mb-1">أنشئ قناتك على يوتيوب!</h3>
-                <p className="text-sm opacity-90">
-                  ابدأ رحلتك في صناعة المحتوى مع أدوات احترافية
-                </p>
-              </div>
-              
-              <div className="flex items-center space-x-4 space-x-reverse">
-                <div className="text-center">
-                  <div className="text-2xl font-bold">مجاناً</div>
-                  <div className="text-xs">البداية</div>
-                </div>
-                <button className="bg-white text-red-600 px-6 py-2 rounded-lg text-sm font-bold hover:bg-gray-100 transition-colors">
-                  ابدأ الآن
-                </button>
+          
+          {trendingChannels.length === 0 && (
+            <div className="text-center py-8">
+              <div className="bg-white rounded-xl p-6 border border-gray-200">
+                <Users className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد قنوات متاحة حالياً</h3>
+                <p className="text-gray-600">جاري تحديث المحتوى، يرجى المحاولة لاحقاً</p>
               </div>
             </div>
-            
-            <div className="absolute -right-4 -bottom-4 w-16 h-16 bg-white bg-opacity-10 rounded-full animate-bounce"></div>
-            <div className="absolute -left-2 -top-2 w-10 h-10 bg-white bg-opacity-10 rounded-full animate-ping"></div>
-            <div className="absolute top-1/2 right-1/4 w-4 h-4 bg-yellow-400 bg-opacity-50 rounded-full animate-pulse"></div>
-          </div>
+          )}
         </section>
 
+        {/* Trending Videos Section */}
+        <section>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">الفيديوهات الرائجة</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {trendingVideos.map((video: any) => (
+              <div key={video.videoId} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
+                <div className="relative group">
+                  <img 
+                    src={video.thumbnail} 
+                    alt={video.titleAr || video.title}
+                    className="w-full aspect-video object-cover"
+                    onError={(e) => {
+                      e.currentTarget.src = '/api/placeholder/320/180';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                    <a
+                      href={video.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-300"
+                    >
+                      <div className="bg-white bg-opacity-90 rounded-full p-3 shadow-lg">
+                        <Play className="h-8 w-8 text-[#EC4E20]" fill="currentColor" />
+                      </div>
+                    </a>
+                  </div>
+                  <div className="absolute bottom-2 right-2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
+                    {video.duration}
+                  </div>
+                  {video.status === 'featured' && (
+                    <div className="absolute top-2 right-2 bg-[#EC4E20] text-white text-xs px-2 py-1 rounded">
+                      مميز
+                    </div>
+                  )}
+                </div>
+                
+                <div className="p-4">
+                  <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 text-sm">
+                    {video.titleAr || video.title}
+                  </h3>
+                  
+                  <p className="text-sm text-gray-600 mb-3">
+                    {video.channelName}
+                  </p>
+                  
+                  <div className="flex items-center justify-between text-xs text-gray-500">
+                    <div className="flex items-center space-x-3 space-x-reverse">
+                      <span className="flex items-center">
+                        <Eye className="h-3 w-3 ml-1" />
+                        {formatViews(video.views)}
+                      </span>
+                      <span className="flex items-center">
+                        <ThumbsUp className="h-3 w-3 ml-1" />
+                        {formatViews(video.likes || '0')}
+                      </span>
+                    </div>
+                    <span className="flex items-center">
+                      <Calendar className="h-3 w-3 ml-1" />
+                      {formatDate(video.publishedAt)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          {trendingVideos.length === 0 && (
+            <div className="text-center py-12">
+              <div className="bg-white rounded-xl p-8 border border-gray-200">
+                <Play className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد فيديوهات متاحة حالياً</h3>
+                <p className="text-gray-600">جاري تحديث المحتوى، يرجى المحاولة لاحقاً</p>
+              </div>
+            </div>
+          )}
+        </section>
       </main>
-      
-      <Footer />
-      <SignInModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+
+      <Footer 
+        onTermsClick={() => {}}
+        onPrivacyClick={() => {}}
+        onContactClick={() => {}}
+      />
+
+      {isAuthModalOpen && (
+        <SignInModal 
+          onClose={() => setIsAuthModalOpen(false)}
+          onSuccess={() => setIsAuthModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

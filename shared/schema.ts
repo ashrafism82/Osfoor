@@ -199,6 +199,127 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   osfoorAISummary: true,
 });
 
+// YouTube Content Management Tables
+export const youtubeChannels = pgTable("youtube_channels", {
+  id: serial("id").primaryKey(),
+  channelId: varchar("channel_id", { length: 100 }).notNull().unique(),
+  name: varchar("name", { length: 200 }).notNull(),
+  nameAr: varchar("name_ar", { length: 200 }),
+  description: text("description"),
+  avatar: text("avatar"),
+  subscribers: varchar("subscribers", { length: 50 }),
+  videoCount: varchar("video_count", { length: 50 }),
+  channelUrl: text("channel_url"),
+  status: varchar("status", { length: 20 }).default("active"), // active, whitelisted, blacklisted
+  priority: integer("priority").default(0),
+  isActive: boolean("is_active").default(true),
+  adminNotes: text("admin_notes"),
+  dateAdded: timestamp("date_added").defaultNow(),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+export const youtubeVideos = pgTable("youtube_videos", {
+  id: serial("id").primaryKey(),
+  videoId: varchar("video_id", { length: 100 }).notNull().unique(),
+  title: varchar("title", { length: 500 }).notNull(),
+  titleAr: varchar("title_ar", { length: 500 }),
+  description: text("description"),
+  thumbnail: text("thumbnail"),
+  duration: varchar("duration", { length: 20 }),
+  views: varchar("views", { length: 50 }),
+  likes: varchar("likes", { length: 50 }),
+  publishedAt: timestamp("published_at"),
+  channelId: varchar("channel_id", { length: 100 }).notNull(),
+  channelName: varchar("channel_name", { length: 200 }),
+  videoUrl: text("video_url"),
+  embedUrl: text("embed_url"),
+  status: varchar("status", { length: 20 }).default("active"), // active, featured, blacklisted
+  priority: integer("priority").default(0),
+  manualAdd: boolean("manual_add").default(false),
+  isActive: boolean("is_active").default(true),
+  language: varchar("language", { length: 10 }).default("ar"),
+  adminNotes: text("admin_notes"),
+  dateAdded: timestamp("date_added").defaultNow(),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+export const youtubeChannelBlacklist = pgTable("youtube_channel_blacklist", {
+  id: serial("id").primaryKey(),
+  channelId: varchar("channel_id", { length: 100 }).notNull(),
+  reason: text("reason"),
+  bannedBy: varchar("banned_by", { length: 100 }),
+  dateBanned: timestamp("date_banned").defaultNow(),
+  isActive: boolean("is_active").default(true),
+});
+
+export const youtubeVideoBlacklist = pgTable("youtube_video_blacklist", {
+  id: serial("id").primaryKey(),
+  videoId: varchar("video_id", { length: 100 }).notNull(),
+  reason: text("reason"),
+  bannedBy: varchar("banned_by", { length: 100 }),
+  dateBanned: timestamp("date_banned").defaultNow(),
+  isActive: boolean("is_active").default(true),
+});
+
+export const youtubeAdminLogs = pgTable("youtube_admin_logs", {
+  id: serial("id").primaryKey(),
+  action: varchar("action", { length: 100 }).notNull(),
+  targetType: varchar("target_type", { length: 50 }).notNull(), // channel, video
+  targetId: varchar("target_id", { length: 100 }).notNull(),
+  adminUser: varchar("admin_user", { length: 100 }),
+  timestamp: timestamp("timestamp").defaultNow(),
+  notes: text("notes"),
+  oldData: json("old_data"),
+  newData: json("new_data"),
+});
+
+// YouTube Zod schemas
+export const insertYoutubeChannelSchema = createInsertSchema(youtubeChannels).pick({
+  channelId: true,
+  name: true,
+  nameAr: true,
+  description: true,
+  avatar: true,
+  subscribers: true,
+  videoCount: true,
+  channelUrl: true,
+  status: true,
+  priority: true,
+  isActive: true,
+  adminNotes: true,
+});
+
+export const insertYoutubeVideoSchema = createInsertSchema(youtubeVideos).pick({
+  videoId: true,
+  title: true,
+  titleAr: true,
+  description: true,
+  thumbnail: true,
+  duration: true,
+  views: true,
+  likes: true,
+  publishedAt: true,
+  channelId: true,
+  channelName: true,
+  videoUrl: true,
+  embedUrl: true,
+  status: true,
+  priority: true,
+  manualAdd: true,
+  isActive: true,
+  language: true,
+  adminNotes: true,
+});
+
+// YouTube Type definitions
+export type YoutubeChannel = typeof youtubeChannels.$inferSelect;
+export type InsertYoutubeChannel = z.infer<typeof insertYoutubeChannelSchema>;
+export type YoutubeVideo = typeof youtubeVideos.$inferSelect;
+export type InsertYoutubeVideo = z.infer<typeof insertYoutubeVideoSchema>;
+export type YoutubeChannelBlacklist = typeof youtubeChannelBlacklist.$inferSelect;
+export type YoutubeVideoBlacklist = typeof youtubeVideoBlacklist.$inferSelect;
+export type YoutubeAdminLog = typeof youtubeAdminLogs.$inferSelect;
+
 export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({
   pageId: true,
   name: true,

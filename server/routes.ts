@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { feedAggregator } from "./feedAggregator";
+import { youtubeService } from "./youtubeService";
 import { 
   insertPageSettingsSchema, 
   insertContactMessageSchema,
@@ -10,7 +11,9 @@ import {
   insertSubcategorySchema,
   insertRssFeedSchema,
   insertCountrySchema, 
-  insertNewsItemSchema 
+  insertNewsItemSchema,
+  insertYoutubeChannelSchema,
+  insertYoutubeVideoSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -507,6 +510,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error.message.includes("not found")) {
         return res.status(404).json({ message: error.message });
       }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // YouTube API routes
+  app.get("/api/youtube/trending-videos", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 8;
+      const videos = await youtubeService.getTrendingVideos(limit);
+      res.json(videos);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/youtube/trending-channels", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 6;
+      const channels = await youtubeService.getTrendingChannels(limit);
+      res.json(channels);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // YouTube Admin Management routes
+  app.post("/api/youtube/channels", async (req, res) => {
+    try {
+      const channelData = insertYoutubeChannelSchema.parse(req.body);
+      const adminUser = req.body.adminUser || 'admin';
+      await youtubeService.addChannelToWhitelist(channelData, adminUser);
+      res.status(201).json({ message: "Channel added successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/youtube/videos", async (req, res) => {
+    try {
+      const videoData = insertYoutubeVideoSchema.parse(req.body);
+      const adminUser = req.body.adminUser || 'admin';
+      await youtubeService.addVideoToFeatured(videoData, adminUser);
+      res.status(201).json({ message: "Video added successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/youtube/channels/:channelId/blacklist", async (req, res) => {
+    try {
+      const { channelId } = req.params;
+      const { reason, adminUser = 'admin' } = req.body;
+      await youtubeService.blacklistChannel(channelId, reason, adminUser);
+      res.json({ message: "Channel blacklisted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/youtube/videos/:videoId/blacklist", async (req, res) => {
+    try {
+      const { videoId } = req.params;
+      const { reason, adminUser = 'admin' } = req.body;
+      await youtubeService.blacklistVideo(videoId, reason, adminUser);
+      res.json({ message: "Video blacklisted successfully" });
+    } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
   });
