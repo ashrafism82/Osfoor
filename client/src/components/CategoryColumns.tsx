@@ -53,7 +53,7 @@ const fallbackCategories = [
     icon: AlertCircle,
     categoryId: 1,
     description: 'الأخبار السياسية والحكومية',
-    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
+    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter']
   },
   {
     id: 'sports',
@@ -62,7 +62,7 @@ const fallbackCategories = [
     icon: Trophy,
     categoryId: 2,
     description: 'أحدث الأخبار الرياضية والبطولات',
-    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
+    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter']
   },
   {
     id: 'technology',
@@ -98,7 +98,7 @@ const fallbackCategories = [
     icon: Youtube,
     categoryId: null,
     description: 'أحدث المقاطع المرئية',
-    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter', 'Sponsored By']
+    subcategories: ['Politics', 'Sports', 'Technology', 'Entertainment', 'Business', 'Religion', 'Science', 'Health', 'Culture', 'Youtube', 'Twitter']
   },
   {
     id: 'twitter',
@@ -108,15 +108,6 @@ const fallbackCategories = [
     categoryId: null,
     description: 'الترندات والتغريدات الرائجة',
     subcategories: ['هاشتاغات رائجة', 'حسابات موصى بها', 'تغريدات ترندي', 'أخبار عاجلة', 'نقاشات', 'آراء', 'تحليلات', 'تفاعل']
-  },
-  {
-    id: 'sponsored',
-    nameAr: 'مدفوع',
-    nameEn: 'Sponsored By',
-    icon: Star,
-    categoryId: null,
-    description: 'المحتوى المدفوع والرعايات',
-    subcategories: ['إعلانات', 'محتوى مدفوع', 'رعايات', 'شراكات', 'عروض خاصة', 'منتجات', 'خدمات', 'فعاليات']
   }
 ];
 
@@ -422,20 +413,7 @@ export function CategoryColumns() {
                   );
                 }
 
-                if (category.id === 'sponsored') {
-                  return (
-                    <>
-                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                        <h3 className="font-medium text-gray-900 leading-tight mb-1">محتوى ترويجي مميز</h3>
-                        <p className="text-gray-600 text-xs">عروض خاصة</p>
-                      </div>
-                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                        <h3 className="font-medium text-gray-900 leading-tight mb-1">شراكات إعلانية</h3>
-                        <p className="text-gray-600 text-xs">محتوى مدفوع</p>
-                      </div>
-                    </>
-                  );
-                }
+
 
                 // Display real news articles for other categories with LiveArabia Protocol support
                 return categoryNews.length > 0 ? (
@@ -510,7 +488,7 @@ export function CategoryColumns() {
                   category.id === 'culture' ? '/culture' :
                   category.id === 'youtube' ? '/youtube' :
                   category.id === 'twitter' ? '/twitter' :
-                  category.id === 'sponsored' ? '/sponsored' :
+
                   '#'
                 }
                 className="text-sm text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
