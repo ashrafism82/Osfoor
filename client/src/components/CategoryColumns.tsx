@@ -183,8 +183,20 @@ export function CategoryColumns() {
   // YouTube trending videos query - matches YouTube page
   const { data: youtubeTrending = [], isLoading: youtubeLoading } = useQuery({
     queryKey: ['/api/youtube/trending-videos'],
-    queryFn: () => fetch('/api/youtube/trending-videos?limit=3').then(res => res.json()),
+    queryFn: async () => {
+      try {
+        const response = await fetch('/api/youtube/trending-videos?limit=3');
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.warn('YouTube API endpoint unavailable, returning empty array');
+        return [];
+      }
+    },
     staleTime: 60000, // Cache for 1 minute
+    retry: false, // Don't retry failed requests
   });
 
   const newsLoading = politicsLoading || sportsLoading || technologyLoading || businessLoading || 
