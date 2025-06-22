@@ -13,6 +13,7 @@ import {
   Share,
   Clock,
   Globe,
+  ExternalLink,
   Star,
   RefreshCw
 } from 'lucide-react';
@@ -191,7 +192,13 @@ export default function TwitterPage() {
                 ) : (
                   <div className="space-y-4">
                     {profiles.slice(0, 10).map((profile: TwitterProfile) => (
-                      <div key={profile.id} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 transition-colors">
+                      <a 
+                        key={profile.id} 
+                        href={profile.profileUrl || `https://twitter.com/${profile.handle}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                      >
                         <Avatar className="w-12 h-12">
                           <AvatarImage src={profile.avatar} alt={profile.displayName} />
                           <AvatarFallback>{profile.displayName.charAt(0)}</AvatarFallback>
@@ -200,6 +207,7 @@ export default function TwitterPage() {
                           <div className="flex items-center gap-2">
                             <p className="font-semibold text-sm truncate">{profile.displayName}</p>
                             {profile.verified && <Badge variant="secondary" className="text-xs">✓</Badge>}
+                            <ExternalLink className="w-3 h-3 text-gray-400" />
                           </div>
                           <p className="text-gray-500 text-xs">@{profile.handle}</p>
                           <p className="text-gray-600 text-xs truncate">{profile.bioAr || profile.bio}</p>
@@ -210,7 +218,7 @@ export default function TwitterPage() {
                             </Badge>
                           </div>
                         </div>
-                      </div>
+                      </a>
                     ))}
                   </div>
                 )}
@@ -253,12 +261,19 @@ export default function TwitterPage() {
                 ) : (
                   <div className="space-y-4">
                     {tweets.slice(0, 10).map((tweet: TwitterTweet) => (
-                      <div key={tweet.id} className="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                      <a
+                        key={tweet.id}
+                        href={tweet.tweetUrl || `https://twitter.com/${tweet.handle}/status/${tweet.tweetId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                      >
                         <div className="flex items-center gap-2 mb-2">
                           <span className="font-semibold text-sm">{tweet.username}</span>
                           <span className="text-gray-500 text-xs">@{tweet.handle}</span>
                           <Clock className="w-3 h-3 text-gray-400" />
                           <span className="text-gray-400 text-xs">{formatTimeAgo(tweet.publishedAt)}</span>
+                          <ExternalLink className="w-3 h-3 text-gray-400 mr-auto" />
                         </div>
                         
                         <p className="text-sm mb-3 leading-relaxed">
@@ -294,7 +309,7 @@ export default function TwitterPage() {
                             نقاط: {Number(tweet.trendingScore).toFixed(1)}
                           </Badge>
                         </div>
-                      </div>
+                      </a>
                     ))}
                   </div>
                 )}
