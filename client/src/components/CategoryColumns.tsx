@@ -180,10 +180,10 @@ export function CategoryColumns() {
     staleTime: 30000,
   });
 
-  // YouTube trending videos query
+  // YouTube trending videos query - matches YouTube page
   const { data: youtubeTrending = [], isLoading: youtubeLoading } = useQuery({
-    queryKey: ['/api/youtube/trending'],
-    queryFn: () => fetch('/api/youtube/trending').then(res => res.json()),
+    queryKey: ['/api/youtube/trending-videos'],
+    queryFn: () => fetch('/api/youtube/trending-videos?limit=3').then(res => res.json()),
     staleTime: 60000, // Cache for 1 minute
   });
 
@@ -295,8 +295,8 @@ export function CategoryColumns() {
                   return youtubeTrending.length > 0 ? (
                     youtubeTrending.slice(0, 3).map((video: any) => (
                       <a 
-                        key={video.id}
-                        href={`https://www.youtube.com/watch?v=${video.id}`}
+                        key={video.videoId}
+                        href={video.videoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
@@ -318,13 +318,13 @@ export function CategoryColumns() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <h3 className="font-medium text-gray-900 leading-tight line-clamp-2 mb-1">
-                              {video.title}
+                              {video.titleAr || video.title}
                             </h3>
-                            <p className="text-gray-600 text-xs mb-1">{video.channelTitle}</p>
+                            <p className="text-gray-600 text-xs mb-1">{video.channelName}</p>
                             <div className="flex items-center gap-2 text-xs text-gray-500">
                               <div className="flex items-center gap-1">
                                 <Eye className="w-3 h-3" />
-                                <span>{video.viewCount}</span>
+                                <span>{video.views}</span>
                               </div>
                             </div>
                           </div>
