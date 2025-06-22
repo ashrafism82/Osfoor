@@ -601,6 +601,243 @@ export type YoutubeChannelBlacklist = typeof youtubeChannelBlacklist.$inferSelec
 export type YoutubeVideoBlacklist = typeof youtubeVideoBlacklist.$inferSelect;
 export type YoutubeAdminLog = typeof youtubeAdminLogs.$inferSelect;
 
+// Twitter Content Management Tables
+export const twitterProfiles = pgTable("twitter_profiles", {
+  id: serial("id").primaryKey(),
+  username: varchar("username", { length: 100 }).notNull(),
+  handle: varchar("handle", { length: 100 }).notNull().unique(),
+  displayName: varchar("display_name", { length: 200 }),
+  bio: text("bio"),
+  bioAr: text("bio_ar"),
+  avatar: text("avatar"),
+  headerImage: text("header_image"),
+  followersCount: varchar("followers_count", { length: 50 }),
+  followingCount: varchar("following_count", { length: 50 }),
+  tweetsCount: varchar("tweets_count", { length: 50 }),
+  verified: boolean("verified").default(false),
+  profileUrl: text("profile_url"),
+  location: varchar("location", { length: 200 }),
+  website: text("website"),
+  joinedDate: varchar("joined_date", { length: 50 }),
+  status: varchar("status", { length: 20 }).default("active"), // active, featured, blacklisted
+  priority: integer("priority").default(0),
+  trendingScore: numeric("trending_score", { precision: 10, scale: 2 }).default("0"),
+  engagementRate: numeric("engagement_rate", { precision: 5, scale: 2 }).default("0"),
+  arabicContentScore: numeric("arabic_content_score", { precision: 5, scale: 2 }).default("0"),
+  isActive: boolean("is_active").default(true),
+  lastFetched: timestamp("last_fetched"),
+  adminNotes: text("admin_notes"),
+  dateAdded: timestamp("date_added").defaultNow(),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+export const twitterTweets = pgTable("twitter_tweets", {
+  id: serial("id").primaryKey(),
+  tweetId: varchar("tweet_id", { length: 100 }).notNull().unique(),
+  username: varchar("username", { length: 100 }).notNull(),
+  handle: varchar("handle", { length: 100 }).notNull(),
+  content: text("content").notNull(),
+  contentAr: text("content_ar"),
+  hasMedia: boolean("has_media").default(false),
+  mediaUrls: text("media_urls").array(),
+  mediaType: varchar("media_type", { length: 50 }), // photo, video, gif
+  retweetCount: integer("retweet_count").default(0),
+  likeCount: integer("like_count").default(0),
+  replyCount: integer("reply_count").default(0),
+  quoteCount: integer("quote_count").default(0),
+  publishedAt: timestamp("published_at"),
+  tweetUrl: text("tweet_url"),
+  isRetweet: boolean("is_retweet").default(false),
+  originalTweetId: varchar("original_tweet_id", { length: 100 }),
+  quotedTweetId: varchar("quoted_tweet_id", { length: 100 }),
+  inReplyToTweetId: varchar("in_reply_to_tweet_id", { length: 100 }),
+  language: varchar("language", { length: 10 }).default("ar"),
+  languageConfidence: numeric("language_confidence", { precision: 5, scale: 2 }),
+  sentiment: varchar("sentiment", { length: 20 }), // positive, negative, neutral
+  trendingScore: numeric("trending_score", { precision: 10, scale: 2 }).default("0"),
+  engagementScore: numeric("engagement_score", { precision: 10, scale: 2 }).default("0"),
+  arabicRelevance: numeric("arabic_relevance", { precision: 5, scale: 2 }).default("0"),
+  status: varchar("status", { length: 20 }).default("active"), // active, featured, blacklisted
+  priority: integer("priority").default(0),
+  manualAdd: boolean("manual_add").default(false),
+  isActive: boolean("is_active").default(true),
+  hashtags: text("hashtags").array(),
+  mentions: text("mentions").array(),
+  adminNotes: text("admin_notes"),
+  dateAdded: timestamp("date_added").defaultNow(),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+export const twitterHashtags = pgTable("twitter_hashtags", {
+  id: serial("id").primaryKey(),
+  hashtag: varchar("hashtag", { length: 200 }).notNull().unique(),
+  hashtagAr: varchar("hashtag_ar", { length: 200 }),
+  description: text("description"),
+  descriptionAr: text("description_ar"),
+  tweetCount: integer("tweet_count").default(0),
+  trendingScore: numeric("trending_score", { precision: 10, scale: 2 }).default("0"),
+  regionTrending: json("region_trending").$type<{
+    country: string;
+    score: number;
+    rank: number;
+  }[]>().default([]),
+  peakTrendingDate: timestamp("peak_trending_date"),
+  category: varchar("category", { length: 100 }),
+  categoryAr: varchar("category_ar", { length: 100 }),
+  language: varchar("language", { length: 10 }).default("ar"),
+  status: varchar("status", { length: 20 }).default("active"), // active, trending, blacklisted
+  priority: integer("priority").default(0),
+  isActive: boolean("is_active").default(true),
+  adminNotes: text("admin_notes"),
+  firstSeen: timestamp("first_seen").defaultNow(),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+export const twitterTrendingTopics = pgTable("twitter_trending_topics", {
+  id: serial("id").primaryKey(),
+  topic: varchar("topic", { length: 300 }).notNull(),
+  topicAr: varchar("topic_ar", { length: 300 }),
+  tweetVolume: integer("tweet_volume").default(0),
+  trendingRank: integer("trending_rank"),
+  country: varchar("country", { length: 50 }),
+  countryCode: varchar("country_code", { length: 10 }),
+  woeid: integer("woeid"), // Where On Earth ID
+  trendType: varchar("trend_type", { length: 50 }), // hashtag, keyword, event
+  relatedHashtags: text("related_hashtags").array(),
+  description: text("description"),
+  descriptionAr: text("description_ar"),
+  startTime: timestamp("start_time"),
+  peakTime: timestamp("peak_time"),
+  endTime: timestamp("end_time"),
+  duration: integer("duration"), // in minutes
+  status: varchar("status", { length: 20 }).default("active"),
+  isActive: boolean("is_active").default(true),
+  adminNotes: text("admin_notes"),
+  dateAdded: timestamp("date_added").defaultNow(),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+export const twitterBlacklist = pgTable("twitter_blacklist", {
+  id: serial("id").primaryKey(),
+  itemType: varchar("item_type", { length: 50 }).notNull(), // profile, tweet, hashtag
+  itemId: varchar("item_id", { length: 100 }).notNull(),
+  itemValue: text("item_value").notNull(), // username, tweet content, hashtag
+  reason: text("reason"),
+  bannedBy: varchar("banned_by", { length: 100 }),
+  dateBanned: timestamp("date_banned").defaultNow(),
+  isActive: boolean("is_active").default(true),
+  notes: text("notes"),
+});
+
+export const twitterAdminLogs = pgTable("twitter_admin_logs", {
+  id: serial("id").primaryKey(),
+  action: varchar("action", { length: 100 }).notNull(),
+  targetType: varchar("target_type", { length: 50 }).notNull(), // profile, tweet, hashtag, topic
+  targetId: varchar("target_id", { length: 100 }).notNull(),
+  adminUser: varchar("admin_user", { length: 100 }),
+  timestamp: timestamp("timestamp").defaultNow(),
+  notes: text("notes"),
+  oldData: json("old_data"),
+  newData: json("new_data"),
+});
+
+export const twitterApiMetrics = pgTable("twitter_api_metrics", {
+  id: serial("id").primaryKey(),
+  endpointType: varchar("endpoint_type", { length: 100 }).notNull(),
+  requestCount: integer("request_count").default(0),
+  successCount: integer("success_count").default(0),
+  errorCount: integer("error_count").default(0),
+  rateLimitHits: integer("rate_limit_hits").default(0),
+  lastRequest: timestamp("last_request"),
+  lastSuccess: timestamp("last_success"),
+  lastError: timestamp("last_error"),
+  avgResponseTime: numeric("avg_response_time", { precision: 8, scale: 2 }),
+  date: timestamp("date").defaultNow(),
+});
+
+// Twitter Zod schemas
+export const insertTwitterProfileSchema = createInsertSchema(twitterProfiles).pick({
+  username: true,
+  handle: true,
+  displayName: true,
+  bio: true,
+  bioAr: true,
+  avatar: true,
+  headerImage: true,
+  followersCount: true,
+  followingCount: true,
+  tweetsCount: true,
+  verified: true,
+  profileUrl: true,
+  location: true,
+  website: true,
+  joinedDate: true,
+  status: true,
+  priority: true,
+  isActive: true,
+  adminNotes: true,
+});
+
+export const insertTwitterTweetSchema = createInsertSchema(twitterTweets).pick({
+  tweetId: true,
+  username: true,
+  handle: true,
+  content: true,
+  contentAr: true,
+  hasMedia: true,
+  mediaUrls: true,
+  mediaType: true,
+  retweetCount: true,
+  likeCount: true,
+  replyCount: true,
+  quoteCount: true,
+  publishedAt: true,
+  tweetUrl: true,
+  isRetweet: true,
+  originalTweetId: true,
+  quotedTweetId: true,
+  inReplyToTweetId: true,
+  language: true,
+  languageConfidence: true,
+  sentiment: true,
+  status: true,
+  priority: true,
+  manualAdd: true,
+  isActive: true,
+  hashtags: true,
+  mentions: true,
+  adminNotes: true,
+});
+
+export const insertTwitterHashtagSchema = createInsertSchema(twitterHashtags).pick({
+  hashtag: true,
+  hashtagAr: true,
+  description: true,
+  descriptionAr: true,
+  tweetCount: true,
+  regionTrending: true,
+  peakTrendingDate: true,
+  category: true,
+  categoryAr: true,
+  language: true,
+  status: true,
+  priority: true,
+  isActive: true,
+  adminNotes: true,
+});
+
+// Twitter Type definitions
+export type TwitterProfile = typeof twitterProfiles.$inferSelect;
+export type InsertTwitterProfile = z.infer<typeof insertTwitterProfileSchema>;
+export type TwitterTweet = typeof twitterTweets.$inferSelect;
+export type InsertTwitterTweet = z.infer<typeof insertTwitterTweetSchema>;
+export type TwitterHashtag = typeof twitterHashtags.$inferSelect;
+export type InsertTwitterHashtag = z.infer<typeof insertTwitterHashtagSchema>;
+export type TwitterTrendingTopic = typeof twitterTrendingTopics.$inferSelect;
+export type TwitterBlacklist = typeof twitterBlacklist.$inferSelect;
+export type TwitterAdminLog = typeof twitterAdminLogs.$inferSelect;
+export type TwitterApiMetric = typeof twitterApiMetrics.$inferSelect;
+
 export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({
   pageId: true,
   name: true,

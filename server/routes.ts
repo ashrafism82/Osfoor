@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { feedAggregator } from "./feedAggregator";
 import { youtubeService } from "./youtubeService";
+import { twitterService } from "./twitterService";
 import { 
   insertPageSettingsSchema, 
   insertContactMessageSchema,
@@ -13,7 +14,10 @@ import {
   insertCountrySchema, 
   insertNewsItemSchema,
   insertYoutubeChannelSchema,
-  insertYoutubeVideoSchema
+  insertYoutubeVideoSchema,
+  insertTwitterProfileSchema,
+  insertTwitterTweetSchema,
+  insertTwitterHashtagSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -1233,6 +1237,138 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching YouTube trending:", error);
       res.status(500).json({ message: "Failed to fetch YouTube trending content" });
+    }
+  });
+
+  // Twitter API Routes
+  
+  // Get Twitter profiles
+  app.get("/api/twitter/profiles", async (req, res) => {
+    try {
+      const { limit = 50, offset = 0, featured } = req.query;
+      
+      let profiles;
+      if (featured === 'true') {
+        profiles = await twitterService.getFeaturedProfiles(Number(limit));
+      } else {
+        profiles = await twitterService.getProfiles(Number(limit), Number(offset));
+      }
+      
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error fetching Twitter profiles:", error);
+      res.status(500).json({ message: "Failed to fetch Twitter profiles" });
+    }
+  });
+
+  // Get Twitter tweets
+  app.get("/api/twitter/tweets", async (req, res) => {
+    try {
+      const { limit = 50, offset = 0, trending, handle } = req.query;
+      
+      let tweets;
+      if (trending === 'true') {
+        tweets = await twitterService.getTrendingTweets(Number(limit));
+      } else if (handle) {
+        tweets = await twitterService.getTweetsByProfile(String(handle), Number(limit));
+      } else {
+        tweets = await twitterService.getTweets(Number(limit), Number(offset));
+      }
+      
+      res.json(tweets);
+    } catch (error) {
+      console.error("Error fetching Twitter tweets:", error);
+      res.status(500).json({ message: "Failed to fetch Twitter tweets" });
+    }
+  });
+
+  // Get Twitter hashtags
+  app.get("/api/twitter/hashtags", async (req, res) => {
+    try {
+      const { limit = 50, offset = 0, trending } = req.query;
+      
+      let hashtags;
+      if (trending === 'true') {
+        hashtags = await twitterService.getTrendingHashtags(Number(limit));
+      } else {
+        hashtags = await twitterService.getHashtags(Number(limit), Number(offset));
+      }
+      
+      res.json(hashtags);
+    } catch (error) {
+      console.error("Error fetching Twitter hashtags:", error);
+      res.status(500).json({ message: "Failed to fetch Twitter hashtags" });
+    }
+  });
+
+  // Get Twitter trending topics
+  app.get("/api/twitter/trending", async (req, res) => {
+    try {
+      const { country, limit = 20 } = req.query;
+      
+      const topics = await twitterService.getTrendingTopics(
+        country as string, 
+        Number(limit)
+      );
+      
+      res.json(topics);
+    } catch (error) {
+      console.error("Error fetching Twitter trending topics:", error);
+      res.status(500).json({ message: "Failed to fetch Twitter trending topics" });
+    }
+  });
+
+  // Search Twitter content
+  app.get("/api/twitter/search", async (req, res) => {
+    try {
+      const { q, type = 'tweets', limit = 20 } = req.query;
+      
+      if (!q) {
+        return res.status(400).json({ message: "Search query is required" });
+      }
+      
+      let results;
+      if (type === 'profiles') {
+        results = await twitterService.searchProfiles(String(q), Number(limit));
+      } else {
+        results = await twitterService.searchTweets(String(q), Number(limit));
+      }
+      
+      res.json(results);
+    } catch (error) {
+      console.error("Error searching Twitter content:", error);
+      res.status(500).json({ message: "Failed to search Twitter content" });
+    }
+  });
+
+  // Get Twitter analytics/stats
+  app.get("/api/twitter/stats", async (req, res) => {
+    try {
+      const [profileStats, tweetStats, hashtagStats] = await Promise.all([
+        twitterService.getProfileStats(),
+        twitterService.getTweetStats(),
+        twitterService.getHashtagStats()
+      ]);
+      
+      res.json({
+        profiles: profileStats,
+        tweets: tweetStats,
+        hashtags: hashtagStats
+      });
+    } catch (error) {
+      console.error("Error fetching Twitter stats:", error);
+      res.status(500).json({ message: "Failed to fetch Twitter stats" });
+    }
+  });
+
+  // Initialize Twitter mock data (development endpoint)
+  app.post("/api/twitter/initialize", async (req, res) => {
+    try {
+      await twitterService.generateMockData();
+      res.json({ message: "Twitter mock data initialized successfully" });
+    } catch (error) {
+      console.error("Error initializing Twitter data:", error);
+      res.status(500).json({ message: "Failed to initialize Twitter data" });
     }
   });
 

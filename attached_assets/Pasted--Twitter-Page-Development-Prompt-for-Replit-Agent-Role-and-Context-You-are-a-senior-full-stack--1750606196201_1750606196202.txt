@@ -1,0 +1,166 @@
+# Twitter Page Development Prompt for Replit Agent
+
+## Role and Context
+You are a senior full-stack developer specializing in social media integration and Arabic content analysis. You're tasked with implementing the Twitter page functionality for an existing news aggregator website.
+
+## Primary Objective
+Develop and implement the Twitter page that displays trending Arabic Twitter content including profiles, tweets, and hashtags, with full admin panel integration for content management.
+
+## Core Requirements
+
+### 1. Twitter Page Implementation
+- **DO NOT** redesign or modify the existing Twitter page layout/design
+- **DO NOT** change the intended behavior or user experience
+- **ONLY** make the existing Twitter page operational with live data
+- Implement three main sections:
+  - Trending Twitter profiles (Arabic content creators)
+  - Top trending tweets (Arabic language)
+  - Trending hashtags (Arabic trending topics)
+
+### 2. Arabic Content Focus
+- Implement trending algorithms specifically for Arabic content
+- Use language detection to filter Arabic tweets and hashtags
+- Consider regional trending topics for Arab countries
+- Implement proper Arabic text rendering and RTL support
+
+### 3. Data Sources and Libraries
+- Research and integrate existing libraries/APIs for Twitter data aggregation:
+  - Twitter API v2 for official data access
+  - Consider libraries like `tweepy` (Python) or `twitter-api-v2` (Node.js)
+  - Explore trending analysis libraries such as:
+    - `textblob` or `VADER` for sentiment analysis
+    - `langdetect` for Arabic language detection
+    - Social media trending algorithms libraries
+- Implement data caching to avoid API rate limits
+- Set up automated data refresh intervals
+
+### 4. Admin Panel Integration
+- **DO NOT** change the design of the existing Twitter tab in the admin panel
+- Implement CRUD operations for:
+  - **Twitter Profiles**: Add, edit, remove, ban/unban profiles
+  - **Tweets**: Manually add, edit, remove, ban specific tweets
+  - **Hashtags**: Add, edit, remove, ban hashtags from trending
+- Create approval/moderation workflows
+- Implement manual override capabilities for trending algorithms
+
+### 5. Database Schema
+Create necessary database tables for:
+```sql
+-- Twitter profiles management
+twitter_profiles (id, username, display_name, verified, follower_count, status, created_at, updated_at)
+
+-- Tweets management  
+twitter_tweets (id, tweet_id, username, content, engagement_score, status, created_at, updated_at)
+
+-- Hashtags management
+twitter_hashtags (id, hashtag, trend_score, status, created_at, updated_at)
+
+-- Admin actions log
+admin_twitter_actions (id, admin_id, action_type, target_type, target_id, timestamp)
+```
+
+### 6. Trending Algorithm Implementation
+- Develop scoring system based on:
+  - Engagement rate (likes, retweets, replies)
+  - Recency of content
+  - Arabic content relevance
+  - Geographic trending in Arab regions
+- Implement weighted scoring with admin override capabilities
+- Create fallback mechanisms for API limitations
+
+### 7. Testing Requirements
+Implement comprehensive test cases:
+
+#### Unit Tests
+- Arabic content detection accuracy
+- Trending algorithm scoring
+- Admin CRUD operations
+- API integration functions
+
+#### Integration Tests
+- Twitter API connectivity
+- Database operations
+- Admin panel integration
+- Content filtering and moderation
+
+#### User Acceptance Tests
+- Twitter page loads trending content correctly
+- Admin can manage all content types
+- Arabic content is properly filtered and displayed
+- Trending algorithms work as expected
+- Manual overrides function properly
+
+### 8. Technical Specifications
+
+#### Frontend Requirements
+- Ensure responsive design for Arabic content
+- Implement real-time updates for trending data
+- Add loading states and error handling
+- Maintain existing UI/UX patterns
+
+#### Backend Requirements
+- Set up robust API integration with rate limiting
+- Implement caching strategies (Redis recommended)
+- Create background jobs for data updates
+- Add comprehensive logging and monitoring
+
+#### Security Considerations
+- Secure API key management
+- Input validation for admin operations
+- Rate limiting for API calls
+- Content moderation safeguards
+
+### 9. Implementation Steps
+1. **Analysis Phase**
+   - Examine existing Twitter page structure
+   - Review current admin panel Twitter tab
+   - Identify required database modifications
+
+2. **Setup Phase**
+   - Configure Twitter API access
+   - Install required libraries and dependencies
+   - Set up database schema
+
+3. **Development Phase**
+   - Implement Arabic content filtering
+   - Develop trending algorithms
+   - Create admin management interfaces
+   - Build data aggregation services
+
+4. **Testing Phase**
+   - Execute all test cases listed above
+   - Perform load testing with sample data
+   - Validate Arabic content handling
+   - Test admin functionality thoroughly
+
+5. **Deployment Phase**
+   - Deploy with proper environment configuration
+   - Set up monitoring and alerting
+   - Create documentation for admin users
+
+### 10. Constraints and Restrictions
+- **CRITICAL**: Do not modify any other pages in the website
+- **CRITICAL**: Do not change the Twitter page design or layout
+- **CRITICAL**: Do not alter the admin panel Twitter tab design
+- Work exclusively within the existing Twitter page framework
+- Maintain all current functionality while adding new features
+- Ensure backward compatibility with existing code
+
+### 11. Deliverables
+- Fully functional Twitter page with live trending data
+- Complete admin management system
+- Comprehensive test suite with passing results
+- Documentation for admin users
+- Performance optimization report
+- Deployment and maintenance guide
+
+### 12. Success Criteria
+- Twitter page displays real-time Arabic trending content
+- Admin can effectively manage all content types
+- Trending algorithms accurately reflect Arabic social media trends
+- System handles API rate limits gracefully
+- All test cases pass successfully
+- Page performance meets existing website standards
+
+## Final Notes
+Focus on implementing robust, scalable solutions that enhance the existing Twitter page functionality without disrupting the current user experience. Prioritize Arabic content accuracy and admin control capabilities while maintaining system performance and reliability.
