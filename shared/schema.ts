@@ -8,7 +8,10 @@ import {
   boolean,
   json,
   numeric,
+  jsonb,
+  index,
 } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -334,6 +337,146 @@ export const insertContactMessageSchema = createInsertSchema(contactMessages).pi
   message: true,
   category: true,
 });
+
+// Blog Module Tables
+export const blogCategories = pgTable("blog_categories", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  slug: varchar("slug", { length: 100 }).notNull().unique(),
+  description: text("description"),
+  parentId: integer("parent_id"),
+  postCount: integer("post_count").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const blogTags = pgTable("blog_tags", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  slug: varchar("slug", { length: 100 }).notNull().unique(),
+  postCount: integer("post_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const blogPosts = pgTable("blog_posts", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 500 }).notNull(),
+  slug: varchar("slug", { length: 500 }).notNull().unique(),
+  content: text("content").notNull(),
+  excerpt: text("excerpt"),
+  featuredImage: text("featured_image"),
+  status: varchar("status", { length: 20 }).default("draft"), // draft, published, archived
+  publishedAt: timestamp("published_at"),
+  authorId: varchar("author_id", { length: 100 }),
+  categoryId: integer("category_id"),
+  viewCount: integer("view_count").default(0),
+  // SEO Fields
+  metaTitle: varchar("meta_title", { length: 200 }),
+  metaDescription: text("meta_description"),
+  metaKeywords: text("meta_keywords"),
+  ogTitle: varchar("og_title", { length: 200 }),
+  ogDescription: text("og_description"),
+  ogImage: text("og_image"),
+  // Analytics
+  searchImpressions: integer("search_impressions").default(0),
+  clicks: integer("clicks").default(0),
+  ctr: numeric("ctr", { precision: 5, scale: 2 }).default("0"),
+  avgPosition: numeric("avg_position", { precision: 5, scale: 2 }).default("0"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const blogPostTags = pgTable("blog_post_tags", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").notNull(),
+  tagId: integer("tag_id").notNull(),
+});
+
+// Blog Relations
+export const blogCategoriesRelations = relations(blogCategories, ({ many, one }) => ({
+  posts: many(blogPosts),
+  parent: one(blogCategories, {
+    fields: [blogCategories.parentId],
+    references: [blogCategories.id],
+  }),
+  children: many(blogCategories),
+}));
+
+export const blogPostsRelations = relations(blogPosts, ({ one, many }) => ({
+  category: one(blogCategories, {
+    fields: [blogPosts.categoryId],
+    references: [blogCategories.id],
+  }),
+  author: one(users, {
+    fields: [blogPosts.authorId],
+    references: [users.id],
+  }),
+  postTags: many(blogPostTags),
+}));
+
+export const blogTagsRelations = relations(blogTags, ({ many }) => ({
+  postTags: many(blogPostTags),
+}));
+
+export const blogPostTagsRelations = relations(blogPostTags, ({ one }) => ({
+  post: one(blogPosts, {
+    fields: [blogPostTags.postId],
+    references: [blogPosts.id],
+  }),
+  tag: one(blogTags, {
+    fields: [blogPostTags.tagId],
+    references: [blogTags.id],
+  }),
+}));
+
+// Blog Insert Schemas
+export const insertBlogCategorySchema = createInsertSchema(blogCategories).pick({
+  name: true,
+  slug: true,
+  description: true,
+  parentId: true,
+  isActive: true,
+});
+
+export const insertBlogTagSchema = createInsertSchema(blogTags).pick({
+  name: true,
+  slug: true,
+});
+
+export const insertBlogPostSchema = createInsertSchema(blogPosts).pick({
+  title: true,
+  slug: true,
+  content: true,
+  excerpt: true,
+  featuredImage: true,
+  status: true,
+  publishedAt: true,
+  authorId: true,
+  categoryId: true,
+  metaTitle: true,
+  metaDescription: true,
+  metaKeywords: true,
+  ogTitle: true,
+  ogDescription: true,
+  ogImage: true,
+});
+
+export const insertBlogPostTagSchema = createInsertSchema(blogPostTags).pick({
+  postId: true,
+  tagId: true,
+});
+
+// Blog Types
+export type BlogCategory = typeof blogCategories.$inferSelect;
+export type BlogPost = typeof blogPosts.$inferSelect;
+export type BlogTag = typeof blogTags.$inferSelect;
+export type BlogPostTag = typeof blogPostTags.$inferSelect;
+
+export type InsertBlogCategory = z.infer<typeof insertBlogCategorySchema>;
+export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
+export type InsertBlogTag = z.infer<typeof insertBlogTagSchema>;
+export type InsertBlogPostTag = z.infer<typeof insertBlogPostTagSchema>;
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;

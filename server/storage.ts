@@ -692,6 +692,94 @@ class DatabaseStorage implements IStorage {
       .returning();
     return updated;
   }
+
+  // Blog Management Methods
+  async getBlogCategories(): Promise<BlogCategory[]> {
+    return await db.select().from(blogCategories).where(eq(blogCategories.isActive, true));
+  }
+
+  async createBlogCategory(category: InsertBlogCategory): Promise<BlogCategory> {
+    const [newCategory] = await db.insert(blogCategories).values(category).returning();
+    return newCategory;
+  }
+
+  async getBlogTags(): Promise<BlogTag[]> {
+    return await db.select().from(blogTags);
+  }
+
+  async createBlogTag(tag: InsertBlogTag): Promise<BlogTag> {
+    const [newTag] = await db.insert(blogTags).values(tag).returning();
+    return newTag;
+  }
+
+  async getBlogPosts(status?: string, limit?: number): Promise<BlogPost[]> {
+    let query = db.select().from(blogPosts);
+    
+    if (status) {
+      query = query.where(eq(blogPosts.status, status));
+    }
+    
+    if (limit) {
+      query = query.limit(limit);
+    }
+    
+    return await query.orderBy(desc(blogPosts.publishedAt));
+  }
+
+  async getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
+    const [post] = await db.select().from(blogPosts).where(eq(blogPosts.slug, slug));
+    return post;
+  }
+
+  async createBlogPost(post: InsertBlogPost): Promise<BlogPost> {
+    const [newPost] = await db.insert(blogPosts).values(post).returning();
+    return newPost;
+  }
+
+  async updateBlogPost(id: number, updates: Partial<InsertBlogPost>): Promise<BlogPost> {
+    const [updatedPost] = await db
+      .update(blogPosts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(blogPosts.id, id))
+      .returning();
+    return updatedPost;
+  }
+
+  async deleteBlogPost(id: number): Promise<void> {
+    await db.delete(blogPosts).where(eq(blogPosts.id, id));
+  }
+
+  async incrementBlogPostViews(id: number): Promise<void> {
+    await db
+      .update(blogPosts)
+      .set({ viewCount: sql`${blogPosts.viewCount} + 1` })
+      .where(eq(blogPosts.id, id));
+  }
+
+  async addBlogPostTags(postId: number, tagIds: number[]): Promise<void> {
+    const postTags = tagIds.map(tagId => ({ postId, tagId }));
+    await db.insert(blogPostTags).values(postTags);
+  }
+
+  async removeBlogPostTags(postId: number): Promise<void> {
+    await db.delete(blogPostTags).where(eq(blogPostTags.postId, postId));
+  }
+
+  async getBlogPostTags(postId: number): Promise<BlogTag[]> {
+    const result = await db
+      .select({
+        id: blogTags.id,
+        name: blogTags.name,
+        slug: blogTags.slug,
+        postCount: blogTags.postCount,
+        createdAt: blogTags.createdAt,
+      })
+      .from(blogPostTags)
+      .innerJoin(blogTags, eq(blogPostTags.tagId, blogTags.id))
+      .where(eq(blogPostTags.postId, postId));
+    
+    return result;
+  }
 }
 
 // Initialize database and replace memory storage
