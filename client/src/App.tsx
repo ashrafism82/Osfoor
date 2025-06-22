@@ -169,6 +169,10 @@ function Router() {
         {(params) => <BlogPostPage slug={params.slug} />}
       </Route>
       
+      {/* Experiments Page */}
+      <Route path="/experiments" component={ExperimentsPage} />
+      <Route path="/تجارب" component={ExperimentsPage} />
+      
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
       <Route path="/admin/news" component={NewsManagementPage} />
