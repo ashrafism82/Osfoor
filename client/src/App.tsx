@@ -48,7 +48,9 @@ import CategoryPage from "@/pages/CategoryPage";
 import CountryPage from "@/pages/CountryPage";
 import BlogPage from "@/pages/BlogPage";
 import BlogPostPage from "@/pages/BlogPostPage";
+import ArabicBlogPage from "@/pages/ArabicBlogPage";
 import BlogManagementPage from "@/pages/admin/BlogManagementPage";
+import ArabicBlogManagementPage from "@/pages/admin/ArabicBlogManagementPage";
 
 function Router() {
   // Track page views when routes change
@@ -164,6 +166,8 @@ function Router() {
       <Route path="/blog/:slug">
         {(params) => <BlogPostPage slug={params.slug} />}
       </Route>
+      <Route path="/arabic-blog" component={ArabicBlogPage} />
+      <Route path="/مدونة" component={ArabicBlogPage} />
       
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
@@ -179,6 +183,7 @@ function Router() {
       <Route path="/admin/feeds" component={FeedManagementPage} />
       <Route path="/admin/rss" component={AdminRSSManagement} />
       <Route path="/admin/blog" component={BlogManagementPage} />
+      <Route path="/admin/arabic-blog" component={ArabicBlogManagementPage} />
       <Route path="/admin/ads" component={AdsManagementPage} />
       <Route path="/admin/settings" component={AdminSettingsPage} />
       <Route path="/category/:category">
