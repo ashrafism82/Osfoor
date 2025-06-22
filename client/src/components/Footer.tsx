@@ -19,7 +19,7 @@ export function Footer() {
               </a>
             </div>
             <div className="space-y-2">
-              <a href="/blog" onClick={() => trackEvent('footer_link', 'footer', 'blog')} className="text-gray-300 hover:text-[#FF9505] text-sm block">مدونة المنتج</a>
+              <a href="/blog" onClick={() => trackEvent('footer_link', 'footer', 'blog')} className="text-gray-300 hover:text-[#FF9505] text-sm block ml-[0px] mr-[0px] mt-[-16px] mb-[-16px]">مدونة المنتج</a>
               <div className="mt-[26px]">
                 <a href="/experiments" onClick={() => trackEvent('footer_link', 'footer', 'experiments')} className="text-gray-300 hover:text-[#FF9505] text-sm flex items-center">
                   <Lightbulb className="w-4 h-4 ml-1" />
