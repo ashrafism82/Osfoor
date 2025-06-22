@@ -444,23 +444,7 @@ export const insertBlogTagSchema = createInsertSchema(blogTags).pick({
   slug: true,
 });
 
-export const insertBlogPostSchema = createInsertSchema(blogPosts).pick({
-  title: true,
-  slug: true,
-  content: true,
-  excerpt: true,
-  featuredImage: true,
-  status: true,
-  publishedAt: true,
-  authorId: true,
-  categoryId: true,
-  metaTitle: true,
-  metaDescription: true,
-  metaKeywords: true,
-  ogTitle: true,
-  ogDescription: true,
-  ogImage: true,
-});
+export const insertBlogPostSchema = createInsertSchema(blogPosts);
 
 export const insertBlogPostTagSchema = createInsertSchema(blogPostTags).pick({
   postId: true,
