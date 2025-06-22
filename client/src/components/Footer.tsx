@@ -1,4 +1,4 @@
-import { Twitter, Facebook, Instagram, Youtube } from "lucide-react";
+import { Twitter, Facebook, Instagram, Youtube, Lightbulb } from "lucide-react";
 import osfoorFooterLogo from "@assets/osfoor_footer.png";
 import { trackEvent } from "@/lib/analytics";
 
@@ -89,6 +89,12 @@ export function Footer() {
             <h3 className="text-lg font-semibold mb-4">روابط مهمة</h3>
             <ul className="space-y-2">
               <li><a href="/blog" onClick={() => trackEvent('footer_link', 'footer', 'blog')} className="text-gray-300 hover:text-[#FF9505] text-sm">مدونة المنتج</a></li>
+              <li>
+                <a href="/experiments" onClick={() => trackEvent('footer_link', 'footer', 'experiments')} className="text-gray-300 hover:text-[#FF9505] text-sm flex items-center">
+                  <Lightbulb className="w-4 h-4 ml-1" />
+                  التجارب
+                </a>
+              </li>
               <li><a href="/contact" onClick={() => trackEvent('footer_link', 'footer', 'contact')} className="text-gray-300 hover:text-[#FF9505] text-sm">اتصل بنا</a></li>
               <li><a href="/privacy-policy" onClick={() => trackEvent('footer_link', 'footer', 'privacy')} className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
               <li><a href="/terms-of-service" onClick={() => trackEvent('footer_link', 'footer', 'terms')} className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>

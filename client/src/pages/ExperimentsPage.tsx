@@ -26,6 +26,8 @@ import {
   Info
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 
 interface Experiment {
   id: number;
@@ -249,7 +251,10 @@ export default function ExperimentsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800 py-8" dir="rtl">
+    <div className="min-h-screen bg-white dark:bg-gray-900" dir="rtl">
+      <Header onOpenAuth={() => {}} />
+      
+      <div className="bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800 py-8">
       <div className="container mx-auto px-4">
         {/* Hero Section */}
         <div className="text-center mb-12">
@@ -605,6 +610,9 @@ export default function ExperimentsPage() {
           </div>
         )}
       </div>
+      </div>
+      
+      <Footer />
     </div>
   );
 }
