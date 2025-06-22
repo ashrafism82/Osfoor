@@ -55,7 +55,7 @@ class YouTubeService {
   private readonly API_KEY: string;
   private readonly BASE_URL = 'https://www.googleapis.com/youtube/v3';
   private cache: Map<string, { data: any; expires: number }> = new Map();
-  private readonly CACHE_DURATION = 30 * 60 * 1000; // 30 minutes
+  private readonly CACHE_DURATION = 3 * 60 * 60 * 1000; // 3 hours
 
   constructor() {
     this.API_KEY = process.env.YOUTUBE_API_KEY || '';
@@ -69,21 +69,38 @@ class YouTubeService {
    */
   async getTrendingVideos(limit: number = 12): Promise<any[]> {
     try {
+      // Get blacklisted channels and videos
+      const blacklistedChannels = await this.getBlacklistedChannels();
+      const blacklistedVideos = await this.getBlacklistedVideos();
+      
       // Get manually added featured videos first
       const featuredVideos = await this.getFeaturedVideos(limit);
       
-      if (featuredVideos.length > 0) {
+      // If we have enough featured videos, return them
+      if (featuredVideos.length >= limit) {
         return featuredVideos.slice(0, limit);
       }
       
-      // If no featured videos, return empty array to indicate no content available
-      // This prevents synthetic content generation while maintaining API integrity
-      console.log('No featured YouTube videos available. API quota may be exceeded.');
-      return [];
+      // Fetch trending videos from YouTube API
+      const apiVideos = await this.fetchTrendingFromAPI(limit * 3); // Get extra to filter out music videos
       
+      // Filter and combine with featured videos
+      const filteredVideos = this.filterVideos(apiVideos, blacklistedChannels, blacklistedVideos);
+      
+      // Combine featured and API videos, prioritizing featured
+      const combinedVideos = [...featuredVideos];
+      for (const video of filteredVideos) {
+        if (combinedVideos.length >= limit) break;
+        if (!combinedVideos.find(v => v.videoId === video.videoId)) {
+          combinedVideos.push(video);
+        }
+      }
+      
+      return combinedVideos.slice(0, limit);
     } catch (error) {
       console.error('Error fetching trending videos:', error);
-      return [];
+      // Return stored videos as fallback
+      return await this.getStoredVideos(limit);
     }
   }
 
