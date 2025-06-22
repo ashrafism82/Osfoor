@@ -711,6 +711,192 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Arabic Blog API Routes
+  app.get("/api/arabic-blog/posts", async (req, res) => {
+    try {
+      // Mock data for Arabic blog posts with advanced SEO features
+      const posts = [
+        {
+          id: 1,
+          title: "إطلاق ميزات جديدة في منصة عصفور",
+          titleEn: "New Features Launch in Osfoor Platform",
+          slug: "new-features-launch-osfoor",
+          excerpt: "نحن متحمسون لتقديم مجموعة من الميزات الجديدة التي ستحسن من تجربة المستخدمين في تتبع الأخبار العربية",
+          excerptEn: "We're excited to introduce new features that will enhance user experience in tracking Arabic news",
+          featuredImage: "https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=800&h=400&fit=crop",
+          publishedAt: new Date().toISOString(),
+          viewCount: 245,
+          readingTime: 3,
+          seoScore: 92,
+          category: {
+            name: "تحديثات المنتج",
+            nameEn: "Product Updates",
+            slug: "product-updates"
+          },
+          tags: ["منصة", "ميزات جديدة", "أخبار"],
+          author: {
+            name: "فريق عصفور",
+            avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face"
+          }
+        },
+        {
+          id: 2,
+          title: "تحسينات في خوارزمية تجميع الأخبار",
+          titleEn: "News Aggregation Algorithm Improvements",
+          slug: "news-algorithm-improvements",
+          excerpt: "تم تطوير خوارزميات أكثر ذكاءً لتجميع وتصنيف الأخبار من مصادر متعددة عبر الوطن العربي",
+          excerptEn: "Developed smarter algorithms for aggregating and categorizing news from multiple sources across the Arab world",
+          featuredImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=400&fit=crop",
+          publishedAt: new Date(Date.now() - 86400000).toISOString(),
+          viewCount: 189,
+          readingTime: 5,
+          seoScore: 88,
+          category: {
+            name: "تقنية",
+            nameEn: "Technology",
+            slug: "technology"
+          },
+          tags: ["خوارزمية", "ذكاء اصطناعي", "تحسينات"],
+          author: {
+            name: "فريق التطوير",
+            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=40&h=40&fit=crop&crop=face"
+          }
+        },
+        {
+          id: 3,
+          title: "دعم مصادر إخبارية جديدة من دول الخليج",
+          titleEn: "New Gulf News Sources Support",
+          slug: "gulf-news-sources-support",
+          excerpt: "إضافة دعم لأكثر من 50 مصدر إخباري جديد من دول مجلس التعاون الخليجي لتوسيع تغطيتنا الإخبارية",
+          excerptEn: "Added support for over 50 new news sources from GCC countries to expand our news coverage",
+          featuredImage: "https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=800&h=400&fit=crop",
+          publishedAt: new Date(Date.now() - 172800000).toISOString(),
+          viewCount: 156,
+          readingTime: 4,
+          seoScore: 85,
+          category: {
+            name: "إعلان",
+            nameEn: "Announcement",
+            slug: "announcement"
+          },
+          tags: ["مصادر", "الخليج", "توسع"],
+          author: {
+            name: "مدير المحتوى",
+            avatar: "https://images.unsplash.com/photo-1494790108755-2616b9a7ddb4?w=40&h=40&fit=crop&crop=face"
+          }
+        }
+      ];
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching blog posts:", error);
+      res.status(500).json({ message: "Failed to fetch blog posts" });
+    }
+  });
+
+  app.get("/api/arabic-blog/categories", async (req, res) => {
+    try {
+      const categories = [
+        {
+          id: 1,
+          name: "تحديثات المنتج",
+          nameEn: "Product Updates",
+          slug: "product-updates",
+          postCount: 12
+        },
+        {
+          id: 2,
+          name: "تقنية",
+          nameEn: "Technology",
+          slug: "technology",
+          postCount: 8
+        },
+        {
+          id: 3,
+          name: "إعلان",
+          nameEn: "Announcement",
+          slug: "announcement",
+          postCount: 5
+        }
+      ];
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching blog categories:", error);
+      res.status(500).json({ message: "Failed to fetch blog categories" });
+    }
+  });
+
+  app.post("/api/arabic-blog/subscribe", async (req, res) => {
+    try {
+      const { email, subscriptionType, preferences } = req.body;
+      
+      if (!email || !email.includes('@')) {
+        return res.status(400).json({ success: false, message: "عنوان بريد إلكتروني صحيح مطلوب" });
+      }
+      
+      // Simulate successful subscription
+      res.json({ success: true, message: "تم الاشتراك بنجاح! سنرسل لك آخر التحديثات." });
+    } catch (error) {
+      console.error("Error subscribing email:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/arabic-blog/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      
+      if (!query) {
+        return res.status(400).json({ message: "Search query is required" });
+      }
+      
+      // Mock search results
+      const posts = [
+        {
+          id: 1,
+          title: "نتائج البحث عن: " + query,
+          slug: "search-results",
+          excerpt: "هذه نتائج البحث للكلمة المطلوبة",
+          publishedAt: new Date().toISOString(),
+          viewCount: 42,
+          readingTime: 2,
+          seoScore: 75
+        }
+      ];
+      
+      res.json(posts);
+    } catch (error) {
+      console.error("Error searching posts:", error);
+      res.status(500).json({ message: "Failed to search posts" });
+    }
+  });
+
+  app.get("/api/arabic-blog/rss", async (req, res) => {
+    try {
+      const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>عصفور - مدونة التحديثات</title>
+    <description>آخر التحديثات والأخبار من منصة عصفور</description>
+    <link>https://osfoor.com/arabic-blog</link>
+    <language>ar</language>
+    <item>
+      <title><![CDATA[إطلاق ميزات جديدة في منصة عصفور]]></title>
+      <description><![CDATA[نحن متحمسون لتقديم مجموعة من الميزات الجديدة]]></description>
+      <link>https://osfoor.com/arabic-blog/new-features-launch</link>
+      <guid>https://osfoor.com/arabic-blog/new-features-launch</guid>
+      <pubDate>${new Date().toUTCString()}</pubDate>
+    </item>
+  </channel>
+</rss>`;
+      
+      res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+      res.send(rss);
+    } catch (error) {
+      console.error("Error generating RSS feed:", error);
+      res.status(500).json({ message: "Failed to generate RSS feed" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

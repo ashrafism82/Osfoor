@@ -405,90 +405,7 @@ export const blogTags = pgTable("blog_tags", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const blogPostTags = pgTable("blog_post_tags", {
-  id: serial("id").primaryKey(),
-  postId: integer("post_id").notNull(),
-  tagId: integer("tag_id").notNull(),
-});
-
-export const seoAnalytics = pgTable("seo_analytics", {
-  id: serial("id").primaryKey(),
-  postId: integer("post_id").notNull(),
-  keyword: varchar("keyword", { length: 255 }).notNull(),
-  position: integer("position"),
-  impressions: integer("impressions").default(0),
-  clicks: integer("clicks").default(0),
-  ctr: numeric("ctr", { precision: 5, scale: 4 }).default("0"),
-  date: timestamp("date").defaultNow(),
-});
-
-// Schema validators
-export const insertEmailSubscriptionSchema = createInsertSchema(emailSubscriptions).pick({
-  email: true,
-  subscriptionType: true,
-  preferences: true,
-});
-
-export const insertBlogPostSchema = createInsertSchema(blogPosts).pick({
-  title: true,
-  titleEn: true,
-  content: true,
-  contentEn: true,
-  excerpt: true,
-  excerptEn: true,
-  featuredImage: true,
-  status: true,
-  publishedAt: true,
-  categoryId: true,
-  language: true,
-  metaTitle: true,
-  metaDescription: true,
-  metaKeywords: true,
-  canonicalUrl: true,
-  ogTitle: true,
-  ogDescription: true,
-  ogImage: true,
-  focusKeyword: true,
-});
-
-export const insertBlogCategorySchema = createInsertSchema(blogCategories).pick({
-  name: true,
-  nameEn: true,
-  description: true,
-  descriptionEn: true,
-  parentId: true,
-  metaTitle: true,
-  metaDescription: true,
-});
-
-// Type definitions
-export type EmailSubscription = typeof emailSubscriptions.$inferSelect;
-export type InsertEmailSubscription = z.infer<typeof insertEmailSubscriptionSchema>;
-export type BlogPost = typeof blogPosts.$inferSelect;
-export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
-export type BlogCategory = typeof blogCategories.$inferSelect;
-export type InsertBlogCategory = z.infer<typeof insertBlogCategorySchema>;
-export type BlogTag = typeof blogTags.$inferSelect;
-export type InsertBlogTag = typeof blogTags.$inferInsert;
-export type YoutubeChannelBlacklist = typeof youtubeChannelBlacklist.$inferSelect;
-export type YoutubeVideoBlacklist = typeof youtubeVideoBlacklist.$inferSelect;
-export type YoutubeAdminLog = typeof youtubeAdminLogs.$inferSelect;
-
-export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({
-  pageId: true,
-  name: true,
-  path: true,
-  categories: true,
-});
-
-export const insertContactMessageSchema = createInsertSchema(contactMessages).pick({
-  name: true,
-  email: true,
-  subject: true,
-  message: true,
-  category: true,
-});
-
+// Additional post tags table
 export const blogPostTags = pgTable("blog_post_tags", {
   id: serial("id").primaryKey(),
   postId: integer("post_id").notNull(),
@@ -532,18 +449,28 @@ export const blogPostTagsRelations = relations(blogPostTags, ({ one }) => ({
   }),
 }));
 
-// Blog Insert Schemas
+// Schema validators
+export const insertEmailSubscriptionSchema = createInsertSchema(emailSubscriptions).pick({
+  email: true,
+  subscriptionType: true,
+  preferences: true,
+});
+
 export const insertBlogCategorySchema = createInsertSchema(blogCategories).pick({
   name: true,
-  slug: true,
+  nameEn: true,
   description: true,
+  descriptionEn: true,
   parentId: true,
+  metaTitle: true,
+  metaDescription: true,
   isActive: true,
 });
 
 export const insertBlogTagSchema = createInsertSchema(blogTags).pick({
   name: true,
-  slug: true,
+  nameEn: true,
+  color: true,
 });
 
 export const insertBlogPostSchema = createInsertSchema(blogPosts);
@@ -553,7 +480,9 @@ export const insertBlogPostTagSchema = createInsertSchema(blogPostTags).pick({
   tagId: true,
 });
 
-// Blog Types
+// Type definitions
+export type EmailSubscription = typeof emailSubscriptions.$inferSelect;
+export type InsertEmailSubscription = z.infer<typeof insertEmailSubscriptionSchema>;
 export type BlogCategory = typeof blogCategories.$inferSelect;
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type BlogTag = typeof blogTags.$inferSelect;
@@ -563,6 +492,25 @@ export type InsertBlogCategory = z.infer<typeof insertBlogCategorySchema>;
 export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
 export type InsertBlogTag = z.infer<typeof insertBlogTagSchema>;
 export type InsertBlogPostTag = z.infer<typeof insertBlogPostTagSchema>;
+
+export type YoutubeChannelBlacklist = typeof youtubeChannelBlacklist.$inferSelect;
+export type YoutubeVideoBlacklist = typeof youtubeVideoBlacklist.$inferSelect;
+export type YoutubeAdminLog = typeof youtubeAdminLogs.$inferSelect;
+
+export const insertPageSettingsSchema = createInsertSchema(pageSettings).pick({
+  pageId: true,
+  name: true,
+  path: true,
+  categories: true,
+});
+
+export const insertContactMessageSchema = createInsertSchema(contactMessages).pick({
+  name: true,
+  email: true,
+  subject: true,
+  message: true,
+  category: true,
+});
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
