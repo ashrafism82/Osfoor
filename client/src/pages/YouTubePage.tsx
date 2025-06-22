@@ -80,38 +80,35 @@ export default function YouTubePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {trendingChannels.map((channel: any) => (
               <div key={channel.channelId} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="h-24 bg-gradient-to-r from-[#EC4E20] to-[#FF9505]"></div>
-                <div className="p-6 -mt-12">
-                  <div className="flex items-center mb-4">
+                <div className="p-6 text-center">
+                  <div className="mb-4">
                     <img 
-                      src={channel.avatar || '/api/placeholder/64/64'} 
+                      src={channel.avatar || '/api/placeholder/80/80'} 
                       alt={channel.nameAr || channel.name}
-                      className="w-16 h-16 rounded-full border-4 border-white shadow-lg"
+                      className="w-20 h-20 rounded-full mx-auto border-3 border-gray-100 shadow-lg"
                       onError={(e) => {
-                        e.currentTarget.src = '/api/placeholder/64/64';
+                        e.currentTarget.src = '/api/placeholder/80/80';
                       }}
                     />
-                    <div className="mr-4">
-                      <h3 className="font-bold text-gray-900 text-lg">
-                        {channel.nameAr || channel.name}
-                      </h3>
-                      <div className="flex items-center text-sm text-gray-600 space-x-4 space-x-reverse">
-                        <span className="flex items-center">
-                          <Users className="h-4 w-4 ml-1" />
-                          {channel.subscribers} مشترك
-                        </span>
-                        <span>{channel.videoCount} فيديو</span>
-                      </div>
-                    </div>
                   </div>
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                    {channel.description}
-                  </p>
+                  
+                  <h3 className="font-bold text-gray-900 text-lg mb-2">
+                    {channel.nameAr || channel.name}
+                  </h3>
+                  
+                  <div className="flex items-center justify-center text-sm text-gray-600 mb-4 space-x-4 space-x-reverse">
+                    <span className="flex items-center">
+                      <Users className="h-4 w-4 ml-1" />
+                      {channel.subscribers}
+                    </span>
+                    <span>{channel.videoCount} فيديو</span>
+                  </div>
+                  
                   <a
                     href={channel.channelUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors"
+                    className="inline-flex items-center px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors text-sm"
                   >
                     <ExternalLink className="h-4 w-4 ml-2" />
                     زيارة القناة
