@@ -100,12 +100,7 @@ export function Footer() {
               <li><a href="/country/comoros" onClick={() => trackEvent('footer_country', 'footer', 'comoros')} className="text-gray-300 hover:text-[#FF9505] text-sm">جزر القمر</a></li>
             </ul>
           </div>
-        </div>
 
-        {/* Second row with Important Links and Social Media */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mt-8">
-          <div></div> {/* Empty spacer */}
-          
           {/* Important Links */}
           <div>
             <h3 className="text-lg font-semibold mb-4">روابط مهمة</h3>
@@ -114,11 +109,9 @@ export function Footer() {
               <li><a href="/terms-of-service" onClick={() => trackEvent('footer_link', 'footer', 'terms')} className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
             </ul>
           </div>
-
-
-
-          <div></div> {/* Empty spacer */}
         </div>
+
+
 
         <hr className="border-gray-600 my-8" />
 
