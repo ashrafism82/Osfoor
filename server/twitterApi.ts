@@ -177,7 +177,7 @@ class TwitterApiService {
     return profiles;
   }
 
-  async getArabicTrendingTweets(maxResults: number = 20): Promise<TwitterTweetData[]> {
+  async getArabicTrendingTweets(maxResults: number = 20): Promise<any[]> {
     const queries = [
       'lang:ar -is:retweet has:media',
       'lang:ar -is:retweet min_faves:10',
@@ -185,13 +185,25 @@ class TwitterApiService {
       'lang:ar -is:retweet min_retweets:5'
     ];
 
-    const allTweets: TwitterTweetData[] = [];
+    const allTweetsWithUsers: any[] = [];
 
     for (const query of queries) {
       try {
         const response = await this.searchTweets(query, Math.ceil(maxResults / queries.length));
-        if (response.data) {
-          allTweets.push(...response.data);
+        if (response.data && response.includes?.users) {
+          // Create a map of user IDs to usernames for easy lookup
+          const userMap = new Map();
+          response.includes.users.forEach((user: any) => {
+            userMap.set(user.id, user.username);
+          });
+
+          // Enhance tweets with user information
+          const tweetsWithUsers = response.data.map((tweet: any) => ({
+            ...tweet,
+            author_username: userMap.get(tweet.author_id) || 'unknown'
+          }));
+
+          allTweetsWithUsers.push(...tweetsWithUsers);
         }
         // Rate limiting
         await new Promise(resolve => setTimeout(resolve, 100));
@@ -201,7 +213,7 @@ class TwitterApiService {
     }
 
     // Sort by engagement and return top results
-    return allTweets
+    return allTweetsWithUsers
       .sort((a, b) => {
         const aEngagement = (a.public_metrics.like_count + a.public_metrics.retweet_count);
         const bEngagement = (b.public_metrics.like_count + b.public_metrics.retweet_count);

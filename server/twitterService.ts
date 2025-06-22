@@ -299,10 +299,11 @@ export class TwitterService {
       const liveTweets = await twitterApi.getArabicTrendingTweets(30);
       
       for (const tweet of liveTweets) {
+        const authorUsername = tweet.author_username || 'unknown';
         const tweetData: InsertTwitterTweet = {
           tweetId: tweet.id,
-          username: 'TwitterUser',
-          handle: 'user',
+          username: authorUsername,
+          handle: authorUsername,
           content: tweet.text,
           contentAr: tweet.text,
           hasMedia: !!tweet.attachments?.media_keys?.length,
@@ -313,7 +314,7 @@ export class TwitterService {
           replyCount: tweet.public_metrics.reply_count,
           quoteCount: tweet.public_metrics.quote_count,
           publishedAt: new Date(tweet.created_at),
-          tweetUrl: `https://twitter.com/user/status/${tweet.id}`,
+          tweetUrl: `https://twitter.com/${authorUsername}/status/${tweet.id}`,
           isRetweet: false,
           language: 'ar',
           sentiment: 'neutral',

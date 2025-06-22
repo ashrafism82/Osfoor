@@ -263,7 +263,7 @@ export default function TwitterPage() {
                     {tweets.slice(0, 10).map((tweet: TwitterTweet) => (
                       <a
                         key={tweet.id}
-                        href={tweet.tweetUrl || `https://twitter.com/${tweet.handle}/status/${tweet.tweetId}`}
+                        href={tweet.tweetUrl || `https://twitter.com/${tweet.username}/status/${tweet.tweetId}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="block p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
