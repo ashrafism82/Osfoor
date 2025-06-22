@@ -67,6 +67,9 @@ interface TwitterSearchResponse {
 class TwitterApiService {
   private config: TwitterApiConfig;
   private baseUrl = 'https://api.twitter.com/2';
+  private rateLimits: Map<string, { requests: number; resetTime: number; limit: number }> = new Map();
+  private requestQueue: Array<{ resolve: Function; reject: Function; request: () => Promise<any> }> = [];
+  private isProcessingQueue = false;
 
   constructor() {
     this.config = {
@@ -74,39 +77,163 @@ class TwitterApiService {
       apiSecret: 'ZKWdrr8litijpYEywjpI8e3YrwSzMU22t3qGWcTYwkdLiafwoU',
       bearerToken: 'AAAAAAAAAAAAAAAAAAAAAAVXSAAAAAAAW1ydrIMWIFQsTKE7nWeNonMrs5M%3DjHbeml60WR4jR2E54GGkY6mcpLdDVrehs8bSha7ldP46zIYTFw'
     };
+    
+    // Initialize rate limits for different endpoints
+    this.rateLimits.set('search', { requests: 0, resetTime: 0, limit: 180 }); // 180 requests per 15 minutes
+    this.rateLimits.set('users', { requests: 0, resetTime: 0, limit: 75 }); // 75 requests per 15 minutes
+    this.rateLimits.set('tweets', { requests: 0, resetTime: 0, limit: 75 }); // 75 requests per 15 minutes
+  }
+
+  private getEndpointType(endpoint: string): string {
+    if (endpoint.includes('/search/')) return 'search';
+    if (endpoint.includes('/users/')) return 'users';
+    if (endpoint.includes('/tweets/')) return 'tweets';
+    return 'general';
+  }
+
+  private async checkRateLimit(endpointType: string): Promise<boolean> {
+    const limit = this.rateLimits.get(endpointType);
+    if (!limit) return true;
+
+    const now = Date.now();
+    
+    // Reset counter if 15 minutes have passed
+    if (now > limit.resetTime) {
+      limit.requests = 0;
+      limit.resetTime = now + (15 * 60 * 1000); // 15 minutes from now
+    }
+
+    return limit.requests < limit.limit;
+  }
+
+  private updateRateLimit(endpointType: string): void {
+    const limit = this.rateLimits.get(endpointType);
+    if (limit) {
+      limit.requests++;
+    }
+  }
+
+  private async waitForRateLimit(endpointType: string): Promise<void> {
+    const limit = this.rateLimits.get(endpointType);
+    if (!limit) return;
+
+    const waitTime = limit.resetTime - Date.now();
+    if (waitTime > 0) {
+      console.log(`Rate limit reached for ${endpointType}. Waiting ${Math.ceil(waitTime / 1000)} seconds...`);
+      await new Promise(resolve => setTimeout(resolve, Math.min(waitTime, 60000))); // Max 1 minute wait
+    }
+  }
+
+  private async queueRequest<T>(request: () => Promise<T>): Promise<T> {
+    return new Promise((resolve, reject) => {
+      this.requestQueue.push({ resolve, reject, request });
+      this.processQueue();
+    });
+  }
+
+  private async processQueue(): Promise<void> {
+    if (this.isProcessingQueue || this.requestQueue.length === 0) return;
+    
+    this.isProcessingQueue = true;
+    
+    while (this.requestQueue.length > 0) {
+      const item = this.requestQueue.shift();
+      if (!item) break;
+
+      try {
+        const result = await item.request();
+        item.resolve(result);
+      } catch (error) {
+        item.reject(error);
+      }
+      
+      // Small delay between requests to be API-friendly
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    
+    this.isProcessingQueue = false;
   }
 
   private async makeRequest(endpoint: string, params: Record<string, string> = {}): Promise<any> {
-    const url = new URL(`${this.baseUrl}${endpoint}`);
-    Object.entries(params).forEach(([key, value]) => {
-      url.searchParams.append(key, value);
+    const endpointType = this.getEndpointType(endpoint);
+    
+    return this.queueRequest(async () => {
+      // Check rate limit before making request
+      if (!(await this.checkRateLimit(endpointType))) {
+        await this.waitForRateLimit(endpointType);
+      }
+
+      const url = new URL(`${this.baseUrl}${endpoint}`);
+      Object.entries(params).forEach(([key, value]) => {
+        url.searchParams.append(key, value);
+      });
+
+      const response = await fetch(url.toString(), {
+        headers: {
+          'Authorization': `Bearer ${this.config.bearerToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      // Update rate limit tracking
+      this.updateRateLimit(endpointType);
+
+      // Handle rate limit response headers
+      const remaining = response.headers.get('x-rate-limit-remaining');
+      const reset = response.headers.get('x-rate-limit-reset');
+      
+      if (remaining && reset) {
+        const limit = this.rateLimits.get(endpointType);
+        if (limit) {
+          limit.requests = limit.limit - parseInt(remaining);
+          limit.resetTime = parseInt(reset) * 1000;
+        }
+      }
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          console.log(`Rate limit hit for ${endpointType}. Will retry after reset.`);
+          await this.waitForRateLimit(endpointType);
+          throw new Error(`Rate limit exceeded for ${endpointType}`);
+        }
+        throw new Error(`Twitter API Error: ${response.status} ${response.statusText}`);
+      }
+
+      return await response.json();
     });
-
-    const response = await fetch(url.toString(), {
-      headers: {
-        'Authorization': `Bearer ${this.config.bearerToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`Twitter API Error: ${response.status} ${response.statusText}`);
-    }
-
-    return await response.json();
   }
 
   async searchTweets(query: string, maxResults: number = 10): Promise<TwitterSearchResponse> {
     const params = {
       'query': query,
-      'max_results': maxResults.toString(),
-      'tweet.fields': 'created_at,public_metrics,context_annotations,entities,attachments',
+      'max_results': Math.min(maxResults, 100).toString(), // API limit is 100
+      'tweet.fields': 'created_at,public_metrics,context_annotations,entities,attachments,lang',
       'user.fields': 'name,username,description,profile_image_url,public_metrics,verified,location',
       'expansions': 'author_id,attachments.media_keys',
       'media.fields': 'type,url'
     };
 
     return await this.makeRequest('/tweets/search/recent', params);
+  }
+
+  async searchArabicTweets(maxResults: number = 50): Promise<TwitterSearchResponse> {
+    // Search for trending Arabic content with high engagement
+    const query = '(lang:ar) (min_retweets:5 OR min_faves:10) -is:retweet -is:reply';
+    
+    return await this.searchTweets(query, maxResults);
+  }
+
+  async searchArabicNewsTweets(maxResults: number = 30): Promise<TwitterSearchResponse> {
+    // Search for Arabic news content
+    const newsKeywords = [
+      'أخبار', 'عاجل', 'السعودية', 'مصر', 'الإمارات', 'الأردن', 'المغرب',
+      'تونس', 'الجزائر', 'العراق', 'سوريا', 'لبنان', 'فلسطين', 'الكويت',
+      'قطر', 'البحرين', 'عمان', 'اليمن'
+    ].join(' OR ');
+    
+    const query = `(${newsKeywords}) lang:ar min_retweets:3 -is:retweet`;
+    
+    return await this.searchTweets(query, maxResults);
   }
 
   async getTrendingTopics(woeId: string = '1'): Promise<any> {

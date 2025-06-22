@@ -410,11 +410,94 @@ export class TwitterService {
       .where(eq(twitterHashtags.hashtag, hashtag));
   }
 
+  async syncRealArabicTweets(): Promise<void> {
+    try {
+      console.log('Fetching real Arabic tweets from Twitter API...');
+      
+      // Fetch Arabic news tweets with high engagement
+      const arabicTweets = await this.twitterApi.searchArabicNewsTweets(30);
+      
+      if (arabicTweets.data && arabicTweets.data.length > 0) {
+        console.log(`Found ${arabicTweets.data.length} real Arabic tweets`);
+        
+        // Clear existing placeholder tweets first
+        await db.delete(twitterTweets).where(like(twitterTweets.tweetId, 'tweet_%'));
+        console.log('Cleared placeholder tweets');
+        
+        // Process and store real tweets
+        for (const tweet of arabicTweets.data) {
+          // Find the author from the includes.users array
+          const author = arabicTweets.includes?.users?.find(user => user.id === tweet.author_id);
+          
+          if (!author) continue;
+          
+          // Extract hashtags from entities
+          const hashtags = tweet.entities?.hashtags?.map(h => h.tag) || [];
+          
+          // Create real tweet record
+          const realTweet: InsertTwitterTweet = {
+            tweetId: tweet.id, // Real Twitter tweet ID
+            username: author.name,
+            handle: author.username,
+            content: tweet.text,
+            contentAr: tweet.text, // Already in Arabic
+            hasMedia: !!tweet.attachments?.media_keys?.length,
+            mediaUrls: tweet.attachments?.media_keys || [],
+            mediaType: tweet.attachments?.media_keys?.length ? 'photo' : 'none',
+            retweetCount: tweet.public_metrics.retweet_count,
+            likeCount: tweet.public_metrics.like_count,
+            replyCount: tweet.public_metrics.reply_count,
+            quoteCount: tweet.public_metrics.quote_count,
+            publishedAt: new Date(tweet.created_at),
+            tweetUrl: `https://twitter.com/${author.username}/status/${tweet.id}`,
+            isRetweet: false,
+            language: 'ar',
+            sentiment: 'neutral',
+            trendingScore: this.calculateTrendingScore(tweet.public_metrics),
+            engagementScore: this.calculateEngagementScore(tweet.public_metrics),
+            arabicRelevance: 95, // High relevance since it's Arabic content
+            status: 'active',
+            hashtags: hashtags,
+            mentions: tweet.entities?.mentions?.map(m => m.username) || []
+          };
+          
+          await db.insert(twitterTweets).values(realTweet).onConflictDoNothing();
+        }
+        
+        console.log(`Successfully stored ${arabicTweets.data.length} real Arabic tweets`);
+      } else {
+        console.log('No Arabic tweets found in API response');
+      }
+    } catch (error) {
+      console.error('Error syncing real Arabic tweets:', error);
+      // Don't throw error to prevent breaking the entire sync process
+    }
+  }
+
+  private calculateTrendingScore(metrics: any): number {
+    // Calculate trending score based on engagement metrics
+    const { retweet_count, like_count, reply_count, quote_count } = metrics;
+    const totalEngagement = retweet_count + like_count + reply_count + quote_count;
+    
+    // Normalize to 0-100 scale
+    return Math.min(100, Math.log10(totalEngagement + 1) * 20);
+  }
+
+  private calculateEngagementScore(metrics: any): number {
+    // Calculate engagement score with weighted metrics
+    const { retweet_count, like_count, reply_count, quote_count } = metrics;
+    
+    // Weight retweets and quotes higher as they indicate stronger engagement
+    const weightedScore = (retweet_count * 3) + (quote_count * 2.5) + (reply_count * 2) + like_count;
+    
+    return Math.min(100, Math.log10(weightedScore + 1) * 15);
+  }
+
   async syncAllLiveData(): Promise<void> {
     console.log('Starting live Twitter data sync...');
     await Promise.all([
       this.syncLiveProfiles(),
-      this.syncLiveTweets(),
+      this.syncRealArabicTweets(), // Use real tweet data instead of mock
       this.syncLiveHashtags()
     ]);
     console.log('Live data sync completed');

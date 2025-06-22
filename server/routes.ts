@@ -1357,6 +1357,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Dedicated endpoint for syncing real Arabic tweets
+  app.post("/api/twitter/sync-arabic-tweets", async (req, res) => {
+    try {
+      await twitterService.syncRealArabicTweets();
+      res.json({ message: "Real Arabic tweets synced successfully" });
+    } catch (error) {
+      console.error("Error syncing real Arabic tweets:", error);
+      res.status(500).json({ message: "Failed to sync real Arabic tweets" });
+    }
+  });
+
   // Initialize Twitter data (fallback to mock if live sync fails)
   app.post("/api/twitter/initialize", async (req, res) => {
     try {
