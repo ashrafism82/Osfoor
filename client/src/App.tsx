@@ -158,6 +158,7 @@ function Router() {
       <Route path="/settings" component={UserSettingsPage} />
       <Route path="/profile" component={ProfilePage} />
       <Route path="/contact" component={ContactUsPage} />
+      <Route path="/admin/twitter" component={TwitterManagementPage} />
       <Route path="/privacy" component={PrivacyPolicyPage} />
       <Route path="/terms" component={TermsOfServicePage} />
       <Route path="/sponsored" component={SponsoredPage} />
