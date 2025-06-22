@@ -112,7 +112,7 @@ export class TwitterService {
     return await db.select()
       .from(twitterHashtags)
       .where(eq(twitterHashtags.isActive, true))
-      .orderBy(desc(twitterHashtags.trendingScore), desc(twitterHashtags.dateAdded))
+      .orderBy(desc(twitterHashtags.trendingScore))
       .limit(limit)
       .offset(offset);
   }
@@ -124,7 +124,7 @@ export class TwitterService {
         eq(twitterHashtags.isActive, true),
         eq(twitterHashtags.status, 'trending')
       ))
-      .orderBy(desc(twitterHashtags.trendingScore), desc(twitterHashtags.usageCount))
+      .orderBy(desc(twitterHashtags.trendingScore))
       .limit(limit);
   }
 
@@ -233,7 +233,7 @@ export class TwitterService {
       .from(twitterHashtags)
       .where(and(
         eq(twitterHashtags.isActive, true),
-        sql`DATE(${twitterHashtags.lastTrendingDate}) = CURRENT_DATE`
+        sql`DATE(${twitterHashtags.peakTrendingDate}) = CURRENT_DATE`
       ));
 
     return {
