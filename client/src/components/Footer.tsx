@@ -21,12 +21,29 @@ export function Footer() {
             <p className="text-gray-300 text-sm">
               موقع إخباري شامل يوفر آخر الأخبار من العالم العربي في جميع المجالات
             </p>
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 space-y-3">
               <a href="/blog" onClick={() => trackEvent('footer_link', 'footer', 'blog')} className="text-gray-300 hover:text-[#FF9505] text-sm block">مدونة المنتج</a>
               <a href="/experiments" onClick={() => trackEvent('footer_link', 'footer', 'experiments')} className="text-gray-300 hover:text-[#FF9505] text-sm flex items-center">
                 <Lightbulb className="w-4 h-4 ml-1" />
                 التجارب
               </a>
+              <div>
+                <h4 className="text-sm font-medium mb-2 text-gray-200">تابعنا</h4>
+                <div className="flex space-x-3 space-x-reverse">
+                  <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'twitter')} className="text-gray-300 hover:text-[#FF9505]">
+                    <Twitter className="h-5 w-5" />
+                  </a>
+                  <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'facebook')} className="text-gray-300 hover:text-[#FF9505]">
+                    <Facebook className="h-5 w-5" />
+                  </a>
+                  <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'instagram')} className="text-gray-300 hover:text-[#FF9505]">
+                    <Instagram className="h-5 w-5" />
+                  </a>
+                  <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'youtube')} className="text-gray-300 hover:text-[#FF9505]">
+                    <Youtube className="h-5 w-5" />
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -101,24 +118,7 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Social Media */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">تابعنا</h3>
-            <div className="flex space-x-4 space-x-reverse">
-              <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'twitter')} className="text-gray-300 hover:text-[#FF9505]">
-                <Twitter className="h-6 w-6" />
-              </a>
-              <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'facebook')} className="text-gray-300 hover:text-[#FF9505]">
-                <Facebook className="h-6 w-6" />
-              </a>
-              <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'instagram')} className="text-gray-300 hover:text-[#FF9505]">
-                <Instagram className="h-6 w-6" />
-              </a>
-              <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'youtube')} className="text-gray-300 hover:text-[#FF9505]">
-                <Youtube className="h-6 w-6" />
-              </a>
-            </div>
-          </div>
+
 
           <div></div> {/* Empty spacer */}
         </div>
