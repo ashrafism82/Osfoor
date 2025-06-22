@@ -160,6 +160,7 @@ function Router() {
       <Route path="/admin/news" component={NewsManagementPage} />
       <Route path="/admin/news-settings" component={NewsSettingsPage} />
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
+      <Route path="/admin/youtube-management" component={YouTubeManagementPage} />
       <Route path="/admin/twitter" component={TwitterManagementPage} />
       <Route path="/admin/analytics" component={AnalyticsPage} />
       <Route path="/admin/categories" component={CategoriesManagementPage} />

@@ -91,8 +91,9 @@ class DatabaseStorage implements IStorage {
   async initializeDatabase(): Promise<void> {
     console.log("Initializing database with comprehensive news categorization...");
 
-    // Check if initialization has already been done
-    const existingCategories = await db.select().from(categories);
+    try {
+      // Check if initialization has already been done
+      const existingCategories = await db.select().from(categories);
     if (existingCategories.length >= 9) {
       console.log("Database already initialized with categories, skipping category creation...");
     } else {
@@ -276,7 +277,11 @@ class DatabaseStorage implements IStorage {
 
     await this.savePageSettings(defaultPageSettings);
 
-    console.log("Database initialization completed successfully!");
+      console.log("Database initialization completed successfully!");
+    } catch (error) {
+      console.error("Database initialization error:", error);
+      // Continue without throwing to allow the application to start
+    }
   }
 
   // Smart categorization based on content analysis
