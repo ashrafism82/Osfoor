@@ -261,11 +261,8 @@ export default function TwitterPage() {
                 ) : (
                   <div className="space-y-4">
                     {tweets.slice(0, 10).map((tweet: TwitterTweet) => {
-                      // Check if this is a real Twitter tweet ID (should be all numbers and 15+ digits)
-                      const isRealTweetId = /^\d{15,}$/.test(tweet.tweetId);
-                      const tweetUrl = isRealTweetId && tweet.tweetUrl 
-                        ? tweet.tweetUrl 
-                        : `https://twitter.com/search?q=${encodeURIComponent(tweet.content.substring(0, 100))}`;
+                      // Always use the tweet URL if available, otherwise construct proper Twitter URL
+                      const tweetUrl = tweet.tweetUrl || `https://twitter.com/${tweet.handle}/status/${tweet.tweetId}`;
                       
                       return (
                         <a
@@ -274,7 +271,7 @@ export default function TwitterPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="block p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-                          title={isRealTweetId ? "عرض التغريدة على تويتر" : "البحث عن محتوى مشابه على تويتر"}
+                          title="عرض التغريدة على تويتر"
                         >
                           <div className="flex items-center gap-2 mb-2">
                             <span className="font-semibold text-sm">{tweet.username}</span>
