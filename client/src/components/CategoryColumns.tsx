@@ -292,17 +292,49 @@ export function CategoryColumns() {
 
 
                 if (category.id === 'youtube') {
-                  return (
-                    <>
-                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                        <h3 className="font-medium text-gray-900 leading-tight mb-1">قناة عصفور الإعلامية</h3>
-                        <p className="text-gray-600 text-xs">محتوى مرئي حصري</p>
-                      </div>
-                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                        <h3 className="font-medium text-gray-900 leading-tight mb-1">أحدث المقاطع</h3>
-                        <p className="text-gray-600 text-xs">تابع آخر الفيديوهات</p>
-                      </div>
-                    </>
+                  return youtubeTrending.length > 0 ? (
+                    youtubeTrending.slice(0, 3).map((video: any) => (
+                      <a 
+                        key={video.id}
+                        href={`https://www.youtube.com/watch?v=${video.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                        onClick={() => trackEvent('youtube_video_click', 'homepage', video.title)}
+                      >
+                        <div className="flex gap-3 mb-2">
+                          <div className="relative flex-shrink-0">
+                            <img 
+                              src={video.thumbnail} 
+                              alt={video.title}
+                              className="w-16 h-12 object-cover rounded"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <Play className="w-4 h-4 text-white drop-shadow-lg" fill="white" />
+                            </div>
+                            <div className="absolute bottom-0 right-0 bg-black bg-opacity-75 text-white text-xs px-1 rounded-sm">
+                              {video.duration}
+                            </div>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-medium text-gray-900 leading-tight line-clamp-2 mb-1">
+                              {video.title}
+                            </h3>
+                            <p className="text-gray-600 text-xs mb-1">{video.channelTitle}</p>
+                            <div className="flex items-center gap-2 text-xs text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <Eye className="w-3 h-3" />
+                                <span>{video.viewCount}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </a>
+                    ))
+                  ) : (
+                    <div className="text-sm p-2">
+                      <p className="text-gray-500 text-xs">لا توجد فيديوهات متاحة حالياً</p>
+                    </div>
                   );
                 }
 
