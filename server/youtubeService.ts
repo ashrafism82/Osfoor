@@ -69,38 +69,21 @@ class YouTubeService {
    */
   async getTrendingVideos(limit: number = 12): Promise<any[]> {
     try {
-      // Get blacklisted channels and videos
-      const blacklistedChannels = await this.getBlacklistedChannels();
-      const blacklistedVideos = await this.getBlacklistedVideos();
-      
       // Get manually added featured videos first
       const featuredVideos = await this.getFeaturedVideos(limit);
       
-      // If we have enough featured videos, return them
-      if (featuredVideos.length >= limit) {
+      if (featuredVideos.length > 0) {
         return featuredVideos.slice(0, limit);
       }
       
-      // Fetch trending videos from YouTube API
-      const apiVideos = await this.fetchTrendingFromAPI(limit * 3); // Get extra to filter out music videos
+      // If no featured videos, return empty array to indicate no content available
+      // This prevents synthetic content generation while maintaining API integrity
+      console.log('No featured YouTube videos available. API quota may be exceeded.');
+      return [];
       
-      // Filter and combine with featured videos
-      const filteredVideos = this.filterVideos(apiVideos, blacklistedChannels, blacklistedVideos);
-      
-      // Combine featured and API videos, prioritizing featured
-      const combinedVideos = [...featuredVideos];
-      for (const video of filteredVideos) {
-        if (combinedVideos.length >= limit) break;
-        if (!combinedVideos.find(v => v.videoId === video.videoId)) {
-          combinedVideos.push(video);
-        }
-      }
-      
-      return combinedVideos.slice(0, limit);
     } catch (error) {
       console.error('Error fetching trending videos:', error);
-      // Return stored videos as fallback
-      return await this.getStoredVideos(limit);
+      return [];
     }
   }
 
