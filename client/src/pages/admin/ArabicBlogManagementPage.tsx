@@ -99,15 +99,15 @@ export default function ArabicBlogManagementPage() {
   });
 
   const { data: posts, isLoading: postsLoading } = useQuery<BlogPost[]>({
-    queryKey: ["/api/arabic-blog/posts"],
+    queryKey: ["/api/blog/posts"],
   });
 
   const { data: categories } = useQuery<BlogCategory[]>({
-    queryKey: ["/api/arabic-blog/categories"],
+    queryKey: ["/api/blog/categories"],
   });
 
   const { data: subscribers } = useQuery<EmailSubscription[]>({
-    queryKey: ["/api/arabic-blog/subscribers"],
+    queryKey: ["/api/blog/subscribers"],
   });
 
   const createPostMutation = useMutation({

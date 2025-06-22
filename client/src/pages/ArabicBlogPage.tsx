@@ -50,7 +50,7 @@ export default function ArabicBlogPage() {
   });
 
   const { data: categories } = useQuery<BlogCategory[]>({
-    queryKey: ["/api/arabic-blog/categories"],
+    queryKey: ["/api/blog/categories"],
     retry: false,
   });
 
@@ -70,7 +70,7 @@ export default function ArabicBlogPage() {
     if (!emailSubscription.trim()) return;
 
     try {
-      const response = await fetch("/api/arabic-blog/subscribe", {
+      const response = await fetch("/api/blog/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
