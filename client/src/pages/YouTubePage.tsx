@@ -13,11 +13,11 @@ export default function YouTubePage() {
   const { data: trendingVideos = [], isLoading: videosLoading } = useQuery({
     queryKey: ['/api/youtube/trending-videos'],
     queryFn: async () => {
-      const response = await fetch('/api/youtube/trending-videos?limit=8');
+      const response = await fetch('/api/youtube/trending-videos?limit=12');
       if (!response.ok) throw new Error('Failed to fetch trending videos');
       return response.json();
     },
-    refetchInterval: 15 * 60 * 1000, // Refetch every 15 minutes
+    refetchInterval: 30 * 60 * 1000, // Refetch every 30 minutes
   });
 
   // Fetch trending channels from our YouTube API
