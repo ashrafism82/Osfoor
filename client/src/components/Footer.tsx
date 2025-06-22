@@ -28,8 +28,7 @@ export function Footer() {
                 التجارب
               </a>
               <div>
-                <h4 className="text-sm font-medium mb-2 text-gray-200">تابعنا</h4>
-                <div className="flex space-x-3 space-x-reverse">
+                <div className="flex space-x-3 space-x-reverse pt-[26px] pb-[26px]">
                   <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'twitter')} className="text-gray-300 hover:text-[#FF9505]">
                     <Twitter className="h-5 w-5" />
                   </a>
