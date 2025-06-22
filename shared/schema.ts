@@ -320,6 +320,110 @@ export type InsertYoutubeChannel = z.infer<typeof insertYoutubeChannelSchema>;
 export type YoutubeVideo = typeof youtubeVideos.$inferSelect;
 export type InsertYoutubeVideo = z.infer<typeof insertYoutubeVideoSchema>;
 
+// Experiments Schema
+export const experiments = pgTable("experiments", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  nameAr: varchar("name_ar", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  descriptionAr: text("description_ar").notNull(),
+  category: varchar("category", { length: 100 }).notNull(),
+  categoryAr: varchar("category_ar", { length: 100 }).notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("beta"), // alpha, beta, stable
+  icon: varchar("icon", { length: 100 }),
+  route: varchar("route", { length: 255 }),
+  isActive: boolean("is_active").default(true),
+  requiresAuth: boolean("requires_auth").default(true),
+  averageRating: numeric("average_rating", { precision: 3, scale: 2 }).default("0"),
+  totalRatings: integer("total_ratings").default(0),
+  userCount: integer("user_count").default(0),
+  features: text("features").array(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const userExperiments = pgTable("user_experiments", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  experimentId: integer("experiment_id").notNull().references(() => experiments.id),
+  isEnabled: boolean("is_enabled").default(true),
+  enabledAt: timestamp("enabled_at").defaultNow(),
+  lastUsed: timestamp("last_used"),
+});
+
+export const experimentRatings = pgTable("experiment_ratings", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  experimentId: integer("experiment_id").notNull().references(() => experiments.id),
+  rating: integer("rating").notNull(), // 1-5 stars
+  comment: text("comment"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const experimentFeedback = pgTable("experiment_feedback", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  experimentId: integer("experiment_id").notNull().references(() => experiments.id),
+  feedbackType: varchar("feedback_type", { length: 50 }).notNull(), // bug, suggestion, general
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  priority: varchar("priority", { length: 20 }).default("medium"), // low, medium, high
+  status: varchar("status", { length: 20 }).default("open"), // open, in-progress, resolved
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Experiment Relations
+export const experimentsRelations = relations(experiments, ({ many }) => ({
+  userExperiments: many(userExperiments),
+  ratings: many(experimentRatings),
+  feedback: many(experimentFeedback),
+}));
+
+export const userExperimentsRelations = relations(userExperiments, ({ one }) => ({
+  user: one(users, {
+    fields: [userExperiments.userId],
+    references: [users.id],
+  }),
+  experiment: one(experiments, {
+    fields: [userExperiments.experimentId],
+    references: [experiments.id],
+  }),
+}));
+
+export const experimentRatingsRelations = relations(experimentRatings, ({ one }) => ({
+  user: one(users, {
+    fields: [experimentRatings.userId],
+    references: [users.id],
+  }),
+  experiment: one(experiments, {
+    fields: [experimentRatings.experimentId],
+    references: [experiments.id],
+  }),
+}));
+
+export const experimentFeedbackRelations = relations(experimentFeedback, ({ one }) => ({
+  user: one(users, {
+    fields: [experimentFeedback.userId],
+    references: [users.id],
+  }),
+  experiment: one(experiments, {
+    fields: [experimentFeedback.experimentId],
+    references: [experiments.id],
+  }),
+}));
+
+// Experiment Type definitions
+export type Experiment = typeof experiments.$inferSelect;
+export type InsertExperiment = typeof experiments.$inferInsert;
+export type UserExperiment = typeof userExperiments.$inferSelect;
+export type InsertUserExperiment = typeof userExperiments.$inferInsert;
+export type ExperimentRating = typeof experimentRatings.$inferSelect;
+export type InsertExperimentRating = typeof experimentRatings.$inferInsert;
+export type ExperimentFeedback = typeof experimentFeedback.$inferSelect;
+export type InsertExperimentFeedback = typeof experimentFeedback.$inferInsert;
+
 // Email subscriptions table
 export const emailSubscriptions = pgTable("email_subscriptions", {
   id: serial("id").primaryKey(),

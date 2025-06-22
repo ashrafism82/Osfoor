@@ -897,6 +897,296 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Experiments API Routes
+  app.get("/api/experiments", async (req, res) => {
+    try {
+      const { category, status } = req.query;
+      
+      const experiments = [
+        {
+          id: 1,
+          name: "Smart News Summarizer",
+          nameAr: "ملخص الأخبار الذكي",
+          description: "AI-powered article summaries that capture key points in under 100 words",
+          descriptionAr: "ملخصات المقالات المدعومة بالذكاء الاصطناعي التي تلتقط النقاط الرئيسية في أقل من 100 كلمة",
+          category: "AI Tools",
+          categoryAr: "أدوات الذكاء الاصطناعي",
+          status: "beta",
+          icon: "🤖",
+          route: "/experiments/smart-summarizer",
+          isActive: true,
+          requiresAuth: true,
+          averageRating: "4.2",
+          totalRatings: 157,
+          userCount: 892,
+          features: ["Real-time processing", "Multi-language support", "Custom length"],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 2,
+          name: "Bias Detection Tool",
+          nameAr: "أداة كشف التحيز",
+          description: "Advanced AI system that identifies potential bias and subjective language in news articles",
+          descriptionAr: "نظام ذكي متقدم يحدد التحيز المحتمل واللغة الذاتية في المقالات الإخبارية",
+          category: "AI Tools",
+          categoryAr: "أدوات الذكاء الاصطناعي",
+          status: "alpha",
+          icon: "⚖️",
+          route: "/experiments/bias-detector",
+          isActive: true,
+          requiresAuth: true,
+          averageRating: "3.8",
+          totalRatings: 89,
+          userCount: 324,
+          features: ["Political bias detection", "Source credibility", "Sentiment analysis"],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 3,
+          name: "Immersive Reader Mode",
+          nameAr: "وضع القراءة الغامر",
+          description: "Distraction-free reading experience with customizable fonts, spacing, and themes",
+          descriptionAr: "تجربة قراءة خالية من المشتتات مع خطوط وتباعد وموضوعات قابلة للتخصيص",
+          category: "Reading Experience",
+          categoryAr: "تجربة القراءة",
+          status: "beta",
+          icon: "📖",
+          route: "/experiments/immersive-reader",
+          isActive: true,
+          requiresAuth: false,
+          averageRating: "4.6",
+          totalRatings: 234,
+          userCount: 1247,
+          features: ["Dark mode", "Font selection", "Reading speed tracking"],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 4,
+          name: "News Trend Analyzer",
+          nameAr: "محلل اتجاهات الأخبار",
+          description: "Interactive charts and graphs showing real-time story popularity and trending topics",
+          descriptionAr: "مخططات ورسوم بيانية تفاعلية تظهر شعبية القصص في الوقت الفعلي والمواضيع الرائجة",
+          category: "Data Visualization",
+          categoryAr: "تصور البيانات",
+          status: "beta",
+          icon: "📊",
+          route: "/experiments/trend-analyzer",
+          isActive: true,
+          requiresAuth: true,
+          averageRating: "4.1",
+          totalRatings: 112,
+          userCount: 567,
+          features: ["Real-time updates", "Customizable timeframes", "Export data"],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 5,
+          name: "Voice Article Reader",
+          nameAr: "قارئ المقالات الصوتي",
+          description: "High-quality text-to-speech with multiple Arabic and English voices",
+          descriptionAr: "تحويل النص إلى كلام عالي الجودة مع أصوات متعددة باللغتين العربية والإنجليزية",
+          category: "Reading Experience",
+          categoryAr: "تجربة القراءة",
+          status: "alpha",
+          icon: "🔊",
+          route: "/experiments/voice-reader",
+          isActive: true,
+          requiresAuth: true,
+          averageRating: "3.9",
+          totalRatings: 76,
+          userCount: 298,
+          features: ["Multiple voices", "Speed control", "Offline support"],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 6,
+          name: "Smart News Feed",
+          nameAr: "تغذية الأخبار الذكية",
+          description: "Machine learning-powered personalized content curation based on reading habits",
+          descriptionAr: "تنسيق المحتوى المخصص المدعوم بالتعلم الآلي بناءً على عادات القراءة",
+          category: "Personalization",
+          categoryAr: "التخصيص",
+          status: "beta",
+          icon: "🎯",
+          route: "/experiments/smart-feed",
+          isActive: true,
+          requiresAuth: true,
+          averageRating: "4.4",
+          totalRatings: 189,
+          userCount: 743,
+          features: ["Learning algorithm", "Topic preferences", "Reading time optimization"],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 7,
+          name: "Fact-Check Assistant",
+          nameAr: "مساعد التحقق من الحقائق",
+          description: "Real-time fact verification using multiple trusted sources and databases",
+          descriptionAr: "التحقق من الحقائق في الوقت الفعلي باستخدام مصادر وقواعد بيانات موثوقة متعددة",
+          category: "AI Tools",
+          categoryAr: "أدوات الذكاء الاصطناعي",
+          status: "alpha",
+          icon: "✅",
+          route: "/experiments/fact-checker",
+          isActive: true,
+          requiresAuth: true,
+          averageRating: "4.0",
+          totalRatings: 145,
+          userCount: 421,
+          features: ["Source verification", "Claim tracking", "Credibility scores"],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 8,
+          name: "Geographic News Mapper",
+          nameAr: "خريطة الأخبار الجغرافية",
+          description: "Interactive world map showing news distribution and regional story clusters",
+          descriptionAr: "خريطة العالم التفاعلية التي تظهر توزيع الأخبار ومجموعات القصص الإقليمية",
+          category: "Data Visualization",
+          categoryAr: "تصور البيانات",
+          status: "beta",
+          icon: "🗺️",
+          route: "/experiments/news-mapper",
+          isActive: true,
+          requiresAuth: false,
+          averageRating: "4.3",
+          totalRatings: 201,
+          userCount: 892,
+          features: ["Global coverage", "Real-time updates", "Story clustering"],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        }
+      ];
+
+      let filteredExperiments = experiments;
+
+      if (category) {
+        filteredExperiments = filteredExperiments.filter(exp => 
+          exp.category.toLowerCase() === category.toLowerCase() ||
+          exp.categoryAr === category
+        );
+      }
+
+      if (status) {
+        filteredExperiments = filteredExperiments.filter(exp => exp.status === status);
+      }
+
+      res.json(filteredExperiments);
+    } catch (error) {
+      console.error("Error fetching experiments:", error);
+      res.status(500).json({ message: "Failed to fetch experiments" });
+    }
+  });
+
+  app.get("/api/experiments/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const experiment = {
+        id: parseInt(id),
+        name: "Smart News Summarizer",
+        nameAr: "ملخص الأخبار الذكي",
+        description: "AI-powered article summaries that capture key points in under 100 words with advanced natural language processing",
+        descriptionAr: "ملخصات المقالات المدعومة بالذكاء الاصطناعي التي تلتقط النقاط الرئيسية في أقل من 100 كلمة مع معالجة اللغة الطبيعية المتقدمة",
+        category: "AI Tools",
+        categoryAr: "أدوات الذكاء الاصطناعي",
+        status: "beta",
+        icon: "🤖",
+        route: "/experiments/smart-summarizer",
+        isActive: true,
+        requiresAuth: true,
+        averageRating: "4.2",
+        totalRatings: 157,
+        userCount: 892,
+        features: ["Real-time processing", "Multi-language support", "Custom length", "Key phrase extraction"],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json(experiment);
+    } catch (error) {
+      console.error("Error fetching experiment:", error);
+      res.status(500).json({ message: "Failed to fetch experiment" });
+    }
+  });
+
+  app.post("/api/experiments/:id/rating", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { rating, comment } = req.body;
+      
+      if (!rating || rating < 1 || rating > 5) {
+        return res.status(400).json({ message: "Rating must be between 1 and 5" });
+      }
+
+      // Mock response for rating submission
+      const response = {
+        id: Date.now(),
+        experimentId: parseInt(id),
+        rating,
+        comment: comment || "",
+        createdAt: new Date().toISOString(),
+        message: "Rating submitted successfully"
+      };
+
+      res.json(response);
+    } catch (error) {
+      console.error("Error submitting rating:", error);
+      res.status(500).json({ message: "Failed to submit rating" });
+    }
+  });
+
+  app.post("/api/experiments/:id/feedback", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { feedbackType, title, description, priority } = req.body;
+      
+      if (!feedbackType || !title || !description) {
+        return res.status(400).json({ message: "Missing required feedback fields" });
+      }
+
+      const response = {
+        id: Date.now(),
+        experimentId: parseInt(id),
+        feedbackType,
+        title,
+        description,
+        priority: priority || "medium",
+        status: "open",
+        createdAt: new Date().toISOString(),
+        message: "Feedback submitted successfully"
+      };
+
+      res.json(response);
+    } catch (error) {
+      console.error("Error submitting feedback:", error);
+      res.status(500).json({ message: "Failed to submit feedback" });
+    }
+  });
+
+  app.get("/api/experiments/categories", async (req, res) => {
+    try {
+      const categories = [
+        { id: "ai-tools", name: "AI Tools", nameAr: "أدوات الذكاء الاصطناعي", count: 3 },
+        { id: "reading-experience", name: "Reading Experience", nameAr: "تجربة القراءة", count: 2 },
+        { id: "data-visualization", name: "Data Visualization", nameAr: "تصور البيانات", count: 2 },
+        { id: "personalization", name: "Personalization", nameAr: "التخصيص", count: 1 },
+        { id: "collaboration", name: "Collaboration", nameAr: "التعاون", count: 0 }
+      ];
+      
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching experiment categories:", error);
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

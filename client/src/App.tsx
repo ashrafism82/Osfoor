@@ -51,6 +51,7 @@ import BlogPostPage from "@/pages/BlogPostPage";
 import ArabicBlogPage from "@/pages/ArabicBlogPage";
 import BlogManagementPage from "@/pages/admin/BlogManagementPage";
 import ArabicBlogManagementPage from "@/pages/admin/ArabicBlogManagementPage";
+import ExperimentsPage from "@/pages/ExperimentsPage";
 
 function Router() {
   // Track page views when routes change
