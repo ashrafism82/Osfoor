@@ -506,8 +506,8 @@ const TwitterManagementPage = () => {
                           <TableCell>{profile.followersCount}</TableCell>
                           <TableCell>
                             <div className="text-sm">
-                              <div>رواج: {profile.trendingScore.toFixed(1)}</div>
-                              <div>تفاعل: {profile.engagementRate.toFixed(1)}%</div>
+                              <div>رواج: {parseFloat(profile.trendingScore).toFixed(1)}</div>
+                              <div>تفاعل: {parseFloat(profile.engagementRate).toFixed(1)}%</div>
                             </div>
                           </TableCell>
                           <TableCell>
@@ -640,10 +640,10 @@ const TwitterManagementPage = () => {
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <Badge variant="outline">
-                                    رواج: {tweet.trendingScore.toFixed(1)}
+                                    رواج: {parseFloat(tweet.trendingScore).toFixed(1)}
                                   </Badge>
                                   <Badge variant="outline">
-                                    تفاعل: {tweet.engagementScore.toFixed(1)}
+                                    تفاعل: {parseFloat(tweet.engagementScore).toFixed(1)}
                                   </Badge>
                                   <Button
                                     variant="outline"
@@ -711,7 +711,7 @@ const TwitterManagementPage = () => {
                         <div>
                           <div className="text-gray-500">نقاط الرواج</div>
                           <div className="font-bold text-blue-600">
-                            {hashtag.trendingScore.toFixed(1)}
+                            {parseFloat(hashtag.trendingScore).toFixed(1)}
                           </div>
                         </div>
                       </div>
