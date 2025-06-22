@@ -199,8 +199,27 @@ export function CategoryColumns() {
     retry: false, // Don't retry failed requests
   });
 
+  // Twitter trending tweets query - matches Twitter page
+  const { data: twitterTrending = [], isLoading: twitterLoading } = useQuery({
+    queryKey: ['/api/twitter/tweets'],
+    queryFn: async () => {
+      try {
+        const response = await fetch('/api/twitter/tweets?limit=3');
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.warn('Twitter API endpoint unavailable, returning empty array');
+        return [];
+      }
+    },
+    staleTime: 60000, // Cache for 1 minute
+    retry: false, // Don't retry failed requests
+  });
+
   const newsLoading = politicsLoading || sportsLoading || technologyLoading || businessLoading || 
-                     entertainmentLoading || healthLoading || scienceLoading || cultureLoading || religionLoading || youtubeLoading;
+                     entertainmentLoading || healthLoading || scienceLoading || cultureLoading || religionLoading || youtubeLoading || twitterLoading;
 
   // Show loading state while data is being fetched
   if (pageSettingsLoading || newsLoading) {
@@ -351,17 +370,44 @@ export function CategoryColumns() {
                 }
 
                 if (category.id === 'twitter') {
-                  return (
-                    <>
-                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                        <h3 className="font-medium text-gray-900 leading-tight mb-1">حساب عصفور الرسمي</h3>
-                        <p className="text-gray-600 text-xs">تغريدات حصرية</p>
-                      </div>
-                      <div className="text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors">
-                        <h3 className="font-medium text-gray-900 leading-tight mb-1">الترندات الحالية</h3>
-                        <p className="text-gray-600 text-xs">أهم الهاشتاغات</p>
-                      </div>
-                    </>
+                  return twitterTrending.length > 0 ? (
+                    twitterTrending.slice(0, 3).map((tweet: any) => (
+                      <a 
+                        key={tweet.id}
+                        href={tweet.tweetUrl || `https://twitter.com/${tweet.handle}/status/${tweet.tweetId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                        onClick={() => trackEvent('twitter_tweet_click', 'homepage', tweet.content)}
+                      >
+                        <div className="flex gap-3 mb-2">
+                          <div className="flex-shrink-0">
+                            <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                              {tweet.username.charAt(0)}
+                            </div>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-medium text-gray-900 text-xs truncate">
+                                {tweet.username}
+                              </h3>
+                              <span className="text-gray-500 text-xs">@{tweet.handle}</span>
+                            </div>
+                            <p className="text-gray-700 text-xs leading-tight line-clamp-2 mb-1">
+                              {tweet.contentAr || tweet.content}
+                            </p>
+                            <div className="flex items-center gap-3 text-xs text-gray-500">
+                              <span>❤️ {tweet.likeCount || 0}</span>
+                              <span>🔄 {tweet.retweetCount || 0}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </a>
+                    ))
+                  ) : (
+                    <div className="text-sm p-2">
+                      <p className="text-gray-500 text-xs">لا توجد تغريدات متاحة حالياً</p>
+                    </div>
                   );
                 }
 
