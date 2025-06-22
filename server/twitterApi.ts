@@ -152,10 +152,7 @@ class TwitterApiService {
       'ajarabic', 
       'BBCArabic',
       'SkyNewsArabia',
-      'CNN_Arabic',
-      'dwnews',
-      'RT_Arabic',
-      'France24_ar'
+      'CNN_Arabic'
     ];
 
     const profiles: TwitterUser[] = [];
@@ -166,10 +163,14 @@ class TwitterApiService {
         if (user) {
           profiles.push(user);
         }
-        // Rate limiting - wait between requests
-        await new Promise(resolve => setTimeout(resolve, 100));
+        // Increased rate limiting - wait 2 seconds between requests
+        await new Promise(resolve => setTimeout(resolve, 2000));
       } catch (error) {
         console.error(`Error fetching profile ${username}:`, error);
+        if (error.message?.includes('429')) {
+          console.log('Rate limit reached, stopping profile sync');
+          break;
+        }
       }
     }
 
