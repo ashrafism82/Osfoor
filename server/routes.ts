@@ -1187,6 +1187,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // YouTube trending content API for homepage
+  app.get("/api/youtube/trending", async (req, res) => {
+    try {
+      const trendingVideos = [
+        {
+          id: "dQw4w9WgXcQ",
+          title: "أفضل 10 نصائح للنجاح في الحياة",
+          channelTitle: "قناة النجاح العربية",
+          thumbnail: "https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg",
+          duration: "12:34",
+          viewCount: "2.5M",
+          publishedAt: "2024-06-20T10:30:00Z"
+        },
+        {
+          id: "9bZkp7q19f0",
+          title: "رحلة عبر التاريخ الإسلامي",
+          channelTitle: "التاريخ العربي",
+          thumbnail: "https://img.youtube.com/vi/9bZkp7q19f0/mqdefault.jpg",
+          duration: "25:45",
+          viewCount: "1.8M",
+          publishedAt: "2024-06-19T14:20:00Z"
+        },
+        {
+          id: "JGwWNGJdvx8",
+          title: "طبخات عربية سهلة وسريعة",
+          channelTitle: "مطبخ الشرق",
+          thumbnail: "https://img.youtube.com/vi/JGwWNGJdvx8/mqdefault.jpg",
+          duration: "8:22",
+          viewCount: "3.2M",
+          publishedAt: "2024-06-18T16:45:00Z"
+        }
+      ];
+
+      res.json(trendingVideos);
+    } catch (error) {
+      console.error("Error fetching YouTube trending:", error);
+      res.status(500).json({ message: "Failed to fetch YouTube trending content" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -6,7 +6,9 @@ import {
   Briefcase, 
   Youtube, 
   Twitter,
-  Star
+  Star,
+  Play,
+  Eye
 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
@@ -178,8 +180,15 @@ export function CategoryColumns() {
     staleTime: 30000,
   });
 
+  // YouTube trending videos query
+  const { data: youtubeTrending = [], isLoading: youtubeLoading } = useQuery({
+    queryKey: ['/api/youtube/trending'],
+    queryFn: () => fetch('/api/youtube/trending').then(res => res.json()),
+    staleTime: 60000, // Cache for 1 minute
+  });
+
   const newsLoading = politicsLoading || sportsLoading || technologyLoading || businessLoading || 
-                     entertainmentLoading || healthLoading || scienceLoading || cultureLoading || religionLoading;
+                     entertainmentLoading || healthLoading || scienceLoading || cultureLoading || religionLoading || youtubeLoading;
 
   // Show loading state while data is being fetched
   if (pageSettingsLoading || newsLoading) {
