@@ -64,7 +64,7 @@ export class TwitterService {
     return await db.select()
       .from(twitterTweets)
       .where(eq(twitterTweets.isActive, true))
-      .orderBy(desc(twitterTweets.trendingScore), desc(twitterTweets.postedAt))
+      .orderBy(desc(twitterTweets.trendingScore), desc(twitterTweets.publishedAt))
       .limit(limit)
       .offset(offset);
   }
@@ -76,7 +76,7 @@ export class TwitterService {
         eq(twitterTweets.isActive, true),
         eq(twitterTweets.status, 'trending')
       ))
-      .orderBy(desc(twitterTweets.trendingScore), desc(twitterTweets.engagementRate))
+      .orderBy(desc(twitterTweets.trendingScore), desc(twitterTweets.engagementScore))
       .limit(limit);
   }
 
@@ -84,10 +84,10 @@ export class TwitterService {
     return await db.select()
       .from(twitterTweets)
       .where(and(
-        eq(twitterTweets.profileHandle, handle),
+        eq(twitterTweets.handle, handle),
         eq(twitterTweets.isActive, true)
       ))
-      .orderBy(desc(twitterTweets.postedAt))
+      .orderBy(desc(twitterTweets.publishedAt))
       .limit(limit);
   }
 
@@ -111,7 +111,7 @@ export class TwitterService {
     return await db.select()
       .from(twitterHashtags)
       .where(eq(twitterHashtags.isActive, true))
-      .orderBy(desc(twitterHashtags.trendingScore), desc(twitterHashtags.usageCount))
+      .orderBy(desc(twitterHashtags.trendingScore), desc(twitterHashtags.dateAdded))
       .limit(limit)
       .offset(offset);
   }
