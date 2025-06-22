@@ -29,7 +29,7 @@ import ProfilePage from "@/pages/ProfilePage";
 import ContactUsPage from "@/pages/ContactUsPage";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import TermsOfServicePage from "@/pages/TermsOfServicePage";
-import SponsoredPage from "@/pages/SponsoredPage";
+
 import AdminMainPage from "@/pages/admin/AdminMainPage";
 import UsersManagementPage from "@/pages/admin/UsersManagementPage";
 import NewsManagementPage from "@/pages/admin/NewsManagementPage";
@@ -161,7 +161,7 @@ function Router() {
       <Route path="/admin/twitter" component={TwitterManagementPage} />
       <Route path="/privacy" component={PrivacyPolicyPage} />
       <Route path="/terms" component={TermsOfServicePage} />
-      <Route path="/sponsored" component={SponsoredPage} />
+
       
       {/* Blog Routes - Arabic Blog as Primary */}
       <Route path="/blog" component={ArabicBlogPage} />

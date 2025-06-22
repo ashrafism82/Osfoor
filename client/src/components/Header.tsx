@@ -64,7 +64,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
             <a href="/business" onClick={() => trackEvent('navigation_click', 'header', 'business')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">أعمال</a>
             <a href="/youtube" onClick={() => trackEvent('navigation_click', 'header', 'youtube')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">يوتيوب</a>
             <a href="/twitter" onClick={() => trackEvent('navigation_click', 'header', 'twitter')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">تويتر</a>
-            <a href="/sponsored" onClick={() => trackEvent('navigation_click', 'header', 'sponsored')} className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium">برعاية</a>
+
             
             {/* More menu */}
             <div className="relative group">
