@@ -1,30 +1,49 @@
 /**
- * Blog Service - Complete CMS functionality for product updates
- * Handles blog posts, categories, tags, and SEO optimization
+ * Arabic Blog Service - Complete CMS functionality for product updates
+ * Handles Arabic blog posts, categories, tags, and advanced SEO optimization
  */
 
 interface BlogPost {
   id: number;
   title: string;
+  titleEn?: string;
   slug: string;
   content: string;
+  contentEn?: string;
   excerpt: string;
+  excerptEn?: string;
   featuredImage?: string;
   status: 'draft' | 'published' | 'archived';
   publishedAt?: Date;
   authorId?: string;
   categoryId?: number;
   viewCount: number;
+  readingTime: number;
+  language: string;
+  
+  // SEO fields
   metaTitle?: string;
   metaDescription?: string;
   metaKeywords?: string;
+  canonicalUrl?: string;
   ogTitle?: string;
   ogDescription?: string;
   ogImage?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  twitterImage?: string;
+  
+  // Advanced SEO
+  focusKeyword?: string;
+  seoScore: number;
+  readabilityScore: number;
+  
+  // Analytics
   searchImpressions: number;
   clicks: number;
   ctr: number;
   avgPosition: number;
+  
   createdAt: Date;
   updatedAt: Date;
   tags: string[];

@@ -319,6 +319,157 @@ export type YoutubeChannel = typeof youtubeChannels.$inferSelect;
 export type InsertYoutubeChannel = z.infer<typeof insertYoutubeChannelSchema>;
 export type YoutubeVideo = typeof youtubeVideos.$inferSelect;
 export type InsertYoutubeVideo = z.infer<typeof insertYoutubeVideoSchema>;
+
+// Email subscriptions table
+export const emailSubscriptions = pgTable("email_subscriptions", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
+  isActive: boolean("is_active").default(true),
+  subscriptionType: varchar("subscription_type", { length: 50 }).default("newsletter"),
+  subscribedAt: timestamp("subscribed_at").defaultNow(),
+  unsubscribedAt: timestamp("unsubscribed_at"),
+  confirmationToken: varchar("confirmation_token", { length: 255 }),
+  isConfirmed: boolean("is_confirmed").default(false),
+  preferences: jsonb("preferences"),
+});
+
+// Blog tables for Arabic content
+export const blogPosts = pgTable("blog_posts", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 500 }).notNull(),
+  titleEn: varchar("title_en", { length: 500 }),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  content: text("content").notNull(),
+  contentEn: text("content_en"),
+  excerpt: text("excerpt"),
+  excerptEn: text("excerpt_en"),
+  featuredImage: varchar("featured_image", { length: 500 }),
+  status: varchar("status", { length: 20 }).default("draft"),
+  publishedAt: timestamp("published_at"),
+  authorId: varchar("author_id"),
+  categoryId: integer("category_id"),
+  viewCount: integer("view_count").default(0),
+  readingTime: integer("reading_time").default(5),
+  language: varchar("language", { length: 10 }).default("ar"),
+  
+  // SEO fields
+  metaTitle: varchar("meta_title", { length: 255 }),
+  metaDescription: varchar("meta_description", { length: 500 }),
+  metaKeywords: varchar("meta_keywords", { length: 500 }),
+  canonicalUrl: varchar("canonical_url", { length: 500 }),
+  ogTitle: varchar("og_title", { length: 255 }),
+  ogDescription: varchar("og_description", { length: 500 }),
+  ogImage: varchar("og_image", { length: 500 }),
+  twitterTitle: varchar("twitter_title", { length: 255 }),
+  twitterDescription: varchar("twitter_description", { length: 500 }),
+  twitterImage: varchar("twitter_image", { length: 500 }),
+  
+  // Advanced SEO
+  focusKeyword: varchar("focus_keyword", { length: 100 }),
+  seoScore: integer("seo_score").default(0),
+  readabilityScore: integer("readability_score").default(0),
+  
+  // Analytics
+  searchImpressions: integer("search_impressions").default(0),
+  clicks: integer("clicks").default(0),
+  ctr: numeric("ctr", { precision: 5, scale: 4 }).default("0"),
+  avgPosition: numeric("avg_position", { precision: 5, scale: 2 }).default("0"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const blogCategories = pgTable("blog_categories", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  nameEn: varchar("name_en", { length: 255 }),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  description: text("description"),
+  descriptionEn: text("description_en"),
+  parentId: integer("parent_id"),
+  postCount: integer("post_count").default(0),
+  isActive: boolean("is_active").default(true),
+  metaTitle: varchar("meta_title", { length: 255 }),
+  metaDescription: varchar("meta_description", { length: 500 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const blogTags = pgTable("blog_tags", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull().unique(),
+  nameEn: varchar("name_en", { length: 100 }),
+  slug: varchar("slug", { length: 100 }).notNull().unique(),
+  postCount: integer("post_count").default(0),
+  color: varchar("color", { length: 7 }).default("#3B82F6"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const blogPostTags = pgTable("blog_post_tags", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").notNull(),
+  tagId: integer("tag_id").notNull(),
+});
+
+export const seoAnalytics = pgTable("seo_analytics", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").notNull(),
+  keyword: varchar("keyword", { length: 255 }).notNull(),
+  position: integer("position"),
+  impressions: integer("impressions").default(0),
+  clicks: integer("clicks").default(0),
+  ctr: numeric("ctr", { precision: 5, scale: 4 }).default("0"),
+  date: timestamp("date").defaultNow(),
+});
+
+// Schema validators
+export const insertEmailSubscriptionSchema = createInsertSchema(emailSubscriptions).pick({
+  email: true,
+  subscriptionType: true,
+  preferences: true,
+});
+
+export const insertBlogPostSchema = createInsertSchema(blogPosts).pick({
+  title: true,
+  titleEn: true,
+  content: true,
+  contentEn: true,
+  excerpt: true,
+  excerptEn: true,
+  featuredImage: true,
+  status: true,
+  publishedAt: true,
+  categoryId: true,
+  language: true,
+  metaTitle: true,
+  metaDescription: true,
+  metaKeywords: true,
+  canonicalUrl: true,
+  ogTitle: true,
+  ogDescription: true,
+  ogImage: true,
+  focusKeyword: true,
+});
+
+export const insertBlogCategorySchema = createInsertSchema(blogCategories).pick({
+  name: true,
+  nameEn: true,
+  description: true,
+  descriptionEn: true,
+  parentId: true,
+  metaTitle: true,
+  metaDescription: true,
+});
+
+// Type definitions
+export type EmailSubscription = typeof emailSubscriptions.$inferSelect;
+export type InsertEmailSubscription = z.infer<typeof insertEmailSubscriptionSchema>;
+export type BlogPost = typeof blogPosts.$inferSelect;
+export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
+export type BlogCategory = typeof blogCategories.$inferSelect;
+export type InsertBlogCategory = z.infer<typeof insertBlogCategorySchema>;
+export type BlogTag = typeof blogTags.$inferSelect;
+export type InsertBlogTag = typeof blogTags.$inferInsert;
 export type YoutubeChannelBlacklist = typeof youtubeChannelBlacklist.$inferSelect;
 export type YoutubeVideoBlacklist = typeof youtubeVideoBlacklist.$inferSelect;
 export type YoutubeAdminLog = typeof youtubeAdminLogs.$inferSelect;
@@ -336,55 +487,6 @@ export const insertContactMessageSchema = createInsertSchema(contactMessages).pi
   subject: true,
   message: true,
   category: true,
-});
-
-// Blog Module Tables
-export const blogCategories = pgTable("blog_categories", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 100 }).notNull(),
-  slug: varchar("slug", { length: 100 }).notNull().unique(),
-  description: text("description"),
-  parentId: integer("parent_id"),
-  postCount: integer("post_count").default(0),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const blogTags = pgTable("blog_tags", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 100 }).notNull(),
-  slug: varchar("slug", { length: 100 }).notNull().unique(),
-  postCount: integer("post_count").default(0),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-export const blogPosts = pgTable("blog_posts", {
-  id: serial("id").primaryKey(),
-  title: varchar("title", { length: 500 }).notNull(),
-  slug: varchar("slug", { length: 500 }).notNull().unique(),
-  content: text("content").notNull(),
-  excerpt: text("excerpt"),
-  featuredImage: text("featured_image"),
-  status: varchar("status", { length: 20 }).default("draft"), // draft, published, archived
-  publishedAt: timestamp("published_at"),
-  authorId: varchar("author_id", { length: 100 }),
-  categoryId: integer("category_id"),
-  viewCount: integer("view_count").default(0),
-  // SEO Fields
-  metaTitle: varchar("meta_title", { length: 200 }),
-  metaDescription: text("meta_description"),
-  metaKeywords: text("meta_keywords"),
-  ogTitle: varchar("og_title", { length: 200 }),
-  ogDescription: text("og_description"),
-  ogImage: text("og_image"),
-  // Analytics
-  searchImpressions: integer("search_impressions").default(0),
-  clicks: integer("clicks").default(0),
-  ctr: numeric("ctr", { precision: 5, scale: 2 }).default("0"),
-  avgPosition: numeric("avg_position", { precision: 5, scale: 2 }).default("0"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const blogPostTags = pgTable("blog_post_tags", {
