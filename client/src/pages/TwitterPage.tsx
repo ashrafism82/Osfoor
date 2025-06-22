@@ -531,7 +531,7 @@ const TwitterPage = () => {
                                 <div className="flex items-center gap-2 text-xs text-gray-400">
                                   <span>{profile.followersCount} متابع</span>
                                   <span>•</span>
-                                  <span>التفاعل: {profile.engagementRate.toFixed(1)}%</span>
+                                  <span>التفاعل: {parseFloat(profile.engagementRate).toFixed(1)}%</span>
                                 </div>
                               </div>
                             </div>
@@ -597,13 +597,13 @@ const TwitterPage = () => {
                             <div>
                               <div className="text-gray-500">نقاط الرواج</div>
                               <div className="font-bold text-blue-600">
-                                {profile.trendingScore.toFixed(1)}
+                                {parseFloat(profile.trendingScore).toFixed(1)}
                               </div>
                             </div>
                             <div>
                               <div className="text-gray-500">معدل التفاعل</div>
                               <div className="font-bold text-green-600">
-                                {profile.engagementRate.toFixed(1)}%
+                                {parseFloat(profile.engagementRate).toFixed(1)}%
                               </div>
                             </div>
                           </div>
@@ -651,7 +651,7 @@ const TwitterPage = () => {
                           <div>
                             <div className="text-gray-500">نقاط الرواج</div>
                             <div className="font-bold text-lg text-blue-600">
-                              {hashtag.trendingScore.toFixed(1)}
+                              {parseFloat(hashtag.trendingScore).toFixed(1)}
                             </div>
                           </div>
                         </div>
