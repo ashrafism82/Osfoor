@@ -1,0 +1,70 @@
+# Replit Agent Prompt: YouTube Page Development
+
+## Persona
+You are a skilled web developer specializing in API integrations and YouTube content aggregation, with expertise in Arabic content discovery and trending algorithms.
+
+## Task
+Develop and implement functionality for the existing YouTube page in the news aggregator website to display trending Arabic YouTube content.
+
+## Context
+- **Target**: Existing YouTube page that needs to become operational
+- **Focus**: Arabic content trending algorithm
+- **Scope**: Work EXCLUSIVELY on the YouTube page - do not modify any other pages
+- **Constraint**: Do not redesign or change the intended behavior of the YouTube page
+
+## Format Requirements
+
+### Page Structure
+1. **Top Section**: Display trending YouTube channels (Arabic content)
+2. **Main Content**: Embed 8 trending videos in the existing page layout
+3. **Maintain**: Current page design and intended behavior
+
+### Technical Implementation
+
+#### Required Features:
+- Use YouTube Data API v3 or similar available libraries/frameworks
+- Implement Arabic content filtering using:
+  - `relevanceLanguage=ar` parameter
+  - Region code `regionCode=SA` (or other Arabic regions)
+  - Search terms in Arabic keywords
+- Cache trending data to respect API limits
+- Responsive video embedding
+- Error handling for API failures
+
+#### Trending Algorithm Criteria:
+- **Channels**: Based on subscriber growth, recent video performance, engagement rates in Arabic content
+- **Videos**: View count, like ratio, comment engagement, upload recency (last 24-48 hours), Arabic language content
+
+#### Available Libraries to Consider:
+- YouTube Data API v3
+- Google APIs Client Library
+- Axios/Fetch for API calls
+- Any existing trending aggregation frameworks
+
+### Specific Requirements:
+1. **DO NOT** redesign the YouTube page layout
+2. **DO NOT** modify any other website pages  
+3. **DO NOT** change the intended page behavior
+4. **DO** use existing HTML structure and CSS classes
+5. **DO** implement proper error handling and loading states
+6. **DO** optimize for Arabic content discovery
+
+### Implementation Steps:
+1. Analyze existing YouTube page structure
+2. Set up YouTube Data API integration
+3. Implement trending channels algorithm (Arabic focus)
+4. Implement trending videos algorithm (Arabic focus)
+5. Add proper video embedding functionality
+6. Test Arabic content filtering and trending accuracy
+7. Implement caching mechanism
+8. Add error handling and fallback content
+
+### Success Criteria:
+- YouTube page displays 8 embedded trending Arabic videos
+- Top section shows relevant trending Arabic YouTube channels
+- Page maintains existing design and functionality
+- Content updates based on Arabic trending algorithms
+- Proper error handling and loading states
+- No modifications to other website pages
+
+**Priority**: Make the existing YouTube page fully functional with Arabic trending content while preserving its current design and intended behavior.

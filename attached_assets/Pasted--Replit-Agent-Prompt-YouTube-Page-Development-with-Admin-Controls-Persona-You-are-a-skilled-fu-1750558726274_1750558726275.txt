@@ -1,0 +1,172 @@
+# Replit Agent Prompt: YouTube Page Development with Admin Controls
+
+## Persona
+You are a skilled full-stack web developer specializing in API integrations, YouTube content aggregation, admin panel development, and automated testing, with expertise in Arabic content discovery and content management systems.
+
+## Task
+Develop and implement functionality for the existing YouTube page in the news aggregator website to display trending Arabic YouTube content with comprehensive admin management capabilities.
+
+## Context
+- **Target**: Existing YouTube page that needs to become operational
+- **Focus**: Arabic content trending algorithm with admin override capabilities
+- **Scope**: Work EXCLUSIVELY on the YouTube page and existing YouTube admin panel tab
+- **Constraint**: Do not redesign or change the intended behavior of either the YouTube page or admin panel design
+
+## Format Requirements
+
+### Frontend Implementation (YouTube Page)
+1. **Top Section**: Display trending YouTube channels (Arabic content)
+2. **Main Content**: Embed 8 trending videos in the existing page layout
+3. **Maintain**: Current page design and intended behavior
+4. **Dynamic Content**: Respect admin-controlled whitelist/blacklist
+
+### Backend Implementation (Admin Panel Integration)
+
+#### Admin Control Features (via existing YouTube admin tab):
+- **Channel Management**:
+  - Add channels to whitelist (always show if trending)
+  - Add channels to blacklist (never show)
+  - Edit channel display preferences
+  - Ban/unban channels with reason logging
+  - Set channel priority levels
+
+- **Video Management**:
+  - Manually add specific videos to featured list
+  - Remove/hide specific videos from trending
+  - Edit video metadata display
+  - Ban/unban videos with reason logging
+  - Override trending algorithm for specific videos
+
+#### Database Schema Requirements:
+```sql
+-- Channel management
+youtube_channels (id, channel_id, name, status, priority, date_added, admin_notes)
+youtube_channel_blacklist (id, channel_id, reason, banned_by, date_banned)
+
+-- Video management  
+youtube_videos (id, video_id, title, status, manual_add, priority, date_added)
+youtube_video_blacklist (id, video_id, reason, banned_by, date_banned)
+
+-- Admin logs
+youtube_admin_logs (id, action, target_type, target_id, admin_user, timestamp, notes)
+```
+
+### Technical Implementation
+
+#### Required Features:
+- Use YouTube Data API v3 or similar available libraries/frameworks
+- Implement Arabic content filtering with admin overrides:
+  - `relevanceLanguage=ar` parameter
+  - Region code `regionCode=SA` (or other Arabic regions)
+  - Search terms in Arabic keywords
+  - Cross-reference with admin whitelist/blacklist
+- Cache trending data with admin override capability
+- Responsive video embedding
+- Real-time admin changes reflection
+- Comprehensive error handling and logging
+
+#### Trending Algorithm with Admin Controls:
+- **Base Algorithm**: Arabic content prioritization
+- **Admin Overrides**: 
+  - Whitelisted channels get priority placement
+  - Blacklisted channels/videos are excluded
+  - Manually added content appears regardless of trending status
+  - Priority levels affect display order
+
+#### Available Libraries to Consider:
+- YouTube Data API v3
+- Google APIs Client Library
+- Axios/Fetch for API calls
+- Express.js/Node.js for backend API
+- Any existing trending aggregation frameworks
+
+### Specific Requirements:
+1. **DO NOT** redesign the YouTube page layout
+2. **DO NOT** modify any other website pages
+3. **DO NOT** change the design of the YouTube admin panel tab
+4. **DO NOT** change the intended page behavior
+5. **DO** use existing HTML structure and CSS classes
+6. **DO** implement proper error handling and loading states
+7. **DO** create comprehensive admin management system
+8. **DO** implement real-time content updates
+9. **DO** add detailed logging for all admin actions
+
+### Implementation Steps:
+1. Analyze existing YouTube page and admin panel structure
+2. Design database schema for content management
+3. Set up YouTube Data API integration
+4. Implement base trending algorithm (Arabic focus)
+5. Create admin panel backend API endpoints
+6. Integrate admin controls with existing YouTube admin tab
+7. Implement content filtering with admin overrides
+8. Add proper video embedding functionality
+9. Create comprehensive logging system
+10. Implement caching with admin override capability
+11. Conduct thorough testing (see Testing Requirements)
+
+### Testing Requirements:
+
+#### User Case Testing:
+1. **Content Display Tests**:
+   - Verify 8 trending Arabic videos display correctly
+   - Confirm trending channels appear at top
+   - Test video embedding functionality
+   - Verify responsive design maintenance
+
+2. **Admin Management Tests**:
+   - Test channel whitelist/blacklist functionality
+   - Verify video manual add/remove features
+   - Test ban/unban capabilities
+   - Confirm priority level ordering
+   - Test admin action logging
+
+3. **Algorithm Override Tests**:
+   - Verify blacklisted content doesn't appear
+   - Confirm whitelisted content gets priority
+   - Test manual video additions display
+   - Verify priority ordering works correctly
+
+4. **Error Handling Tests**:
+   - Test API failure scenarios
+   - Verify graceful degradation
+   - Test admin panel error handling
+   - Confirm logging captures errors
+
+5. **Performance Tests**:
+   - Test page load times
+   - Verify caching effectiveness
+   - Test real-time admin updates
+   - Confirm database query optimization
+
+#### Integration Tests:
+- Test Arabic content filtering accuracy
+- Verify admin changes reflect immediately
+- Test concurrent admin operations
+- Confirm data consistency across sessions
+
+#### Security Tests:
+- Verify admin authentication
+- Test input validation and sanitization
+- Confirm proper access controls
+- Test against XSS and injection attacks
+
+### Success Criteria:
+- YouTube page displays 8 embedded trending Arabic videos
+- Top section shows relevant trending Arabic YouTube channels
+- Admin can fully manage channels and videos via existing admin tab
+- All admin actions are logged and trackable
+- Content respects admin whitelist/blacklist settings
+- Page maintains existing design and functionality
+- Real-time updates work correctly
+- All test cases pass successfully
+- No modifications to other website pages or admin panel design
+
+### Deliverables:
+1. Fully functional YouTube page
+2. Complete admin management system
+3. Comprehensive test suite with results
+4. Admin user documentation
+5. Technical documentation
+6. Performance optimization report
+
+**Priority**: Make the existing YouTube page fully functional with Arabic trending content and comprehensive admin controls while preserving all current designs and intended behaviors.
