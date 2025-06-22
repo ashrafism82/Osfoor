@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
-import { PlusIcon, EditIcon, TrashIcon, SettingsIcon, FilterIcon, ToggleLeftIcon, ToggleRightIcon } from 'lucide-react';
 
 interface RssFeed {
   id: number;
   name: string;
   url: string;
   categoryId: number;
-  subcategoryId?: string;
+  subcategoryId?: string; // Changed to string to match frontend subcategory IDs
   countryId?: number;
-  keywords?: string[];
+  keywords?: string[]; // Keywords for filtering articles
   isActive: boolean;
   language: 'ar' | 'en';
 }
@@ -136,8 +135,8 @@ export default function NewsSettingsPage() {
 
   // Current page data
   const currentPageData = selectedPageType === "categories" 
-    ? (categories as Category[]).find((cat: Category) => cat.id === selectedPageId)
-    : (countries as Country[]).find((country: Country) => country.id === selectedPageId);
+    ? categories.find((cat: Category) => cat.id === selectedPageId)
+    : countries.find((country: Country) => country.id === selectedPageId);
 
   // Current subcategories
   const currentSubcategories = selectedPageType === "categories" && selectedPageId
@@ -145,7 +144,7 @@ export default function NewsSettingsPage() {
     : [];
 
   // Filter feeds based on current selection
-  const currentFeeds = (rssFeeds as RssFeed[]).filter((feed: RssFeed) => {
+  const currentFeeds = rssFeeds.filter((feed: RssFeed) => {
     if (selectedPageType === "categories" && selectedPageId) {
       if (selectedSubcategoryId) {
         return feed.categoryId === selectedPageId && feed.subcategoryId === selectedSubcategoryId;
@@ -160,15 +159,14 @@ export default function NewsSettingsPage() {
 
   // Add/Update RSS feed mutation
   const addFeedMutation = useMutation({
-    mutationFn: async (feedData: Partial<RssFeed>) => {
+    mutationFn: (feedData: Partial<RssFeed>) => {
       const method = editingFeed ? 'PUT' : 'POST';
       const url = editingFeed ? `/api/rss-feeds/${editingFeed.id}` : '/api/rss-feeds';
-      const response = await fetch(url, {
+      return apiRequest(url, {
         method,
         body: JSON.stringify(feedData),
         headers: { 'Content-Type': 'application/json' }
       });
-      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
@@ -178,10 +176,7 @@ export default function NewsSettingsPage() {
 
   // Delete RSS feed mutation
   const deleteFeedMutation = useMutation({
-    mutationFn: async (feedId: number) => {
-      const response = await fetch(`/api/rss-feeds/${feedId}`, { method: 'DELETE' });
-      return response.json();
-    },
+    mutationFn: (feedId: number) => apiRequest(`/api/rss-feeds/${feedId}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
     }
@@ -189,14 +184,12 @@ export default function NewsSettingsPage() {
 
   // Toggle feed status mutation
   const toggleFeedMutation = useMutation({
-    mutationFn: async ({ feedId, isActive }: { feedId: number, isActive: boolean }) => {
-      const response = await fetch(`/api/rss-feeds/${feedId}`, {
+    mutationFn: ({ feedId, isActive }: { feedId: number, isActive: boolean }) => 
+      apiRequest(`/api/rss-feeds/${feedId}`, {
         method: 'PUT',
         body: JSON.stringify({ isActive }),
         headers: { 'Content-Type': 'application/json' }
-      });
-      return response.json();
-    },
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
     }
@@ -252,329 +245,271 @@ export default function NewsSettingsPage() {
   };
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center">
-            <SettingsIcon className="h-6 w-6 ml-3 text-[#EC4E20]" />
-            إعدادات الأخبار وتغذيات RSS
-          </h2>
-          <div className="flex space-x-3 space-x-reverse">
-            <button 
-              onClick={() => setShowAddForm(!showAddForm)}
-              className="px-4 py-2 bg-[#EC4E20] text-white rounded-md hover:bg-[#FF9505] flex items-center transition-colors"
-              disabled={!selectedPageId && !selectedCountryId}
+    <div className="p-6 max-w-6xl mx-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+          إعدادات الأخبار وتغذيات RSS
+        </h1>
+
+        {/* Page Type Selector */}
+        <div className="mb-6">
+          <div className="flex gap-4">
+            <button
+              onClick={() => {
+                setSelectedPageType("categories");
+                setSelectedPageId(null);
+                setSelectedSubcategoryId(null);
+                setSelectedCountryId(null);
+              }}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                selectedPageType === "categories"
+                  ? 'bg-[#EC4E20] text-white'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+              }`}
             >
-              <PlusIcon className="h-5 w-5 ml-2" />
-              إضافة تغذية RSS جديدة
+              صفحات الفئات
+            </button>
+            <button
+              onClick={() => {
+                setSelectedPageType("countries");
+                setSelectedPageId(null);
+                setSelectedSubcategoryId(null);
+                setSelectedCountryId(null);
+              }}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                selectedPageType === "countries"
+                  ? 'bg-[#EC4E20] text-white'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+              }`}
+            >
+              صفحات الدول
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Filters Section */}
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-6">
-        <h3 className="text-lg font-medium text-gray-800 dark:text-white mb-4">تصفية وتحديد الصفحات</h3>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Page Type Selector */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نوع الصفحة</label>
-            <div className="flex gap-2">
-              <button
-                onClick={() => {
-                  setSelectedPageType("categories");
-                  setSelectedPageId(null);
-                  setSelectedSubcategoryId(null);
-                  setSelectedCountryId(null);
-                }}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  selectedPageType === "categories"
-                    ? 'bg-[#EC4E20] text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
-                }`}
-              >
-                الفئات
-              </button>
-              <button
-                onClick={() => {
-                  setSelectedPageType("countries");
-                  setSelectedPageId(null);
-                  setSelectedSubcategoryId(null);
-                  setSelectedCountryId(null);
-                }}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  selectedPageType === "countries"
-                    ? 'bg-[#EC4E20] text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
-                }`}
-              >
-                الدول
-              </button>
-            </div>
-          </div>
+        {/* Page Selector */}
+        <div className="mb-6">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            {selectedPageType === "categories" ? "اختر الفئة:" : "اختر الدولة:"}
+          </label>
+          {selectedPageType === "categories" ? (
+            <select
+              value={selectedPageId || ""}
+              onChange={(e) => {
+                const id = e.target.value ? parseInt(e.target.value) : null;
+                setSelectedPageId(id);
+                setSelectedSubcategoryId(null);
+              }}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            >
+              <option value="">-- اختر فئة --</option>
+              {categories.map((category: Category) => (
+                <option key={category.id} value={category.id}>{category.nameAr}</option>
+              ))}
+            </select>
+          ) : (
+            <select
+              value={selectedCountryId || ""}
+              onChange={(e) => setSelectedCountryId(e.target.value ? parseInt(e.target.value) : null)}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            >
+              <option value="">-- اختر دولة --</option>
+              {countries.map((country: Country) => (
+                <option key={country.id} value={country.id}>{country.nameAr}</option>
+              ))}
+            </select>
+          )}
+        </div>
 
-          {/* Page Selector */}
-          <div>
+        {/* Subcategory Selector for Categories */}
+        {selectedPageType === "categories" && selectedPageId && currentSubcategories.length > 0 && (
+          <div className="mb-6">
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              {selectedPageType === "categories" ? "الفئة" : "الدولة"}
+              اختر التصنيف الفرعي (اختياري):
             </label>
-            {selectedPageType === "categories" ? (
-              <select
-                value={selectedPageId || ""}
-                onChange={(e) => {
-                  const id = e.target.value ? parseInt(e.target.value) : null;
-                  setSelectedPageId(id);
-                  setSelectedSubcategoryId(null);
-                }}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
-              >
-                <option value="">جميع الفئات</option>
-                {(categories as Category[]).map((category: Category) => (
-                  <option key={category.id} value={category.id}>{category.nameAr}</option>
-                ))}
-              </select>
-            ) : (
-              <select
-                value={selectedCountryId || ""}
-                onChange={(e) => setSelectedCountryId(e.target.value ? parseInt(e.target.value) : null)}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
-              >
-                <option value="">جميع الدول</option>
-                {(countries as Country[]).map((country: Country) => (
-                  <option key={country.id} value={country.id}>{country.nameAr}</option>
-                ))}
-              </select>
+            <select
+              value={selectedSubcategoryId || ""}
+              onChange={(e) => setSelectedSubcategoryId(e.target.value || null)}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            >
+              <option value="">-- التصنيف الرئيسي ({currentPageData?.nameAr}) --</option>
+              {currentSubcategories.map(subcat => (
+                <option key={subcat.id} value={subcat.id}>{subcat.nameAr}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {/* Current Page Info */}
+        {selectedPageId && currentPageData && (
+          <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+            <h3 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
+              الصفحة المحددة: {currentPageData.nameAr}
+            </h3>
+            {selectedSubcategoryId && (
+              <p className="text-sm text-blue-700 dark:text-blue-300">
+                التصنيف الفرعي: {currentSubcategories.find(s => s.id === selectedSubcategoryId)?.nameAr}
+              </p>
             )}
           </div>
+        )}
 
-          {/* Subcategory Selector */}
-          {selectedPageType === "categories" && selectedPageId && currentSubcategories.length > 0 && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                التصنيف الفرعي
-              </label>
-              <select
-                value={selectedSubcategoryId || ""}
-                onChange={(e) => setSelectedSubcategoryId(e.target.value || null)}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
-              >
-                <option value="">-- التصنيف الرئيسي ({currentPageData?.nameAr}) --</option>
-                {currentSubcategories.map(subcat => (
-                  <option key={subcat.id} value={subcat.id}>{subcat.nameAr}</option>
-                ))}
-              </select>
-            </div>
-          )}
+        {/* Add Feed Form */}
+        {(selectedPageId || selectedCountryId) && (
+          <div className="mb-6">
+            <button
+              onClick={() => setShowAddForm(!showAddForm)}
+              className="bg-[#EC4E20] text-white px-4 py-2 rounded-lg hover:bg-[#d63916] transition-colors"
+            >
+              {showAddForm ? 'إلغاء' : 'إضافة تغذية RSS جديدة'}
+            </button>
 
-          {/* Current Selection Info */}
-          {selectedPageId && currentPageData && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                الصفحة المحددة:
-              </label>
-              <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
-                <p className="font-medium text-blue-900 dark:text-blue-100 text-sm">
-                  {currentPageData.nameAr}
-                </p>
-                {selectedSubcategoryId && (
-                  <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
-                    {currentSubcategories.find(s => s.id === selectedSubcategoryId)?.nameAr}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+            {showAddForm && (
+              <form onSubmit={handleSubmit} className="mt-4 p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      اسم المصدر:
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      required
+                    />
+                  </div>
 
-      {/* Add Feed Form */}
-      {(selectedPageId || selectedCountryId) && showAddForm && (
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-6">
-          <h3 className="text-lg font-medium text-gray-800 dark:text-white mb-4">
-            {editingFeed ? 'تعديل تغذية RSS' : 'إضافة تغذية RSS جديدة'}
-          </h3>
-          <form onSubmit={handleSubmit}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  اسم المصدر:
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
-                  required
-                />
-              </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      رابط RSS:
+                    </label>
+                    <input
+                      type="url"
+                      value={formData.url}
+                      onChange={(e) => setFormData({...formData, url: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      required
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  رابط RSS:
-                </label>
-                <input
-                  type="url"
-                  value={formData.url}
-                  onChange={(e) => setFormData({...formData, url: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
-                  required
-                />
-              </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      الكلمات المفتاحية (مفصولة بفواصل):
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.keywords}
+                      onChange={(e) => setFormData({...formData, keywords: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      placeholder="سياسة، اقتصاد، رياضة"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  الكلمات المفتاحية (مفصولة بفواصل):
-                </label>
-                <input
-                  type="text"
-                  value={formData.keywords}
-                  onChange={(e) => setFormData({...formData, keywords: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
-                  placeholder="سياسة، اقتصاد، رياضة"
-                />
-              </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      اللغة:
+                    </label>
+                    <select
+                      value={formData.language}
+                      onChange={(e) => setFormData({...formData, language: e.target.value as 'ar' | 'en'})}
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    >
+                      <option value="ar">عربي</option>
+                      <option value="en">إنجليزي</option>
+                    </select>
+                  </div>
+                </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  اللغة:
-                </label>
-                <select
-                  value={formData.language}
-                  onChange={(e) => setFormData({...formData, language: e.target.value as 'ar' | 'en'})}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
-                >
-                  <option value="ar">عربي</option>
-                  <option value="en">إنجليزي</option>
-                </select>
-              </div>
-            </div>
+                <div className="mt-4 flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={addFeedMutation.isPending}
+                    className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                  >
+                    {addFeedMutation.isPending ? 'جار الحفظ...' : (editingFeed ? 'تحديث' : 'إضافة')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
 
-            <div className="mt-6 flex gap-3">
-              <button
-                type="submit"
-                disabled={addFeedMutation.isPending}
-                className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center"
-              >
-                {addFeedMutation.isPending ? 'جار الحفظ...' : (editingFeed ? 'تحديث' : 'إضافة')}
-              </button>
-              <button
-                type="button"
-                onClick={resetForm}
-                className="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors"
-              >
-                إلغاء
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Current Feeds List */}
-      {(selectedPageId || selectedCountryId) && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white">
+        {/* Current Feeds List */}
+        {(selectedPageId || selectedCountryId) && (
+          <div>
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
               تغذيات RSS الحالية ({currentFeeds.length})
             </h3>
-          </div>
 
-          {currentFeeds.length === 0 ? (
-            <div className="p-8 text-center">
-              <p className="text-gray-500 dark:text-gray-400">
+            {currentFeeds.length === 0 ? (
+              <p className="text-gray-500 dark:text-gray-400 text-center py-8">
                 لا توجد تغذيات RSS مكونة لهذه الصفحة
               </p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 dark:bg-gray-700">
-                  <tr>
-                    <th className="px-6 py-3 text-right text-sm font-semibold text-gray-600 dark:text-gray-300">
-                      اسم المصدر
-                    </th>
-                    <th className="px-6 py-3 text-right text-sm font-semibold text-gray-600 dark:text-gray-300">
-                      الرابط
-                    </th>
-                    <th className="px-6 py-3 text-right text-sm font-semibold text-gray-600 dark:text-gray-300">
-                      اللغة
-                    </th>
-                    <th className="px-6 py-3 text-right text-sm font-semibold text-gray-600 dark:text-gray-300">
-                      الحالة
-                    </th>
-                    <th className="px-6 py-3 text-right text-sm font-semibold text-gray-600 dark:text-gray-300">
-                      الإجراءات
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                  {currentFeeds.map((feed: RssFeed) => (
-                    <tr key={feed.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-gray-900 dark:text-white">
-                          {feed.name}
-                        </div>
-                        {feed.keywords && feed.keywords.length > 0 && (
-                          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            الكلمات المفتاحية: {feed.keywords.join(', ')}
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 max-w-xs truncate">
-                        {feed.url}
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+            ) : (
+              <div className="space-y-3">
+                {currentFeeds.map((feed: RssFeed) => (
+                  <div key={feed.id} className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3">
+                        <h4 className="font-medium text-gray-900 dark:text-white">{feed.name}</h4>
+                        <span className={`px-2 py-1 rounded-full text-xs ${
+                          feed.isActive 
+                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                            : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                        }`}>
+                          {feed.isActive ? 'نشط' : 'معطل'}
+                        </span>
+                        <span className="px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                           {feed.language === 'ar' ? 'عربي' : 'إنجليزي'}
                         </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <button
-                          onClick={() => toggleFeedMutation.mutate({ feedId: feed.id, isActive: !feed.isActive })}
-                          className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                            feed.isActive 
-                              ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 hover:bg-green-200 dark:hover:bg-green-800'
-                              : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 hover:bg-red-200 dark:hover:bg-red-800'
-                          }`}
-                        >
-                          {feed.isActive ? (
-                            <>
-                              <ToggleRightIcon className="h-3 w-3 ml-1" />
-                              نشط
-                            </>
-                          ) : (
-                            <>
-                              <ToggleLeftIcon className="h-3 w-3 ml-1" />
-                              معطل
-                            </>
-                          )}
-                        </button>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex space-x-2 space-x-reverse">
-                          <button
-                            onClick={() => handleUpdateFeed(feed)}
-                            className="text-gray-400 hover:text-blue-500 transition-colors"
-                          >
-                            <EditIcon className="h-5 w-5" />
-                          </button>
-                          <button
-                            onClick={() => deleteFeedMutation.mutate(feed.id)}
-                            className="text-gray-400 hover:text-red-500 transition-colors"
-                          >
-                            <TrashIcon className="h-5 w-5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{feed.url}</p>
+                      {feed.keywords && feed.keywords.length > 0 && (
+                        <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
+                          الكلمات المفتاحية: {feed.keywords.join(', ')}
+                        </p>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => toggleFeedMutation.mutate({ feedId: feed.id, isActive: !feed.isActive })}
+                        className={`px-3 py-1 rounded text-sm transition-colors ${
+                          feed.isActive
+                            ? 'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900 dark:text-red-200'
+                            : 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900 dark:text-green-200'
+                        }`}
+                      >
+                        {feed.isActive ? 'تعطيل' : 'تفعيل'}
+                      </button>
+                      <button
+                        onClick={() => handleUpdateFeed(feed)}
+                        className="bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-200 px-3 py-1 rounded text-sm transition-colors"
+                      >
+                        تعديل
+                      </button>
+                      <button
+                        onClick={() => deleteFeedMutation.mutate(feed.id)}
+                        className="bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900 dark:text-red-200 px-3 py-1 rounded text-sm transition-colors"
+                      >
+                        حذف
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
