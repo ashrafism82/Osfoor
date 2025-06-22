@@ -24,7 +24,7 @@ export default function YouTubePage() {
   const { data: trendingChannels = [], isLoading: channelsLoading } = useQuery({
     queryKey: ['/api/youtube/trending-channels'],
     queryFn: async () => {
-      const response = await fetch('/api/youtube/trending-channels?limit=6');
+      const response = await fetch('/api/youtube/trending-channels?limit=4');
       if (!response.ok) throw new Error('Failed to fetch trending channels');
       return response.json();
     },
@@ -77,7 +77,7 @@ export default function YouTubePage() {
         {/* Trending Channels Section */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">القنوات الرائجة</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {trendingChannels.map((channel: any) => (
               <div key={channel.channelId} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="h-24 bg-gradient-to-r from-[#EC4E20] to-[#FF9505]"></div>

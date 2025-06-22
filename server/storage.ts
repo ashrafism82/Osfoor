@@ -95,8 +95,8 @@ class DatabaseStorage implements IStorage {
       // Check if initialization has already been done
       const existingCategories = await db.select().from(categories);
       if (existingCategories.length >= 9) {
-      console.log("Database already initialized with categories, skipping category creation...");
-    } else {
+        console.log("Database already initialized with categories, skipping category creation...");
+      } else {
       // Create main categories only if not already present
       const categoryData = [
         { name: "politics", nameAr: "سياسة", description: "Politics and government", icon: "newspaper", sortOrder: 1 },
