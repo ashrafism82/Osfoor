@@ -440,10 +440,10 @@ const TwitterPage = () => {
                                       </div>
                                       <div className="flex items-center gap-2 text-xs">
                                         <Badge variant="outline">
-                                          الرائج: {tweet.trendingScore.toFixed(1)}
+                                          الرائج: {Number(tweet.trendingScore).toFixed(1)}
                                         </Badge>
                                         <Badge variant="outline">
-                                          التفاعل: {tweet.engagementScore.toFixed(1)}
+                                          التفاعل: {Number(tweet.engagementScore).toFixed(1)}
                                         </Badge>
                                       </div>
                                     </div>
@@ -488,7 +488,7 @@ const TwitterPage = () => {
                                 </div>
                               </div>
                               <Badge variant="secondary">
-                                {hashtag.trendingScore.toFixed(1)}
+                                {Number(hashtag.trendingScore).toFixed(1)}
                               </Badge>
                             </div>
                           ))}
