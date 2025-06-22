@@ -27,7 +27,7 @@ export function Footer() {
                 <Lightbulb className="w-4 h-4 ml-1" />
                 التجارب
               </a>
-              <a href="/contact" onClick={() => trackEvent('footer_link', 'footer', 'contact')} className="text-gray-300 hover:text-[#FF9505] text-sm block">اتصل بنا</a>
+
               <div className="flex space-x-3 space-x-reverse">
                 <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'twitter')} className="text-gray-300 hover:text-[#FF9505]">
                   <Twitter className="h-5 w-5" />
@@ -105,6 +105,7 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">روابط مهمة</h3>
             <ul className="space-y-2">
+              <li><a href="/contact" onClick={() => trackEvent('footer_link', 'footer', 'contact')} className="text-gray-300 hover:text-[#FF9505] text-sm">اتصل بنا</a></li>
               <li><a href="/privacy-policy" onClick={() => trackEvent('footer_link', 'footer', 'privacy')} className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
               <li><a href="/terms-of-service" onClick={() => trackEvent('footer_link', 'footer', 'terms')} className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
             </ul>
