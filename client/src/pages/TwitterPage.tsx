@@ -177,7 +177,7 @@ export default function TwitterPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Star className="w-5 h-5 text-yellow-500" />
+                <Star className="w-5 h-5 text-orange-500" />
                 الحسابات الرائجة
               </CardTitle>
             </CardHeader>
@@ -238,7 +238,7 @@ export default function TwitterPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-blue-500" />
+                <MessageSquare className="w-5 h-5 text-orange-500" />
                 التغريدات الرائجة
               </CardTitle>
             </CardHeader>
@@ -335,7 +335,7 @@ export default function TwitterPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-green-500" />
+                <TrendingUp className="w-5 h-5 text-orange-500" />
                 الهاشتاغات الرائجة
               </CardTitle>
             </CardHeader>
