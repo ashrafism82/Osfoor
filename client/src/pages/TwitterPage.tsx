@@ -139,15 +139,12 @@ export default function TwitterPage() {
         onProfileClick={() => {}}
         isAuthenticated={false}
       />
-
       <main className="container mx-auto px-4 py-8">
         {/* Page Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-4 mb-4">
             <TrendingUp className="w-8 h-8 text-blue-600" />
-            <h1 className="text-4xl font-bold text-gray-900">
-              تويتر الرائج
-            </h1>
+            <h1 className="text-4xl font-bold text-gray-900">تويتر العربي</h1>
           </div>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             اكتشف أحدث المحتوى العربي الرائج على تويتر
@@ -390,7 +387,6 @@ export default function TwitterPage() {
           </Card>
         </div>
       </main>
-
       <Footer 
         onTermsClick={() => {}}
         onPrivacyClick={() => {}}
