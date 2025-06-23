@@ -228,13 +228,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allNews = [];
       
       for (const subcategory of subcategories) {
-        const news = await storage.getNewsItemsBySubcategory(subcategory.id.toString(), 2);
+        const news = await storage.getNewsItemsBySubcategory(subcategory.id, 2);
         allNews.push(...news);
       }
       
       // Sort by published date and limit
       const sortedNews = allNews
-        .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+        .sort((a, b) => {
+          const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+          const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+          return dateB - dateA;
+        })
         .slice(0, limit);
       
       res.json(sortedNews);

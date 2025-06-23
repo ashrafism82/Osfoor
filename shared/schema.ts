@@ -167,6 +167,7 @@ export const insertCountrySchema = createInsertSchema(countries).pick({
 export const insertSubcategorySchema = createInsertSchema(subcategories).pick({
   name: true,
   nameAr: true,
+  nameEn: true,
   description: true,
   categoryId: true,
   keywords: true,

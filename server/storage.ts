@@ -401,13 +401,25 @@ class DatabaseStorage implements IStorage {
   }
 
   async savePageSettings(pageSettingsData: InsertPageSettings): Promise<PageSettings> {
-    const [settings] = await db.insert(pageSettings).values(pageSettingsData).returning();
+    // Handle categories array properly  
+    const insertData: any = { ...pageSettingsData };
+    if (pageSettingsData.categories && Array.isArray(pageSettingsData.categories)) {
+      insertData.categories = pageSettingsData.categories;
+    }
+    
+    const [settings] = await db.insert(pageSettings).values([insertData]).returning();
     return settings;
   }
 
   async updatePageSettings(pageId: string, updates: Partial<InsertPageSettings>): Promise<PageSettings> {
+    // Handle categories array properly
+    const updateData: any = { ...updates };
+    if (updates.categories && Array.isArray(updates.categories)) {
+      updateData.categories = updates.categories;
+    }
+    
     const [updated] = await db.update(pageSettings)
-      .set(updates)
+      .set(updateData)
       .where(eq(pageSettings.pageId, pageId))
       .returning();
     return updated;
