@@ -56,16 +56,12 @@ class FeedAggregator {
 
   private async initializeFeeds() {
     try {
-      // Get current categories and countries from database
-      const categories = await storage.getCategories();
-      const countries = await storage.getCountries();
+      console.log('Loading RSS feeds from admin panel configuration...');
       
-      console.log('Setting up comprehensive news feeds for all pages...');
-      
-      // Check if feeds already exist in database
+      // Only load feeds that exist in database (created via admin panel)
       const existingFeeds = await storage.getRssFeeds();
       if (existingFeeds.length > 0) {
-        console.log(`Loading ${existingFeeds.length} existing feeds from database...`);
+        console.log(`Loading ${existingFeeds.length} admin-controlled feeds from database...`);
         this.feeds = existingFeeds.map(feed => {
           const mappedFeed = {
             id: feed.id.toString(),
@@ -85,6 +81,9 @@ class FeedAggregator {
         });
         return;
       }
+      
+      console.log('No RSS feeds found. Please create feeds via the admin panel.');
+      this.feeds = [];
       
       // Create feeds that will populate ALL category and country pages using correct IDs
       const feedsToCreate = [
