@@ -99,10 +99,17 @@ export default function NewsManagementCenterPage() {
   const { data: categories = [], isLoading: categoriesLoading } = useQuery({
     queryKey: ['/api/admin/categories-with-subcategories'],
     retry: false,
+    onSuccess: (data) => {
+      console.log('Categories loaded:', data);
+      console.log('Total subcategories:', data?.reduce((total, cat) => total + (cat.subcategories?.length || 0), 0));
+    },
+    onError: (error) => {
+      console.error('Error loading categories:', error);
+    }
   });
 
   const { data: countries = [], isLoading: countriesLoading } = useQuery({
-    queryKey: ['/api/countries'],
+    queryKey: ['/api/admin/countries'],
     retry: false,
   });
 
@@ -336,7 +343,19 @@ export default function NewsManagementCenterPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {Array.isArray(categories) ? categories.reduce((total: number, cat: Category) => total + (cat.subcategories?.length || 0), 0) : 0}
+                {(() => {
+                  console.log('Categories in render:', categories);
+                  console.log('Is array:', Array.isArray(categories));
+                  if (Array.isArray(categories)) {
+                    const total = categories.reduce((acc: number, cat: Category) => {
+                      console.log(`Category ${cat.name}: ${cat.subcategories?.length || 0} subcategories`);
+                      return acc + (cat.subcategories?.length || 0);
+                    }, 0);
+                    console.log('Total subcategories calculated:', total);
+                    return total;
+                  }
+                  return 0;
+                })()}
               </div>
             </CardContent>
           </Card>
