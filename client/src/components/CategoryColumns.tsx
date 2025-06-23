@@ -122,65 +122,18 @@ interface PageSettings {
 }
 
 export function CategoryColumns() {
+  // Fetch admin-controlled categories and subcategories - SINGLE SOURCE OF TRUTH
+  const { data: adminCategories = [], isLoading: adminCategoriesLoading } = useQuery({
+    queryKey: ['/api/admin/categories-with-subcategories'],
+    staleTime: 30000,
+  });
+
   // Fetch homepage page settings from admin
   const { data: pageSettings, isLoading: pageSettingsLoading, error } = useQuery<PageSettings>({
     queryKey: ['/api/page-settings/main'],
   });
 
-  // Fetch category-specific news using NewsBeat Protocol rollup endpoints
-  const { data: politicsNews = [], isLoading: politicsLoading } = useQuery({
-    queryKey: ['/api/news/category/1/rollup'],
-    queryFn: () => fetch('/api/news/category/1/rollup?limit=3').then(res => res.json()),
-    staleTime: 30000,
-  });
-
-  const { data: sportsNews = [], isLoading: sportsLoading } = useQuery({
-    queryKey: ['/api/news/category/2/rollup'],
-    queryFn: () => fetch('/api/news/category/2/rollup?limit=3').then(res => res.json()),
-    staleTime: 30000,
-  });
-
-  const { data: technologyNews = [], isLoading: technologyLoading } = useQuery({
-    queryKey: ['/api/news/category/3/rollup'],
-    queryFn: () => fetch('/api/news/category/3/rollup?limit=3').then(res => res.json()),
-    staleTime: 30000,
-  });
-
-  const { data: businessNews = [], isLoading: businessLoading } = useQuery({
-    queryKey: ['/api/news/category/4/rollup'],
-    queryFn: () => fetch('/api/news/category/4/rollup?limit=3').then(res => res.json()),
-    staleTime: 30000,
-  });
-
-  const { data: entertainmentNews = [], isLoading: entertainmentLoading } = useQuery({
-    queryKey: ['/api/news/category/6/rollup'],
-    queryFn: () => fetch('/api/news/category/6/rollup?limit=3').then(res => res.json()),
-    staleTime: 30000,
-  });
-
-  const { data: healthNews = [], isLoading: healthLoading } = useQuery({
-    queryKey: ['/api/news/category/5/rollup'],
-    queryFn: () => fetch('/api/news/category/5/rollup?limit=3').then(res => res.json()),
-    staleTime: 30000,
-  });
-
-  const { data: scienceNews = [], isLoading: scienceLoading } = useQuery({
-    queryKey: ['/api/news/category/8/rollup'],
-    queryFn: () => fetch('/api/news/category/8/rollup?limit=3').then(res => res.json()),
-    staleTime: 30000,
-  });
-
-  const { data: cultureNews = [], isLoading: cultureLoading } = useQuery({
-    queryKey: ['/api/news/category/9/rollup'],
-    queryFn: () => fetch('/api/news/category/9/rollup?limit=3').then(res => res.json()),
-    staleTime: 30000,
-  });
-
-  const { data: religionNews = [], isLoading: religionLoading } = useQuery({
-    queryKey: ['/api/news/category/7/rollup'],
-    queryFn: () => fetch('/api/news/category/7/rollup?limit=3').then(res => res.json()),
-    staleTime: 30000,
-  });
+  console.log('Admin categories loaded:', adminCategories);
 
   // YouTube trending videos query - matches YouTube page
   const { data: youtubeTrending = [], isLoading: youtubeLoading } = useQuery({
@@ -220,8 +173,17 @@ export function CategoryColumns() {
     retry: false, // Don't retry failed requests
   });
 
-  const newsLoading = politicsLoading || sportsLoading || technologyLoading || businessLoading || 
-                     entertainmentLoading || healthLoading || scienceLoading || cultureLoading || religionLoading || youtubeLoading || twitterLoading;
+  // Dynamic news queries based on admin-controlled subcategories
+  const getNewsForSubcategory = (subcategoryId: number) => {
+    return useQuery({
+      queryKey: ['/api/news/subcategory', subcategoryId],
+      queryFn: () => fetch(`/api/news/subcategory/${subcategoryId}?limit=3`).then(res => res.json()),
+      staleTime: 30000,
+      enabled: !!subcategoryId && adminCategories.length > 0,
+    });
+  };
+
+  const newsLoading = adminCategoriesLoading || youtubeLoading || twitterLoading;
 
   // Show loading state while data is being fetched
   if (pageSettingsLoading || newsLoading) {
@@ -295,32 +257,23 @@ export function CategoryColumns() {
             
             <div className="space-y-3">
               {(() => {
-                // Get category-specific news from NewsBeat Protocol RSS feeds
-                const categoryNews = (() => {
-                  switch (category.id) {
-                    case 'politics':
-                    case 'news':
-                      return politicsNews;
-                    case 'sports':
-                      return sportsNews;
-                    case 'technology':
-                      return technologyNews;
-                    case 'business':
-                      return businessNews;
-                    case 'entertainment':
-                      return entertainmentNews;
-                    case 'health':
-                      return healthNews;
-                    case 'science':
-                      return scienceNews;
-                    case 'culture':
-                      return cultureNews;
-                    case 'religion':
-                      return religionNews;
-                    default:
-                      return [];
-                  }
-                })();
+                // Use admin-controlled subcategories as single source of truth
+                const adminCategory = adminCategories.find((adminCat: any) => 
+                  adminCat.name.toLowerCase() === category.nameEn?.toLowerCase() || 
+                  adminCat.nameAr === category.name
+                );
+                
+                if (!adminCategory || !adminCategory.subcategories?.length) {
+                  return (
+                    <div className="text-xs text-gray-500 p-2">
+                      لا توجد تصنيفات فرعية محددة في لوحة الإدارة
+                    </div>
+                  );
+                }
+                
+                // Get news from first active subcategory
+                const firstSubcategory = adminCategory.subcategories[0];
+                const subcategoryNews = getNewsForSubcategory(firstSubcategory.id).data || [];
 
 
 
