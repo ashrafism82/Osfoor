@@ -40,6 +40,7 @@ import {
   Shield
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { AdminDashboard } from '@/components/admin/AdminDashboard';
 
 interface TwitterProfile {
   id: number;
@@ -290,24 +291,25 @@ const TwitterManagementPage = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8" dir="rtl">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">إدارة تويتر</h1>
-        <div className="flex items-center gap-4">
-          <Button variant="outline" size="sm">
-            <Download className="w-4 h-4 mr-2" />
-            تصدير البيانات
-          </Button>
-          <Button variant="outline" size="sm">
-            <Upload className="w-4 h-4 mr-2" />
-            استيراد البيانات
-          </Button>
-          <Button size="sm">
-            <RefreshCw className="w-4 h-4 mr-2" />
-            تحديث البيانات
-          </Button>
+    <AdminDashboard>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">إدارة تويتر</h1>
+          <div className="flex items-center gap-4">
+            <Button variant="outline" size="sm">
+              <Download className="w-4 h-4 mr-2" />
+              تصدير البيانات
+            </Button>
+            <Button variant="outline" size="sm">
+              <Upload className="w-4 h-4 mr-2" />
+              استيراد البيانات
+            </Button>
+            <Button size="sm">
+              <RefreshCw className="w-4 h-4 mr-2" />
+              تحديث البيانات
+            </Button>
+          </div>
         </div>
-      </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-6">
@@ -1031,7 +1033,8 @@ const TwitterManagementPage = () => {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+      </div>
+    </AdminDashboard>
   );
 };
 
