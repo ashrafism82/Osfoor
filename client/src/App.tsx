@@ -35,6 +35,7 @@ import UsersManagementPage from "@/pages/admin/UsersManagementPage";
 import NewsManagementPage from "@/pages/admin/NewsManagementPage";
 import NewsSettingsPage from "@/pages/admin/NewsSettingsPage";
 import SimpleNewsManagementPage from "@/pages/admin/SimpleNewsManagementPage";
+import NewsManagementCenterPage from "@/pages/admin/NewsManagementCenterPage";
 import YouTubeManagementPage from "@/pages/admin/YouTubeManagementPage";
 import TwitterManagementPage from "@/pages/admin/TwitterManagementPage";
 import AnalyticsPage from "@/pages/admin/AnalyticsPage";
@@ -180,6 +181,7 @@ function Router() {
       <Route path="/admin/news" component={NewsManagementPage} />
       <Route path="/admin/news-settings" component={NewsSettingsPage} />
       <Route path="/admin/news-center" component={SimpleNewsManagementPage} />
+      <Route path="/admin/news-management" component={NewsManagementCenterPage} />
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
       <Route path="/admin/youtube-management" component={YouTubeManagementPage} />
       <Route path="/admin/twitter" component={TwitterManagementPage} />
