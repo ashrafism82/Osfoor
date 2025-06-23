@@ -48,6 +48,7 @@ import FeedManagementPage from "@/pages/admin/FeedManagementPage";
 import { AdminRSSManagement } from "@/pages/AdminRSSManagement";
 import CategoryPage from "@/pages/CategoryPage";
 import CountryPage from "@/pages/CountryPage";
+import HierarchyTreePage from "@/pages/admin/HierarchyTreePage";
 import BlogPage from "@/pages/BlogPage";
 import BlogPostPage from "@/pages/BlogPostPage";
 import ArabicBlogPage from "@/pages/ArabicBlogPage";

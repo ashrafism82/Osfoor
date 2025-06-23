@@ -12,7 +12,8 @@ import {
   Sliders,
   Menu,
   X,
-  MessageSquare
+  MessageSquare,
+  Network
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -44,6 +45,11 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       icon: Sliders,
       label: 'إعدادات الأخبار',
       path: '/admin/news-settings'
+    },
+    {
+      icon: Network,
+      label: 'شجرة التسلسل الهرمي',
+      path: '/admin/hierarchy-tree'
     },
     {
       icon: Youtube,
