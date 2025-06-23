@@ -213,7 +213,19 @@ class DatabaseStorage implements IStorage {
   }
 
   async createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory> {
-    const [newSubcategory] = await db.insert(subcategories).values(subcategory).returning();
+    // Handle keywords array properly - convert array-like objects to proper arrays
+    const insertData: any = { ...subcategory };
+    if (subcategory.keywords) {
+      if (Array.isArray(subcategory.keywords)) {
+        insertData.keywords = [...subcategory.keywords];
+      } else if (typeof subcategory.keywords === 'object' && subcategory.keywords.length !== undefined) {
+        insertData.keywords = Array.from(subcategory.keywords as ArrayLike<string>);
+      } else {
+        insertData.keywords = [subcategory.keywords as string];
+      }
+    }
+    
+    const [newSubcategory] = await db.insert(subcategories).values([insertData]).returning();
     return newSubcategory;
   }
 
@@ -261,7 +273,13 @@ class DatabaseStorage implements IStorage {
   }
 
   async createRssFeed(feed: InsertRssFeed): Promise<RssFeed> {
-    const [newFeed] = await db.insert(rssFeeds).values(feed).returning();
+    // Handle keywords array properly
+    const insertData: any = { ...feed };
+    if (feed.keywords && Array.isArray(feed.keywords)) {
+      insertData.keywords = feed.keywords;
+    }
+    
+    const [newFeed] = await db.insert(rssFeeds).values([insertData]).returning();
     return newFeed;
   }
 
@@ -359,7 +377,15 @@ class DatabaseStorage implements IStorage {
   }
 
   async createNewsItem(insertNewsItem: InsertNewsItem): Promise<NewsItem> {
-    const [item] = await db.insert(newsItems).values(insertNewsItem).returning();
+    // Handle tags array properly - ensure it's a proper string array
+    const insertData: any = { ...insertNewsItem };
+    if (insertNewsItem.tags && Array.isArray(insertNewsItem.tags)) {
+      insertData.tags = [...insertNewsItem.tags];
+    } else if (insertNewsItem.tags) {
+      insertData.tags = [insertNewsItem.tags];
+    }
+    
+    const [item] = await db.insert(newsItems).values([insertData]).returning();
     return item;
   }
 
