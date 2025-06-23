@@ -213,7 +213,14 @@ class DatabaseStorage implements IStorage {
   }
 
   async createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory> {
-    const [newSubcategory] = await db.insert(subcategories).values([subcategory]).returning();
+    // Ensure keywords is a proper string array for JSON storage
+    const insertData: any = { ...subcategory };
+    if (subcategory.keywords) {
+      // Convert array-like object to actual string array
+      insertData.keywords = Object.values(subcategory.keywords).filter(k => typeof k === 'string') as string[];
+    }
+    
+    const [newSubcategory] = await db.insert(subcategories).values([insertData]).returning();
     return newSubcategory;
   }
 
@@ -261,7 +268,14 @@ class DatabaseStorage implements IStorage {
   }
 
   async createRssFeed(feed: InsertRssFeed): Promise<RssFeed> {
-    const [newFeed] = await db.insert(rssFeeds).values([feed]).returning();
+    // Ensure keywords is a proper string array for JSON storage
+    const insertData: any = { ...feed };
+    if (feed.keywords) {
+      // Convert array-like object to actual string array
+      insertData.keywords = Object.values(feed.keywords).filter(k => typeof k === 'string') as string[];
+    }
+    
+    const [newFeed] = await db.insert(rssFeeds).values([insertData]).returning();
     return newFeed;
   }
 
