@@ -264,10 +264,7 @@ function AdminSubcategoryNews({ subcategory, categoryName }: { subcategory: Admi
   );
 
   return isTranslated ? (
-    <LiveArabiaTooltip 
-      englishText={article.originalTitle || article.title}
-      translationConfidence={article.translationConfidence}
-    >
+    <LiveArabiaTooltip article={article}>
       {articleElement}
     </LiveArabiaTooltip>
   ) : articleElement;

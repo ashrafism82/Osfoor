@@ -1,5 +1,5 @@
 import { Header } from "./Header";
-import { CategoryColumns } from "./CategoryColumns";
+import { AdminControlledNews } from "./AdminControlledNews";
 import { Footer } from "./Footer";
 import { SignInModal } from "./SignInModal";
 import { useState, useEffect } from "react";
@@ -31,7 +31,7 @@ export default function HomePage() {
     const validateHomePage = () => {
       const components = {
         Header: { navigation: true },
-        CategoryColumns: { categories: true, pageSettings: true },
+        AdminControlledNews: { categories: true, pageSettings: true },
         Footer: { links: true }
       };
 
@@ -93,7 +93,7 @@ export default function HomePage() {
         {/* News Categories Grid */}
         <section className="mb-12">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">عصفور - أخبار العالم العربي</h1>
-          <CategoryColumns />
+          <AdminControlledNews />
         </section>
 
         {/* Advertisement Banner */}
