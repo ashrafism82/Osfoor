@@ -179,7 +179,7 @@ function Router() {
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
       <Route path="/admin/news" component={NewsManagementPage} />
-      <Route path="/admin/news-settings" component={NewsSettingsPage} />
+      <Route path="/admin/news-settings" component={SimpleNewsManagementPage} />
       <Route path="/admin/news-center" component={SimpleNewsManagementPage} />
       <Route path="/admin/news-management" component={NewsManagementCenterPage} />
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
