@@ -15,7 +15,7 @@ export default function BusinessPage() {
         {/* Business Categories Grid */}
         <section className="mb-12">
           <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">أعمال</h1>
-          <BusinessColumns />
+          <AdminCategoryPage categoryName="business" categoryNameAr="أعمال" />
         </section>
 
         {/* Advertisement Banner */}

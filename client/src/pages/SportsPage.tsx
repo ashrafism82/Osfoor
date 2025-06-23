@@ -1,5 +1,5 @@
 import { Header } from "@/components/Header";
-import { SportsColumns } from "@/components/SportsColumns";
+import { AdminCategoryPage } from "@/components/AdminCategoryPage";
 import { CountryCards } from "@/components/CountryCards";
 import { Footer } from "@/components/Footer";
 import { SignInModal } from "@/components/SignInModal";
@@ -18,7 +18,7 @@ export default function SportsPage() {
         {/* Sports Categories Grid */}
         <section className="mb-12">
           <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">الأخبار والفئات</h1>
-          <SportsColumns />
+          <AdminCategoryPage categoryName="sports" categoryNameAr="رياضة" />
         </section>
 
         {/* Advertisement Banner */}

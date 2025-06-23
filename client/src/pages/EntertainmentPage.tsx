@@ -1,5 +1,5 @@
 import { Header } from "../components/Header";
-import { EntertainmentColumns } from "../components/EntertainmentColumns";
+import { AdminCategoryPage } from "../components/AdminCategoryPage";
 import { Footer } from "../components/Footer";
 import { SignInModal } from "../components/SignInModal";
 import { useState } from "react";
@@ -15,7 +15,7 @@ export default function EntertainmentPage() {
         {/* Entertainment Categories Grid */}
         <section className="mb-12">
           <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">ترفيه</h1>
-          <EntertainmentColumns />
+          <AdminCategoryPage categoryName="entertainment" categoryNameAr="ترفيه" />
         </section>
 
         {/* Advertisement Banner */}
