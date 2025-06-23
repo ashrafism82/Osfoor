@@ -1,12 +1,26 @@
-import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { 
-  Search, Edit, Trash2, Plus, Save, GripVertical, Eye, X, Globe, Flag, 
-  ChevronUp, ChevronDown, Info, Settings, Rss, Tag
-} from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { LoadingSpinner } from "../../components/LoadingSpinner";
-import { useToast } from "../../hooks/use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Edit, Trash2, RotateCw, Globe, Rss, Eye, EyeOff, ArrowUp, ArrowDown, Settings } from "lucide-react";
+import { AdminHeader } from "@/components/admin/AdminHeader";
+import { apiRequest } from "@/lib/queryClient";
+
+interface Category {
+  id: number;
+  name: string;
+  nameAr: string;
+  subcategories: Subcategory[];
+}
 
 interface Subcategory {
   id: number;
@@ -36,13 +50,6 @@ interface RssFeed {
   lastServed?: Date;
 }
 
-interface Category {
-  id: number;
-  name: string;
-  nameAr: string;
-  subcategories: Subcategory[];
-}
-
 interface Country {
   id: number;
   name: string;
@@ -56,775 +63,1010 @@ export default function NewsManagementCenterPage() {
   
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null);
-  const [isEditingSubcategory, setIsEditingSubcategory] = useState(false);
-  const [isEditingFeed, setIsEditingFeed] = useState(false);
-  const [selectedFeedId, setSelectedFeedId] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-
+  const [showAddSubcategory, setShowAddSubcategory] = useState(false);
+  const [showAddFeed, setShowAddFeed] = useState(false);
+  const [editingSubcategory, setEditingSubcategory] = useState<Subcategory | null>(null);
+  const [editingFeed, setEditingFeed] = useState<RssFeed | null>(null);
+  
   // Form states
   const [subcategoryForm, setSubcategoryForm] = useState({
-    name: "",
-    nameAr: "",
-    nameEn: "",
-    description: "",
+    name: '',
+    nameAr: '',
+    nameEn: '',
+    description: '',
+    categoryId: 0,
     keywords: [] as string[],
     isActive: true,
     sortOrder: 0
   });
 
   const [feedForm, setFeedForm] = useState({
-    name: "",
-    url: "",
-    countryId: null as number | null,
-    language: "ar" as 'ar' | 'en',
+    name: '',
+    url: '',
+    subcategoryId: 0,
+    countryId: undefined as number | undefined,
+    language: 'ar' as 'ar' | 'en',
     keywords: [] as string[],
     isActive: true,
-    updateFrequency: 30,
+    updateFrequency: 60,
     feedWeight: 1.0
   });
 
-  // API Queries
-  const { data: categories, isLoading: categoriesLoading } = useQuery({
-    queryKey: ["/api/admin/categories-with-subcategories"],
+  const [keywordInput, setKeywordInput] = useState('');
+  const [feedKeywordInput, setFeedKeywordInput] = useState('');
+
+  // Queries
+  const { data: categories = [], isLoading: categoriesLoading } = useQuery({
+    queryKey: ['/api/admin/categories-with-subcategories'],
+    retry: false,
   });
 
-  const { data: countries, isLoading: countriesLoading } = useQuery({
-    queryKey: ["/api/countries"],
+  const { data: countries = [], isLoading: countriesLoading } = useQuery({
+    queryKey: ['/api/countries'],
+    retry: false,
   });
 
   // Mutations
   const createSubcategoryMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await fetch("/api/admin/subcategories", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, categoryId: selectedCategoryId })
-      });
-      if (!response.ok) throw new Error("Failed to create subcategory");
-      return response.json();
+    mutationFn: async (data: typeof subcategoryForm) => {
+      return await apiRequest('/api/admin/subcategories', 'POST', data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories-with-subcategories"] });
-      setIsEditingSubcategory(false);
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories-with-subcategories'] });
+      toast({ title: "Success", description: "Subcategory created successfully" });
       resetSubcategoryForm();
-      toast({ title: "تم إنشاء التصنيف الفرعي بنجاح" });
+      setShowAddSubcategory(false);
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     }
   });
 
   const updateSubcategoryMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await fetch(`/api/admin/subcategories/${selectedSubcategoryId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!response.ok) throw new Error("Failed to update subcategory");
-      return response.json();
+    mutationFn: async ({ id, data }: { id: number; data: Partial<typeof subcategoryForm> }) => {
+      return await apiRequest(`/api/admin/subcategories/${id}`, 'PATCH', data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories-with-subcategories"] });
-      setIsEditingSubcategory(false);
-      resetSubcategoryForm();
-      toast({ title: "تم تحديث التصنيف الفرعي بنجاح" });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories-with-subcategories'] });
+      toast({ title: "Success", description: "Subcategory updated successfully" });
+      setEditingSubcategory(null);
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     }
   });
 
   const deleteSubcategoryMutation = useMutation({
-    mutationFn: async (subcategoryId: number) => {
-      const response = await fetch(`/api/admin/subcategories/${subcategoryId}`, {
-        method: "DELETE"
-      });
-      if (!response.ok) throw new Error("Failed to delete subcategory");
-      return response.json();
+    mutationFn: async (id: number) => {
+      return await apiRequest(`/api/admin/subcategories/${id}`, 'DELETE');
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories-with-subcategories"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/page-settings/main"] });
-      setSelectedSubcategoryId(null);
-      toast({ title: "تم حذف التصنيف الفرعي بنجاح" });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories-with-subcategories'] });
+      toast({ title: "Success", description: "Subcategory deleted successfully" });
+      if (selectedSubcategoryId === id) {
+        setSelectedSubcategoryId(null);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     }
   });
 
   const createFeedMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await fetch("/api/admin/rss-feeds", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, subcategoryId: selectedSubcategoryId })
-      });
-      if (!response.ok) throw new Error("Failed to create RSS feed");
-      return response.json();
+    mutationFn: async (data: typeof feedForm) => {
+      return await apiRequest('/api/admin/rss-feeds', 'POST', data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories-with-subcategories"] });
-      setIsEditingFeed(false);
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories-with-subcategories'] });
+      toast({ title: "Success", description: "RSS feed created successfully" });
       resetFeedForm();
-      toast({ title: "تم إنشاء مصدر الأخبار بنجاح" });
+      setShowAddFeed(false);
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     }
   });
 
   const updateFeedMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await fetch(`/api/admin/rss-feeds/${selectedFeedId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!response.ok) throw new Error("Failed to update RSS feed");
-      return response.json();
+    mutationFn: async ({ id, data }: { id: number; data: Partial<typeof feedForm> }) => {
+      return await apiRequest(`/api/admin/rss-feeds/${id}`, 'PATCH', data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories-with-subcategories"] });
-      setIsEditingFeed(false);
-      resetFeedForm();
-      toast({ title: "تم تحديث مصدر الأخبار بنجاح" });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories-with-subcategories'] });
+      toast({ title: "Success", description: "RSS feed updated successfully" });
+      setEditingFeed(null);
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     }
   });
 
   const deleteFeedMutation = useMutation({
-    mutationFn: async (feedId: number) => {
-      const response = await fetch(`/api/admin/rss-feeds/${feedId}`, {
-        method: "DELETE"
-      });
-      if (!response.ok) throw new Error("Failed to delete RSS feed");
-      return response.json();
+    mutationFn: async (id: number) => {
+      return await apiRequest(`/api/admin/rss-feeds/${id}`, 'DELETE');
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories-with-subcategories"] });
-      setSelectedFeedId(null);
-      toast({ title: "تم حذف مصدر الأخبار بنجاح" });
-    }
-  });
-
-  const reorderSubcategoriesMutation = useMutation({
-    mutationFn: async (data: { subcategoryId: number; newOrder: number }[]) => {
-      const response = await fetch("/api/admin/subcategories/reorder", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ updates: data })
-      });
-      if (!response.ok) throw new Error("Failed to reorder subcategories");
-      return response.json();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories-with-subcategories'] });
+      toast({ title: "Success", description: "RSS feed deleted successfully" });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories-with-subcategories"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/page-settings/main"] });
-      toast({ title: "تم تحديث ترتيب التصنيفات الفرعية" });
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     }
   });
 
   // Helper functions
-  const resetSubcategoryForm = () => {
+  const resetSubcategoryForm = useCallback(() => {
     setSubcategoryForm({
-      name: "",
-      nameAr: "",
-      nameEn: "",
-      description: "",
+      name: '',
+      nameAr: '',
+      nameEn: '',
+      description: '',
+      categoryId: selectedCategoryId || 0,
       keywords: [],
       isActive: true,
       sortOrder: 0
     });
-  };
+    setKeywordInput('');
+  }, [selectedCategoryId]);
 
-  const resetFeedForm = () => {
+  const resetFeedForm = useCallback(() => {
     setFeedForm({
-      name: "",
-      url: "",
-      countryId: null,
-      language: "ar",
+      name: '',
+      url: '',
+      subcategoryId: selectedSubcategoryId || 0,
+      countryId: undefined,
+      language: 'ar',
       keywords: [],
       isActive: true,
-      updateFrequency: 30,
+      updateFrequency: 60,
       feedWeight: 1.0
     });
-  };
+    setFeedKeywordInput('');
+  }, [selectedSubcategoryId]);
 
   const handleEditSubcategory = (subcategory: Subcategory) => {
-    setSelectedSubcategoryId(subcategory.id);
+    setEditingSubcategory(subcategory);
     setSubcategoryForm({
       name: subcategory.name,
       nameAr: subcategory.nameAr,
       nameEn: subcategory.nameEn,
       description: subcategory.description,
+      categoryId: subcategory.categoryId,
       keywords: subcategory.keywords,
       isActive: subcategory.isActive,
       sortOrder: subcategory.sortOrder
     });
-    setIsEditingSubcategory(true);
+    setKeywordInput('');
   };
 
   const handleEditFeed = (feed: RssFeed) => {
-    setSelectedFeedId(feed.id);
+    setEditingFeed(feed);
     setFeedForm({
       name: feed.name,
       url: feed.url,
-      countryId: feed.countryId || null,
+      subcategoryId: feed.subcategoryId,
+      countryId: feed.countryId,
       language: feed.language,
       keywords: feed.keywords,
       isActive: feed.isActive,
       updateFrequency: feed.updateFrequency,
       feedWeight: feed.feedWeight
     });
-    setIsEditingFeed(true);
+    setFeedKeywordInput('');
   };
 
-  const handleKeywordChange = (value: string, type: 'subcategory' | 'feed') => {
-    const keywords = value.split(',').map(k => k.trim()).filter(k => k);
-    if (type === 'subcategory') {
-      setSubcategoryForm(prev => ({ ...prev, keywords }));
-    } else {
-      setFeedForm(prev => ({ ...prev, keywords }));
+  const addKeyword = () => {
+    if (keywordInput.trim() && !subcategoryForm.keywords.includes(keywordInput.trim())) {
+      setSubcategoryForm(prev => ({
+        ...prev,
+        keywords: [...prev.keywords, keywordInput.trim()]
+      }));
+      setKeywordInput('');
     }
   };
 
-  if (categoriesLoading || countriesLoading) {
-    return <LoadingSpinner />;
-  }
+  const removeKeyword = (keyword: string) => {
+    setSubcategoryForm(prev => ({
+      ...prev,
+      keywords: prev.keywords.filter(k => k !== keyword)
+    }));
+  };
 
-  const selectedCategory = categories?.find((c: Category) => c.id === selectedCategoryId);
+  const addFeedKeyword = () => {
+    if (feedKeywordInput.trim() && !feedForm.keywords.includes(feedKeywordInput.trim())) {
+      setFeedForm(prev => ({
+        ...prev,
+        keywords: [...prev.keywords, feedKeywordInput.trim()]
+      }));
+      setFeedKeywordInput('');
+    }
+  };
+
+  const removeFeedKeyword = (keyword: string) => {
+    setFeedForm(prev => ({
+      ...prev,
+      keywords: prev.keywords.filter(k => k !== keyword)
+    }));
+  };
+
+  const selectedCategory = Array.isArray(categories) ? categories.find((c: Category) => c.id === selectedCategoryId) : undefined;
   const selectedSubcategory = selectedCategory?.subcategories?.find((s: Subcategory) => s.id === selectedSubcategoryId);
 
+  if (categoriesLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <AdminHeader />
+        <div className="flex items-center justify-center h-64">
+          <RotateCw className="h-8 w-8 animate-spin text-blue-600" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <AdminDashboard>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">مركز إدارة الأخبار</h1>
-              <p className="text-gray-600 dark:text-gray-400 mt-2">
-                إدارة التصنيفات الفرعية ومصادر الأخبار (مصدر الحقيقة الوحيد)
-              </p>
-            </div>
-            
-            <div className="flex items-center space-x-3 rtl:space-x-reverse">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <input
-                  type="text"
-                  placeholder="البحث في التصنيفات والمصادر..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-              <div className="flex items-center">
-                <Globe className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-                <div className="mr-3">
-                  <p className="text-sm font-medium text-blue-600 dark:text-blue-400">إجمالي التصنيفات</p>
-                  <p className="text-2xl font-bold text-blue-900 dark:text-blue-100">{categories?.length || 0}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
-              <div className="flex items-center">
-                <Tag className="w-8 h-8 text-green-600 dark:text-green-400" />
-                <div className="mr-3">
-                  <p className="text-sm font-medium text-green-600 dark:text-green-400">التصنيفات الفرعية</p>
-                  <p className="text-2xl font-bold text-green-900 dark:text-green-100">
-                    {categories?.reduce((total: number, cat: Category) => total + (cat.subcategories?.length || 0), 0) || 0}
-                  </p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg">
-              <div className="flex items-center">
-                <Rss className="w-8 h-8 text-orange-600 dark:text-orange-400" />
-                <div className="mr-3">
-                  <p className="text-sm font-medium text-orange-600 dark:text-orange-400">مصادر الأخبار</p>
-                  <p className="text-2xl font-bold text-orange-900 dark:text-orange-100">
-                    {categories?.reduce((total: number, cat: Category) => 
-                      total + (cat.subcategories?.reduce((subTotal: number, sub: Subcategory) => 
-                        subTotal + (sub.rssFeeds?.length || 0), 0) || 0), 0) || 0}
-                  </p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg">
-              <div className="flex items-center">
-                <Settings className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-                <div className="mr-3">
-                  <p className="text-sm font-medium text-purple-600 dark:text-purple-400">المصادر النشطة</p>
-                  <p className="text-2xl font-bold text-purple-900 dark:text-purple-100">
-                    {categories?.reduce((total: number, cat: Category) => 
-                      total + (cat.subcategories?.reduce((subTotal: number, sub: Subcategory) => 
-                        subTotal + (sub.rssFeeds?.filter(feed => feed.isActive).length || 0), 0) || 0), 0) || 0}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <AdminHeader />
+      
+      <div className="container mx-auto px-4 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            News Management Center
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            Single source of truth for subcategories and RSS feeds across the platform
+          </p>
         </div>
 
-        {/* Main Content */}
+        {/* Statistics Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Categories</CardTitle>
+              <Settings className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{Array.isArray(categories) ? categories.length : 0}</div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Subcategories</CardTitle>
+              <Globe className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {Array.isArray(categories) ? categories.reduce((total: number, cat: Category) => total + (cat.subcategories?.length || 0), 0) : 0}
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total RSS Feeds</CardTitle>
+              <Rss className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {Array.isArray(categories) ? categories.reduce((total: number, cat: Category) => 
+                  total + (cat.subcategories?.reduce((subTotal: number, sub: Subcategory) => 
+                    subTotal + (sub.rssFeeds?.length || 0), 0) || 0), 0) : 0}
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Active Feeds</CardTitle>
+              <Eye className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {Array.isArray(categories) ? categories.reduce((total: number, cat: Category) => 
+                  total + (cat.subcategories?.reduce((subTotal: number, sub: Subcategory) => 
+                    subTotal + (sub.rssFeeds?.filter(f => f.isActive).length || 0), 0) || 0), 0) : 0}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Categories List */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">التصنيفات الرئيسية</h2>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
-              {categories?.map((category: Category) => (
-                <div
-                  key={category.id}
-                  onClick={() => {
-                    setSelectedCategoryId(category.id);
-                    setSelectedSubcategoryId(null);
-                  }}
-                  className={`p-3 rounded-lg cursor-pointer transition-colors ${
-                    selectedCategoryId === category.id
-                      ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-700'
-                      : 'hover:bg-gray-50 dark:hover:bg-gray-700'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-medium text-gray-900 dark:text-white">{category.nameAr}</h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{category.name}</p>
-                    </div>
-                    <div className="text-sm text-gray-500 dark:text-gray-400">
-                      {category.subcategories?.length || 0} فرعي
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Subcategories Management */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">التصنيفات الفرعية</h2>
-              {selectedCategoryId && (
-                <button
-                  onClick={() => {
-                    setIsEditingSubcategory(true);
-                    setSelectedSubcategoryId(null);
-                    resetSubcategoryForm();
-                  }}
-                  className="flex items-center px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors"
-                >
-                  <Plus className="w-4 h-4 ml-1" />
-                  إضافة فرعي
-                </button>
-              )}
-            </div>
-
-            {!selectedCategoryId ? (
-              <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-                اختر تصنيفاً رئيسياً لعرض التصنيفات الفرعية
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-96 overflow-y-auto">
-                {selectedCategory?.subcategories?.map((subcategory: Subcategory) => (
+          {/* Categories Panel */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Settings className="h-5 w-5" />
+                Categories
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {Array.isArray(categories) && categories.map((category: Category) => (
                   <div
-                    key={subcategory.id}
-                    className={`p-3 rounded-lg border transition-colors ${
-                      selectedSubcategoryId === subcategory.id
-                        ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700'
-                        : 'hover:bg-gray-50 dark:hover:bg-gray-700 border-gray-200 dark:border-gray-600'
+                    key={category.id}
+                    className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                      selectedCategoryId === category.id
+                        ? 'bg-blue-50 border-blue-200 dark:bg-blue-900/20 dark:border-blue-800'
+                        : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                     }`}
+                    onClick={() => {
+                      setSelectedCategoryId(category.id);
+                      setSelectedSubcategoryId(null);
+                    }}
                   >
-                    <div className="flex items-center justify-between">
-                      <div 
-                        className="flex-1 cursor-pointer"
-                        onClick={() => setSelectedSubcategoryId(subcategory.id)}
-                      >
-                        <h3 className="font-medium text-gray-900 dark:text-white">{subcategory.nameAr}</h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">{subcategory.nameEn}</p>
-                        <div className="flex items-center space-x-2 rtl:space-x-reverse mt-1">
-                          <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
-                            {subcategory.rssFeeds?.length || 0} مصدر
-                          </span>
-                          {!subcategory.isActive && (
-                            <span className="text-xs bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 px-2 py-1 rounded">
-                              غير نشط
-                            </span>
-                          )}
-                        </div>
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <h3 className="font-medium">{category.nameAr}</h3>
+                        <p className="text-sm text-gray-500">{category.name}</p>
                       </div>
-                      <div className="flex items-center space-x-1 rtl:space-x-reverse">
-                        <button
-                          onClick={() => handleEditSubcategory(subcategory)}
-                          className="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => deleteSubcategoryMutation.mutate(subcategory.id)}
-                          className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
+                      <Badge variant="secondary">
+                        {category.subcategories?.length || 0}
+                      </Badge>
                     </div>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
+            </CardContent>
+          </Card>
 
-          {/* RSS Feeds Management */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">مصادر الأخبار RSS</h2>
-              {selectedSubcategoryId && (
-                <button
-                  onClick={() => {
-                    setIsEditingFeed(true);
-                    setSelectedFeedId(null);
-                    resetFeedForm();
-                  }}
-                  className="flex items-center px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm font-medium transition-colors"
-                >
-                  <Plus className="w-4 h-4 ml-1" />
-                  إضافة مصدر
-                </button>
+          {/* Subcategories Panel */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Globe className="h-5 w-5" />
+                Subcategories
+                {selectedCategory && (
+                  <Dialog open={showAddSubcategory} onOpenChange={setShowAddSubcategory}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" variant="outline" className="ml-auto">
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl">
+                      <DialogHeader>
+                        <DialogTitle>Add New Subcategory</DialogTitle>
+                        <DialogDescription>
+                          Create a new subcategory for {selectedCategory.nameAr}
+                        </DialogDescription>
+                      </DialogHeader>
+                      
+                      <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="name">English Name</Label>
+                            <Input
+                              id="name"
+                              value={subcategoryForm.name}
+                              onChange={(e) => setSubcategoryForm(prev => ({ ...prev, name: e.target.value }))}
+                              placeholder="Politics"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="nameAr">Arabic Name</Label>
+                            <Input
+                              id="nameAr"
+                              value={subcategoryForm.nameAr}
+                              onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameAr: e.target.value }))}
+                              placeholder="سياسة"
+                              dir="rtl"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="nameEn">Display Name (English)</Label>
+                          <Input
+                            id="nameEn"
+                            value={subcategoryForm.nameEn}
+                            onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameEn: e.target.value }))}
+                            placeholder="Politics"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="description">Description</Label>
+                          <Textarea
+                            id="description"
+                            value={subcategoryForm.description}
+                            onChange={(e) => setSubcategoryForm(prev => ({ ...prev, description: e.target.value }))}
+                            placeholder="News related to politics and government"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label>Keywords</Label>
+                          <div className="flex gap-2 mt-1">
+                            <Input
+                              value={keywordInput}
+                              onChange={(e) => setKeywordInput(e.target.value)}
+                              placeholder="Add keyword"
+                              onKeyPress={(e) => e.key === 'Enter' && addKeyword()}
+                            />
+                            <Button onClick={addKeyword} size="sm">
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          <div className="flex flex-wrap gap-2 mt-2">
+                            {subcategoryForm.keywords.map((keyword) => (
+                              <Badge key={keyword} variant="secondary" className="cursor-pointer" onClick={() => removeKeyword(keyword)}>
+                                {keyword} ×
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            id="isActive"
+                            checked={subcategoryForm.isActive}
+                            onCheckedChange={(checked) => setSubcategoryForm(prev => ({ ...prev, isActive: checked }))}
+                          />
+                          <Label htmlFor="isActive">Active</Label>
+                        </div>
+                      </div>
+                      
+                      <DialogFooter>
+                        <Button variant="outline" onClick={() => setShowAddSubcategory(false)}>
+                          Cancel
+                        </Button>
+                        <Button 
+                          onClick={() => createSubcategoryMutation.mutate({
+                            ...subcategoryForm,
+                            categoryId: selectedCategoryId!
+                          })}
+                          disabled={createSubcategoryMutation.isPending}
+                        >
+                          {createSubcategoryMutation.isPending ? 'Creating...' : 'Create Subcategory'}
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {selectedCategory ? (
+                <div className="space-y-2">
+                  {selectedCategory?.subcategories?.map((subcategory: Subcategory) => (
+                    <div
+                      key={subcategory.id}
+                      className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                        selectedSubcategoryId === subcategory.id
+                          ? 'bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800'
+                          : 'hover:bg-gray-50 dark:hover:bg-gray-800'
+                      }`}
+                      onClick={() => setSelectedSubcategoryId(subcategory.id)}
+                    >
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h4 className="font-medium">{subcategory.nameAr}</h4>
+                            {subcategory.isActive ? (
+                              <Eye className="h-4 w-4 text-green-500" />
+                            ) : (
+                              <EyeOff className="h-4 w-4 text-gray-400" />
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-500">{subcategory.name}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="outline" className="text-xs">
+                              {subcategory.rssFeeds?.length || 0} feeds
+                            </Badge>
+                            {subcategory.keywords.length > 0 && (
+                              <Badge variant="outline" className="text-xs">
+                                {subcategory.keywords.length} keywords
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEditSubcategory(subcategory);
+                            }}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteSubcategoryMutation.mutate(subcategory.id);
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 text-center py-8">
+                  Select a category to view subcategories
+                </p>
               )}
-            </div>
+            </CardContent>
+          </Card>
 
-            {!selectedSubcategoryId ? (
-              <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-                اختر تصنيفاً فرعياً لعرض مصادر الأخبار
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-96 overflow-y-auto">
-                {selectedSubcategory?.rssFeeds?.map((feed: RssFeed) => (
-                  <div
-                    key={feed.id}
-                    className="p-3 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <h3 className="font-medium text-gray-900 dark:text-white">{feed.name}</h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{feed.url}</p>
-                        <div className="flex items-center space-x-2 rtl:space-x-reverse mt-1">
-                          <span className={`text-xs px-2 py-1 rounded ${
-                            feed.language === 'ar' 
-                              ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200'
-                              : 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200'
-                          }`}>
-                            {feed.language === 'ar' ? 'عربي' : 'إنجليزي'}
-                          </span>
-                          <span className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 px-2 py-1 rounded">
-                            {feed.articlesCount || 0} مقال
-                          </span>
-                          <span className="text-xs bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 px-2 py-1 rounded">
-                            وزن: {feed.feedWeight}
-                          </span>
-                          {!feed.isActive && (
-                            <span className="text-xs bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 px-2 py-1 rounded">
-                              غير نشط
-                            </span>
-                          )}
+          {/* RSS Feeds Panel */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Rss className="h-5 w-5" />
+                RSS Feeds
+                {selectedSubcategory && (
+                  <Dialog open={showAddFeed} onOpenChange={setShowAddFeed}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" variant="outline" className="ml-auto">
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl">
+                      <DialogHeader>
+                        <DialogTitle>Add New RSS Feed</DialogTitle>
+                        <DialogDescription>
+                          Add a new RSS feed to {selectedSubcategory.nameAr}
+                        </DialogDescription>
+                      </DialogHeader>
+                      
+                      <div className="grid gap-4 py-4">
+                        <div>
+                          <Label htmlFor="feedName">Feed Name</Label>
+                          <Input
+                            id="feedName"
+                            value={feedForm.name}
+                            onChange={(e) => setFeedForm(prev => ({ ...prev, name: e.target.value }))}
+                            placeholder="Al Jazeera Arabic"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="feedUrl">RSS URL</Label>
+                          <Input
+                            id="feedUrl"
+                            value={feedForm.url}
+                            onChange={(e) => setFeedForm(prev => ({ ...prev, url: e.target.value }))}
+                            placeholder="https://www.aljazeera.net/rss/all.xml"
+                            type="url"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="language">Language</Label>
+                            <Select 
+                              value={feedForm.language} 
+                              onValueChange={(value: 'ar' | 'en') => setFeedForm(prev => ({ ...prev, language: value }))}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="ar">Arabic</SelectItem>
+                                <SelectItem value="en">English</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="country">Country (Optional)</Label>
+                            <Select 
+                              value={feedForm.countryId?.toString() || ""} 
+                              onValueChange={(value) => setFeedForm(prev => ({ 
+                                ...prev, 
+                                countryId: value ? parseInt(value) : undefined 
+                              }))}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select country" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {Array.isArray(countries) && countries.map((country: Country) => (
+                                  <SelectItem key={country.id} value={country.id.toString()}>
+                                    {country.nameAr}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="updateFrequency">Update Frequency (minutes)</Label>
+                            <Input
+                              id="updateFrequency"
+                              type="number"
+                              value={feedForm.updateFrequency}
+                              onChange={(e) => setFeedForm(prev => ({ ...prev, updateFrequency: parseInt(e.target.value) || 60 }))}
+                              min="5"
+                              max="1440"
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="feedWeight">Feed Weight</Label>
+                            <Input
+                              id="feedWeight"
+                              type="number"
+                              step="0.1"
+                              value={feedForm.feedWeight}
+                              onChange={(e) => setFeedForm(prev => ({ ...prev, feedWeight: parseFloat(e.target.value) || 1.0 }))}
+                              min="0.1"
+                              max="10"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label>Keywords</Label>
+                          <div className="flex gap-2 mt-1">
+                            <Input
+                              value={feedKeywordInput}
+                              onChange={(e) => setFeedKeywordInput(e.target.value)}
+                              placeholder="Add keyword"
+                              onKeyPress={(e) => e.key === 'Enter' && addFeedKeyword()}
+                            />
+                            <Button onClick={addFeedKeyword} size="sm">
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          <div className="flex flex-wrap gap-2 mt-2">
+                            {feedForm.keywords.map((keyword) => (
+                              <Badge key={keyword} variant="secondary" className="cursor-pointer" onClick={() => removeFeedKeyword(keyword)}>
+                                {keyword} ×
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            id="feedActive"
+                            checked={feedForm.isActive}
+                            onCheckedChange={(checked) => setFeedForm(prev => ({ ...prev, isActive: checked }))}
+                          />
+                          <Label htmlFor="feedActive">Active</Label>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-1 rtl:space-x-reverse">
-                        <button
-                          onClick={() => handleEditFeed(feed)}
-                          className="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
+                      
+                      <DialogFooter>
+                        <Button variant="outline" onClick={() => setShowAddFeed(false)}>
+                          Cancel
+                        </Button>
+                        <Button 
+                          onClick={() => createFeedMutation.mutate({
+                            ...feedForm,
+                            subcategoryId: selectedSubcategoryId!
+                          })}
+                          disabled={createFeedMutation.isPending}
                         >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => deleteFeedMutation.mutate(feed.id)}
-                          className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          {createFeedMutation.isPending ? 'Creating...' : 'Create Feed'}
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {selectedSubcategory ? (
+                <div className="space-y-3">
+                  {selectedSubcategory?.rssFeeds?.map((feed: RssFeed) => (
+                    <div
+                      key={feed.id}
+                      className="p-3 rounded-lg border hover:bg-gray-50 dark:hover:bg-gray-800"
+                    >
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h5 className="font-medium">{feed.name}</h5>
+                            {feed.isActive ? (
+                              <Eye className="h-4 w-4 text-green-500" />
+                            ) : (
+                              <EyeOff className="h-4 w-4 text-gray-400" />
+                            )}
+                            <Badge variant="outline" className="text-xs">
+                              {feed.language.toUpperCase()}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-gray-500 truncate">{feed.url}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="outline" className="text-xs">
+                              Weight: {feed.feedWeight}
+                            </Badge>
+                            <Badge variant="outline" className="text-xs">
+                              {feed.updateFrequency}min
+                            </Badge>
+                            {feed.articlesCount > 0 && (
+                              <Badge variant="secondary" className="text-xs">
+                                {feed.articlesCount} articles
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleEditFeed(feed)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => deleteFeedMutation.mutate(feed.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 text-center py-8">
+                  Select a subcategory to view RSS feeds
+                </p>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
-        {/* Subcategory Form Modal */}
-        {isEditingSubcategory && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 max-h-96 overflow-y-auto">
-              <div className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                    {selectedSubcategoryId ? 'تعديل التصنيف الفرعي' : 'إضافة تصنيف فرعي'}
-                  </h3>
-                  <button
-                    onClick={() => setIsEditingSubcategory(false)}
-                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (selectedSubcategoryId) {
-                      updateSubcategoryMutation.mutate(subcategoryForm);
-                    } else {
-                      createSubcategoryMutation.mutate(subcategoryForm);
-                    }
-                  }}
-                  className="space-y-4"
-                >
+        {/* Edit Subcategory Dialog */}
+        {editingSubcategory && (
+          <Dialog open={!!editingSubcategory} onOpenChange={() => setEditingSubcategory(null)}>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Edit Subcategory</DialogTitle>
+                <DialogDescription>
+                  Update subcategory information
+                </DialogDescription>
+              </DialogHeader>
+              
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      الاسم العربي
-                    </label>
-                    <input
-                      type="text"
+                    <Label htmlFor="editName">English Name</Label>
+                    <Input
+                      id="editName"
+                      value={subcategoryForm.name}
+                      onChange={(e) => setSubcategoryForm(prev => ({ ...prev, name: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="editNameAr">Arabic Name</Label>
+                    <Input
+                      id="editNameAr"
                       value={subcategoryForm.nameAr}
                       onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameAr: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      required
+                      dir="rtl"
                     />
                   </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      الاسم الإنجليزي
-                    </label>
-                    <input
-                      type="text"
-                      value={subcategoryForm.nameEn}
-                      onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameEn: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      required
+                </div>
+                
+                <div>
+                  <Label htmlFor="editNameEn">Display Name (English)</Label>
+                  <Input
+                    id="editNameEn"
+                    value={subcategoryForm.nameEn}
+                    onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameEn: e.target.value }))}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="editDescription">Description</Label>
+                  <Textarea
+                    id="editDescription"
+                    value={subcategoryForm.description}
+                    onChange={(e) => setSubcategoryForm(prev => ({ ...prev, description: e.target.value }))}
+                  />
+                </div>
+                
+                <div>
+                  <Label>Keywords</Label>
+                  <div className="flex gap-2 mt-1">
+                    <Input
+                      value={keywordInput}
+                      onChange={(e) => setKeywordInput(e.target.value)}
+                      placeholder="Add keyword"
+                      onKeyPress={(e) => e.key === 'Enter' && addKeyword()}
                     />
+                    <Button onClick={addKeyword} size="sm">
+                      <Plus className="h-4 w-4" />
+                    </Button>
                   </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      الوصف
-                    </label>
-                    <textarea
-                      value={subcategoryForm.description}
-                      onChange={(e) => setSubcategoryForm(prev => ({ ...prev, description: e.target.value }))}
-                      rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    />
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {subcategoryForm.keywords.map((keyword) => (
+                      <Badge key={keyword} variant="secondary" className="cursor-pointer" onClick={() => removeKeyword(keyword)}>
+                        {keyword} ×
+                      </Badge>
+                    ))}
                   </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      الكلمات المفتاحية (مفصولة بفواصل)
-                    </label>
-                    <input
-                      type="text"
-                      value={subcategoryForm.keywords.join(', ')}
-                      onChange={(e) => handleKeywordChange(e.target.value, 'subcategory')}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      placeholder="سياسة, أخبار, تحليل"
-                    />
-                  </div>
-
-                  <div className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id="subcategory-active"
-                      checked={subcategoryForm.isActive}
-                      onChange={(e) => setSubcategoryForm(prev => ({ ...prev, isActive: e.target.checked }))}
-                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <label htmlFor="subcategory-active" className="mr-2 text-sm text-gray-700 dark:text-gray-300">
-                      نشط
-                    </label>
-                  </div>
-
-                  <div className="flex justify-end space-x-3 rtl:space-x-reverse pt-4">
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingSubcategory(false)}
-                      className="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-lg font-medium transition-colors"
-                    >
-                      إلغاء
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={createSubcategoryMutation.isPending || updateSubcategoryMutation.isPending}
-                      className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
-                    >
-                      {createSubcategoryMutation.isPending || updateSubcategoryMutation.isPending ? 'جاري الحفظ...' : 'حفظ'}
-                    </button>
-                  </div>
-                </form>
+                </div>
+                
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="editIsActive"
+                    checked={subcategoryForm.isActive}
+                    onCheckedChange={(checked) => setSubcategoryForm(prev => ({ ...prev, isActive: checked }))}
+                  />
+                  <Label htmlFor="editIsActive">Active</Label>
+                </div>
               </div>
-            </div>
-          </div>
+              
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setEditingSubcategory(null)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={() => updateSubcategoryMutation.mutate({
+                    id: editingSubcategory.id,
+                    data: subcategoryForm
+                  })}
+                  disabled={updateSubcategoryMutation.isPending}
+                >
+                  {updateSubcategoryMutation.isPending ? 'Updating...' : 'Update Subcategory'}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         )}
 
-        {/* RSS Feed Form Modal */}
-        {isEditingFeed && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 max-h-96 overflow-y-auto">
-              <div className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                    {selectedFeedId ? 'تعديل مصدر الأخبار' : 'إضافة مصدر أخبار'}
-                  </h3>
-                  <button
-                    onClick={() => setIsEditingFeed(false)}
-                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
+        {/* Edit Feed Dialog */}
+        {editingFeed && (
+          <Dialog open={!!editingFeed} onOpenChange={() => setEditingFeed(null)}>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Edit RSS Feed</DialogTitle>
+                <DialogDescription>
+                  Update RSS feed information
+                </DialogDescription>
+              </DialogHeader>
+              
+              <div className="grid gap-4 py-4">
+                <div>
+                  <Label htmlFor="editFeedName">Feed Name</Label>
+                  <Input
+                    id="editFeedName"
+                    value={feedForm.name}
+                    onChange={(e) => setFeedForm(prev => ({ ...prev, name: e.target.value }))}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="editFeedUrl">RSS URL</Label>
+                  <Input
+                    id="editFeedUrl"
+                    value={feedForm.url}
+                    onChange={(e) => setFeedForm(prev => ({ ...prev, url: e.target.value }))}
+                    type="url"
+                  />
                 </div>
 
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (selectedFeedId) {
-                      updateFeedMutation.mutate(feedForm);
-                    } else {
-                      createFeedMutation.mutate(feedForm);
-                    }
-                  }}
-                  className="space-y-4"
-                >
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      اسم المصدر
-                    </label>
-                    <input
-                      type="text"
-                      value={feedForm.name}
-                      onChange={(e) => setFeedForm(prev => ({ ...prev, name: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      رابط RSS
-                    </label>
-                    <input
-                      type="url"
-                      value={feedForm.url}
-                      onChange={(e) => setFeedForm(prev => ({ ...prev, url: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      اللغة
-                    </label>
-                    <select
-                      value={feedForm.language}
-                      onChange={(e) => setFeedForm(prev => ({ ...prev, language: e.target.value as 'ar' | 'en' }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    <Label htmlFor="editLanguage">Language</Label>
+                    <Select 
+                      value={feedForm.language} 
+                      onValueChange={(value: 'ar' | 'en') => setFeedForm(prev => ({ ...prev, language: value }))}
                     >
-                      <option value="ar">العربية</option>
-                      <option value="en">الإنجليزية</option>
-                    </select>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ar">Arabic</SelectItem>
+                        <SelectItem value="en">English</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-
+                  
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      الدولة (اختياري)
-                    </label>
-                    <select
-                      value={feedForm.countryId || ''}
-                      onChange={(e) => setFeedForm(prev => ({ ...prev, countryId: e.target.value ? parseInt(e.target.value) : null }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    <Label htmlFor="editCountry">Country (Optional)</Label>
+                    <Select 
+                      value={feedForm.countryId?.toString() || ""} 
+                      onValueChange={(value) => setFeedForm(prev => ({ 
+                        ...prev, 
+                        countryId: value ? parseInt(value) : undefined 
+                      }))}
                     >
-                      <option value="">عام</option>
-                      {countries?.map((country: Country) => (
-                        <option key={country.id} value={country.id}>
-                          {country.nameAr}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select country" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Array.isArray(countries) && countries.map((country: Country) => (
+                          <SelectItem key={country.id} value={country.id.toString()}>
+                            {country.nameAr}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
+                </div>
 
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      وزن المصدر (للتناوب المرجح)
-                    </label>
-                    <input
+                    <Label htmlFor="editUpdateFrequency">Update Frequency (minutes)</Label>
+                    <Input
+                      id="editUpdateFrequency"
                       type="number"
-                      step="0.1"
-                      min="0.1"
-                      max="10"
-                      value={feedForm.feedWeight}
-                      onChange={(e) => setFeedForm(prev => ({ ...prev, feedWeight: parseFloat(e.target.value) }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      تكرار التحديث (دقائق)
-                    </label>
-                    <input
-                      type="number"
+                      value={feedForm.updateFrequency}
+                      onChange={(e) => setFeedForm(prev => ({ ...prev, updateFrequency: parseInt(e.target.value) || 60 }))}
                       min="5"
                       max="1440"
-                      value={feedForm.updateFrequency}
-                      onChange={(e) => setFeedForm(prev => ({ ...prev, updateFrequency: parseInt(e.target.value) }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
-
+                  
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      الكلمات المفتاحية (مفصولة بفواصل)
-                    </label>
-                    <input
-                      type="text"
-                      value={feedForm.keywords.join(', ')}
-                      onChange={(e) => handleKeywordChange(e.target.value, 'feed')}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      placeholder="سياسة, أخبار, تحليل"
+                    <Label htmlFor="editFeedWeight">Feed Weight</Label>
+                    <Input
+                      id="editFeedWeight"
+                      type="number"
+                      step="0.1"
+                      value={feedForm.feedWeight}
+                      onChange={(e) => setFeedForm(prev => ({ ...prev, feedWeight: parseFloat(e.target.value) || 1.0 }))}
+                      min="0.1"
+                      max="10"
                     />
                   </div>
-
-                  <div className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id="feed-active"
-                      checked={feedForm.isActive}
-                      onChange={(e) => setFeedForm(prev => ({ ...prev, isActive: e.target.checked }))}
-                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                </div>
+                
+                <div>
+                  <Label>Keywords</Label>
+                  <div className="flex gap-2 mt-1">
+                    <Input
+                      value={feedKeywordInput}
+                      onChange={(e) => setFeedKeywordInput(e.target.value)}
+                      placeholder="Add keyword"
+                      onKeyPress={(e) => e.key === 'Enter' && addFeedKeyword()}
                     />
-                    <label htmlFor="feed-active" className="mr-2 text-sm text-gray-700 dark:text-gray-300">
-                      نشط
-                    </label>
+                    <Button onClick={addFeedKeyword} size="sm">
+                      <Plus className="h-4 w-4" />
+                    </Button>
                   </div>
-
-                  <div className="flex justify-end space-x-3 rtl:space-x-reverse pt-4">
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingFeed(false)}
-                      className="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-lg font-medium transition-colors"
-                    >
-                      إلغاء
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={createFeedMutation.isPending || updateFeedMutation.isPending}
-                      className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
-                    >
-                      {createFeedMutation.isPending || updateFeedMutation.isPending ? 'جاري الحفظ...' : 'حفظ'}
-                    </button>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {feedForm.keywords.map((keyword) => (
+                      <Badge key={keyword} variant="secondary" className="cursor-pointer" onClick={() => removeFeedKeyword(keyword)}>
+                        {keyword} ×
+                      </Badge>
+                    ))}
                   </div>
-                </form>
+                </div>
+                
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="editFeedActive"
+                    checked={feedForm.isActive}
+                    onCheckedChange={(checked) => setFeedForm(prev => ({ ...prev, isActive: checked }))}
+                  />
+                  <Label htmlFor="editFeedActive">Active</Label>
+                </div>
               </div>
-            </div>
-          </div>
+              
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setEditingFeed(null)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={() => updateFeedMutation.mutate({
+                    id: editingFeed.id,
+                    data: feedForm
+                  })}
+                  disabled={updateFeedMutation.isPending}
+                >
+                  {updateFeedMutation.isPending ? 'Updating...' : 'Update Feed'}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         )}
       </div>
-    </AdminDashboard>
+    </div>
   );
 }
