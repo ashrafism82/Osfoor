@@ -213,13 +213,19 @@ class DatabaseStorage implements IStorage {
   }
 
   async createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory> {
-    const [newSubcategory] = await db.insert(subcategories).values([subcategory]).returning();
+    const [newSubcategory] = await db.insert(subcategories).values(subcategory).returning();
     return newSubcategory;
   }
 
   async updateSubcategory(id: number, updates: Partial<InsertSubcategory>): Promise<Subcategory | undefined> {
+    // Handle keywords array properly
+    const updateData: any = { ...updates, updatedAt: new Date() };
+    if (updates.keywords && Array.isArray(updates.keywords)) {
+      updateData.keywords = updates.keywords;
+    }
+    
     const [updated] = await db.update(subcategories)
-      .set({ ...updates, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(subcategories.id, id))
       .returning();
     return updated || undefined;
@@ -255,13 +261,19 @@ class DatabaseStorage implements IStorage {
   }
 
   async createRssFeed(feed: InsertRssFeed): Promise<RssFeed> {
-    const [newFeed] = await db.insert(rssFeeds).values([feed]).returning();
+    const [newFeed] = await db.insert(rssFeeds).values(feed).returning();
     return newFeed;
   }
 
   async updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed | undefined> {
+    // Handle keywords array properly
+    const updateData: any = { ...updates, updatedAt: new Date() };
+    if (updates.keywords && Array.isArray(updates.keywords)) {
+      updateData.keywords = updates.keywords;
+    }
+    
     const [updated] = await db.update(rssFeeds)
-      .set({ ...updates, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(rssFeeds.id, id))
       .returning();
     return updated || undefined;
@@ -347,7 +359,7 @@ class DatabaseStorage implements IStorage {
   }
 
   async createNewsItem(insertNewsItem: InsertNewsItem): Promise<NewsItem> {
-    const [item] = await db.insert(newsItems).values([insertNewsItem]).returning();
+    const [item] = await db.insert(newsItems).values(insertNewsItem).returning();
     return item;
   }
 
@@ -373,7 +385,7 @@ class DatabaseStorage implements IStorage {
 
   async getCategoryRollupNews(categoryId: number, limit = 5): Promise<NewsItem[]> {
     return await db.select().from(newsItems)
-      .where(eq(newsItems.categoryId, categoryId))
+      .where(eq(newsItems.subcategoryId, categoryId))
       .orderBy(desc(newsItems.publishedAt))
       .limit(limit);
   }
