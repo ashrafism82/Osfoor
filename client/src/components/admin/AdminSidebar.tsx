@@ -53,7 +53,7 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
     {
       icon: Twitter,
       label: 'تويتر',
-      path: '/admin/twitter'
+      path: '/admin/twitter-management'
     },
 
     {

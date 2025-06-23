@@ -184,7 +184,7 @@ function Router() {
       <Route path="/admin/news-management" component={NewsManagementCenterPage} />
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
       <Route path="/admin/youtube-management" component={YouTubeManagementPage} />
-      <Route path="/admin/twitter" component={SimpleTwitterManagementPage} />
+      <Route path="/admin/twitter-management" component={SimpleTwitterManagementPage} />
       <Route path="/admin/analytics" component={AnalyticsPage} />
       <Route path="/admin/categories" component={CategoriesManagementPage} />
       <Route path="/admin/countries" component={CountriesManagementPage} />
