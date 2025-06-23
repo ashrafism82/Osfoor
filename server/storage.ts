@@ -69,12 +69,12 @@ export interface IStorage {
   // News operations
   getNewsItems(limit?: number, offset?: number): Promise<NewsItem[]>;
   getNewsItemsByCategory(categoryId: number, limit?: number): Promise<NewsItem[]>;
-  getNewsItemsBySubcategory(subcategoryId: string, limit?: number): Promise<NewsItem[]>;
+  getNewsItemsBySubcategory(subcategoryId: number, limit?: number): Promise<NewsItem[]>;
   getNewsItemsByCountry(countryId: number, limit?: number): Promise<NewsItem[]>;
   getNewsItemById(id: number): Promise<NewsItem | undefined>;
   createNewsItem(newsItem: InsertNewsItem): Promise<NewsItem>;
   searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
-  categorizeNewsItem(newsItemId: number, subcategoryId: string): Promise<NewsItem>;
+  categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem>;
   getCategoryRollupNews(categoryId: number, limit?: number): Promise<NewsItem[]>;
   
   // Page settings operations
@@ -255,7 +255,7 @@ class DatabaseStorage implements IStorage {
   }
 
   async createRssFeed(feed: InsertRssFeed): Promise<RssFeed> {
-    const [newFeed] = await db.insert(rssFeeds).values(feed).returning();
+    const [newFeed] = await db.insert(rssFeeds).values([feed]).returning();
     return newFeed;
   }
 
@@ -327,7 +327,7 @@ class DatabaseStorage implements IStorage {
       .limit(limit);
   }
 
-  async getNewsItemsBySubcategory(subcategoryId: string, limit = 20): Promise<NewsItem[]> {
+  async getNewsItemsBySubcategory(subcategoryId: number, limit = 20): Promise<NewsItem[]> {
     return await db.select().from(newsItems)
       .where(eq(newsItems.subcategoryId, subcategoryId))
       .orderBy(desc(newsItems.publishedAt))
@@ -347,7 +347,7 @@ class DatabaseStorage implements IStorage {
   }
 
   async createNewsItem(insertNewsItem: InsertNewsItem): Promise<NewsItem> {
-    const [item] = await db.insert(newsItems).values(insertNewsItem).returning();
+    const [item] = await db.insert(newsItems).values([insertNewsItem]).returning();
     return item;
   }
 
@@ -363,7 +363,7 @@ class DatabaseStorage implements IStorage {
       .limit(limit);
   }
 
-  async categorizeNewsItem(newsItemId: number, subcategoryId: string): Promise<NewsItem> {
+  async categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem> {
     const [updated] = await db.update(newsItems)
       .set({ subcategoryId })
       .where(eq(newsItems.id, newsItemId))
