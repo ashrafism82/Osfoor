@@ -39,6 +39,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get combined categories and countries for dropdown (31 total items)
+  app.get("/api/admin/all-categories", async (req, res) => {
+    try {
+      const [categories, countries] = await Promise.all([
+        storage.getCategories(),
+        storage.getCountries()
+      ]);
+      
+      // Transform categories to unified format
+      const categoryItems = categories.map((cat: any) => ({
+        id: `category-${cat.id}`,
+        type: 'category',
+        name: cat.nameAr || cat.name,
+        nameEn: cat.name,
+        nameAr: cat.nameAr,
+        originalId: cat.id
+      }));
+
+      // Transform countries to unified format  
+      const countryItems = countries.map((country: any) => ({
+        id: `country-${country.id}`,
+        type: 'country',
+        name: country.nameAr || country.name,
+        nameEn: country.name,
+        nameAr: country.nameAr,
+        flag: country.flag,
+        originalId: country.id
+      }));
+
+      // Combine and sort
+      const allItems = [...categoryItems, ...countryItems].sort((a, b) => 
+        a.name.localeCompare(b.name, 'ar')
+      );
+
+      res.json(allItems);
+    } catch (error) {
+      console.error("Error fetching all categories:", error);
+      res.status(500).json({ message: "Failed to fetch all categories" });
+    }
+  });
+
   // Subcategory management routes
   app.get("/api/admin/subcategories", async (req, res) => {
     try {

@@ -12,13 +12,12 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, RotateCw, Globe, Rss, Eye, EyeOff, Settings } from "lucide-react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
-import { apiRequest } from "@/lib/queryClient";
 
 export default function ArabicNewsManagementPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<any>(null);
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null);
   const [showAddSubcategory, setShowAddSubcategory] = useState(false);
   const [showAddFeed, setShowAddFeed] = useState(false);
@@ -29,7 +28,6 @@ export default function ArabicNewsManagementPage() {
     nameAr: '',
     nameEn: '',
     description: '',
-    categoryId: 0,
     keywords: [] as string[],
     isActive: true,
     sortOrder: 0
@@ -38,8 +36,6 @@ export default function ArabicNewsManagementPage() {
   const [feedForm, setFeedForm] = useState({
     name: '',
     url: '',
-    subcategoryId: 0,
-    countryId: undefined as number | undefined,
     language: 'ar' as 'ar' | 'en',
     keywords: [] as string[],
     isActive: true,
@@ -50,12 +46,8 @@ export default function ArabicNewsManagementPage() {
   const [keywordInput, setKeywordInput] = useState('');
 
   // Fetch data
-  const { data: categories, isLoading: categoriesLoading } = useQuery({
-    queryKey: ['/api/categories'],
-  });
-
-  const { data: countries, isLoading: countriesLoading } = useQuery({
-    queryKey: ['/api/countries'],
+  const { data: allCategories, isLoading: categoriesLoading } = useQuery({
+    queryKey: ['/api/admin/all-categories'],
   });
 
   const { data: subcategories } = useQuery({
@@ -126,11 +118,12 @@ export default function ArabicNewsManagementPage() {
   };
 
   const handleCreateSubcategory = () => {
-    if (!selectedCategoryId) return;
+    if (!selectedCategory) return;
     
     const data = {
       ...subcategoryForm,
-      categoryId: selectedCategoryId
+      categoryId: selectedCategory.type === 'category' ? selectedCategory.originalId : null,
+      countryId: selectedCategory.type === 'country' ? selectedCategory.originalId : null
     };
     
     createSubcategoryMutation.mutate(data);
@@ -145,6 +138,18 @@ export default function ArabicNewsManagementPage() {
     };
     
     createFeedMutation.mutate(data);
+  };
+
+  const getFilteredSubcategories = () => {
+    if (!selectedCategory || !Array.isArray(subcategories)) return [];
+    
+    return subcategories.filter((sub: any) => {
+      if (selectedCategory.type === 'category') {
+        return sub.categoryId === selectedCategory.originalId;
+      } else {
+        return sub.countryId === selectedCategory.originalId;
+      }
+    });
   };
 
   return (
@@ -168,12 +173,12 @@ export default function ArabicNewsManagementPage() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">التصنيفات</CardTitle>
+              <CardTitle className="text-sm font-medium">التصنيفات والدول</CardTitle>
               <Settings className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{Array.isArray(categories) ? categories.length : 0}</div>
-              <p className="text-xs text-muted-foreground">تصنيف أساسي</p>
+              <div className="text-2xl font-bold text-blue-600">{Array.isArray(allCategories) ? allCategories.length : 0}</div>
+              <p className="text-xs text-muted-foreground">تصنيف وبلد (31 عنصر)</p>
             </CardContent>
           </Card>
 
@@ -217,52 +222,44 @@ export default function ArabicNewsManagementPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Settings className="h-5 w-5" />
-                إدارة التصنيفات
+                إدارة التصنيفات والدول
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <Select onValueChange={(value) => setSelectedCategoryId(Number(value))}>
+                <Select onValueChange={(value) => {
+                  const selected = allCategories?.find((item: any) => item.id === value);
+                  setSelectedCategory(selected);
+                }}>
                   <SelectTrigger>
-                    <SelectValue placeholder="اختر التصنيف" />
+                    <SelectValue placeholder="اختر التصنيف أو البلد (31 عنصر)" />
                   </SelectTrigger>
                   <SelectContent>
-                    {Array.isArray(categories) && categories.map((category: any) => (
-                      <SelectItem key={category.id} value={category.id.toString()}>
-                        {category.nameAr || category.name}
+                    {Array.isArray(allCategories) && allCategories.map((item: any) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        <div className="flex items-center gap-2">
+                          {item.flag && <span>{item.flag}</span>}
+                          <span>{item.name}</span>
+                          <span className="text-xs text-gray-500">({item.type === 'category' ? 'تصنيف' : 'دولة'})</span>
+                        </div>
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
 
-                {selectedCategoryId && (
+                {selectedCategory && (
                   <div className="space-y-6">
-                    {/* Countries Section */}
-                    <div>
-                      <h3 className="text-lg font-medium mb-3 flex items-center gap-2">
-                        <Globe className="h-5 w-5" />
-                        الدول المتاحة ({Array.isArray(countries) ? countries.length : 0})
-                      </h3>
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto border rounded-lg p-3 bg-gray-50">
-                        {countriesLoading ? (
-                          <div className="col-span-full text-center py-4">
-                            <RotateCw className="h-5 w-5 animate-spin mx-auto mb-2" />
-                            <p className="text-sm text-gray-500">جاري تحميل الدول...</p>
-                          </div>
-                        ) : Array.isArray(countries) && countries.length > 0 ? (
-                          countries.map((country: any) => (
-                            <div key={country.id} className="flex items-center gap-2 p-2 border rounded bg-white">
-                              <span className="text-sm">{country.flag}</span>
-                              <div className="flex-1 min-w-0">
-                                <div className="text-xs font-medium truncate">{country.nameAr}</div>
-                              </div>
-                            </div>
-                          ))
-                        ) : (
-                          <div className="col-span-full text-center py-4 text-gray-500 text-sm">
-                            لا توجد دول متاحة
-                          </div>
-                        )}
+                    {/* Selected Category Info */}
+                    <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        {selectedCategory.flag && <span className="text-2xl">{selectedCategory.flag}</span>}
+                        <div>
+                          <h3 className="font-medium text-blue-900">{selectedCategory.name}</h3>
+                          <p className="text-sm text-blue-700">
+                            {selectedCategory.type === 'category' ? 'تصنيف أساسي' : 'دولة'} - 
+                            مُحدد للتصنيفات الفرعية
+                          </p>
+                        </div>
                       </div>
                     </div>
 
@@ -281,7 +278,7 @@ export default function ArabicNewsManagementPage() {
                             <DialogHeader>
                               <DialogTitle>إضافة تصنيف فرعي جديد</DialogTitle>
                               <DialogDescription>
-                                إضافة تصنيف فرعي جديد للتصنيف المحدد
+                                إضافة تصنيف فرعي جديد لـ {selectedCategory.name}
                               </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4">
@@ -348,24 +345,27 @@ export default function ArabicNewsManagementPage() {
                       </div>
 
                       <div className="space-y-2">
-                        {Array.isArray(subcategories) && 
-                          subcategories
-                            .filter((sub: any) => sub.categoryId === selectedCategoryId)
-                            .map((subcategory: any) => (
-                              <div key={subcategory.id} className="flex items-center justify-between p-3 border rounded-lg">
-                                <div>
-                                  <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
-                                  <div className="text-sm text-gray-500">{subcategory.description}</div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Switch checked={subcategory.isActive} />
-                                  <Button size="sm" variant="outline">
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            ))
-                        }
+                        {getFilteredSubcategories().map((subcategory: any) => (
+                          <div key={subcategory.id} className="flex items-center justify-between p-3 border rounded-lg">
+                            <div>
+                              <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
+                              <div className="text-sm text-gray-500">{subcategory.description}</div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Switch checked={subcategory.isActive} />
+                              <Button size="sm" variant="outline">
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                        {getFilteredSubcategories().length === 0 && (
+                          <div className="text-center py-8 text-gray-500">
+                            <Globe className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                            <p>لا توجد تصنيفات فرعية لهذا العنصر</p>
+                            <p className="text-sm">أضف تصنيف فرعي للبدء</p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -390,13 +390,11 @@ export default function ArabicNewsManagementPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {Array.isArray(subcategories) && 
-                      subcategories
-                        .filter((sub: any) => !selectedCategoryId || sub.categoryId === selectedCategoryId)
-                        .map((subcategory: any) => (
-                          <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
-                            {subcategory.nameAr || subcategory.name}
-                          </SelectItem>
-                        ))
+                      subcategories.map((subcategory: any) => (
+                        <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
+                          {subcategory.nameAr || subcategory.name}
+                        </SelectItem>
+                      ))
                     }
                   </SelectContent>
                 </Select>
@@ -437,21 +435,6 @@ export default function ArabicNewsManagementPage() {
                           onChange={(e) => setFeedForm(prev => ({ ...prev, url: e.target.value }))}
                           placeholder="https://example.com/feed.xml"
                         />
-                      </div>
-                      <div>
-                        <Label>الدولة (اختياري)</Label>
-                        <Select onValueChange={(value) => setFeedForm(prev => ({ ...prev, countryId: Number(value) }))}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="اختر الدولة" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Array.isArray(countries) && countries.map((country: any) => (
-                              <SelectItem key={country.id} value={country.id.toString()}>
-                                {country.nameAr || country.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
                       </div>
                       <div>
                         <Label>اللغة</Label>
@@ -505,23 +488,21 @@ export default function ArabicNewsManagementPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Settings className="h-5 w-5" />
-              حالة النظام
+              حالة النظام - 31 عنصر متاح
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
               <div className="flex items-start gap-3">
-                <Settings className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                <Settings className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
                 <div>
-                  <h4 className="font-medium text-amber-800 mb-2">سلطة لوحة التحكم</h4>
-                  <p className="text-sm text-amber-700">
-                    تعمل لوحة التحكم هذه كمصدر واحد للحقيقة للمنصة بأكملها. 
-                    يتم إدارة جميع التصنيفات الفرعية ومصادر RSS حصريًا من خلال هذه الواجهة، 
-                    مما يضمن التحكم المركزي والاتساق عبر جميع الصفحات.
+                  <h4 className="font-medium text-green-800 mb-2">لوحة التحكم الموحدة</h4>
+                  <p className="text-sm text-green-700">
+                    يعرض نظام إدارة المحتوى الآن 31 عنصرًا في القائمة المنسدلة: 9 تصنيفات أساسية + 22 دولة.
+                    كل دولة تعمل كفئة مستقلة يمكن أن تحتوي على تصنيفات فرعية ومصادر RSS خاصة بها.
                   </p>
-                  <div className="mt-3 text-xs text-amber-600">
-                    البيانات المتاحة: {Array.isArray(categories) ? categories.length : 0} تصنيف، 
-                    {Array.isArray(countries) ? countries.length : 0} دولة، 
+                  <div className="mt-3 text-xs text-green-600">
+                    البيانات المتاحة: {Array.isArray(allCategories) ? allCategories.length : 0} عنصر، 
                     {Array.isArray(subcategories) ? subcategories.length : 0} تصنيف فرعي، 
                     {Array.isArray(feeds) ? feeds.length : 0} مصدر RSS
                   </div>
@@ -530,7 +511,7 @@ export default function ArabicNewsManagementPage() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </div> 
     </AdminDashboard>
   );
 }
