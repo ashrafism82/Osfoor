@@ -1,0 +1,216 @@
+import { useQuery } from "@tanstack/react-query";
+import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
+import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
+
+interface AdminCategoryPageProps {
+  categoryName: string;
+  categoryNameAr: string;
+}
+
+interface AdminCategory {
+  id: number;
+  name: string;
+  nameAr: string;
+  description: string;
+  icon: string;
+  isActive: boolean;
+  sortOrder: number;
+  subcategories: AdminSubcategory[];
+}
+
+interface AdminSubcategory {
+  id: number;
+  name: string;
+  nameAr: string;
+  nameEn: string;
+  description: string;
+  categoryId: number;
+  isActive: boolean;
+  sortOrder: number;
+  rssFeeds: RSSFeed[];
+}
+
+interface RSSFeed {
+  id: number;
+  name: string;
+  url: string;
+  subcategoryId: number;
+  isActive: boolean;
+}
+
+const iconMap: Record<string, any> = {
+  'politics': AlertCircle,
+  'sports': Trophy,
+  'technology': Laptop,
+  'entertainment': Film,
+  'business': Briefcase,
+  'religion': Star,
+  'science': Laptop,
+  'health': AlertCircle,
+  'culture': Film,
+  'youtube': Youtube,
+  'twitter': Twitter,
+  'default': AlertCircle
+};
+
+export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategoryPageProps) {
+  // Fetch admin-controlled categories and subcategories
+  const { data: adminCategories = [], isLoading: adminCategoriesLoading } = useQuery<AdminCategory[]>({
+    queryKey: ['/api/admin/categories-with-subcategories'],
+    staleTime: 30000,
+  });
+
+  if (adminCategoriesLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 animate-pulse">
+            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
+            <div className="space-y-3">
+              {[...Array(3)].map((_, j) => (
+                <div key={j} className="h-4 bg-gray-200 dark:bg-gray-700 rounded"></div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Filter categories by the specific category name
+  const currentCategory = adminCategories.find(cat => 
+    cat.name.toLowerCase() === categoryName.toLowerCase()
+  );
+
+  if (!currentCategory) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+        <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
+        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          فئة {categoryNameAr} غير متوفرة
+        </h3>
+        <p className="text-gray-600 dark:text-gray-400 max-w-md">
+          لم يتم إنشاء تصنيفات فرعية لفئة {categoryNameAr} في لوحة الإدارة بعد
+        </p>
+      </div>
+    );
+  }
+
+  if (currentCategory.subcategories.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+        <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
+        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          لا توجد تصنيفات فرعية في {categoryNameAr}
+        </h3>
+        <p className="text-gray-600 dark:text-gray-400 max-w-md">
+          يرجى إضافة تصنيفات فرعية وخلاصات RSS لفئة {categoryNameAr} من لوحة الإدارة
+        </p>
+      </div>
+    );
+  }
+
+  const IconComponent = iconMap[currentCategory.name.toLowerCase()] || iconMap.default;
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+      {currentCategory.subcategories.map((subcategory) => (
+        <SubcategoryCard 
+          key={subcategory.id} 
+          subcategory={subcategory} 
+          categoryName={currentCategory.name}
+          IconComponent={IconComponent}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SubcategoryCard({ 
+  subcategory, 
+  categoryName, 
+  IconComponent 
+}: { 
+  subcategory: AdminSubcategory; 
+  categoryName: string;
+  IconComponent: any;
+}) {
+  const { data: news = [], isLoading } = useQuery({
+    queryKey: ['/api/news/subcategory', subcategory.id],
+    queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=3`).then(res => res.json()),
+    staleTime: 30000,
+    enabled: !!subcategory.id && subcategory.rssFeeds.length > 0,
+  });
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+      <div className="p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
+            <IconComponent className="w-5 h-5 text-[#EC4E20]" />
+          </div>
+          <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
+            {subcategory.nameAr}
+          </h3>
+        </div>
+        
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          {subcategory.description}
+        </p>
+
+        <div className="space-y-3">
+          {subcategory.rssFeeds.length === 0 ? (
+            <div className="text-xs text-gray-500 p-2 border border-dashed border-gray-200 rounded">
+              لا توجد خلاصات RSS محددة
+            </div>
+          ) : isLoading ? (
+            <div className="space-y-2">
+              {[...Array(2)].map((_, i) => (
+                <div key={i} className="h-4 bg-gray-200 rounded animate-pulse"></div>
+              ))}
+            </div>
+          ) : news.length === 0 ? (
+            <div className="text-xs text-gray-500 p-2">
+              لا توجد أخبار متاحة حالياً
+            </div>
+          ) : (
+            news.slice(0, 3).map((article: any) => {
+              const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
+              
+              const articleElement = (
+                <a 
+                  key={article.id}
+                  href={article.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                  onClick={() => trackEvent('article_click', categoryName, article.title)}
+                >
+                  <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
+                    {article.title}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {article.source} • {subcategory.nameAr}
+                  </div>
+                </a>
+              );
+
+              return isTranslated ? (
+                <LiveArabiaTooltip key={article.id} article={article}>
+                  {articleElement}
+                </LiveArabiaTooltip>
+              ) : articleElement;
+            })
+          )}
+        </div>
+
+        <div className="mt-4 pt-3 border-t border-gray-100">
+          <div className="text-xs text-gray-500">
+            {subcategory.rssFeeds.length} خلاصات RSS نشطة
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

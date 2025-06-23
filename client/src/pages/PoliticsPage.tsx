@@ -1,5 +1,5 @@
 import { Header } from "@/components/Header";
-import { PoliticsColumns } from "@/components/PoliticsColumns";
+import { AdminCategoryPage } from "@/components/AdminCategoryPage";
 import { Footer } from "@/components/Footer";
 import { SignInModal } from "@/components/SignInModal";
 import { useState } from "react";
@@ -15,7 +15,7 @@ export default function PoliticsPage() {
         {/* Politics Categories Grid */}
         <section className="mb-12">
           <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">السياسة والأخبار</h1>
-          <PoliticsColumns />
+          <AdminCategoryPage categoryName="politics" categoryNameAr="السياسة والأخبار" />
         </section>
 
         {/* Advertisement Banner */}

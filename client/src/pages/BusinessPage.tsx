@@ -1,5 +1,5 @@
 import { Header } from "../components/Header";
-import { BusinessColumns } from "../components/BusinessColumns";
+import { AdminCategoryPage } from "../components/AdminCategoryPage";
 import { Footer } from "../components/Footer";
 import { SignInModal } from "../components/SignInModal";
 import { useState } from "react";
