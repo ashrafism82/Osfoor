@@ -54,6 +54,7 @@ export default function HierarchyTreePage() {
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null);
   const [editForm, setEditForm] = useState<EditForm | null>(null);
   const [draggedNode, setDraggedNode] = useState<TreeNode | null>(null);
+  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
 
   // Fetch data
   const { data: allCategories, isLoading: categoriesLoading } = useQuery({
@@ -166,6 +167,17 @@ export default function HierarchyTreePage() {
       newExpanded.add(nodeId);
     }
     setExpandedNodes(newExpanded);
+  };
+
+  // Toggle section collapse
+  const toggleSection = (sectionId: string) => {
+    const newCollapsed = new Set(collapsedSections);
+    if (newCollapsed.has(sectionId)) {
+      newCollapsed.delete(sectionId);
+    } else {
+      newCollapsed.add(sectionId);
+    }
+    setCollapsedSections(newCollapsed);
   };
 
   // Mutations
@@ -546,36 +558,60 @@ export default function HierarchyTreePage() {
               {/* Topics Section */}
               {treeData.filter(node => node.type === 'category').length > 0 && (
                 <div>
-                  <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">
+                  <div 
+                    className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 p-2 rounded"
+                    onClick={() => toggleSection('topics')}
+                  >
+                    <button className="p-1">
+                      {collapsedSections.has('topics') ? (
+                        <ChevronRight className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" />
+                      )}
+                    </button>
                     <Folder className="h-5 w-5 text-blue-500" />
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                       المواضيع ({treeData.filter(node => node.type === 'category').length})
                     </h3>
                   </div>
-                  <div className="space-y-2">
-                    {treeData
-                      .filter(node => node.type === 'category')
-                      .map(node => renderTreeNode(node))
-                    }
-                  </div>
+                  {!collapsedSections.has('topics') && (
+                    <div className="space-y-2">
+                      {treeData
+                        .filter(node => node.type === 'category')
+                        .map(node => renderTreeNode(node))
+                      }
+                    </div>
+                  )}
                 </div>
               )}
 
               {/* Countries Section */}
               {treeData.filter(node => node.type === 'country').length > 0 && (
                 <div>
-                  <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">
+                  <div 
+                    className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 p-2 rounded"
+                    onClick={() => toggleSection('countries')}
+                  >
+                    <button className="p-1">
+                      {collapsedSections.has('countries') ? (
+                        <ChevronRight className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" />
+                      )}
+                    </button>
                     <Globe className="h-5 w-5 text-green-500" />
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                       البلدان ({treeData.filter(node => node.type === 'country').length})
                     </h3>
                   </div>
-                  <div className="space-y-2">
-                    {treeData
-                      .filter(node => node.type === 'country')
-                      .map(node => renderTreeNode(node))
-                    }
-                  </div>
+                  {!collapsedSections.has('countries') && (
+                    <div className="space-y-2">
+                      {treeData
+                        .filter(node => node.type === 'country')
+                        .map(node => renderTreeNode(node))
+                      }
+                    </div>
+                  )}
                 </div>
               )}
             </div>
