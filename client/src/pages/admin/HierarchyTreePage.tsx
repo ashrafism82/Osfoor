@@ -68,13 +68,15 @@ export default function HierarchyTreePage() {
     queryKey: ['/api/rss-feeds'],
   });
 
-  // Build tree structure
+  // Build tree structure with topics first, then countries
   const buildTree = (): TreeNode[] => {
     if (!allCategories || !Array.isArray(allCategories)) return [];
 
     const tree: TreeNode[] = [];
+    const topics: TreeNode[] = [];
+    const countries: TreeNode[] = [];
 
-    // Add categories and countries as root nodes
+    // Separate categories and countries
     allCategories.forEach((item: any) => {
       const node: TreeNode = {
         id: item.id,
@@ -97,6 +99,9 @@ export default function HierarchyTreePage() {
           }
           return false;
         });
+
+        // Sort subcategories by sortOrder
+        categorySubcategories.sort((a: any, b: any) => (a.sortOrder || 0) - (b.sortOrder || 0));
 
         categorySubcategories.forEach((sub: any) => {
           const subNode: TreeNode = {
@@ -134,10 +139,20 @@ export default function HierarchyTreePage() {
         });
       }
 
-      tree.push(node);
+      // Separate into topics and countries
+      if (item.type === 'category') {
+        topics.push(node);
+      } else if (item.type === 'country') {
+        countries.push(node);
+      }
     });
 
-    return tree.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
+    // Sort topics and countries alphabetically in Arabic
+    topics.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
+    countries.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
+
+    // Add topics first, then countries
+    return [...topics, ...countries];
   };
 
   const treeData = buildTree();
@@ -527,8 +542,42 @@ export default function HierarchyTreePage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2">
-              {treeData.map(node => renderTreeNode(node))}
+            <div className="space-y-6">
+              {/* Topics Section */}
+              {treeData.filter(node => node.type === 'category').length > 0 && (
+                <div>
+                  <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">
+                    <Folder className="h-5 w-5 text-blue-500" />
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                      المواضيع ({treeData.filter(node => node.type === 'category').length})
+                    </h3>
+                  </div>
+                  <div className="space-y-2">
+                    {treeData
+                      .filter(node => node.type === 'category')
+                      .map(node => renderTreeNode(node))
+                    }
+                  </div>
+                </div>
+              )}
+
+              {/* Countries Section */}
+              {treeData.filter(node => node.type === 'country').length > 0 && (
+                <div>
+                  <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">
+                    <Globe className="h-5 w-5 text-green-500" />
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                      البلدان ({treeData.filter(node => node.type === 'country').length})
+                    </h3>
+                  </div>
+                  <div className="space-y-2">
+                    {treeData
+                      .filter(node => node.type === 'country')
+                      .map(node => renderTreeNode(node))
+                    }
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
