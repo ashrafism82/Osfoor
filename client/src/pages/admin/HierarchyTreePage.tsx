@@ -194,6 +194,48 @@ export default function HierarchyTreePage() {
     }
   });
 
+  const reorderMutation = useMutation({
+    mutationFn: async (data: { subcategoryId: number; newSortOrder: number; categoryId?: number }) => {
+      const response = await fetch('/api/admin/subcategories/reorder', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Failed to reorder');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/subcategories'] });
+      toast({
+        title: "تم إعادة الترتيب",
+        description: "تم تحديث ترتيب العناصر بنجاح",
+      });
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (data: { type: 'subcategory' | 'feed'; id: number }) => {
+      const endpoint = data.type === 'subcategory' 
+        ? `/api/admin/subcategories/${data.id}`
+        : `/api/rss-feeds/${data.id}`;
+      
+      const response = await fetch(endpoint, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Failed to delete');
+      return response.json();
+    },
+    onSuccess: (_, variables) => {
+      if (variables.type === 'subcategory') {
+        queryClient.invalidateQueries({ queryKey: ['/api/subcategories'] });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
+      }
+      toast({
+        title: "تم الحذف",
+        description: "تم حذف العنصر بنجاح",
+      });
+    }
+  });
+
   // Handle form submission
   const handleFormSubmit = () => {
     if (!editForm) return;
@@ -220,13 +262,19 @@ export default function HierarchyTreePage() {
     e.preventDefault();
     if (!draggedNode || draggedNode.id === targetNode.id) return;
 
-    // Handle reordering logic here
-    console.log('Reordering:', draggedNode, 'to', targetNode);
-    
-    toast({
-      title: "إعادة ترتيب",
-      description: `تم نقل ${draggedNode.name} إلى ${targetNode.name}`,
-    });
+    // Only allow reordering subcategories for now
+    if (draggedNode.type === 'subcategory') {
+      // Calculate new sort order based on target position
+      const siblings = treeData.find(cat => cat.originalId === targetNode.parentId)?.children || [];
+      const targetIndex = siblings.findIndex(s => s.id === targetNode.id);
+      const newSortOrder = targetIndex + 1;
+
+      reorderMutation.mutate({
+        subcategoryId: draggedNode.originalId!,
+        newSortOrder,
+        categoryId: targetNode.parentId as number
+      });
+    }
 
     setDraggedNode(null);
   };
@@ -359,7 +407,20 @@ export default function HierarchyTreePage() {
                   <Edit className="h-4 w-4" />
                 </Button>
                 {(node.type === 'subcategory' || node.type === 'feed') && (
-                  <Button size="sm" variant="ghost" className="text-red-500 hover:text-red-700">
+                  <Button 
+                    size="sm" 
+                    variant="ghost" 
+                    className="text-red-500 hover:text-red-700"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (window.confirm(`هل أنت متأكد من حذف ${node.name}؟`)) {
+                        deleteMutation.mutate({
+                          type: node.type as 'subcategory' | 'feed',
+                          id: node.originalId!
+                        });
+                      }
+                    }}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 )}

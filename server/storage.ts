@@ -48,6 +48,7 @@ export interface IStorage {
   updateSubcategory(id: number, updates: Partial<InsertSubcategory>): Promise<Subcategory | undefined>;
   deleteSubcategory(id: number): Promise<boolean>;
   reorderSubcategories(updates: { id: number; sortOrder: number }[]): Promise<void>;
+  reorderSubcategory(id: number, newSortOrder: number, newCategoryId?: number): Promise<boolean>;
   
   // RSS Feed operations - Admin panel controls these
   getRssFeeds(): Promise<RssFeed[]>;
@@ -260,6 +261,28 @@ class DatabaseStorage implements IStorage {
       await db.update(subcategories)
         .set({ sortOrder: update.sortOrder, updatedAt: new Date() })
         .where(eq(subcategories.id, update.id));
+    }
+  }
+
+  async reorderSubcategory(id: number, newSortOrder: number, newCategoryId?: number): Promise<boolean> {
+    try {
+      const updateData: any = { 
+        sortOrder: newSortOrder, 
+        updatedAt: new Date() 
+      };
+      
+      if (newCategoryId !== undefined) {
+        updateData.categoryId = newCategoryId;
+      }
+      
+      const result = await db.update(subcategories)
+        .set(updateData)
+        .where(eq(subcategories.id, id));
+      
+      return (result.rowCount || 0) > 0;
+    } catch (error) {
+      console.error("Error reordering subcategory:", error);
+      return false;
     }
   }
 

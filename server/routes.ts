@@ -191,6 +191,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reorder subcategories
+  app.put("/api/admin/subcategories/reorder", async (req, res) => {
+    try {
+      const reorderSchema = z.object({
+        subcategoryId: z.number(),
+        newSortOrder: z.number(),
+        categoryId: z.number().optional(),
+      });
+
+      const validatedData = reorderSchema.parse(req.body);
+      const success = await storage.reorderSubcategory(
+        validatedData.subcategoryId,
+        validatedData.newSortOrder,
+        validatedData.categoryId
+      );
+      
+      if (!success) {
+        return res.status(404).json({ message: "Subcategory not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error reordering subcategory:", error);
+      res.status(500).json({ message: "Failed to reorder subcategory" });
+    }
+  });
+
   app.delete("/api/admin/subcategories/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
