@@ -297,6 +297,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Standard API routes (for compatibility)
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await storage.getCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
+  app.get("/api/countries", async (req, res) => {
+    try {
+      const countries = await storage.getCountries();
+      res.json(countries);
+    } catch (error) {
+      console.error("Error fetching countries:", error);
+      res.status(500).json({ message: "Failed to fetch countries" });
+    }
+  });
+
+  app.get("/api/rss-feeds", async (req, res) => {
+    try {
+      const feeds = await storage.getRssFeeds();
+      res.json(feeds);
+    } catch (error) {
+      console.error("Error fetching RSS feeds:", error);
+      res.status(500).json({ message: "Failed to fetch RSS feeds" });
+    }
+  });
+
   // YouTube API routes
   app.get("/api/youtube/trending-videos", async (req, res) => {
     try {
