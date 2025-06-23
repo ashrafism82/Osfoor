@@ -34,7 +34,7 @@ import AdminMainPage from "@/pages/admin/AdminMainPage";
 import UsersManagementPage from "@/pages/admin/UsersManagementPage";
 import NewsManagementPage from "@/pages/admin/NewsManagementPage";
 import NewsSettingsPage from "@/pages/admin/NewsSettingsPage";
-import SimpleNewsManagementPage from "@/pages/admin/SimpleNewsManagementPage";
+import ArabicNewsManagementPage from "@/pages/admin/ArabicNewsManagementPage";
 import NewsManagementCenterPage from "@/pages/admin/NewsManagementCenterPage";
 import YouTubeManagementPage from "@/pages/admin/YouTubeManagementPage";
 import TwitterManagementPage from "@/pages/admin/TwitterManagementPage";
@@ -179,8 +179,8 @@ function Router() {
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
       <Route path="/admin/news" component={NewsManagementPage} />
-      <Route path="/admin/news-settings" component={SimpleNewsManagementPage} />
-      <Route path="/admin/news-center" component={SimpleNewsManagementPage} />
+      <Route path="/admin/news-settings" component={ArabicNewsManagementPage} />
+      <Route path="/admin/news-center" component={ArabicNewsManagementPage} />
       <Route path="/admin/news-management" component={NewsManagementCenterPage} />
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
       <Route path="/admin/youtube-management" component={YouTubeManagementPage} />

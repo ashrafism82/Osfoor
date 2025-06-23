@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, RotateCw, Globe, Rss, Eye, EyeOff, Settings } from "lucide-react";
-import { AdminHeader } from "@/components/admin/AdminHeader";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { apiRequest } from "@/lib/queryClient";
 
 export default function SimpleNewsManagementPage() {
@@ -139,26 +139,23 @@ export default function SimpleNewsManagementPage() {
 
   if (categoriesLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <AdminHeader />
+      <AdminDashboard>
         <div className="flex items-center justify-center h-64">
           <RotateCw className="h-8 w-8 animate-spin text-blue-600" />
         </div>
-      </div>
+      </AdminDashboard>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <AdminHeader />
-      
-      <div className="container mx-auto px-4 py-8">
+    <AdminDashboard>
+      <div className="space-y-6">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            News Management Center
+            مركز إدارة الأخبار
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Admin panel controls all subcategories and RSS feeds across the platform
+            لوحة التحكم تدير جميع التصنيفات الفرعية وخلاصات RSS عبر المنصة
           </p>
         </div>
 
@@ -512,6 +509,6 @@ export default function SimpleNewsManagementPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </AdminDashboard>
   );
 }
