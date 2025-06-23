@@ -39,15 +39,28 @@ export interface IStorage {
   getCategoryByName(name: string): Promise<Category | undefined>;
   createCategory(category: InsertCategory): Promise<Category>;
   
-  // Subcategory operations
+  // Subcategory operations - Admin panel as single source of truth
   getSubcategories(): Promise<Subcategory[]>;
   getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]>;
   getSubcategoryById(id: number): Promise<Subcategory | undefined>;
   createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory>;
+  updateSubcategory(id: number, updates: Partial<InsertSubcategory>): Promise<Subcategory | undefined>;
+  deleteSubcategory(id: number): Promise<boolean>;
+  reorderSubcategories(updates: { id: number; sortOrder: number }[]): Promise<void>;
   
-  // RSS Feed operations
+  // RSS Feed operations - Linked to subcategories only
   getRssFeeds(): Promise<RssFeed[]>;
-  getRssFeedsByCategory(categoryId: number): Promise<RssFeed[]>;
+  getRssFeedsBySubcategory(subcategoryId: number): Promise<RssFeed[]>;
+  getRssFeedById(id: number): Promise<RssFeed | undefined>;
+  createRssFeed(feed: InsertRssFeed): Promise<RssFeed>;
+  updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed | undefined>;
+  deleteRssFeed(id: number): Promise<boolean>;
+  
+  // Categories with subcategories for admin panel
+  getCategoriesWithSubcategories(): Promise<Array<Category & { subcategories: Array<Subcategory & { rssFeeds: RssFeed[] }> }>>;
+  
+  // Weighted Round-Robin with Temporal Decay
+  getNewsItemsWithWeightedRoundRobin(subcategoryId: number, limit: number): Promise<NewsItem[]>;
   getRssFeedById(id: number): Promise<RssFeed | undefined>;
   createRssFeed(rssFeed: InsertRssFeed): Promise<RssFeed>;
   updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed>;
@@ -282,6 +295,212 @@ class DatabaseStorage implements IStorage {
       console.error("Database initialization error:", error);
       // Continue without throwing to allow the application to start
     }
+  }
+
+  // Subcategory operations - Admin panel as single source of truth
+  async getSubcategories(): Promise<Subcategory[]> {
+    return await db.select().from(subcategories).orderBy(subcategories.sortOrder, subcategories.nameAr);
+  }
+
+  async getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
+    return await db.select().from(subcategories)
+      .where(eq(subcategories.categoryId, categoryId))
+      .orderBy(subcategories.sortOrder, subcategories.nameAr);
+  }
+
+  async getSubcategoryById(id: number): Promise<Subcategory | undefined> {
+    const [result] = await db.select().from(subcategories).where(eq(subcategories.id, id));
+    return result;
+  }
+
+  async createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory> {
+    const [result] = await db.insert(subcategories).values(subcategory).returning();
+    return result;
+  }
+
+  async updateSubcategory(id: number, updates: Partial<InsertSubcategory>): Promise<Subcategory | undefined> {
+    const [result] = await db.update(subcategories)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(subcategories.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteSubcategory(id: number): Promise<boolean> {
+    // First delete all RSS feeds linked to this subcategory
+    await db.delete(rssFeeds).where(eq(rssFeeds.subcategoryId, id));
+    
+    // Delete all news items linked to this subcategory
+    await db.delete(newsItems).where(eq(newsItems.subcategoryId, id));
+    
+    // Delete the subcategory
+    const result = await db.delete(subcategories).where(eq(subcategories.id, id));
+    return result.rowCount > 0;
+  }
+
+  async reorderSubcategories(updates: { id: number; sortOrder: number }[]): Promise<void> {
+    for (const update of updates) {
+      await db.update(subcategories)
+        .set({ sortOrder: update.sortOrder, updatedAt: new Date() })
+        .where(eq(subcategories.id, update.id));
+    }
+  }
+
+  // RSS Feed operations - Linked to subcategories only
+  async getRssFeedsBySubcategory(subcategoryId: number): Promise<RssFeed[]> {
+    return await db.select().from(rssFeeds)
+      .where(eq(rssFeeds.subcategoryId, subcategoryId))
+      .orderBy(rssFeeds.name);
+  }
+
+  async getRssFeedById(id: number): Promise<RssFeed | undefined> {
+    const [result] = await db.select().from(rssFeeds).where(eq(rssFeeds.id, id));
+    return result;
+  }
+
+  async createRssFeed(feed: InsertRssFeed): Promise<RssFeed> {
+    const [result] = await db.insert(rssFeeds).values(feed).returning();
+    return result;
+  }
+
+  async updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed | undefined> {
+    const [result] = await db.update(rssFeeds)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(rssFeeds.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteRssFeed(id: number): Promise<boolean> {
+    // Delete all news items from this feed
+    await db.delete(newsItems).where(eq(newsItems.feedId, id));
+    
+    // Delete the RSS feed
+    const result = await db.delete(rssFeeds).where(eq(rssFeeds.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Categories with subcategories for admin panel
+  async getCategoriesWithSubcategories(): Promise<Array<Category & { subcategories: Array<Subcategory & { rssFeeds: RssFeed[] }> }>> {
+    const categoriesData = await db.select().from(categories).orderBy(categories.sortOrder, categories.name);
+    
+    const result = [];
+    for (const category of categoriesData) {
+      const subcategoriesData = await this.getSubcategoriesByCategory(category.id);
+      
+      const subcategoriesWithFeeds = [];
+      for (const subcategory of subcategoriesData) {
+        const feeds = await this.getRssFeedsBySubcategory(subcategory.id);
+        subcategoriesWithFeeds.push({ ...subcategory, rssFeeds: feeds });
+      }
+      
+      result.push({ ...category, subcategories: subcategoriesWithFeeds });
+    }
+    
+    return result;
+  }
+
+  // Weighted Round-Robin with Temporal Decay Algorithm
+  async getNewsItemsWithWeightedRoundRobin(subcategoryId: number, limit: number = 5): Promise<NewsItem[]> {
+    // Get all RSS feeds for this subcategory
+    const feeds = await this.getRssFeedsBySubcategory(subcategoryId);
+    
+    if (feeds.length === 0) {
+      return [];
+    }
+
+    const now = new Date();
+    const selectedItems: NewsItem[] = [];
+    const feedTracker = new Map<number, { weight: number; served: number; lastServed: Date | null }>();
+
+    // Initialize feed tracker with weights and temporal decay
+    feeds.forEach(feed => {
+      const timeSinceLastServed = feed.lastServed 
+        ? (now.getTime() - new Date(feed.lastServed).getTime()) / (1000 * 60 * 60) // hours
+        : 24; // Default to 24 hours if never served
+      
+      // Temporal decay: older content gets higher priority
+      const temporalBoost = Math.min(timeSinceLastServed / 6, 2); // Max 2x boost after 6 hours
+      const adjustedWeight = (feed.feedWeight || 1.0) * (1 + temporalBoost);
+      
+      feedTracker.set(feed.id, {
+        weight: adjustedWeight,
+        served: 0,
+        lastServed: feed.lastServed ? new Date(feed.lastServed) : null
+      });
+    });
+
+    // Get news items for each feed
+    const feedItems = new Map<number, NewsItem[]>();
+    for (const feed of feeds) {
+      const items = await db.select().from(newsItems)
+        .where(and(
+          eq(newsItems.feedId, feed.id),
+          eq(newsItems.isActive, true)
+        ))
+        .orderBy(desc(newsItems.publishedAt))
+        .limit(20); // Get more items to have options
+      
+      feedItems.set(feed.id, items);
+    }
+
+    // Weighted round-robin selection
+    let totalWeight = Array.from(feedTracker.values()).reduce((sum, tracker) => sum + tracker.weight, 0);
+    
+    while (selectedItems.length < limit && totalWeight > 0) {
+      let randomWeight = Math.random() * totalWeight;
+      let selectedFeedId: number | null = null;
+
+      // Select feed based on weighted probability
+      for (const [feedId, tracker] of feedTracker.entries()) {
+        randomWeight -= tracker.weight;
+        if (randomWeight <= 0) {
+          selectedFeedId = feedId;
+          break;
+        }
+      }
+
+      if (selectedFeedId !== null) {
+        const items = feedItems.get(selectedFeedId);
+        const tracker = feedTracker.get(selectedFeedId)!;
+        
+        if (items && items.length > tracker.served) {
+          const selectedItem = items[tracker.served];
+          selectedItems.push(selectedItem);
+          
+          // Update tracker
+          tracker.served++;
+          tracker.lastServed = now;
+          
+          // Reduce weight after serving to ensure rotation
+          tracker.weight *= 0.8;
+          
+          // Update feed's last served time in database
+          await this.updateRssFeed(selectedFeedId, { lastServed: now });
+          
+          // Update total weight
+          totalWeight = Array.from(feedTracker.values()).reduce((sum, t) => sum + t.weight, 0);
+        } else {
+          // Remove feed from consideration if no more items
+          feedTracker.delete(selectedFeedId);
+          totalWeight = Array.from(feedTracker.values()).reduce((sum, t) => sum + t.weight, 0);
+        }
+      } else {
+        break; // No more feeds to select from
+      }
+    }
+
+    // Update display tracking for selected items
+    for (const item of selectedItems) {
+      await db.update(newsItems)
+        .set({ 
+          lastDisplayed: now, 
+          displayCount: sql`${newsItems.displayCount} + 1` 
+        })
+        .where(eq(newsItems.id, item.id));
+    }
+
+    return selectedItems;
   }
 
   // Smart categorization based on content analysis

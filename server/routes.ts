@@ -298,6 +298,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin News Management Center - Single Source of Truth
+  app.get("/api/admin/categories-with-subcategories", async (req, res) => {
+    try {
+      const categoriesWithSubs = await storage.getCategoriesWithSubcategories();
+      res.json(categoriesWithSubs);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/subcategories", async (req, res) => {
+    try {
+      const subcategoryData = insertSubcategorySchema.parse(req.body);
+      const subcategory = await storage.createSubcategory(subcategoryData);
+      res.status(201).json(subcategory);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/admin/subcategories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = insertSubcategorySchema.partial().parse(req.body);
+      const subcategory = await storage.updateSubcategory(id, updates);
+      if (!subcategory) {
+        return res.status(404).json({ message: "Subcategory not found" });
+      }
+      res.json(subcategory);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/subcategories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteSubcategory(id);
+      if (!success) {
+        return res.status(404).json({ message: "Subcategory not found" });
+      }
+      res.json({ message: "Subcategory deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/admin/subcategories/reorder", async (req, res) => {
+    try {
+      const { updates } = req.body;
+      await storage.reorderSubcategories(updates);
+      res.json({ message: "Subcategories reordered successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/rss-feeds", async (req, res) => {
+    try {
+      const feedData = insertRssFeedSchema.parse(req.body);
+      const feed = await storage.createRssFeed(feedData);
+      res.status(201).json(feed);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/admin/rss-feeds/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = insertRssFeedSchema.partial().parse(req.body);
+      const feed = await storage.updateRssFeed(id, updates);
+      if (!feed) {
+        return res.status(404).json({ message: "RSS feed not found" });
+      }
+      res.json(feed);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/rss-feeds/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteRssFeed(id);
+      if (!success) {
+        return res.status(404).json({ message: "RSS feed not found" });
+      }
+      res.json({ message: "RSS feed deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Weighted Round-Robin News Endpoint
+  app.get("/api/news/subcategory/:id/weighted", async (req, res) => {
+    try {
+      const subcategoryId = parseInt(req.params.id);
+      const limit = parseInt(req.query.limit as string) || 5;
+      const news = await storage.getNewsItemsWithWeightedRoundRobin(subcategoryId, limit);
+      res.json(news);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.patch("/api/rss-feeds/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
