@@ -228,7 +228,7 @@ export default function ArabicNewsManagementPage() {
             <CardContent>
               <div className="space-y-4">
                 <Select onValueChange={(value) => {
-                  const selected = allCategories?.find((item: any) => item.id === value);
+                  const selected = Array.isArray(allCategories) ? allCategories.find((item: any) => item.id === value) : null;
                   setSelectedCategory(selected);
                 }}>
                   <SelectTrigger>
