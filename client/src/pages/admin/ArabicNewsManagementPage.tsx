@@ -58,9 +58,6 @@ export default function ArabicNewsManagementPage() {
     queryKey: ['/api/countries'],
   });
 
-  // Debug countries data
-  console.log('Countries data:', countries);
-
   const { data: subcategories } = useQuery({
     queryKey: ['/api/subcategories'],
   });
@@ -467,11 +464,45 @@ export default function ArabicNewsManagementPage() {
           </Card>
         </div>
 
-        {/* System Status Card */}
+        {/* Countries Management Card */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Globe className="h-5 w-5" />
+              الدول المتاحة ({Array.isArray(countries) ? countries.length : 0})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-64 overflow-y-auto">
+              {countriesLoading ? (
+                <div className="col-span-full text-center py-4">
+                  <RotateCw className="h-6 w-6 animate-spin mx-auto mb-2" />
+                  <p className="text-sm text-gray-500">جاري تحميل الدول...</p>
+                </div>
+              ) : Array.isArray(countries) && countries.length > 0 ? (
+                countries.map((country: any) => (
+                  <div key={country.id} className="flex items-center gap-2 p-2 border rounded-lg">
+                    <span className="text-lg">{country.flag}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium truncate">{country.nameAr}</div>
+                      <div className="text-xs text-gray-500 truncate">{country.name}</div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-4 text-gray-500">
+                  لا توجد دول متاحة
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* System Status Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Settings className="h-5 w-5" />
               حالة النظام
             </CardTitle>
           </CardHeader>
@@ -486,6 +517,12 @@ export default function ArabicNewsManagementPage() {
                     يتم إدارة جميع التصنيفات الفرعية ومصادر RSS حصريًا من خلال هذه الواجهة، 
                     مما يضمن التحكم المركزي والاتساق عبر جميع الصفحات.
                   </p>
+                  <div className="mt-3 text-xs text-amber-600">
+                    البيانات المتاحة: {Array.isArray(categories) ? categories.length : 0} تصنيف، 
+                    {Array.isArray(countries) ? countries.length : 0} دولة، 
+                    {Array.isArray(subcategories) ? subcategories.length : 0} تصنيف فرعي، 
+                    {Array.isArray(feeds) ? feeds.length : 0} مصدر RSS
+                  </div>
                 </div>
               </div>
             </div>
