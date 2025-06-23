@@ -213,7 +213,7 @@ class DatabaseStorage implements IStorage {
   }
 
   async createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory> {
-    const [newSubcategory] = await db.insert(subcategories).values(subcategory).returning();
+    const [newSubcategory] = await db.insert(subcategories).values([subcategory]).returning();
     return newSubcategory;
   }
 
@@ -322,7 +322,7 @@ class DatabaseStorage implements IStorage {
 
   async getNewsItemsByCategory(categoryId: number, limit = 20): Promise<NewsItem[]> {
     return await db.select().from(newsItems)
-      .where(eq(newsItems.categoryId, categoryId))
+      .where(eq(newsItems.subcategoryId, categoryId))
       .orderBy(desc(newsItems.publishedAt))
       .limit(limit);
   }

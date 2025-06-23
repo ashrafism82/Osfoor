@@ -140,10 +140,10 @@ export default function NewsManagementCenterPage() {
     mutationFn: async (id: number) => {
       return await apiRequest(`/api/admin/subcategories/${id}`, 'DELETE');
     },
-    onSuccess: () => {
+    onSuccess: (_, deletedId) => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/categories-with-subcategories'] });
       toast({ title: "Success", description: "Subcategory deleted successfully" });
-      if (selectedSubcategoryId === id) {
+      if (selectedSubcategoryId && selectedSubcategoryId.toString() === deletedId.toString()) {
         setSelectedSubcategoryId(null);
       }
     },
