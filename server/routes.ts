@@ -208,6 +208,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // RSS Feed management routes
+  app.get("/api/rss-feeds", async (req, res) => {
+    try {
+      const feeds = await storage.getRssFeeds();
+      res.json(feeds);
+    } catch (error) {
+      console.error("Error fetching RSS feeds:", error);
+      res.status(500).json({ message: "Failed to fetch RSS feeds" });
+    }
+  });
+
   app.get("/api/admin/rss-feeds", async (req, res) => {
     try {
       const feeds = await storage.getRssFeeds();
@@ -226,6 +236,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching RSS feeds by subcategory:", error);
       res.status(500).json({ message: "Failed to fetch RSS feeds" });
+    }
+  });
+
+  app.post("/api/rss-feeds", async (req, res) => {
+    try {
+      const feedSchema = z.object({
+        name: z.string().min(1),
+        url: z.string().url(),
+        subcategoryId: z.number(),
+        countryId: z.number().optional(),
+        language: z.string().default("ar"),
+        keywords: z.array(z.string()).default([]),
+        isActive: z.boolean().default(true),
+        updateFrequency: z.number().default(30),
+        feedWeight: z.number().default(1.0),
+      });
+
+      const validatedData = feedSchema.parse(req.body);
+      const feed = await storage.createRssFeed(validatedData);
+      res.json(feed);
+    } catch (error) {
+      console.error("Error creating RSS feed:", error);
+      res.status(500).json({ message: "Failed to create RSS feed" });
     }
   });
 
