@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -96,17 +96,23 @@ export default function NewsManagementCenterPage() {
   const [feedKeywordInput, setFeedKeywordInput] = useState('');
 
   // Queries
-  const { data: categories = [], isLoading: categoriesLoading } = useQuery({
+  const { data: categories = [], isLoading: categoriesLoading, error: categoriesError } = useQuery<Category[]>({
     queryKey: ['/api/admin/categories-with-subcategories'],
     retry: false,
-    onSuccess: (data) => {
-      console.log('Categories loaded:', data);
-      console.log('Total subcategories:', data?.reduce((total, cat) => total + (cat.subcategories?.length || 0), 0));
-    },
-    onError: (error) => {
-      console.error('Error loading categories:', error);
-    }
   });
+
+  // Debug logging for categories data
+  useEffect(() => {
+    console.log('Categories state changed:', { categories, isLoading: categoriesLoading, error: categoriesError });
+    if (categories && Array.isArray(categories) && categories.length > 0) {
+      console.log('Categories loaded successfully:', categories);
+      const totalSubcats = categories.reduce((total: number, cat: Category) => total + (cat.subcategories?.length || 0), 0);
+      console.log('Total subcategories calculated:', totalSubcats);
+    }
+    if (categoriesError) {
+      console.error('Error loading categories:', categoriesError);
+    }
+  }, [categories, categoriesLoading, categoriesError]);
 
   const { data: countries = [], isLoading: countriesLoading } = useQuery({
     queryKey: ['/api/admin/countries'],
