@@ -58,6 +58,9 @@ export default function ArabicNewsManagementPage() {
     queryKey: ['/api/countries'],
   });
 
+  // Debug countries data
+  console.log('Countries data:', countries);
+
   const { data: subcategories } = useQuery({
     queryKey: ['/api/subcategories'],
   });
