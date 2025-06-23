@@ -101,102 +101,107 @@ export default function ArabicNewsManagementPage() {
       queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
       setShowAddFeed(false);
       toast({
-        title: "تم إنشاء مصدر الأخبار",
+        title: "تم إنشاء مصدر RSS",
         description: "تم إضافة مصدر RSS بنجاح",
       });
     }
   });
 
+  // Helper functions
   const addKeyword = () => {
-    if (keywordInput.trim()) {
-      if (showAddSubcategory) {
-        setSubcategoryForm(prev => ({
-          ...prev,
-          keywords: [...prev.keywords, keywordInput.trim()]
-        }));
-      } else if (showAddFeed) {
-        setFeedForm(prev => ({
-          ...prev,
-          keywords: [...prev.keywords, keywordInput.trim()]
-        }));
-      }
+    if (keywordInput.trim() && !subcategoryForm.keywords.includes(keywordInput.trim())) {
+      setSubcategoryForm(prev => ({
+        ...prev,
+        keywords: [...prev.keywords, keywordInput.trim()]
+      }));
       setKeywordInput('');
     }
   };
 
   const removeKeyword = (keyword: string) => {
-    if (showAddSubcategory) {
-      setSubcategoryForm(prev => ({
-        ...prev,
-        keywords: prev.keywords.filter(k => k !== keyword)
-      }));
-    } else if (showAddFeed) {
-      setFeedForm(prev => ({
-        ...prev,
-        keywords: prev.keywords.filter(k => k !== keyword)
-      }));
-    }
+    setSubcategoryForm(prev => ({
+      ...prev,
+      keywords: prev.keywords.filter(k => k !== keyword)
+    }));
   };
 
-  if (categoriesLoading) {
-    return (
-      <AdminDashboard>
-        <div className="flex items-center justify-center h-64">
-          <RotateCw className="h-8 w-8 animate-spin text-blue-600" />
-        </div>
-      </AdminDashboard>
-    );
-  }
+  const handleCreateSubcategory = () => {
+    if (!selectedCategoryId) return;
+    
+    const data = {
+      ...subcategoryForm,
+      categoryId: selectedCategoryId
+    };
+    
+    createSubcategoryMutation.mutate(data);
+  };
+
+  const handleCreateFeed = () => {
+    if (!selectedSubcategoryId) return;
+    
+    const data = {
+      ...feedForm,
+      subcategoryId: selectedSubcategoryId
+    };
+    
+    createFeedMutation.mutate(data);
+  };
 
   return (
     <AdminDashboard>
       <div className="space-y-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            مركز إدارة الأخبار
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            لوحة التحكم تدير جميع التصنيفات الفرعية وخلاصات RSS عبر المنصة
-          </p>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">إعدادات الأخبار</h1>
+          <div className="flex items-center gap-4">
+            <Button variant="outline" size="sm">
+              <Eye className="h-4 w-4 ml-2" />
+              معاينة الصفحة
+            </Button>
+            <Button size="sm">
+              <RotateCw className="h-4 w-4 ml-2" />
+              تحديث البيانات
+            </Button>
+          </div>
         </div>
 
-        {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        {/* Status Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">إجمالي التصنيفات</CardTitle>
+              <CardTitle className="text-sm font-medium">التصنيفات</CardTitle>
               <Settings className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{Array.isArray(categories) ? categories.length : 0}</div>
+              <div className="text-2xl font-bold text-blue-600">{Array.isArray(categories) ? categories.length : 0}</div>
+              <p className="text-xs text-muted-foreground">تصنيف أساسي</p>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">التحكم الإداري</CardTitle>
+              <CardTitle className="text-sm font-medium">التصنيفات الفرعية</CardTitle>
               <Globe className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">100%</div>
-              <p className="text-xs text-muted-foreground">مصدر واحد للحقيقة</p>
+              <div className="text-2xl font-bold text-purple-600">{Array.isArray(subcategories) ? subcategories.length : 0}</div>
+              <p className="text-xs text-muted-foreground">تصنيف فرعي</p>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">إدارة RSS</CardTitle>
+              <CardTitle className="text-sm font-medium">مصادر RSS</CardTitle>
               <Rss className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-blue-600">نشط</div>
-              <p className="text-xs text-muted-foreground">تحكم ديناميكي بالمصادر</p>
+              <div className="text-2xl font-bold text-orange-600">{Array.isArray(feeds) ? feeds.length : 0}</div>
+              <p className="text-xs text-muted-foreground">مصدر نشط</p>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">الحالة</CardTitle>
+              <CardTitle className="text-sm font-medium">حالة النظام</CardTitle>
               <Eye className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -231,110 +236,137 @@ export default function ArabicNewsManagementPage() {
                 </Select>
 
                 {selectedCategoryId && (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-medium">التصنيفات الفرعية</h3>
-                      <Dialog open={showAddSubcategory} onOpenChange={setShowAddSubcategory}>
-                        <DialogTrigger asChild>
-                          <Button size="sm">
-                            <Plus className="h-4 w-4 ml-2" />
-                            إضافة تصنيف فرعي
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>إضافة تصنيف فرعي جديد</DialogTitle>
-                            <DialogDescription>
-                              إضافة تصنيف فرعي جديد للتصنيف المحدد
-                            </DialogDescription>
-                          </DialogHeader>
-                          <div className="space-y-4">
-                            <div>
-                              <Label htmlFor="nameAr">الاسم بالعربية</Label>
-                              <Input
-                                id="nameAr"
-                                value={subcategoryForm.nameAr}
-                                onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameAr: e.target.value }))}
-                                placeholder="اسم التصنيف الفرعي بالعربية"
-                              />
-                            </div>
-                            <div>
-                              <Label htmlFor="nameEn">الاسم بالإنجليزية</Label>
-                              <Input
-                                id="nameEn"
-                                value={subcategoryForm.nameEn}
-                                onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameEn: e.target.value }))}
-                                placeholder="اسم التصنيف الفرعي بالإنجليزية"
-                              />
-                            </div>
-                            <div>
-                              <Label htmlFor="description">الوصف</Label>
-                              <Textarea
-                                id="description"
-                                value={subcategoryForm.description}
-                                onChange={(e) => setSubcategoryForm(prev => ({ ...prev, description: e.target.value }))}
-                                placeholder="وصف التصنيف الفرعي"
-                              />
-                            </div>
-                            <div>
-                              <Label>الكلمات المفتاحية</Label>
-                              <div className="flex gap-2 mb-2">
-                                <Input
-                                  value={keywordInput}
-                                  onChange={(e) => setKeywordInput(e.target.value)}
-                                  placeholder="أضف كلمة مفتاحية"
-                                  onKeyPress={(e) => e.key === 'Enter' && addKeyword()}
-                                />
-                                <Button type="button" onClick={addKeyword} size="sm">
-                                  إضافة
-                                </Button>
-                              </div>
-                              <div className="flex flex-wrap gap-2">
-                                {subcategoryForm.keywords.map((keyword, index) => (
-                                  <Badge key={index} variant="secondary" className="cursor-pointer"
-                                    onClick={() => removeKeyword(keyword)}>
-                                    {keyword} ×
-                                  </Badge>
-                                ))}
-                              </div>
-                            </div>
+                  <div className="space-y-6">
+                    {/* Countries Section */}
+                    <div>
+                      <h3 className="text-lg font-medium mb-3 flex items-center gap-2">
+                        <Globe className="h-5 w-5" />
+                        الدول المتاحة ({Array.isArray(countries) ? countries.length : 0})
+                      </h3>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto border rounded-lg p-3 bg-gray-50">
+                        {countriesLoading ? (
+                          <div className="col-span-full text-center py-4">
+                            <RotateCw className="h-5 w-5 animate-spin mx-auto mb-2" />
+                            <p className="text-sm text-gray-500">جاري تحميل الدول...</p>
                           </div>
-                          <DialogFooter>
-                            <Button
-                              onClick={() => {
-                                createSubcategoryMutation.mutate({
-                                  ...subcategoryForm,
-                                  categoryId: selectedCategoryId
-                                });
-                              }}
-                              disabled={createSubcategoryMutation.isPending}
-                            >
-                              {createSubcategoryMutation.isPending ? 'جاري الحفظ...' : 'حفظ'}
-                            </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
-                    </div>
-
-                    <div className="space-y-2">
-                      {Array.isArray(subcategories) && 
-                        subcategories
-                          .filter((sub: any) => sub.categoryId === selectedCategoryId)
-                          .map((subcategory: any) => (
-                            <div key={subcategory.id} className="flex items-center justify-between p-3 border rounded-lg">
-                              <div>
-                                <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
-                                <div className="text-sm text-gray-500">{subcategory.description}</div>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Switch checked={subcategory.isActive} />
-                                <Button size="sm" variant="outline">
-                                  <Edit className="h-4 w-4" />
-                                </Button>
+                        ) : Array.isArray(countries) && countries.length > 0 ? (
+                          countries.map((country: any) => (
+                            <div key={country.id} className="flex items-center gap-2 p-2 border rounded bg-white">
+                              <span className="text-sm">{country.flag}</span>
+                              <div className="flex-1 min-w-0">
+                                <div className="text-xs font-medium truncate">{country.nameAr}</div>
                               </div>
                             </div>
                           ))
-                      }
+                        ) : (
+                          <div className="col-span-full text-center py-4 text-gray-500 text-sm">
+                            لا توجد دول متاحة
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Subcategories Section */}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-lg font-medium">التصنيفات الفرعية</h3>
+                        <Dialog open={showAddSubcategory} onOpenChange={setShowAddSubcategory}>
+                          <DialogTrigger asChild>
+                            <Button size="sm">
+                              <Plus className="h-4 w-4 ml-2" />
+                              إضافة تصنيف فرعي
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>إضافة تصنيف فرعي جديد</DialogTitle>
+                              <DialogDescription>
+                                إضافة تصنيف فرعي جديد للتصنيف المحدد
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                              <div>
+                                <Label htmlFor="nameAr">الاسم بالعربية</Label>
+                                <Input
+                                  id="nameAr"
+                                  value={subcategoryForm.nameAr}
+                                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameAr: e.target.value }))}
+                                  placeholder="اسم التصنيف الفرعي بالعربية"
+                                />
+                              </div>
+                              <div>
+                                <Label htmlFor="nameEn">الاسم بالإنجليزية</Label>
+                                <Input
+                                  id="nameEn"
+                                  value={subcategoryForm.nameEn}
+                                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameEn: e.target.value }))}
+                                  placeholder="اسم التصنيف الفرعي بالإنجليزية"
+                                />
+                              </div>
+                              <div>
+                                <Label htmlFor="description">الوصف</Label>
+                                <Textarea
+                                  id="description"
+                                  value={subcategoryForm.description}
+                                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, description: e.target.value }))}
+                                  placeholder="وصف التصنيف الفرعي"
+                                />
+                              </div>
+                              <div>
+                                <Label>الكلمات المفتاحية</Label>
+                                <div className="flex gap-2 mb-2">
+                                  <Input
+                                    value={keywordInput}
+                                    onChange={(e) => setKeywordInput(e.target.value)}
+                                    placeholder="أضف كلمة مفتاحية"
+                                    onKeyPress={(e) => e.key === 'Enter' && addKeyword()}
+                                  />
+                                  <Button type="button" onClick={addKeyword} size="sm">
+                                    إضافة
+                                  </Button>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                  {subcategoryForm.keywords.map((keyword, index) => (
+                                    <Badge key={index} variant="secondary" className="cursor-pointer"
+                                      onClick={() => removeKeyword(keyword)}>
+                                      {keyword} ×
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                            <DialogFooter>
+                              <Button
+                                onClick={handleCreateSubcategory}
+                                disabled={createSubcategoryMutation.isPending}
+                              >
+                                {createSubcategoryMutation.isPending ? 'جاري الحفظ...' : 'حفظ'}
+                              </Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+
+                      <div className="space-y-2">
+                        {Array.isArray(subcategories) && 
+                          subcategories
+                            .filter((sub: any) => sub.categoryId === selectedCategoryId)
+                            .map((subcategory: any) => (
+                              <div key={subcategory.id} className="flex items-center justify-between p-3 border rounded-lg">
+                                <div>
+                                  <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
+                                  <div className="text-sm text-gray-500">{subcategory.description}</div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Switch checked={subcategory.isActive} />
+                                  <Button size="sm" variant="outline">
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </div>
+                            ))
+                        }
+                      </div>
                     </div>
                   </div>
                 )}
@@ -352,18 +384,39 @@ export default function ArabicNewsManagementPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
+                <Select onValueChange={(value) => setSelectedSubcategoryId(Number(value))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="اختر التصنيف الفرعي" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.isArray(subcategories) && 
+                      subcategories
+                        .filter((sub: any) => !selectedCategoryId || sub.categoryId === selectedCategoryId)
+                        .map((subcategory: any) => (
+                          <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
+                            {subcategory.nameAr || subcategory.name}
+                          </SelectItem>
+                        ))
+                    }
+                  </SelectContent>
+                </Select>
+
                 <Dialog open={showAddFeed} onOpenChange={setShowAddFeed}>
                   <DialogTrigger asChild>
-                    <Button className="w-full">
+                    <Button 
+                      size="sm" 
+                      disabled={!selectedSubcategoryId}
+                      className="w-full"
+                    >
                       <Plus className="h-4 w-4 ml-2" />
-                      إضافة مصدر RSS جديد
+                      إضافة مصدر RSS
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>إضافة مصدر RSS جديد</DialogTitle>
                       <DialogDescription>
-                        إضافة مصدر أخبار RSS جديد للمنصة
+                        إضافة مصدر RSS جديد للتصنيف الفرعي المحدد
                       </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4">
@@ -373,7 +426,7 @@ export default function ArabicNewsManagementPage() {
                           id="feedName"
                           value={feedForm.name}
                           onChange={(e) => setFeedForm(prev => ({ ...prev, name: e.target.value }))}
-                          placeholder="اسم مصدر الأخبار"
+                          placeholder="اسم مصدر RSS"
                         />
                       </div>
                       <div>
@@ -382,23 +435,8 @@ export default function ArabicNewsManagementPage() {
                           id="feedUrl"
                           value={feedForm.url}
                           onChange={(e) => setFeedForm(prev => ({ ...prev, url: e.target.value }))}
-                          placeholder="https://example.com/rss"
+                          placeholder="https://example.com/feed.xml"
                         />
-                      </div>
-                      <div>
-                        <Label>التصنيف الفرعي</Label>
-                        <Select onValueChange={(value) => setFeedForm(prev => ({ ...prev, subcategoryId: Number(value) }))}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="اختر التصنيف الفرعي" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Array.isArray(subcategories) && subcategories.map((subcategory: any) => (
-                              <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
-                                {subcategory.nameAr || subcategory.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
                       </div>
                       <div>
                         <Label>الدولة (اختياري)</Label>
@@ -430,9 +468,7 @@ export default function ArabicNewsManagementPage() {
                     </div>
                     <DialogFooter>
                       <Button
-                        onClick={() => {
-                          createFeedMutation.mutate(feedForm);
-                        }}
+                        onClick={handleCreateFeed}
                         disabled={createFeedMutation.isPending}
                       >
                         {createFeedMutation.isPending ? 'جاري الحفظ...' : 'حفظ'}
@@ -463,40 +499,6 @@ export default function ArabicNewsManagementPage() {
             </CardContent>
           </Card>
         </div>
-
-        {/* Countries Management Card */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Globe className="h-5 w-5" />
-              الدول المتاحة ({Array.isArray(countries) ? countries.length : 0})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-64 overflow-y-auto">
-              {countriesLoading ? (
-                <div className="col-span-full text-center py-4">
-                  <RotateCw className="h-6 w-6 animate-spin mx-auto mb-2" />
-                  <p className="text-sm text-gray-500">جاري تحميل الدول...</p>
-                </div>
-              ) : Array.isArray(countries) && countries.length > 0 ? (
-                countries.map((country: any) => (
-                  <div key={country.id} className="flex items-center gap-2 p-2 border rounded-lg">
-                    <span className="text-lg">{country.flag}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium truncate">{country.nameAr}</div>
-                      <div className="text-xs text-gray-500 truncate">{country.name}</div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="col-span-full text-center py-4 text-gray-500">
-                  لا توجد دول متاحة
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
 
         {/* System Status Card */}
         <Card>
