@@ -135,7 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const finalData = {
-        name: (validatedData.name && validatedData.name.trim()) || validatedData.nameAr,
+        name: validatedData.nameAr, // Auto-generate from Arabic name
         nameAr: validatedData.nameAr,
         nameEn: validatedData.nameEn,
         description: validatedData.description,

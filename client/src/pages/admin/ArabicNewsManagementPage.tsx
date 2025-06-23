@@ -24,7 +24,6 @@ export default function ArabicNewsManagementPage() {
   
   // Form states
   const [subcategoryForm, setSubcategoryForm] = useState({
-    name: '',
     nameAr: '',
     nameEn: '',
     description: '',
@@ -77,7 +76,6 @@ export default function ArabicNewsManagementPage() {
       setShowAddSubcategory(false);
       // Reset form
       setSubcategoryForm({
-        name: '',
         nameAr: '',
         nameEn: '',
         description: '',
