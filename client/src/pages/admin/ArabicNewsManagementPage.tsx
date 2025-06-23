@@ -61,20 +61,40 @@ export default function ArabicNewsManagementPage() {
   // Mutations
   const createSubcategoryMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await fetch('/api/subcategories', {
+      const response = await fetch('/api/admin/subcategories', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (!response.ok) throw new Error('Failed to create subcategory');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to create subcategory');
+      }
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/subcategories'] });
       setShowAddSubcategory(false);
+      // Reset form
+      setSubcategoryForm({
+        name: '',
+        nameAr: '',
+        nameEn: '',
+        description: '',
+        keywords: [],
+        isActive: true,
+        sortOrder: 0
+      });
       toast({
         title: "تم إنشاء التصنيف الفرعي",
         description: "تم إضافة التصنيف الفرعي بنجاح",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "خطأ في إنشاء التصنيف الفرعي",
+        description: error.message || "حدث خطأ أثناء إنشاء التصنيف الفرعي",
+        variant: "destructive",
       });
     }
   });

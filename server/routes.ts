@@ -105,18 +105,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/subcategories", async (req, res) => {
     try {
       const subcategorySchema = z.object({
-        name: z.string().min(1),
+        name: z.string().min(1).optional(),
         nameAr: z.string().min(1),
         nameEn: z.string().min(1),
         description: z.string().optional(),
-        categoryId: z.number(),
+        categoryId: z.number().nullable().optional(),
+        countryId: z.number().nullable().optional(),
         keywords: z.array(z.string()).default([]),
         isActive: z.boolean().default(true),
         sortOrder: z.number().default(0),
       });
 
       const validatedData = subcategorySchema.parse(req.body);
-      const subcategory = await storage.createSubcategory(validatedData);
+      
+      // Ensure either categoryId or countryId is provided
+      if (!validatedData.categoryId && !validatedData.countryId) {
+        return res.status(400).json({ message: "Either categoryId or countryId must be provided" });
+      }
+      
+      // Create the final data object with required fields
+      const finalData = {
+        name: validatedData.name || validatedData.nameAr,
+        nameAr: validatedData.nameAr,
+        nameEn: validatedData.nameEn,
+        description: validatedData.description,
+        keywords: validatedData.keywords,
+        isActive: validatedData.isActive,
+        sortOrder: validatedData.sortOrder,
+        categoryId: validatedData.categoryId || validatedData.countryId || 1,
+      };
+      
+      const subcategory = await storage.createSubcategory(finalData);
       res.json(subcategory);
     } catch (error) {
       console.error("Error creating subcategory:", error);
