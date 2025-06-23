@@ -44,20 +44,21 @@ export const subcategories = pgTable("subcategories", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
   nameAr: varchar("name_ar", { length: 100 }).notNull(),
+  nameEn: varchar("name_en", { length: 100 }).notNull(),
   description: text("description"),
   categoryId: integer("category_id").references(() => categories.id).notNull(),
   keywords: json("keywords").$type<string[]>().default([]),
   isActive: boolean("is_active").default(true),
   sortOrder: integer("sort_order").default(0),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const rssFeeds = pgTable("rss_feeds", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 200 }).notNull(),
   url: varchar("url", { length: 1000 }).notNull().unique(),
-  categoryId: integer("category_id").references(() => categories.id),
-  subcategoryId: varchar("subcategory_id", { length: 50 }), // Frontend subcategory IDs like 'levant', 'gcc'
+  subcategoryId: integer("subcategory_id").references(() => subcategories.id).notNull(),
   countryId: integer("country_id").references(() => countries.id),
   language: varchar("language", { length: 5 }).default("ar"),
   keywords: json("keywords").$type<string[]>().default([]), // Keywords for filtering articles
@@ -65,7 +66,10 @@ export const rssFeeds = pgTable("rss_feeds", {
   lastUpdated: timestamp("last_updated"),
   updateFrequency: integer("update_frequency").default(30), // minutes
   articlesCount: integer("articles_count").default(0),
+  feedWeight: numeric("feed_weight", { precision: 5, scale: 2 }).default("1.0"), // For weighted round-robin
+  lastServed: timestamp("last_served"), // For temporal decay
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const countries = pgTable("countries", {
@@ -107,8 +111,7 @@ export const newsItems = pgTable("news_items", {
   sourceUrl: varchar("source_url", { length: 1000 }),
   author: varchar("author", { length: 200 }),
   tags: json("tags").$type<string[]>().default([]),
-  categoryId: integer("category_id").references(() => categories.id),
-  subcategoryId: varchar("subcategory_id", { length: 50 }),
+  subcategoryId: integer("subcategory_id").references(() => subcategories.id).notNull(),
   countryId: integer("country_id").references(() => countries.id),
   feedId: integer("feed_id").references(() => rssFeeds.id),
   imageUrl: varchar("image_url", { length: 1000 }),
@@ -121,6 +124,9 @@ export const newsItems = pgTable("news_items", {
   originalLanguage: varchar("original_language", { length: 5 }),
   translationConfidence: numeric("translation_confidence", { precision: 5, scale: 2 }),
   osfoorAISummary: text("osfoor_ai_summary"),
+  // Weighted Round-Robin fields
+  lastDisplayed: timestamp("last_displayed"),
+  displayCount: integer("display_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -171,12 +177,12 @@ export const insertSubcategorySchema = createInsertSchema(subcategories).pick({
 export const insertRssFeedSchema = createInsertSchema(rssFeeds).pick({
   name: true,
   url: true,
-  categoryId: true,
   subcategoryId: true,
   countryId: true,
   language: true,
   isActive: true,
   updateFrequency: true,
+  keywords: true,
 });
 
 export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
@@ -188,7 +194,6 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   sourceUrl: true,
   author: true,
   tags: true,
-  categoryId: true,
   subcategoryId: true,
   countryId: true,
   feedId: true,
