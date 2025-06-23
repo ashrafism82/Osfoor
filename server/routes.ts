@@ -105,7 +105,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/subcategories", async (req, res) => {
     try {
       const subcategorySchema = z.object({
-        name: z.string().min(1).optional(),
         nameAr: z.string().min(1),
         nameEn: z.string().min(1),
         description: z.string().optional(),
@@ -136,7 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const finalData = {
-        name: validatedData.name || validatedData.nameAr,
+        name: (validatedData.name && validatedData.name.trim()) || validatedData.nameAr,
         nameAr: validatedData.nameAr,
         nameEn: validatedData.nameEn,
         description: validatedData.description,
