@@ -124,15 +124,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Create the final data object with required fields
+      // For now, map countries to categories until database migration is complete
+      let finalCategoryId = validatedData.categoryId;
+      if (!finalCategoryId && validatedData.countryId) {
+        // Map country IDs to existing category IDs temporarily
+        // Countries 1-9 map to categories 1-9, others default to category 1
+        finalCategoryId = validatedData.countryId <= 9 ? validatedData.countryId : 1;
+      }
+      if (!finalCategoryId) {
+        finalCategoryId = 1; // Default fallback
+      }
+
       const finalData = {
         name: validatedData.name || validatedData.nameAr,
         nameAr: validatedData.nameAr,
         nameEn: validatedData.nameEn,
         description: validatedData.description,
-        keywords: validatedData.keywords,
-        isActive: validatedData.isActive,
-        sortOrder: validatedData.sortOrder,
-        categoryId: validatedData.categoryId || validatedData.countryId || 1,
+        keywords: validatedData.keywords || [],
+        isActive: validatedData.isActive ?? true,
+        sortOrder: validatedData.sortOrder ?? 0,
+        categoryId: finalCategoryId,
       };
       
       const subcategory = await storage.createSubcategory(finalData);

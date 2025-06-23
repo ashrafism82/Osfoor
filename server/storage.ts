@@ -213,11 +213,23 @@ class DatabaseStorage implements IStorage {
   }
 
   async createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory> {
+    // Clean data to match current database schema (remove any fields that don't exist)
+    const insertData: any = {
+      name: subcategory.name,
+      nameAr: subcategory.nameAr,
+      nameEn: subcategory.nameEn,
+      description: subcategory.description,
+      categoryId: subcategory.categoryId,
+      isActive: subcategory.isActive ?? true,
+      sortOrder: subcategory.sortOrder ?? 0,
+      keywords: []
+    };
+    
     // Ensure keywords is a proper string array for JSON storage
-    const insertData: any = { ...subcategory };
     if (subcategory.keywords) {
-      // Convert array-like object to actual string array
-      insertData.keywords = Object.values(subcategory.keywords).filter(k => typeof k === 'string') as string[];
+      insertData.keywords = Array.isArray(subcategory.keywords) 
+        ? subcategory.keywords.filter(k => typeof k === 'string')
+        : Object.values(subcategory.keywords).filter(k => typeof k === 'string');
     }
     
     const [newSubcategory] = await db.insert(subcategories).values([insertData]).returning();
