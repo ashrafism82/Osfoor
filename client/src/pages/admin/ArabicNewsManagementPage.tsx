@@ -21,6 +21,10 @@ export default function ArabicNewsManagementPage() {
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null);
   const [showAddSubcategory, setShowAddSubcategory] = useState(false);
   const [showAddFeed, setShowAddFeed] = useState(false);
+  const [showEditSubcategory, setShowEditSubcategory] = useState(false);
+  const [showEditFeed, setShowEditFeed] = useState(false);
+  const [editingSubcategory, setEditingSubcategory] = useState<any>(null);
+  const [editingFeed, setEditingFeed] = useState<any>(null);
   
   // Form states
   const [subcategoryForm, setSubcategoryForm] = useState({
@@ -110,9 +114,98 @@ export default function ArabicNewsManagementPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
       setShowAddFeed(false);
+      setFeedForm({
+        name: '',
+        url: '',
+        language: 'ar',
+        keywords: [],
+        isActive: true,
+        updateFrequency: 60,
+        feedWeight: 1.0
+      });
       toast({
         title: "تم إنشاء مصدر RSS",
         description: "تم إضافة مصدر RSS بنجاح",
+      });
+    }
+  });
+
+  // Update subcategory mutation
+  const updateSubcategoryMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number, data: any }) => {
+      const response = await fetch(`/api/admin/subcategories/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Failed to update subcategory');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/subcategories'] });
+      setShowEditSubcategory(false);
+      setEditingSubcategory(null);
+      toast({
+        title: "تم تحديث التصنيف الفرعي",
+        description: "تم تحديث التصنيف الفرعي بنجاح",
+      });
+    }
+  });
+
+  // Delete subcategory mutation
+  const deleteSubcategoryMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/admin/subcategories/${id}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error('Failed to delete subcategory');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/subcategories'] });
+      toast({
+        title: "تم حذف التصنيف الفرعي",
+        description: "تم حذف التصنيف الفرعي بنجاح",
+      });
+    }
+  });
+
+  // Update RSS feed mutation
+  const updateFeedMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number, data: any }) => {
+      const response = await fetch(`/api/rss-feeds/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Failed to update feed');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
+      setShowEditFeed(false);
+      setEditingFeed(null);
+      toast({
+        title: "تم تحديث مصدر RSS",
+        description: "تم تحديث مصدر RSS بنجاح",
+      });
+    }
+  });
+
+  // Delete RSS feed mutation
+  const deleteFeedMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/rss-feeds/${id}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error('Failed to delete feed');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
+      toast({
+        title: "تم حذف مصدر RSS",
+        description: "تم حذف مصدر RSS بنجاح",
       });
     }
   });
@@ -135,6 +228,59 @@ export default function ArabicNewsManagementPage() {
     }));
   };
 
+  const handleEditSubcategory = (subcategory: any) => {
+    setEditingSubcategory(subcategory);
+    setSubcategoryForm({
+      nameAr: subcategory.nameAr || subcategory.name,
+      nameEn: subcategory.nameEn || '',
+      description: subcategory.description || '',
+      keywords: subcategory.keywords || [],
+      isActive: subcategory.isActive,
+      sortOrder: subcategory.sortOrder || 0
+    });
+    setShowEditSubcategory(true);
+  };
+
+  const handleEditFeed = (feed: any) => {
+    setEditingFeed(feed);
+    setFeedForm({
+      name: feed.name,
+      url: feed.url,
+      language: feed.language || 'ar',
+      keywords: feed.keywords || [],
+      isActive: feed.isActive,
+      updateFrequency: feed.updateFrequency || 60,
+      feedWeight: feed.feedWeight || 1.0
+    });
+    setShowEditFeed(true);
+  };
+
+  const handleToggleSubcategoryStatus = (subcategory: any) => {
+    updateSubcategoryMutation.mutate({
+      id: subcategory.id,
+      data: { isActive: !subcategory.isActive }
+    });
+  };
+
+  const handleToggleFeedStatus = (feed: any) => {
+    updateFeedMutation.mutate({
+      id: feed.id,
+      data: { isActive: !feed.isActive }
+    });
+  };
+
+  const handleDeleteSubcategory = (id: number) => {
+    if (confirm('هل أنت متأكد من حذف هذا التصنيف الفرعي؟')) {
+      deleteSubcategoryMutation.mutate(id);
+    }
+  };
+
+  const handleDeleteFeed = (id: number) => {
+    if (confirm('هل أنت متأكد من حذف مصدر RSS هذا؟')) {
+      deleteFeedMutation.mutate(id);
+    }
+  };
+
   const handleCreateSubcategory = () => {
     if (!selectedCategory) return;
     
@@ -147,6 +293,21 @@ export default function ArabicNewsManagementPage() {
     createSubcategoryMutation.mutate(data);
   };
 
+  const handleUpdateSubcategory = () => {
+    if (!editingSubcategory) return;
+    
+    const data = {
+      ...subcategoryForm,
+      categoryId: editingSubcategory.categoryId,
+      countryId: editingSubcategory.countryId
+    };
+    
+    updateSubcategoryMutation.mutate({
+      id: editingSubcategory.id,
+      data
+    });
+  };
+
   const handleCreateFeed = () => {
     if (!selectedSubcategoryId) return;
     
@@ -156,6 +317,20 @@ export default function ArabicNewsManagementPage() {
     };
     
     createFeedMutation.mutate(data);
+  };
+
+  const handleUpdateFeed = () => {
+    if (!editingFeed) return;
+    
+    const data = {
+      ...feedForm,
+      subcategoryId: editingFeed.subcategoryId
+    };
+    
+    updateFeedMutation.mutate({
+      id: editingFeed.id,
+      data
+    });
   };
 
   const getFilteredSubcategories = () => {
@@ -370,9 +545,23 @@ export default function ArabicNewsManagementPage() {
                               <div className="text-sm text-gray-500">{subcategory.description}</div>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Switch checked={subcategory.isActive} />
-                              <Button size="sm" variant="outline">
+                              <Switch 
+                                checked={subcategory.isActive} 
+                                onCheckedChange={() => handleToggleSubcategoryStatus(subcategory)}
+                              />
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => handleEditSubcategory(subcategory)}
+                              >
                                 <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => handleDeleteSubcategory(subcategory.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             </div>
                           </div>
@@ -486,11 +675,23 @@ export default function ArabicNewsManagementPage() {
                         <div className="text-sm text-gray-500">{feed.url}</div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Badge variant={feed.isActive ? "default" : "secondary"}>
-                          {feed.isActive ? "نشط" : "معطل"}
-                        </Badge>
-                        <Button size="sm" variant="outline">
+                        <Switch 
+                          checked={feed.isActive} 
+                          onCheckedChange={() => handleToggleFeedStatus(feed)}
+                        />
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => handleEditFeed(feed)}
+                        >
                           <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => handleDeleteFeed(feed.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
@@ -500,6 +701,166 @@ export default function ArabicNewsManagementPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Edit Subcategory Dialog */}
+        <Dialog open={showEditSubcategory} onOpenChange={setShowEditSubcategory}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>تعديل التصنيف الفرعي</DialogTitle>
+              <DialogDescription>
+                تعديل بيانات التصنيف الفرعي
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="editNameAr">الاسم بالعربية</Label>
+                <Input
+                  id="editNameAr"
+                  value={subcategoryForm.nameAr}
+                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameAr: e.target.value }))}
+                  placeholder="اسم التصنيف الفرعي بالعربية"
+                />
+              </div>
+              <div>
+                <Label htmlFor="editNameEn">الاسم بالإنجليزية</Label>
+                <Input
+                  id="editNameEn"
+                  value={subcategoryForm.nameEn}
+                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, nameEn: e.target.value }))}
+                  placeholder="اسم التصنيف الفرعي بالإنجليزية"
+                />
+              </div>
+              <div>
+                <Label htmlFor="editDescription">الوصف</Label>
+                <Textarea
+                  id="editDescription"
+                  value={subcategoryForm.description}
+                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="وصف التصنيف الفرعي"
+                />
+              </div>
+              <div>
+                <Label>الكلمات المفتاحية</Label>
+                <div className="flex gap-2 mb-2">
+                  <Input
+                    value={keywordInput}
+                    onChange={(e) => setKeywordInput(e.target.value)}
+                    placeholder="أضف كلمة مفتاحية"
+                    onKeyPress={(e) => e.key === 'Enter' && addKeyword()}
+                  />
+                  <Button type="button" onClick={addKeyword} size="sm">
+                    إضافة
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {subcategoryForm.keywords.map((keyword, index) => (
+                    <Badge key={index} variant="secondary" className="cursor-pointer"
+                      onClick={() => removeKeyword(keyword)}>
+                      {keyword} ×
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="editIsActive"
+                  checked={subcategoryForm.isActive}
+                  onCheckedChange={(checked) => setSubcategoryForm(prev => ({ ...prev, isActive: checked }))}
+                />
+                <Label htmlFor="editIsActive">تفعيل التصنيف الفرعي</Label>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                onClick={handleUpdateSubcategory}
+                disabled={updateSubcategoryMutation.isPending}
+              >
+                {updateSubcategoryMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit RSS Feed Dialog */}
+        <Dialog open={showEditFeed} onOpenChange={setShowEditFeed}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>تعديل مصدر RSS</DialogTitle>
+              <DialogDescription>
+                تعديل بيانات مصدر RSS
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="editFeedName">اسم المصدر</Label>
+                <Input
+                  id="editFeedName"
+                  value={feedForm.name}
+                  onChange={(e) => setFeedForm(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="اسم مصدر RSS"
+                />
+              </div>
+              <div>
+                <Label htmlFor="editFeedUrl">رابط RSS</Label>
+                <Input
+                  id="editFeedUrl"
+                  value={feedForm.url}
+                  onChange={(e) => setFeedForm(prev => ({ ...prev, url: e.target.value }))}
+                  placeholder="https://example.com/feed.xml"
+                />
+              </div>
+              <div>
+                <Label>اللغة</Label>
+                <Select value={feedForm.language} onValueChange={(value: 'ar' | 'en') => setFeedForm(prev => ({ ...prev, language: value }))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="اختر اللغة" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ar">العربية</SelectItem>
+                    <SelectItem value="en">الإنجليزية</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="editUpdateFrequency">تكرار التحديث (دقيقة)</Label>
+                <Input
+                  id="editUpdateFrequency"
+                  type="number"
+                  value={feedForm.updateFrequency}
+                  onChange={(e) => setFeedForm(prev => ({ ...prev, updateFrequency: parseInt(e.target.value) || 60 }))}
+                  placeholder="60"
+                />
+              </div>
+              <div>
+                <Label htmlFor="editFeedWeight">وزن المصدر</Label>
+                <Input
+                  id="editFeedWeight"
+                  type="number"
+                  step="0.1"
+                  value={feedForm.feedWeight}
+                  onChange={(e) => setFeedForm(prev => ({ ...prev, feedWeight: parseFloat(e.target.value) || 1.0 }))}
+                  placeholder="1.0"
+                />
+              </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="editFeedIsActive"
+                  checked={feedForm.isActive}
+                  onCheckedChange={(checked) => setFeedForm(prev => ({ ...prev, isActive: checked }))}
+                />
+                <Label htmlFor="editFeedIsActive">تفعيل المصدر</Label>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                onClick={handleUpdateFeed}
+                disabled={updateFeedMutation.isPending}
+              >
+                {updateFeedMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* System Status Card */}
         <Card>
