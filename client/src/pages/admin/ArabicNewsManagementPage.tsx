@@ -917,6 +917,32 @@ export default function ArabicNewsManagementPage() {
                 />
               </div>
               <div>
+                <Label>الأيقونة</Label>
+                <div className="grid grid-cols-5 gap-2 mt-2 p-3 border rounded-lg max-h-32 overflow-y-auto">
+                  {availableIcons.map((iconOption) => {
+                    const IconComponent = iconOption.icon;
+                    return (
+                      <button
+                        key={iconOption.name}
+                        type="button"
+                        onClick={() => setSubcategoryForm(prev => ({ ...prev, icon: iconOption.name }))}
+                        className={`p-2 rounded-md border transition-colors ${
+                          subcategoryForm.icon === iconOption.name 
+                            ? 'bg-blue-100 border-blue-500' 
+                            : 'hover:bg-gray-100'
+                        }`}
+                        title={iconOption.label}
+                      >
+                        <IconComponent className="h-5 w-5 mx-auto" />
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-sm text-gray-500 mt-1">
+                  الأيقونة المحددة: {availableIcons.find(i => i.name === subcategoryForm.icon)?.label}
+                </p>
+              </div>
+              <div>
                 <Label>الكلمات المفتاحية</Label>
                 <div className="flex gap-2 mb-2">
                   <Input
