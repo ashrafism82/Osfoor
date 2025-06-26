@@ -438,12 +438,13 @@ export default function ArabicNewsManagementPage() {
                       'twitter': '/twitter'
                     };
                     
-                    // Try exact match first, then lowercase
-                    previewUrl = categoryMappings[selectedCategory.name] || 
-                                categoryMappings[selectedCategory.name?.toLowerCase()] || 
-                                '/politics'; // Default to politics for fallback
+                    // Use nameEn field for mapping since name field contains Arabic
+                    const categoryKey = selectedCategory.nameEn || selectedCategory.name;
+                    previewUrl = categoryMappings[categoryKey] || 
+                                categoryMappings[categoryKey?.toLowerCase()] || 
+                                '/';
                                 
-                    console.log('Category name:', selectedCategory.name, 'Preview URL:', previewUrl); // Debug log
+                    console.log('Category nameEn:', selectedCategory.nameEn, 'name:', selectedCategory.name, 'Preview URL:', previewUrl); // Debug log
                   } else if (selectedCategory.type === 'country') {
                     // Map to existing country routes
                     const countryMappings: Record<string, string> = {
@@ -470,7 +471,8 @@ export default function ArabicNewsManagementPage() {
                       'Mauritania': '/countries/mauritania',
                       'Yemen': '/countries/yemen'
                     };
-                    previewUrl = countryMappings[selectedCategory.name] || '/countries';
+                    const countryKey = selectedCategory.nameEn || selectedCategory.name;
+                    previewUrl = countryMappings[countryKey] || '/countries';
                   }
                 }
                 
