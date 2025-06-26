@@ -100,8 +100,9 @@ export default function ArabicNewsManagementPage() {
     queryKey: ['/api/subcategories'],
   });
 
-  const { data: feeds } = useQuery({
+  const { data: feeds, refetch: refetchFeeds } = useQuery({
     queryKey: ['/api/rss-feeds'],
+    staleTime: 5000, // Refresh more frequently to show status updates
   });
 
   // Mutations
@@ -749,9 +750,23 @@ export default function ArabicNewsManagementPage() {
           {/* RSS Feeds Panel */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Rss className="h-5 w-5" />
-                إدارة مصادر RSS
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Rss className="h-5 w-5" />
+                  إدارة مصادر RSS
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
+                    refetchFeeds();
+                  }}
+                  className="text-xs"
+                >
+                  <RefreshCw className="h-4 w-4 ml-1" />
+                  تحديث الحالة
+                </Button>
               </CardTitle>
             </CardHeader>
             <CardContent>
