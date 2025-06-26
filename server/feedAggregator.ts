@@ -142,11 +142,45 @@ class FeedAggregator {
         await this.saveArticle(article, feedDbId);
       }
       
+      // Update feed status as successful
+      if (feedDbId) {
+        await storage.updateRssFeedStatus(feedDbId, {
+          status: 'active',
+          lastChecked: new Date(),
+          lastSuccessfulFetch: new Date(),
+          errorCount: 0,
+          lastError: null,
+          articlesCount: articles.length
+        });
+      }
+      
       this.lastUpdateTime.set(feed.id, new Date());
       console.log(`Successfully updated ${feed.name}: ${articles.length} articles (filtered by keywords: ${feed.keywords?.join(', ') || 'none'})`);
       
     } catch (error: any) {
       console.error(`Error updating feed ${feed.name}:`, error.message);
+      
+      // Update feed status with error information
+      const dbFeeds = await storage.getRssFeeds();
+      const dbFeed = dbFeeds.find(f => f.url === feed.url);
+      
+      if (dbFeed?.id) {
+        const status = error.message.includes('403') ? 'blocked' : 'error';
+        const errorCount = (dbFeed.errorCount || 0) + 1;
+        
+        await storage.updateRssFeedStatus(dbFeed.id, {
+          status,
+          lastChecked: new Date(),
+          lastError: error.message,
+          errorCount
+        });
+        
+        if (status === 'blocked') {
+          console.log(`🚫 Feed ${feed.name} is BLOCKED (403 error) - website is preventing access`);
+        } else {
+          console.log(`⚠️ Feed ${feed.name} has ERROR: ${error.message}`);
+        }
+      }
     }
   }
 

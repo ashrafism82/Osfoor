@@ -859,8 +859,36 @@ export default function ArabicNewsManagementPage() {
                   {getFilteredFeeds().slice(0, 5).map((feed: any) => (
                     <div key={feed.id} className="flex items-center justify-between p-3 border rounded-lg">
                       <div className="flex-1">
-                        <div className="font-medium">{feed.name}</div>
+                        <div className="flex items-center gap-2">
+                          <div className="font-medium">{feed.name}</div>
+                          {/* RSS Feed Status Indicator */}
+                          {feed.status === 'blocked' && (
+                            <Badge variant="destructive" className="text-xs">
+                              🚫 محظور (403)
+                            </Badge>
+                          )}
+                          {feed.status === 'error' && (
+                            <Badge variant="destructive" className="text-xs">
+                              ⚠️ خطأ
+                            </Badge>
+                          )}
+                          {feed.status === 'active' && feed.lastSuccessfulFetch && (
+                            <Badge variant="default" className="text-xs bg-green-100 text-green-800">
+                              ✓ يعمل
+                            </Badge>
+                          )}
+                        </div>
                         <div className="text-sm text-gray-500">{feed.url}</div>
+                        {feed.lastError && (
+                          <div className="text-xs text-red-600 mt-1 p-1 bg-red-50 rounded">
+                            آخر خطأ: {feed.lastError}
+                          </div>
+                        )}
+                        {feed.lastChecked && (
+                          <div className="text-xs text-gray-400 mt-1">
+                            آخر فحص: {new Date(feed.lastChecked).toLocaleString('ar-SA')}
+                          </div>
+                        )}
                         {feed.keywords && feed.keywords.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-2">
                             <span className="text-xs text-gray-600">الكلمات المفتاحية:</span>

@@ -57,6 +57,14 @@ export interface IStorage {
   createRssFeed(feed: InsertRssFeed): Promise<RssFeed>;
   updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed | undefined>;
   deleteRssFeed(id: number): Promise<boolean>;
+  updateRssFeedStatus(id: number, statusData: {
+    status?: string;
+    lastChecked?: Date;
+    lastError?: string | null;
+    errorCount?: number;
+    lastSuccessfulFetch?: Date;
+    articlesCount?: number;
+  }): Promise<void>;
   
   // Combined operations for admin panel
   getCategoriesWithSubcategories(): Promise<Array<Category & { subcategories: Array<Subcategory & { rssFeeds: RssFeed[] }> }>>;
@@ -331,6 +339,22 @@ class DatabaseStorage implements IStorage {
   async deleteRssFeed(id: number): Promise<boolean> {
     const result = await db.delete(rssFeeds).where(eq(rssFeeds.id, id));
     return (result.rowCount || 0) > 0;
+  }
+
+  async updateRssFeedStatus(id: number, statusData: {
+    status?: string;
+    lastChecked?: Date;
+    lastError?: string | null;
+    errorCount?: number;
+    lastSuccessfulFetch?: Date;
+    articlesCount?: number;
+  }): Promise<void> {
+    await db.update(rssFeeds)
+      .set({
+        ...statusData,
+        updatedAt: new Date()
+      })
+      .where(eq(rssFeeds.id, id));
   }
 
   // Combined operations for admin panel
