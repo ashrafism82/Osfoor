@@ -585,19 +585,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // RSS content management routes
   app.post("/api/admin/cleanup-old-articles", async (req, res) => {
     try {
-      // Delete articles older than 30 days
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      // Delete articles older than 24 hours
+      const twentyFourHoursAgo = new Date();
+      twentyFourHoursAgo.setHours(twentyFourHoursAgo.getHours() - 24);
       
-      const deletedCount = await storage.deleteOldArticles(thirtyDaysAgo);
-      
-      // Trigger fresh RSS feed update
-      feedAggregator.updateAllFeeds().catch(console.error);
+      const deletedCount = await storage.deleteOldArticles(twentyFourHoursAgo);
       
       res.json({ 
         message: "Old articles cleaned up successfully",
         deletedCount,
-        cutoffDate: thirtyDaysAgo
+        cutoffDate: twentyFourHoursAgo
       });
     } catch (error) {
       console.error("Error cleaning up old articles:", error);

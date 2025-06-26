@@ -197,12 +197,12 @@ class FeedAggregator {
         
         const publishedAt = item.pubDate ? new Date(item.pubDate) : new Date();
         
-        // Skip articles older than 30 days to ensure fresh content only
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        // Skip articles older than 24 hours to ensure only fresh content
+        const twentyFourHoursAgo = new Date();
+        twentyFourHoursAgo.setHours(twentyFourHoursAgo.getHours() - 24);
         
-        if (publishedAt < thirtyDaysAgo) {
-          console.log(`Skipping old article from ${publishedAt.toLocaleDateString()}: ${item.title?.substring(0, 50)}...`);
+        if (publishedAt < twentyFourHoursAgo) {
+          console.log(`Skipping old article from ${publishedAt.toLocaleString()}: ${item.title?.substring(0, 50)}...`);
           continue;
         }
         
