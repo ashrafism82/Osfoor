@@ -132,7 +132,7 @@ Changelog:
 - June 26, 2025. Implemented RSS feed status tracking system - added blocked/error detection for 403 errors, status badges in admin interface, and refresh mechanism to monitor feed health in real-time
 - June 26, 2025. Fixed subcategory icon display to match admin-selected icons instead of using default category icons
 - June 26, 2025. Implemented RSS content freshness rules - added 24-hour date filtering to ensure only breaking news and current articles are saved and displayed
-- June 26, 2025. Improved admin interface - renamed RSS update button to "Check RSS Health" for better clarity of function
+- June 26, 2025. Streamlined RSS management - removed all manual RSS update and health check buttons, system now operates purely on automated 60-minute schedule with real-time status display
 ```
 
 ## User Preferences

@@ -733,18 +733,7 @@ export default function ArabicNewsManagementPage() {
                   <Rss className="h-5 w-5" />
                   إدارة مصادر RSS
                 </div>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => {
-                    queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
-                    refetchFeeds();
-                  }}
-                  className="text-xs"
-                >
-                  <RotateCw className="h-4 w-4 ml-1" />
-                  فحص صحة RSS
-                </Button>
+
               </CardTitle>
             </CardHeader>
             <CardContent>
