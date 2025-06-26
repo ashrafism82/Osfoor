@@ -765,7 +765,7 @@ export default function ArabicNewsManagementPage() {
                   className="text-xs"
                 >
                   <RotateCw className="h-4 w-4 ml-1" />
-                  تحديث الحالة
+                  فحص صحة RSS
                 </Button>
               </CardTitle>
             </CardHeader>
