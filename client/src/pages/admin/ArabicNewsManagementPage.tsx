@@ -9,13 +9,62 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import {
+  useSortable,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { 
   Plus, Edit, Trash2, RotateCw, Globe, Rss, Eye, EyeOff, Settings, RefreshCw,
   Newspaper, BookOpen, Trophy, Heart, Car, Plane, Building2, 
   Briefcase, GraduationCap, Users, Map, Camera, Music, Film,
   ShoppingBag, Utensils, Home, Smartphone, Laptop, Gamepad2,
-  Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette
+  Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette,
+  // News & Media
+  Mic, Radio, Tv, Megaphone, FileText, PenTool, Quote, MessageSquare,
+  // Geography & Places
+  MapPin, Mountain, Trees, Building, Factory, Store, Church, University,
+  Landmark, Globe2, Compass, Navigation,
+  // Technology & Science
+  Cpu, Database, Wifi, Bluetooth, Battery, Monitor, Tablet, Watch,
+  Microscope, Telescope, Atom, Dna, Rocket, Satellite,
+  // Business & Finance
+  TrendingUp, DollarSign, CreditCard, Calculator, PieChart, BarChart,
+  Coins, Banknote, Wallet, HandCoins, Receipt,
+  // Sports & Entertainment
+  Target, Medal, Crown, Star, Dice1, Puzzle,
+  PartyPopper, Gift, Cake, Sparkles,
+  // Health & Medical
+  Pill, Syringe, Thermometer, Bandage, Cross, Activity, HeartPulse,
+  Brain, Ear,
+  // Transportation
+  Train, Ship, Truck, Bus, Fuel,
+  // Food & Lifestyle
+  Coffee, Pizza, Wine, Apple, Carrot, ChefHat, UtensilsCrossed,
+  // Weather & Nature
+  Sun, Cloud, CloudRain, Snowflake, Wind, Leaf, Flower, Bug,
+  // Security & Safety
+  Lock, Key, ShieldCheck, AlertTriangle, Siren,
+  // Communication
+  Phone, Mail, Send, Bell, Headphones, Speaker,
+  // Tools & Objects
+  Wrench, Hammer, Scissors, Paperclip, Pin, Tag, Archive,
+  GripVertical
 } from "lucide-react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 
@@ -50,6 +99,195 @@ export default function ArabicNewsManagementPage() {
     updateFrequency: 60,
     feedWeight: 1.0
   });
+
+  // Icon categories for better organization
+  const iconCategories = {
+    'الأخبار والإعلام': [
+      'Newspaper', 'Rss', 'Mic', 'Radio', 'Tv', 'Megaphone', 'FileText', 'PenTool', 'Quote', 'MessageSquare'
+    ],
+    'الجغرافيا والأماكن': [
+      'Globe', 'Map', 'MapPin', 'Mountain', 'Trees', 'Building', 'Factory', 'Store', 'Church', 'University', 'Landmark', 'Globe2', 'Compass', 'Navigation'
+    ],
+    'التكنولوجيا والعلوم': [
+      'Smartphone', 'Laptop', 'Cpu', 'Database', 'Wifi', 'Bluetooth', 'Battery', 'Monitor', 'Tablet', 'Watch', 'Microscope', 'Telescope', 'Atom', 'Dna', 'Rocket', 'Satellite', 'Zap', 'Lightbulb'
+    ],
+    'الأعمال والمالية': [
+      'Briefcase', 'TrendingUp', 'DollarSign', 'CreditCard', 'Calculator', 'PieChart', 'BarChart', 'Coins', 'Banknote', 'Wallet', 'HandCoins', 'Receipt'
+    ],
+    'الرياضة والترفيه': [
+      'Trophy', 'Target', 'Medal', 'Crown', 'Star', 'Dice1', 'Puzzle', 'PartyPopper', 'Gift', 'Cake', 'Sparkles', 'Music', 'Film', 'Gamepad2'
+    ],
+    'الصحة والطب': [
+      'Stethoscope', 'Pill', 'Syringe', 'Thermometer', 'Bandage', 'Cross', 'Activity', 'HeartPulse', 'Brain', 'Ear', 'Heart'
+    ],
+    'النقل والمواصلات': [
+      'Car', 'Plane', 'Train', 'Ship', 'Truck', 'Bus', 'Fuel'
+    ],
+    'الطعام ونمط الحياة': [
+      'Utensils', 'Coffee', 'Pizza', 'Wine', 'Apple', 'Carrot', 'ChefHat', 'UtensilsCrossed', 'ShoppingBag', 'Home'
+    ],
+    'الطقس والطبيعة': [
+      'Sun', 'Cloud', 'CloudRain', 'Snowflake', 'Wind', 'Leaf', 'Flower', 'Bug'
+    ],
+    'الأمن والسلامة': [
+      'Shield', 'Lock', 'Key', 'ShieldCheck', 'AlertTriangle', 'Siren', 'Scale', 'Gavel'
+    ],
+    'التواصل': [
+      'Phone', 'Mail', 'Send', 'Bell', 'Headphones', 'Speaker'
+    ],
+    'التعليم والثقافة': [
+      'BookOpen', 'GraduationCap', 'Users', 'Palette', 'Camera', 'Flag'
+    ],
+    'الأدوات والكائنات': [
+      'Settings', 'Wrench', 'Hammer', 'Scissors', 'Paperclip', 'Pin', 'Tag', 'Archive'
+    ]
+  };
+
+  // Icon component mapping
+  const iconComponents: { [key: string]: any } = {
+    Newspaper, Rss, Mic, Radio, Tv, Megaphone, FileText, PenTool, Quote, MessageSquare,
+    Globe, Map, MapPin, Mountain, Trees, Building, Factory, Store, Church, University, Landmark, Globe2, Compass, Navigation,
+    Smartphone, Laptop, Cpu, Database, Wifi, Bluetooth, Battery, Monitor, Tablet, Watch, Microscope, Telescope, Atom, Dna, Rocket, Satellite, Zap, Lightbulb,
+    Briefcase, TrendingUp, DollarSign, CreditCard, Calculator, PieChart, BarChart, Coins, Banknote, Wallet, HandCoins, Receipt,
+    Trophy, Target, Medal, Crown, Star, Dice1, Puzzle, PartyPopper, Gift, Cake, Sparkles, Music, Film, Gamepad2,
+    Stethoscope, Pill, Syringe, Thermometer, Bandage, Cross, Activity, HeartPulse, Brain, Ear, Heart,
+    Car, Plane, Train, Ship, Truck, Bus, Fuel,
+    Utensils, Coffee, Pizza, Wine, Apple, Carrot, ChefHat, UtensilsCrossed, ShoppingBag, Home,
+    Sun, Cloud, CloudRain, Snowflake, Wind, Leaf, Flower, Bug,
+    Shield, Lock, Key, ShieldCheck, AlertTriangle, Siren, Scale, Gavel,
+    Phone, Mail, Send, Bell, Headphones, Speaker,
+    BookOpen, GraduationCap, Users, Palette, Camera, Flag,
+    Settings, Wrench, Hammer, Scissors, Paperclip, Pin, Tag, Archive
+  };
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  // Sortable Item Component for subcategories
+  function SortableSubcategoryItem({ id, subcategory, onEdit, onDelete }: { 
+    id: string, 
+    subcategory: any, 
+    onEdit: () => void, 
+    onDelete: () => void 
+  }) {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+    } = useSortable({ id });
+
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+    };
+
+    const IconComponent = iconComponents[subcategory.icon] || Newspaper;
+
+    return (
+      <div
+        ref={setNodeRef}
+        style={style}
+        className="flex items-center justify-between p-3 border rounded-lg bg-white"
+      >
+        <div className="flex items-center gap-3">
+          <div {...attributes} {...listeners} className="cursor-grab">
+            <GripVertical className="h-4 w-4 text-gray-400" />
+          </div>
+          <IconComponent className="h-5 w-5 text-[#EC4E20]" />
+          <div>
+            <div className="font-medium">{subcategory.nameAr}</div>
+            <div className="text-sm text-gray-500">{subcategory.nameEn}</div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge variant={subcategory.isActive ? "default" : "secondary"}>
+            {subcategory.isActive ? 'نشط' : 'معطل'}
+          </Badge>
+          <Button variant="ghost" size="sm" onClick={onEdit}>
+            <Edit className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onDelete}>
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Icon Selector Component
+  function IconSelector({ selectedIcon, onIconSelect }: { selectedIcon: string, onIconSelect: (icon: string) => void }) {
+    const [selectedCategory, setSelectedCategory] = useState<string>(Object.keys(iconCategories)[0]);
+
+    return (
+      <div className="space-y-4">
+        <Label>اختر الأيقونة</Label>
+        <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
+          <TabsList className="grid grid-cols-4 gap-1 h-auto p-1">
+            {Object.keys(iconCategories).slice(0, 4).map((category) => (
+              <TabsTrigger key={category} value={category} className="text-xs p-2">
+                {category}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <TabsList className="grid grid-cols-4 gap-1 h-auto p-1 mt-1">
+            {Object.keys(iconCategories).slice(4, 8).map((category) => (
+              <TabsTrigger key={category} value={category} className="text-xs p-2">
+                {category}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <TabsList className="grid grid-cols-4 gap-1 h-auto p-1 mt-1">
+            {Object.keys(iconCategories).slice(8).map((category) => (
+              <TabsTrigger key={category} value={category} className="text-xs p-2">
+                {category}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          
+          {Object.entries(iconCategories).map(([category, icons]) => (
+            <TabsContent key={category} value={category} className="mt-4">
+              <div className="grid grid-cols-6 gap-2 max-h-48 overflow-y-auto">
+                {icons.map((iconName) => {
+                  const IconComponent = iconComponents[iconName];
+                  if (!IconComponent) return null;
+                  
+                  return (
+                    <Button
+                      key={iconName}
+                      variant={selectedIcon === iconName ? "default" : "outline"}
+                      size="sm"
+                      className="h-12 w-12 p-2"
+                      onClick={() => onIconSelect(iconName)}
+                    >
+                      <IconComponent className="h-5 w-5" />
+                    </Button>
+                  );
+                })}
+              </div>
+            </TabsContent>
+          ))}
+        </Tabs>
+        
+        {selectedIcon && (
+          <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
+            <span className="text-sm">الأيقونة المحددة:</span>
+            {(() => {
+              const SelectedIconComponent = iconComponents[selectedIcon];
+              return SelectedIconComponent ? <SelectedIconComponent className="h-5 w-5" /> : null;
+            })()}
+            <span className="text-sm font-medium">{selectedIcon}</span>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const [feedKeywordInput, setFeedKeywordInput] = useState('');
 
