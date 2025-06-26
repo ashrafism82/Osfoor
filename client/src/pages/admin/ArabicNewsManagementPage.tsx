@@ -167,6 +167,11 @@ export default function ArabicNewsManagementPage() {
     })
   );
 
+  // Add state for selected icon category
+  const [selectedIconCategory, setSelectedIconCategory] = useState('الأخبار والإعلام');
+
+
+
   // Sortable Item Component for subcategories
   function SortableSubcategoryItem({ id, subcategory, onEdit, onDelete }: { 
     id: string, 
