@@ -408,13 +408,48 @@ export default function ArabicNewsManagementPage() {
                 
                 if (selectedCategory) {
                   if (selectedCategory.type === 'category') {
-                    // Generate category URL
-                    const categoryPath = selectedCategory.name.toLowerCase().replace(/\s+/g, '-');
-                    previewUrl = `/category/${categoryPath}`;
+                    // Map to existing English category routes
+                    const categoryMappings: Record<string, string> = {
+                      'Politics': '/politics',
+                      'Business': '/business', 
+                      'Sports': '/sports',
+                      'Technology': '/technology',
+                      'Entertainment': '/entertainment',
+                      'Science': '/science',
+                      'Health': '/health',
+                      'Culture': '/culture',
+                      'Religion': '/religion',
+                      'YouTube': '/youtube',
+                      'Twitter': '/twitter'
+                    };
+                    previewUrl = categoryMappings[selectedCategory.name] || '/';
                   } else if (selectedCategory.type === 'country') {
-                    // Generate country URL
-                    const countryPath = selectedCategory.name.toLowerCase().replace(/\s+/g, '-');
-                    previewUrl = `/countries/${countryPath}`;
+                    // Map to existing country routes
+                    const countryMappings: Record<string, string> = {
+                      'Saudi Arabia': '/countries/saudi-arabia',
+                      'UAE': '/countries/uae',
+                      'Egypt': '/countries/egypt',
+                      'Qatar': '/countries/qatar',
+                      'Kuwait': '/countries/kuwait',
+                      'Bahrain': '/countries/bahrain',
+                      'Oman': '/countries/oman',
+                      'Jordan': '/countries/jordan',
+                      'Lebanon': '/countries/lebanon',
+                      'Syria': '/countries/syria',
+                      'Iraq': '/countries/iraq',
+                      'Palestine': '/countries/palestine',
+                      'Morocco': '/countries/morocco',
+                      'Algeria': '/countries/algeria',
+                      'Tunisia': '/countries/tunisia',
+                      'Libya': '/countries/libya',
+                      'Sudan': '/countries/sudan',
+                      'Somalia': '/countries/somalia',
+                      'Djibouti': '/countries/djibouti',
+                      'Comoros': '/countries/comoros',
+                      'Mauritania': '/countries/mauritania',
+                      'Yemen': '/countries/yemen'
+                    };
+                    previewUrl = countryMappings[selectedCategory.name] || '/countries';
                   }
                 }
                 
