@@ -403,10 +403,27 @@ export default function ArabicNewsManagementPage() {
             <Button 
               variant="outline" 
               size="sm"
-              onClick={() => window.open('/', '_blank')}
+              onClick={() => {
+                let previewUrl = '/';
+                
+                if (selectedCategory) {
+                  if (selectedCategory.type === 'category') {
+                    // Generate category URL
+                    const categoryPath = selectedCategory.name.toLowerCase().replace(/\s+/g, '-');
+                    previewUrl = `/category/${categoryPath}`;
+                  } else if (selectedCategory.type === 'country') {
+                    // Generate country URL
+                    const countryPath = selectedCategory.name.toLowerCase().replace(/\s+/g, '-');
+                    previewUrl = `/countries/${countryPath}`;
+                  }
+                }
+                
+                window.open(previewUrl, '_blank');
+              }}
+              disabled={!selectedCategory}
             >
               <Eye className="h-4 w-4 ml-2" />
-              معاينة الصفحة
+              {selectedCategory ? `معاينة ${selectedCategory.nameAr || selectedCategory.name}` : 'معاينة الصفحة'}
             </Button>
             <Button 
               size="sm"
