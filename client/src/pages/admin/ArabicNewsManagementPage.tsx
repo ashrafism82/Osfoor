@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -275,13 +275,10 @@ export default function ArabicNewsManagementPage() {
           ))}
         </Tabs>
         
-        {selectedIcon && (
+        {selectedIcon && iconComponents[selectedIcon] && (
           <div className="flex items-center gap-2 p-2 bg-gray-50 rounded">
             <span className="text-sm">الأيقونة المحددة:</span>
-            {(() => {
-              const SelectedIconComponent = iconComponents[selectedIcon];
-              return SelectedIconComponent ? <SelectedIconComponent className="h-5 w-5" /> : null;
-            })()}
+            {React.createElement(iconComponents[selectedIcon], { className: "h-5 w-5" })}
             <span className="text-sm font-medium">{selectedIcon}</span>
           </div>
         )}
@@ -377,6 +374,34 @@ export default function ArabicNewsManagementPage() {
       toast({
         title: "خطأ في إنشاء التصنيف الفرعي",
         description: error.message || "حدث خطأ أثناء إنشاء التصنيف الفرعي",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Reorder subcategories mutation
+  const reorderSubcategoriesMutation = useMutation({
+    mutationFn: async (subcategories: any[]) => {
+      const response = await fetch('/api/admin/subcategories/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subcategories })
+      });
+      if (!response.ok) throw new Error('Failed to reorder subcategories');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/subcategories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories-with-subcategories'] });
+      toast({
+        title: "تم إعادة ترتيب التصنيفات الفرعية",
+        description: "تم حفظ الترتيب الجديد بنجاح",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "خطأ في إعادة الترتيب",
+        description: error.message || "حدث خطأ أثناء إعادة ترتيب التصنيفات الفرعية",
         variant: "destructive",
       });
     }

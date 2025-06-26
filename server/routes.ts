@@ -602,6 +602,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reorder subcategories
+  app.post("/api/admin/subcategories/reorder", async (req, res) => {
+    try {
+      const { subcategories } = req.body;
+      
+      if (!Array.isArray(subcategories)) {
+        return res.status(400).json({ message: "Invalid subcategories data" });
+      }
+
+      await storage.reorderSubcategories(subcategories);
+      
+      res.json({ message: "Subcategories reordered successfully" });
+    } catch (error) {
+      console.error("Error reordering subcategories:", error);
+      res.status(500).json({ message: "Failed to reorder subcategories" });
+    }
+  });
+
   app.post("/api/admin/refresh-feeds", async (req, res) => {
     try {
       // Trigger immediate RSS feed update
