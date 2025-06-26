@@ -130,10 +130,15 @@ class FeedAggregator {
         feed.keywords = dbFeed.keywords;
       }
       
+      console.log(`Parsing RSS URL: ${feed.url}`);
       const response = await this.parser.parseURL(feed.url);
+      console.log(`RSS response items count: ${response?.items?.length || 0}`);
+      
       const articles = await this.parseArticles(response, feed);
+      console.log(`Parsed articles count: ${articles.length}`);
       
       for (const article of articles) {
+        console.log(`Saving article: ${article.title.substring(0, 50)}...`);
         await this.saveArticle(article, feedDbId);
       }
       

@@ -128,6 +128,7 @@ Changelog:
 - June 26, 2025. Consolidated news management interface - removed duplicate admin routes (/admin/news-settings, /admin/arabic-news, /admin/news-center, /admin/news-management) and unified under single /admin/news route using ArabicNewsManagementPage
 - June 26, 2025. Fixed toggle switch design issue with proper thumb positioning and containment
 - June 26, 2025. Simplified subcategory management by removing description and keywords fields from forms
+- June 26, 2025. Fixed critical RSS feed issue - added missing /api/news/subcategory/{id} endpoint to serve news data from admin-configured RSS feeds, ensuring admin panel remains single source of truth for all content
 ```
 
 ## User Preferences
