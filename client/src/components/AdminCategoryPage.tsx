@@ -201,11 +201,7 @@ function SubcategoryCard({
           )}
         </div>
 
-        <div className="mt-4 pt-3 border-t border-gray-100">
-          <div className="text-xs text-gray-500">
-            {subcategory.rssFeeds.length} خلاصات RSS نشطة
-          </div>
-        </div>
+
       </div>
     </div>
   );
