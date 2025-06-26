@@ -1,0 +1,133 @@
+# Osfoor News Platform
+
+## Overview
+
+Osfoor is a comprehensive Arabic news aggregation platform built with a full-stack JavaScript architecture. The platform serves as a centralized hub for Arabic news content, featuring automated RSS feed aggregation, multilingual support, social media integration, and advanced content management capabilities.
+
+The application follows a modern web architecture with a React-based frontend, Express.js backend, PostgreSQL database with Drizzle ORM, and is optimized for Arabic RTL content consumption.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized builds
+- **UI Framework**: shadcn/ui components with Radix UI primitives
+- **Styling**: Tailwind CSS with RTL (Right-to-Left) support for Arabic content
+- **State Management**: TanStack Query for server state and React hooks for local state
+- **Routing**: Wouter for lightweight client-side routing
+- **Form Handling**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **API Pattern**: RESTful API with JSON responses
+- **Session Management**: Express sessions with PostgreSQL store
+- **File Structure**: Modular service-based architecture
+
+### Database Architecture
+- **Database**: PostgreSQL with Drizzle ORM
+- **Connection**: Neon serverless PostgreSQL via connection pooling
+- **Schema Management**: Drizzle migrations with TypeScript schema definitions
+- **Data Modeling**: Relational design with foreign key constraints
+
+## Key Components
+
+### News Aggregation System
+- **RSS Feed Management**: Automated RSS feed parsing and content extraction
+- **LiveArabia Protocol**: Intelligent translation service for English content to Arabic
+- **Feed Aggregator**: Scheduled content fetching with error handling and rate limiting
+- **Content Classification**: Automatic categorization and tagging of news articles
+
+### Content Management
+- **Arabic Blog System**: Full-featured CMS for Arabic blog posts with SEO optimization
+- **Category Management**: Hierarchical organization of news categories and subcategories
+- **Admin Dashboard**: Comprehensive administration interface for content oversight
+- **User Management**: Role-based access control and user authentication
+
+### Social Media Integration
+- **YouTube Integration**: Trending Arabic YouTube content aggregation
+- **Twitter Service**: Arabic Twitter profile and tweet monitoring
+- **Content Curation**: Algorithm-based trending content identification
+
+### Multilingual Support
+- **RTL Layout**: Complete right-to-left interface for Arabic content
+- **Translation Services**: Automated English-to-Arabic content translation
+- **Bilingual Content**: Support for both Arabic and English content variants
+
+## Data Flow
+
+### Content Ingestion Flow
+1. RSS feeds are monitored by the Feed Aggregator service
+2. New articles are parsed and processed through content extraction
+3. English content is automatically translated via LiveArabia Protocol
+4. Content is categorized and stored in PostgreSQL database
+5. Real-time updates are propagated to the frontend via API
+
+### User Interaction Flow
+1. Users access content through the React frontend
+2. TanStack Query manages data fetching and caching
+3. API requests are routed through Express.js backend
+4. Database queries are executed via Drizzle ORM
+5. Responses are cached and served to optimize performance
+
+### Administrative Flow
+1. Admins access the comprehensive dashboard interface
+2. Content management operations are performed via REST API
+3. Changes are validated and persisted to the database
+4. Real-time updates reflect across the platform
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: PostgreSQL connection via Neon
+- **drizzle-orm**: Type-safe database ORM with PostgreSQL support
+- **@tanstack/react-query**: Server state management and caching
+- **axios**: HTTP client for external API interactions
+- **rss-parser**: RSS feed parsing and content extraction
+
+### UI and Styling
+- **@radix-ui/react-***: Headless UI components for accessibility
+- **tailwindcss**: Utility-first CSS framework
+- **class-variance-authority**: Type-safe CSS class management
+- **lucide-react**: Consistent icon system
+
+### Development Tools
+- **typescript**: Static type checking
+- **vite**: Fast build tool and development server
+- **tsx**: TypeScript execution for Node.js
+- **esbuild**: Fast JavaScript bundler for production
+
+### External Services
+- **SendGrid**: Email delivery service for notifications
+- **Google Analytics**: User behavior tracking and analytics
+- **Social Media APIs**: YouTube and Twitter content integration
+
+## Deployment Strategy
+
+### Development Environment
+- **Platform**: Replit with Node.js 20 runtime
+- **Database**: PostgreSQL 16 with automatic provisioning
+- **Development Server**: Vite dev server with hot module replacement
+- **Port Configuration**: Application serves on port 5000
+
+### Production Build
+- **Build Process**: Vite builds client assets, esbuild bundles server
+- **Asset Optimization**: Automatic code splitting and tree shaking
+- **Deployment Target**: Replit autoscale deployment
+- **Environment Variables**: DATABASE_URL and service API keys
+
+### Database Management
+- **Migrations**: Drizzle Kit for schema migrations
+- **Connection Pooling**: Neon serverless with WebSocket support
+- **Backup Strategy**: Automated backups via Neon platform
+
+## Changelog
+```
+Changelog:
+- June 26, 2025. Initial setup
+```
+
+## User Preferences
+```
+Preferred communication style: Simple, everyday language.
+```

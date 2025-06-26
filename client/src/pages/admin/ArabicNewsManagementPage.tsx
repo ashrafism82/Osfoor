@@ -345,6 +345,17 @@ export default function ArabicNewsManagementPage() {
     });
   };
 
+  const getFilteredFeeds = () => {
+    if (!Array.isArray(feeds) || !Array.isArray(subcategories)) return [];
+    
+    // Get subcategories for the selected category/country
+    const filteredSubcategories = getFilteredSubcategories();
+    const subcategoryIds = filteredSubcategories.map((sub: any) => sub.id);
+    
+    // Filter feeds that belong to these subcategories
+    return feeds.filter((feed: any) => subcategoryIds.includes(feed.subcategoryId));
+  };
+
   return (
     <AdminDashboard>
       <div className="space-y-6">
@@ -423,6 +434,7 @@ export default function ArabicNewsManagementPage() {
                 <Select onValueChange={(value) => {
                   const selected = Array.isArray(allCategories) ? allCategories.find((item: any) => item.id === value) : null;
                   setSelectedCategory(selected);
+                  setSelectedSubcategoryId(null); // Reset subcategory selection when category changes
                 }}>
                   <SelectTrigger>
                     <SelectValue placeholder="اختر التصنيف أو البلد (31 عنصر)" />
@@ -593,16 +605,14 @@ export default function ArabicNewsManagementPage() {
               <div className="space-y-4">
                 <Select onValueChange={(value) => setSelectedSubcategoryId(Number(value))}>
                   <SelectTrigger>
-                    <SelectValue placeholder="اختر التصنيف الفرعي" />
+                    <SelectValue placeholder={selectedCategory ? "اختر التصنيف الفرعي" : "اختر تصنيف أو دولة أولاً"} />
                   </SelectTrigger>
                   <SelectContent>
-                    {Array.isArray(subcategories) && 
-                      subcategories.map((subcategory: any) => (
-                        <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
-                          {subcategory.nameAr || subcategory.name}
-                        </SelectItem>
-                      ))
-                    }
+                    {getFilteredSubcategories().map((subcategory: any) => (
+                      <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
+                        {subcategory.nameAr || subcategory.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
 
@@ -668,7 +678,7 @@ export default function ArabicNewsManagementPage() {
                 </Dialog>
 
                 <div className="space-y-2">
-                  {Array.isArray(feeds) && feeds.slice(0, 5).map((feed: any) => (
+                  {getFilteredFeeds().slice(0, 5).map((feed: any) => (
                     <div key={feed.id} className="flex items-center justify-between p-3 border rounded-lg">
                       <div>
                         <div className="font-medium">{feed.name}</div>
@@ -696,6 +706,19 @@ export default function ArabicNewsManagementPage() {
                       </div>
                     </div>
                   ))}
+                  {getFilteredFeeds().length === 0 && selectedCategory && (
+                    <div className="text-center py-8 text-gray-500">
+                      <Rss className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <p>لا توجد مصادر RSS لهذا العنصر</p>
+                      <p className="text-sm">أضف تصنيف فرعي أولاً، ثم أضف مصادر RSS</p>
+                    </div>
+                  )}
+                  {!selectedCategory && (
+                    <div className="text-center py-8 text-gray-500">
+                      <Rss className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <p>اختر تصنيف أو دولة لعرض مصادر RSS</p>
+                    </div>
+                  )}
                 </div>
               </div>
             </CardContent>
