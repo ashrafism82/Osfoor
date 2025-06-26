@@ -15,13 +15,118 @@ import {
   Newspaper, BookOpen, Trophy, Heart, Car, Plane, Building2, 
   Briefcase, GraduationCap, Users, Map, Camera, Music, Film,
   ShoppingBag, Utensils, Home, Smartphone, Laptop, Gamepad2,
-  Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette
+  Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette,
+  GripVertical
 } from "lucide-react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import {
+  useSortable,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+// Sortable Item Component for Subcategories
+function SortableSubcategoryItem({ subcategory, onEdit, onDelete }: { 
+  subcategory: any, 
+  onEdit: (subcategory: any) => void,
+  onDelete: (id: number) => void 
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: subcategory.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  const getIconComponent = (iconName: string) => {
+    const iconMap: Record<string, any> = {
+      Newspaper, BookOpen, Trophy, Heart, Car, Plane, Building2,
+      Briefcase, GraduationCap, Users, Map, Camera, Music, Film,
+      ShoppingBag, Utensils, Home, Smartphone, Laptop, Gamepad2,
+      Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette
+    };
+    const IconComponent = iconMap[iconName] || Newspaper;
+    return <IconComponent className="h-4 w-4" />;
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
+    >
+      <div className="flex items-center gap-3">
+        <button
+          className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+        {getIconComponent(subcategory.icon)}
+        <div>
+          <div className="font-medium text-sm">{subcategory.nameAr || subcategory.name}</div>
+          {subcategory.nameEn && (
+            <div className="text-xs text-gray-500">{subcategory.nameEn}</div>
+          )}
+        </div>
+        <Badge variant={subcategory.isActive ? "default" : "secondary"}>
+          {subcategory.isActive ? 'نشط' : 'معطل'}
+        </Badge>
+      </div>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onEdit(subcategory)}
+        >
+          <Edit className="h-3 w-3" />
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onDelete(subcategory.id)}
+        >
+          <Trash2 className="h-3 w-3" />
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export default function ArabicNewsManagementPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
   
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null);
@@ -253,6 +358,26 @@ export default function ArabicNewsManagementPage() {
     }
   });
 
+  // Reorder subcategories mutation
+  const reorderSubcategoriesMutation = useMutation({
+    mutationFn: async (reorderedItems: any[]) => {
+      const response = await fetch('/api/admin/subcategories/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subcategories: reorderedItems })
+      });
+      if (!response.ok) throw new Error('Failed to reorder subcategories');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/subcategories'] });
+      toast({
+        title: "تم إعادة ترتيب التصنيفات الفرعية",
+        description: "تم حفظ الترتيب الجديد بنجاح",
+      });
+    }
+  });
+
   // Helper functions
 
   const addFeedKeyword = () => {
@@ -374,6 +499,30 @@ export default function ArabicNewsManagementPage() {
       id: editingFeed.id,
       data
     });
+  };
+
+  // Handle drag end for subcategories reordering
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    
+    if (!over || active.id === over.id) {
+      return;
+    }
+
+    const activeIndex = subcategoriesData?.findIndex((item: any) => item.id === active.id);
+    const overIndex = subcategoriesData?.findIndex((item: any) => item.id === over.id);
+    
+    if (activeIndex !== undefined && overIndex !== undefined) {
+      const reorderedItems = arrayMove(subcategoriesData, activeIndex, overIndex);
+      
+      // Update sort orders
+      const itemsWithNewOrder = reorderedItems.map((item: any, index: number) => ({
+        id: item.id,
+        sortOrder: index
+      }));
+      
+      reorderSubcategoriesMutation.mutate(itemsWithNewOrder);
+    }
   };
 
   const getFilteredSubcategories = () => {
