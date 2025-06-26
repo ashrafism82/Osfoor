@@ -364,14 +364,10 @@ export default function ArabicNewsManagementPage() {
   };
 
   const getFilteredFeeds = () => {
-    if (!Array.isArray(feeds) || !Array.isArray(subcategories)) return [];
+    if (!Array.isArray(feeds) || !selectedSubcategoryId) return [];
     
-    // Get subcategories for the selected category/country
-    const filteredSubcategories = getFilteredSubcategories();
-    const subcategoryIds = filteredSubcategories.map((sub: any) => sub.id);
-    
-    // Filter feeds that belong to these subcategories
-    return feeds.filter((feed: any) => subcategoryIds.includes(feed.subcategoryId));
+    // Only show feeds for the specifically selected subcategory
+    return feeds.filter((feed: any) => feed.subcategoryId === selectedSubcategoryId);
   };
 
   return (
@@ -782,17 +778,18 @@ export default function ArabicNewsManagementPage() {
                       </div>
                     </div>
                   ))}
-                  {getFilteredFeeds().length === 0 && selectedCategory && (
+                  {getFilteredFeeds().length === 0 && selectedSubcategoryId && (
                     <div className="text-center py-8 text-gray-500">
                       <Rss className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <p>لا توجد مصادر RSS لهذا العنصر</p>
-                      <p className="text-sm">أضف تصنيف فرعي أولاً، ثم أضف مصادر RSS</p>
+                      <p>لا توجد مصادر RSS لهذا التصنيف الفرعي</p>
+                      <p className="text-sm">أضف مصدر RSS جديد لهذا التصنيف الفرعي</p>
                     </div>
                   )}
-                  {!selectedCategory && (
+                  {!selectedSubcategoryId && (
                     <div className="text-center py-8 text-gray-500">
                       <Rss className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <p>اختر تصنيف أو دولة لعرض مصادر RSS</p>
+                      <p>اختر تصنيف فرعي محدد لعرض مصادر RSS</p>
+                      <p className="text-sm">مصادر RSS تظهر فقط بعد اختيار تصنيف فرعي</p>
                     </div>
                   )}
                 </div>
