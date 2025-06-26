@@ -134,6 +134,7 @@ Changelog:
 - June 26, 2025. Implemented RSS content freshness rules - added 24-hour date filtering to ensure only breaking news and current articles are saved and displayed
 - June 26, 2025. Streamlined RSS management - removed all manual RSS update and health check buttons, system now operates purely on automated 60-minute schedule with real-time status display
 - June 26, 2025. Implemented drag and drop reordering for subcategories - added sortable interface with grip handles, real-time database updates, and order persistence across category/country pages
+- June 26, 2025. Expanded icon library from 29 to 100+ icons with comprehensive categorization - organized into 14 Arabic categories (إعلام وأخبار, سياسة وحكومة, أعمال ومالية, رياضة وأنشطة, تكنولوجيا وعلوم, صحة وطب, ترفيه وثقافة, نقل وسفر, طعام ونمط حياة, تعليم وتعلم, طبيعة وبيئة, مجتمع وتواصل, أمان وحماية, أدوات ومرافق) with searchable interface and Arabic labels
 ```
 
 ## User Preferences
