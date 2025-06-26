@@ -170,6 +170,32 @@ export default function ArabicNewsManagementPage() {
   // Add state for selected icon category
   const [selectedIconCategory, setSelectedIconCategory] = useState('الأخبار والإعلام');
 
+  // Drag and drop handlers
+  const handleDragEnd = (event: any) => {
+    const { active, over } = event;
+    
+    if (!over || active.id === over.id) return;
+    
+    const activeSubcategory = getFilteredSubcategories().find((sub: any) => sub.id.toString() === active.id);
+    const overSubcategory = getFilteredSubcategories().find((sub: any) => sub.id.toString() === over.id);
+    
+    if (!activeSubcategory || !overSubcategory) return;
+    
+    const subcategories = getFilteredSubcategories();
+    const oldIndex = subcategories.findIndex((sub: any) => sub.id === activeSubcategory.id);
+    const newIndex = subcategories.findIndex((sub: any) => sub.id === overSubcategory.id);
+    
+    const reorderedSubcategories = arrayMove(subcategories, oldIndex, newIndex);
+    
+    // Create updates array with new sort orders
+    const updates = reorderedSubcategories.map((sub: any, index: number) => ({
+      id: sub.id,
+      sortOrder: index
+    }));
+    
+    reorderSubcategoriesMutation.mutate(updates);
+  };
+
 
 
   // Sortable Item Component for subcategories
@@ -889,29 +915,57 @@ export default function ArabicNewsManagementPage() {
                               </div>
                               <div>
                                 <Label>الأيقونة</Label>
-                                <div className="grid grid-cols-5 gap-2 mt-2 p-3 border rounded-lg max-h-32 overflow-y-auto">
-                                  {availableIcons.map((iconOption) => {
-                                    const IconComponent = iconOption.icon;
-                                    return (
-                                      <button
-                                        key={iconOption.name}
-                                        type="button"
-                                        onClick={() => setSubcategoryForm(prev => ({ ...prev, icon: iconOption.name }))}
-                                        className={`p-2 rounded-md border transition-colors ${
-                                          subcategoryForm.icon === iconOption.name 
-                                            ? 'bg-blue-100 border-blue-500' 
-                                            : 'hover:bg-gray-100'
-                                        }`}
-                                        title={iconOption.label}
-                                      >
-                                        <IconComponent className="h-5 w-5 mx-auto" />
-                                      </button>
-                                    );
-                                  })}
+                                <Tabs value={selectedIconCategory} onValueChange={setSelectedIconCategory} className="mt-2">
+                                  <TabsList className="grid w-full grid-cols-3 text-xs">
+                                    {Object.keys(iconCategories).slice(0, 3).map((category) => (
+                                      <TabsTrigger key={category} value={category} className="text-xs">
+                                        {category.split(' ')[0]}
+                                      </TabsTrigger>
+                                    ))}
+                                  </TabsList>
+                                  <div className="mt-2">
+                                    <select 
+                                      value={selectedIconCategory} 
+                                      onChange={(e) => setSelectedIconCategory(e.target.value)}
+                                      className="w-full p-2 border rounded-md text-sm"
+                                    >
+                                      {Object.keys(iconCategories).map((category) => (
+                                        <option key={category} value={category}>{category}</option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                  {Object.entries(iconCategories).map(([category, icons]) => (
+                                    <TabsContent key={category} value={category} className="mt-2">
+                                      <div className="grid grid-cols-6 gap-2 p-3 border rounded-lg max-h-32 overflow-y-auto">
+                                        {icons.map((iconName) => {
+                                          const IconComponent = iconComponents[iconName] || Newspaper;
+                                          return (
+                                            <button
+                                              key={iconName}
+                                              type="button"
+                                              onClick={() => setSubcategoryForm(prev => ({ ...prev, icon: iconName }))}
+                                              className={`p-2 rounded-md border transition-colors ${
+                                                subcategoryForm.icon === iconName 
+                                                  ? 'bg-blue-100 border-blue-500' 
+                                                  : 'hover:bg-gray-100'
+                                              }`}
+                                              title={iconName}
+                                            >
+                                              <IconComponent className="h-4 w-4 mx-auto" />
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    </TabsContent>
+                                  ))}
+                                </Tabs>
+                                <div className="mt-2 flex items-center gap-2">
+                                  {(() => {
+                                    const IconComponent = iconComponents[subcategoryForm.icon] || Newspaper;
+                                    return <IconComponent className="h-4 w-4 text-blue-600" />;
+                                  })()}
+                                  <span className="text-sm text-gray-600">الأيقونة المحددة: {subcategoryForm.icon}</span>
                                 </div>
-                                <p className="text-sm text-gray-500 mt-1">
-                                  الأيقونة المحددة: {availableIcons.find(i => i.name === subcategoryForm.icon)?.label}
-                                </p>
                               </div>
                             </div>
                             <DialogFooter>
@@ -926,65 +980,35 @@ export default function ArabicNewsManagementPage() {
                         </Dialog>
                       </div>
 
-                      <div className="space-y-2">
-                        {getFilteredSubcategories().map((subcategory: any) => {
-                          const IconComponent = getIconComponent(subcategory.icon);
-                          return (
-                            <div key={subcategory.id} className="flex items-center justify-between p-3 border rounded-lg">
-                              <div className="flex items-center gap-3">
-                                <div className="p-2 bg-blue-50 rounded-lg">
-                                  <IconComponent className="h-5 w-5 text-blue-600" />
-                                </div>
-                                <div>
-                                  <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
-                                  <div className="text-sm text-gray-500">{subcategory.nameEn}</div>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <div className="flex items-center gap-2">
-                                  <Switch 
-                                    checked={subcategory.isActive} 
-                                    onCheckedChange={() => handleToggleSubcategoryStatus(subcategory)}
-                                    className="data-[state=checked]:bg-green-600"
-                                  />
-                                  <div className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                    subcategory.isActive 
-                                      ? 'bg-green-100 text-green-800 border border-green-200' 
-                                      : 'bg-gray-100 text-gray-600 border border-gray-200'
-                                  }`}>
-                                    {subcategory.isActive ? '✓ نشط' : '○ معطل'}
-                                  </div>
-                                </div>
-                                <div className="flex gap-2">
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    className="hover:bg-blue-50 hover:border-blue-300"
-                                    onClick={() => handleEditSubcategory(subcategory)}
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    className="hover:bg-red-50 hover:border-red-300 hover:text-red-600"
-                                    onClick={() => handleDeleteSubcategory(subcategory.id)}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                        {getFilteredSubcategories().length === 0 && (
-                          <div className="text-center py-8 text-gray-500">
-                            <Globe className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                            <p>لا توجد تصنيفات فرعية لهذا العنصر</p>
-                            <p className="text-sm">أضف تصنيف فرعي للبدء</p>
+                      <DndContext 
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleDragEnd}
+                      >
+                        <SortableContext 
+                          items={getFilteredSubcategories().map((sub: any) => sub.id.toString())}
+                          strategy={verticalListSortingStrategy}
+                        >
+                          <div className="space-y-2">
+                            {getFilteredSubcategories().map((subcategory: any) => (
+                              <SortableSubcategoryItem
+                                key={subcategory.id}
+                                id={subcategory.id.toString()}
+                                subcategory={subcategory}
+                                onEdit={() => handleEditSubcategory(subcategory)}
+                                onDelete={() => handleDeleteSubcategory(subcategory.id)}
+                              />
+                            ))}
                           </div>
-                        )}
-                      </div>
+                        </SortableContext>
+                      </DndContext>
+                      {getFilteredSubcategories().length === 0 && (
+                        <div className="text-center py-8 text-gray-500">
+                          <Globe className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                          <p>لا توجد تصنيفات فرعية لهذا العنصر</p>
+                          <p className="text-sm">أضف تصنيف فرعي للبدء</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
