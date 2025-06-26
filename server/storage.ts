@@ -287,7 +287,13 @@ class DatabaseStorage implements IStorage {
     }
   }
 
-
+  async reorderSubcategories(updates: { id: number; sortOrder: number }[]): Promise<void> {
+    for (const update of updates) {
+      await db.update(subcategories)
+        .set({ sortOrder: update.sortOrder, updatedAt: new Date() })
+        .where(eq(subcategories.id, update.id));
+    }
+  }
 
   // RSS Feed operations - Admin panel controls these  
   async getRssFeeds(): Promise<RssFeed[]> {
