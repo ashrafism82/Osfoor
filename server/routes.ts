@@ -430,6 +430,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // News operations for subcategory - single source of truth from admin panel
+  app.get("/api/news/subcategory/:id", async (req, res) => {
+    try {
+      const subcategoryId = parseInt(req.params.id);
+      const limit = parseInt(req.query.limit as string) || 10;
+      
+      // Get news items for this specific subcategory from RSS feeds
+      const news = await storage.getNewsItemsBySubcategory(subcategoryId, limit);
+      
+      res.json(news);
+    } catch (error) {
+      console.error("Error fetching subcategory news:", error);
+      res.status(500).json({ message: "Failed to fetch news" });
+    }
+  });
+
   // News operations for category rollup
   app.get("/api/news/category/:id/rollup", async (req, res) => {
     try {
