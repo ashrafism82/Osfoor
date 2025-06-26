@@ -96,89 +96,178 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
     opacity: isDragging ? 0.5 : 1,
   };
 
-  // Comprehensive icon library organized by categories (using only available Lucide React icons)
-  const iconCategories = {
-    'إعلام وأخبار': [
-      'Newspaper', 'Tv', 'Radio', 'Megaphone', 'Mic', 'Video', 'FileText', 'Calendar', 'Clock'
-    ],
-    'سياسة وحكومة': [
-      'Building', 'Vote', 'Landmark', 'Crown', 'Scroll', 'Flag', 'Globe', 'Shield'
-    ],
-    'أعمال ومالية': [
-      'TrendingUp', 'TrendingDown', 'DollarSign', 'Euro', 'PoundSterling', 'Bitcoin',
-      'CreditCard', 'Wallet', 'PiggyBank', 'Calculator', 'BarChart3', 'LineChart', 'Briefcase'
-    ],
-    'رياضة وأنشطة': [
-      'Bike', 'Medal', 'Award', 'Target', 'Dumbbell', 'Trophy'
-    ],
-    'تكنولوجيا وعلوم': [
-      'Computer', 'Monitor', 'HardDrive', 'Cpu', 'Wifi', 'Bluetooth', 'Smartphone', 'Laptop',
-      'Microscope', 'TestTube', 'Atom', 'Rocket', 'Satellite', 'Globe2', 'Zap', 'Lightbulb'
-    ],
-    'صحة وطب': [
-      'Stethoscope', 'Pill', 'Syringe', 'Thermometer', 'HeartPulse', 'Brain', 'Cross',
-      'Ambulance', 'Hospital', 'Activity', 'Heart'
-    ],
-    'ترفيه وثقافة': [
-      'Theater', 'Brush', 'Mic2', 'Headphones', 'Speaker', 'Music',
-      'Guitar', 'Piano', 'Ticket', 'Film', 'Camera', 'Palette'
-    ],
-    'نقل وسفر': [
-      'Car', 'Plane', 'Ship', 'Train', 'Bus', 'Truck',
-      'MapPin', 'Compass', 'Luggage', 'Hotel', 'Mountain', 'Map'
-    ],
-    'طعام ونمط حياة': [
-      'Coffee', 'Pizza', 'Wine', 'ChefHat', 'UtensilsCrossed', 'Apple', 'Utensils',
-      'ShoppingBag', 'Home'
-    ],
-    'تعليم وتعلم': [
-      'GraduationCap', 'BookOpen', 'Library', 'Pen', 'Pencil', 'Ruler', 'Glasses', 'Presentation'
-    ],
-    'طبيعة وبيئة': [
-      'TreePine', 'Flower', 'Sun', 'Cloud', 'Snowflake', 'Umbrella',
-      'Leaf', 'Sprout', 'Waves'
-    ],
-    'مجتمع وتواصل': [
-      'Users', 'MessageCircle', 'Share', 'ThumbsUp', 'ThumbsDown', 'Star',
-      'Handshake', 'UserPlus', 'UserMinus', 'Group', 'Baby'
-    ],
-    'أمان وحماية': [
-      'Lock', 'Unlock', 'Key', 'ShieldCheck', 'AlertTriangle', 'Bell', 'Fingerprint'
-    ],
-    'أدوات ومرافق': [
-      'Wrench', 'Hammer', 'Cog', 'Power', 'Battery', 'Plug', 'Archive', 'Folder', 'File', 'Scale', 'Gavel', 'Settings'
-    ]
-  };
+  // Enhanced comprehensive icon library organized by categories
+  const enhancedAvailableIcons = [
+    // إعلام وأخبار
+    { name: 'Newspaper', icon: Newspaper, label: 'أخبار عامة', category: 'إعلام وأخبار' },
+    { name: 'Tv', icon: Tv, label: 'تلفزيون', category: 'إعلام وأخبار' },
+    { name: 'Radio', icon: Radio, label: 'راديو', category: 'إعلام وأخبار' },
+    { name: 'Megaphone', icon: Megaphone, label: 'إعلانات', category: 'إعلام وأخبار' },
+    { name: 'Mic', icon: Mic, label: 'ميكروفون', category: 'إعلام وأخبار' },
+    { name: 'Video', icon: Video, label: 'فيديو', category: 'إعلام وأخبار' },
+    { name: 'FileText', icon: FileText, label: 'مقالات', category: 'إعلام وأخبار' },
+    { name: 'Calendar', icon: Calendar, label: 'تقويم', category: 'إعلام وأخبار' },
+    { name: 'Clock', icon: Clock, label: 'وقت', category: 'إعلام وأخبار' },
+    
+    // سياسة وحكومة
+    { name: 'Building', icon: Building, label: 'مباني حكومية', category: 'سياسة وحكومة' },
+    { name: 'Vote', icon: Vote, label: 'انتخابات', category: 'سياسة وحكومة' },
+    { name: 'Landmark', icon: Landmark, label: 'معالم', category: 'سياسة وحكومة' },
+    { name: 'Crown', icon: Crown, label: 'ملكية', category: 'سياسة وحكومة' },
+    { name: 'Scroll', icon: Scroll, label: 'قوانين', category: 'سياسة وحكومة' },
+    { name: 'Flag', icon: Flag, label: 'سياسة', category: 'سياسة وحكومة' },
+    { name: 'Globe', icon: Globe, label: 'عالمي', category: 'سياسة وحكومة' },
+    { name: 'Shield', icon: Shield, label: 'أمان', category: 'سياسة وحكومة' },
+    
+    // أعمال ومالية
+    { name: 'TrendingUp', icon: TrendingUp, label: 'نمو', category: 'أعمال ومالية' },
+    { name: 'TrendingDown', icon: TrendingDown, label: 'انخفاض', category: 'أعمال ومالية' },
+    { name: 'DollarSign', icon: DollarSign, label: 'دولار', category: 'أعمال ومالية' },
+    { name: 'Euro', icon: Euro, label: 'يورو', category: 'أعمال ومالية' },
+    { name: 'Bitcoin', icon: Bitcoin, label: 'بيتكوين', category: 'أعمال ومالية' },
+    { name: 'CreditCard', icon: CreditCard, label: 'بطاقة ائتمان', category: 'أعمال ومالية' },
+    { name: 'Wallet', icon: Wallet, label: 'محفظة', category: 'أعمال ومالية' },
+    { name: 'Calculator', icon: Calculator, label: 'حاسبة', category: 'أعمال ومالية' },
+    { name: 'BarChart3', icon: BarChart3, label: 'مخططات', category: 'أعمال ومالية' },
+    { name: 'Briefcase', icon: Briefcase, label: 'أعمال', category: 'أعمال ومالية' },
+    
+    // رياضة وأنشطة
+    { name: 'Trophy', icon: Trophy, label: 'رياضة', category: 'رياضة وأنشطة' },
+    { name: 'Medal', icon: Medal, label: 'ميدالية', category: 'رياضة وأنشطة' },
+    { name: 'Award', icon: Award, label: 'جائزة', category: 'رياضة وأنشطة' },
+    { name: 'Target', icon: Target, label: 'هدف', category: 'رياضة وأنشطة' },
+    { name: 'Dumbbell', icon: Dumbbell, label: 'لياقة', category: 'رياضة وأنشطة' },
+    { name: 'Bike', icon: Bike, label: 'دراجة', category: 'رياضة وأنشطة' },
+    
+    // تكنولوجيا وعلوم
+    { name: 'Smartphone', icon: Smartphone, label: 'تقنية', category: 'تكنولوجيا وعلوم' },
+    { name: 'Computer', icon: Computer, label: 'حاسوب', category: 'تكنولوجيا وعلوم' },
+    { name: 'Laptop', icon: Laptop, label: 'لابتوب', category: 'تكنولوجيا وعلوم' },
+    { name: 'Monitor', icon: Monitor, label: 'شاشة', category: 'تكنولوجيا وعلوم' },
+    { name: 'Wifi', icon: Wifi, label: 'واي فاي', category: 'تكنولوجيا وعلوم' },
+    { name: 'Bluetooth', icon: Bluetooth, label: 'بلوتوث', category: 'تكنولوجيا وعلوم' },
+    { name: 'Microscope', icon: Microscope, label: 'مجهر', category: 'تكنولوجيا وعلوم' },
+    { name: 'TestTube', icon: TestTube, label: 'أنبوب اختبار', category: 'تكنولوجيا وعلوم' },
+    { name: 'Atom', icon: Atom, label: 'ذرة', category: 'تكنولوجيا وعلوم' },
+    { name: 'Rocket', icon: Rocket, label: 'صاروخ', category: 'تكنولوجيا وعلوم' },
+    { name: 'Satellite', icon: Satellite, label: 'قمر صناعي', category: 'تكنولوجيا وعلوم' },
+    { name: 'Zap', icon: Zap, label: 'طاقة', category: 'تكنولوجيا وعلوم' },
+    { name: 'Lightbulb', icon: Lightbulb, label: 'إبداع', category: 'تكنولوجيا وعلوم' },
+    
+    // صحة وطب
+    { name: 'Stethoscope', icon: Stethoscope, label: 'طب', category: 'صحة وطب' },
+    { name: 'Heart', icon: Heart, label: 'صحة ولياقة', category: 'صحة وطب' },
+    { name: 'Pill', icon: Pill, label: 'دواء', category: 'صحة وطب' },
+    { name: 'Syringe', icon: Syringe, label: 'حقنة', category: 'صحة وطب' },
+    { name: 'Thermometer', icon: Thermometer, label: 'ميزان حرارة', category: 'صحة وطب' },
+    { name: 'HeartPulse', icon: HeartPulse, label: 'نبضات القلب', category: 'صحة وطب' },
+    { name: 'Brain', icon: Brain, label: 'دماغ', category: 'صحة وطب' },
+    { name: 'Cross', icon: Cross, label: 'صحة', category: 'صحة وطب' },
+    { name: 'Ambulance', icon: Ambulance, label: 'إسعاف', category: 'صحة وطب' },
+    { name: 'Hospital', icon: Hospital, label: 'مستشفى', category: 'صحة وطب' },
+    { name: 'Activity', icon: Activity, label: 'نشاط', category: 'صحة وطب' },
+    
+    // ترفيه وثقافة
+    { name: 'Camera', icon: Camera, label: 'تصوير', category: 'ترفيه وثقافة' },
+    { name: 'Music', icon: Music, label: 'موسيقى', category: 'ترفيه وثقافة' },
+    { name: 'Film', icon: Film, label: 'سينما', category: 'ترفيه وثقافة' },
+    { name: 'Theater', icon: Theater, label: 'مسرح', category: 'ترفيه وثقافة' },
+    { name: 'Brush', icon: Brush, label: 'رسم', category: 'ترفيه وثقافة' },
+    { name: 'Mic2', icon: Mic2, label: 'غناء', category: 'ترفيه وثقافة' },
+    { name: 'Headphones', icon: Headphones, label: 'سماعات', category: 'ترفيه وثقافة' },
+    { name: 'Speaker', icon: Speaker, label: 'مكبر صوت', category: 'ترفيه وثقافة' },
+    { name: 'Guitar', icon: Guitar, label: 'جيتار', category: 'ترفيه وثقافة' },
+    { name: 'Piano', icon: Piano, label: 'بيانو', category: 'ترفيه وثقافة' },
+    { name: 'Ticket', icon: Ticket, label: 'تذكرة', category: 'ترفيه وثقافة' },
+    { name: 'Palette', icon: Palette, label: 'فن', category: 'ترفيه وثقافة' },
+    
+    // نقل وسفر
+    { name: 'Car', icon: Car, label: 'سيارات', category: 'نقل وسفر' },
+    { name: 'Plane', icon: Plane, label: 'طيران', category: 'نقل وسفر' },
+    { name: 'Ship', icon: Ship, label: 'سفينة', category: 'نقل وسفر' },
+    { name: 'Train', icon: Train, label: 'قطار', category: 'نقل وسفر' },
+    { name: 'Bus', icon: Bus, label: 'حافلة', category: 'نقل وسفر' },
+    { name: 'Truck', icon: Truck, label: 'شاحنة', category: 'نقل وسفر' },
+    { name: 'MapPin', icon: MapPin, label: 'موقع', category: 'نقل وسفر' },
+    { name: 'Compass', icon: Compass, label: 'بوصلة', category: 'نقل وسفر' },
+    { name: 'Luggage', icon: Luggage, label: 'حقائب', category: 'نقل وسفر' },
+    { name: 'Hotel', icon: Hotel, label: 'فندق', category: 'نقل وسفر' },
+    { name: 'Mountain', icon: Mountain, label: 'جبل', category: 'نقل وسفر' },
+    { name: 'Map', icon: Map, label: 'سفر', category: 'نقل وسفر' },
+    
+    // طعام ونمط حياة
+    { name: 'Utensils', icon: Utensils, label: 'طعام', category: 'طعام ونمط حياة' },
+    { name: 'Coffee', icon: Coffee, label: 'قهوة', category: 'طعام ونمط حياة' },
+    { name: 'Pizza', icon: Pizza, label: 'بيتزا', category: 'طعام ونمط حياة' },
+    { name: 'Wine', icon: Wine, label: 'نبيذ', category: 'طعام ونمط حياة' },
+    { name: 'ChefHat', icon: ChefHat, label: 'طبخ', category: 'طعام ونمط حياة' },
+    { name: 'Apple', icon: Apple, label: 'تفاح', category: 'طعام ونمط حياة' },
+    { name: 'ShoppingBag', icon: ShoppingBag, label: 'تسوق', category: 'طعام ونمط حياة' },
+    { name: 'Home', icon: Home, label: 'منزل', category: 'طعام ونمط حياة' },
+    
+    // تعليم وتعلم
+    { name: 'GraduationCap', icon: GraduationCap, label: 'تعليم', category: 'تعليم وتعلم' },
+    { name: 'BookOpen', icon: BookOpen, label: 'كتب', category: 'تعليم وتعلم' },
+    { name: 'Library', icon: Library, label: 'مكتبة', category: 'تعليم وتعلم' },
+    { name: 'Pen', icon: Pen, label: 'قلم', category: 'تعليم وتعلم' },
+    { name: 'Pencil', icon: Pencil, label: 'قلم رصاص', category: 'تعليم وتعلم' },
+    { name: 'Ruler', icon: Ruler, label: 'مسطرة', category: 'تعليم وتعلم' },
+    { name: 'Glasses', icon: Glasses, label: 'نظارات', category: 'تعليم وتعلم' },
+    { name: 'Presentation', icon: Presentation, label: 'عرض', category: 'تعليم وتعلم' },
+    
+    // طبيعة وبيئة
+    { name: 'TreePine', icon: TreePine, label: 'شجرة', category: 'طبيعة وبيئة' },
+    { name: 'Flower', icon: Flower, label: 'زهرة', category: 'طبيعة وبيئة' },
+    { name: 'Sun', icon: Sun, label: 'شمس', category: 'طبيعة وبيئة' },
+    { name: 'Cloud', icon: Cloud, label: 'سحابة', category: 'طبيعة وبيئة' },
+    { name: 'Snowflake', icon: Snowflake, label: 'ثلج', category: 'طبيعة وبيئة' },
+    { name: 'Umbrella', icon: Umbrella, label: 'مظلة', category: 'طبيعة وبيئة' },
+    { name: 'Leaf', icon: Leaf, label: 'ورقة', category: 'طبيعة وبيئة' },
+    { name: 'Sprout', icon: Sprout, label: 'براعم', category: 'طبيعة وبيئة' },
+    { name: 'Waves', icon: Waves, label: 'أمواج', category: 'طبيعة وبيئة' },
+    
+    // مجتمع وتواصل
+    { name: 'Users', icon: Users, label: 'مجتمع', category: 'مجتمع وتواصل' },
+    { name: 'MessageCircle', icon: MessageCircle, label: 'رسائل', category: 'مجتمع وتواصل' },
+    { name: 'Share', icon: Share, label: 'مشاركة', category: 'مجتمع وتواصل' },
+    { name: 'ThumbsUp', icon: ThumbsUp, label: 'إعجاب', category: 'مجتمع وتواصل' },
+    { name: 'Star', icon: Star, label: 'نجمة', category: 'مجتمع وتواصل' },
+    { name: 'Handshake', icon: Handshake, label: 'مصافحة', category: 'مجتمع وتواصل' },
+    { name: 'Group', icon: Group, label: 'مجموعة', category: 'مجتمع وتواصل' },
+    { name: 'Baby', icon: Baby, label: 'طفل', category: 'مجتمع وتواصل' },
+    
+    // أمان وحماية
+    { name: 'Lock', icon: Lock, label: 'قفل', category: 'أمان وحماية' },
+    { name: 'Unlock', icon: Unlock, label: 'فتح', category: 'أمان وحماية' },
+    { name: 'Key', icon: Key, label: 'مفتاح', category: 'أمان وحماية' },
+    { name: 'ShieldCheck', icon: ShieldCheck, label: 'حماية', category: 'أمان وحماية' },
+    { name: 'AlertTriangle', icon: AlertTriangle, label: 'تحذير', category: 'أمان وحماية' },
+    { name: 'Bell', icon: Bell, label: 'جرس', category: 'أمان وحماية' },
+    { name: 'Fingerprint', icon: Fingerprint, label: 'بصمة', category: 'أمان وحماية' },
+    
+    // أدوات ومرافق
+    { name: 'Wrench', icon: Wrench, label: 'مفتاح ربط', category: 'أدوات ومرافق' },
+    { name: 'Hammer', icon: Hammer, label: 'مطرقة', category: 'أدوات ومرافق' },
+    { name: 'Cog', icon: Cog, label: 'إعدادات', category: 'أدوات ومرافق' },
+    { name: 'Power', icon: Power, label: 'طاقة', category: 'أدوات ومرافق' },
+    { name: 'Battery', icon: Battery, label: 'بطارية', category: 'أدوات ومرافق' },
+    { name: 'Plug', icon: Plug, label: 'قابس', category: 'أدوات ومرافق' },
+    { name: 'Archive', icon: Archive, label: 'أرشيف', category: 'أدوات ومرافق' },
+    { name: 'Folder', icon: Folder, label: 'مجلد', category: 'أدوات ومرافق' },
+    { name: 'File', icon: File, label: 'ملف', category: 'أدوات ومرافق' },
+    { name: 'Scale', icon: Scale, label: 'قانون', category: 'أدوات ومرافق' },
+    { name: 'Gavel', icon: Gavel, label: 'محكمة', category: 'أدوات ومرافق' },
+    { name: 'Settings', icon: Settings, label: 'إعدادات', category: 'أدوات ومرافق' }
+  ];
 
-  const allAvailableIcons: Record<string, any> = {
-    Newspaper, Tv, Radio, Megaphone, Mic, Video, FileText, Calendar, Clock,
-    Building, Vote, Landmark, Crown, Scroll, Flag, Globe, Shield,
-    TrendingUp, TrendingDown, DollarSign, Euro, PoundSterling, Bitcoin,
-    CreditCard, Wallet, PiggyBank, Calculator, BarChart3, LineChart, Briefcase,
-    Bike, Medal, Award, Target, Dumbbell, Trophy,
-    Computer, Monitor, HardDrive, Cpu, Wifi, Bluetooth, Smartphone, Laptop,
-    Microscope, TestTube, Atom, Rocket, Satellite, Globe2, Zap, Lightbulb,
-    Stethoscope, Pill, Syringe, Thermometer, HeartPulse, Brain, Cross,
-    Ambulance, Hospital, Activity, Heart,
-    Theater, Brush, Mic2, Headphones, Speaker, Music,
-    Guitar, Piano, Ticket, Film, Camera, Palette,
-    Car, Plane, Ship, Train, Bus, Truck,
-    MapPin, Compass, Luggage, Hotel, Mountain, Map,
-    Coffee, Pizza, Wine, ChefHat, UtensilsCrossed, Apple, Utensils,
-    ShoppingBag, Home,
-    GraduationCap, BookOpen, Library, Pen, Pencil, Ruler, Glasses, Presentation,
-    TreePine, Flower, Sun, Cloud, Snowflake, Umbrella,
-    Leaf, Sprout, Waves,
-    Users, MessageCircle, Share, ThumbsUp, ThumbsDown, Star,
-    Handshake, UserPlus, UserMinus, Group, Baby,
-    Lock, Unlock, Key, ShieldCheck, AlertTriangle, Bell, Fingerprint,
-    Wrench, Hammer, Cog, Power, Battery, Plug, Archive, Folder, File, Scale, Gavel, Settings
-  };
-
-  const getIconComponent = (iconName: string) => {
-    const IconComponent = allAvailableIcons[iconName] || Newspaper;
-    return <IconComponent className="h-5 w-5 text-blue-600" />;
-  };
+  // Group icons by category for organized display
+  const iconsByCategory = enhancedAvailableIcons.reduce((acc, icon) => {
+    if (!acc[icon.category]) {
+      acc[icon.category] = [];
+    }
+    acc[icon.category].push(icon);
+    return acc;
+  }, {} as Record<string, typeof enhancedAvailableIcons>);
 
   return (
     <div
@@ -281,6 +370,8 @@ export default function ArabicNewsManagementPage() {
   });
 
   const [feedKeywordInput, setFeedKeywordInput] = useState('');
+  const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
+  const [iconSearchQuery, setIconSearchQuery] = useState('');
 
   // Available icons for subcategories
   const availableIcons = [
@@ -316,8 +407,8 @@ export default function ArabicNewsManagementPage() {
   ];
 
   const getIconComponent = (iconName: string) => {
-    const iconData = availableIcons.find(icon => icon.name === iconName);
-    return iconData ? iconData.icon : Newspaper;
+    const IconComponent = allAvailableIcons[iconName] || Newspaper;
+    return <IconComponent className="h-5 w-5 text-blue-600" />;
   };
 
   // Fetch data
@@ -1212,29 +1303,64 @@ export default function ArabicNewsManagementPage() {
               </div>
               <div>
                 <Label>الأيقونة</Label>
-                <div className="grid grid-cols-5 gap-2 mt-2 p-3 border rounded-lg max-h-32 overflow-y-auto">
-                  {availableIcons.map((iconOption) => {
-                    const IconComponent = iconOption.icon;
-                    return (
-                      <button
-                        key={iconOption.name}
-                        type="button"
-                        onClick={() => setSubcategoryForm(prev => ({ ...prev, icon: iconOption.name }))}
-                        className={`p-2 rounded-md border transition-colors ${
-                          subcategoryForm.icon === iconOption.name 
-                            ? 'bg-blue-100 border-blue-500' 
-                            : 'hover:bg-gray-100'
-                        }`}
-                        title={iconOption.label}
-                      >
-                        <IconComponent className="h-5 w-5 mx-auto" />
-                      </button>
-                    );
-                  })}
+                <div className="relative">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full justify-between mt-2"
+                    onClick={() => setIconSelectorOpen(!iconSelectorOpen)}
+                  >
+                    <div className="flex items-center gap-2">
+                      {subcategoryForm.icon && getIconComponent(subcategoryForm.icon)}
+                      <span>{subcategoryForm.icon || "اختر أيقونة"}</span>
+                    </div>
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                  
+                  {iconSelectorOpen && (
+                    <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border rounded-md shadow-lg max-h-96 overflow-hidden">
+                      <div className="p-3 border-b">
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <input
+                            type="text"
+                            placeholder="البحث في الأيقونات..."
+                            className="w-full pl-10 pr-3 py-2 border rounded-md text-sm"
+                            value={iconSearchQuery}
+                            onChange={(e) => setIconSearchQuery(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="max-h-80 overflow-y-auto">
+                        {availableIcons.filter(iconOption => 
+                          iconOption.name.toLowerCase().includes(iconSearchQuery.toLowerCase()) ||
+                          iconOption.label.toLowerCase().includes(iconSearchQuery.toLowerCase())
+                        ).map((iconOption) => {
+                          const IconComponent = iconOption.icon;
+                          return (
+                            <div key={iconOption.name} className="inline-block p-1">
+                              <button
+                                type="button"
+                                className={`p-2 rounded-md border hover:bg-gray-50 transition-colors ${
+                                  subcategoryForm.icon === iconOption.name ? 'bg-blue-50 border-blue-200' : 'border-gray-200'
+                                }`}
+                                onClick={() => {
+                                  setSubcategoryForm(prev => ({ ...prev, icon: iconOption.name }));
+                                  setIconSelectorOpen(false);
+                                  setIconSearchQuery('');
+                                }}
+                                title={iconOption.label}
+                              >
+                                <IconComponent className="h-5 w-5 text-blue-600" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <p className="text-sm text-gray-500 mt-1">
-                  الأيقونة المحددة: {availableIcons.find(i => i.name === subcategoryForm.icon)?.label}
-                </p>
               </div>
               <div className="flex items-center space-x-2">
                 <Switch
