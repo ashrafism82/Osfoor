@@ -484,29 +484,7 @@ export default function ArabicNewsManagementPage() {
               <Eye className="h-4 w-4 ml-2" />
               {selectedCategory ? `معاينة ${selectedCategory.nameAr || selectedCategory.name}` : 'معاينة الصفحة'}
             </Button>
-            <Button 
-              size="sm"
-              onClick={() => {
-                fetch('/api/admin/update-feeds', { method: 'POST' })
-                  .then(res => res.json())
-                  .then(() => {
-                    toast({
-                      title: "تم تحديث مصادر RSS",
-                      description: "تم تحديث جميع مصادر RSS بنجاح مع تطبيق فلترة الكلمات المفتاحية",
-                    });
-                  })
-                  .catch(() => {
-                    toast({
-                      title: "خطأ في التحديث",
-                      description: "فشل في تحديث مصادر RSS",
-                      variant: "destructive",
-                    });
-                  });
-              }}
-            >
-              <RotateCw className="h-4 w-4 ml-2" />
-              تحديث مصادر RSS
-            </Button>
+
           </div>
         </div>
 

@@ -295,14 +295,7 @@ export const AdminRSSManagement = () => {
           <p className="text-gray-600 mt-1">إدارة وتحديث مصادر RSS للأخبار</p>
         </div>
         <div className="flex gap-2">
-          <Button
-            onClick={() => updateAllFeedsMutation.mutate()}
-            disabled={updateAllFeedsMutation.isPending}
-            variant="outline"
-          >
-            <RefreshCw className="h-4 w-4 ml-2" />
-            تحديث جميع المصادر
-          </Button>
+
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button>
