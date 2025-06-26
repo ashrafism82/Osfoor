@@ -32,10 +32,7 @@ import TermsOfServicePage from "@/pages/TermsOfServicePage";
 
 import AdminMainPage from "@/pages/admin/AdminMainPage";
 import UsersManagementPage from "@/pages/admin/UsersManagementPage";
-import NewsManagementPage from "@/pages/admin/NewsManagementPage";
-import NewsSettingsPage from "@/pages/admin/NewsSettingsPage";
 import ArabicNewsManagementPage from "@/pages/admin/ArabicNewsManagementPage";
-import NewsManagementCenterPage from "@/pages/admin/NewsManagementCenterPage";
 import YouTubeManagementPage from "@/pages/admin/YouTubeManagementPage";
 import SimpleTwitterManagementPage from "@/pages/admin/SimpleTwitterManagementPage";
 import AnalyticsPage from "@/pages/admin/AnalyticsPage";
@@ -179,12 +176,8 @@ function Router() {
       
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
-      <Route path="/admin/news" component={NewsManagementPage} />
-      <Route path="/admin/news-settings" component={ArabicNewsManagementPage} />
-      <Route path="/admin/arabic-news" component={ArabicNewsManagementPage} />
+      <Route path="/admin/news" component={ArabicNewsManagementPage} />
       <Route path="/admin/hierarchy-tree" component={HierarchyTreePage} />
-      <Route path="/admin/news-center" component={ArabicNewsManagementPage} />
-      <Route path="/admin/news-management" component={NewsManagementCenterPage} />
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
       <Route path="/admin/youtube-management" component={YouTubeManagementPage} />
       <Route path="/admin/twitter-management" component={SimpleTwitterManagementPage} />
