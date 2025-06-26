@@ -155,14 +155,10 @@ function SubcategoryCard({
           </h3>
         </div>
         
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-          {subcategory.description}
-        </p>
-
         <div className="space-y-3">
           {subcategory.rssFeeds.length === 0 ? (
             <div className="text-xs text-gray-500 p-2 border border-dashed border-gray-200 rounded">
-              لا توجد خلاصات RSS محددة
+              لا توجد أخبار متاحة حالياً
             </div>
           ) : isLoading ? (
             <div className="space-y-2">
