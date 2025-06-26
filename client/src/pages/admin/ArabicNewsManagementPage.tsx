@@ -51,7 +51,12 @@ import {
   // Security & Safety
   Lock, Unlock, Key, ShieldCheck, AlertTriangle, Bell, Fingerprint,
   // Tools & Utilities
-  Wrench, Hammer, Cog, Power, Battery, Plug, Archive, Folder, File
+  Wrench, Hammer, Cog, Power, Battery, Plug, Archive, Folder, File,
+  // Geography & Maps
+  Navigation, Route, Signpost, Milestone, 
+  Earth, Palmtree, Tent, 
+  Church, Castle, Factory,
+  TreeDeciduous, Moon, Wind
 } from "lucide-react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import {
@@ -494,7 +499,35 @@ const enhancedAvailableIcons = [
   { name: 'File', icon: File, label: 'ملف', category: 'أدوات ومرافق' },
   { name: 'Scale', icon: Scale, label: 'قانون', category: 'أدوات ومرافق' },
   { name: 'Gavel', icon: Gavel, label: 'محكمة', category: 'أدوات ومرافق' },
-  { name: 'Settings', icon: Settings, label: 'إعدادات', category: 'أدوات ومرافق' }
+  { name: 'Settings', icon: Settings, label: 'إعدادات', category: 'أدوات ومرافق' },
+  
+  // جغرافيا وخرائط
+  { name: 'Navigation', icon: Navigation, label: 'ملاحة', category: 'جغرافيا وخرائط' },
+  { name: 'Route', icon: Route, label: 'طريق', category: 'جغرافيا وخرائط' },
+  { name: 'Signpost', icon: Signpost, label: 'لافتة', category: 'جغرافيا وخرائط' },
+  { name: 'Milestone', icon: Milestone, label: 'معلم كيلومتري', category: 'جغرافيا وخرائط' },
+  { name: 'Earth', icon: Earth, label: 'الأرض', category: 'جغرافيا وخرائط' },
+  { name: 'Globe', icon: Globe, label: 'خريطة العالم', category: 'جغرافيا وخرائط' },
+  { name: 'Palmtree', icon: Palmtree, label: 'نخلة', category: 'جغرافيا وخرائط' },
+  { name: 'Tent', icon: Tent, label: 'خيمة', category: 'جغرافيا وخرائط' },
+  { name: 'Church', icon: Church, label: 'كنيسة', category: 'جغرافيا وخرائط' },
+  { name: 'Castle', icon: Castle, label: 'قلعة', category: 'جغرافيا وخرائط' },
+  { name: 'Factory', icon: Factory, label: 'مصنع', category: 'جغرافيا وخرائط' },
+  { name: 'TreeDeciduous', icon: TreeDeciduous, label: 'شجرة نفضية', category: 'جغرافيا وخرائط' },
+  { name: 'Mountain', icon: Mountain, label: 'جبال', category: 'جغرافيا وخرائط' },
+  { name: 'TreePine', icon: TreePine, label: 'شجرة صنوبر', category: 'جغرافيا وخرائط' },
+  { name: 'Waves', icon: Waves, label: 'أمواج', category: 'جغرافيا وخرائط' },
+  { name: 'Snowflake', icon: Snowflake, label: 'ثلوج', category: 'جغرافيا وخرائط' },
+  { name: 'Sun', icon: Sun, label: 'شمس', category: 'جغرافيا وخرائط' },
+  { name: 'Moon', icon: Moon, label: 'قمر', category: 'جغرافيا وخرائط' },
+  { name: 'Wind', icon: Wind, label: 'رياح', category: 'جغرافيا وخرائط' },
+  { name: 'Cloud', icon: Cloud, label: 'غيوم', category: 'جغرافيا وخرائط' },
+  { name: 'Umbrella', icon: Umbrella, label: 'مظلة', category: 'جغرافيا وخرائط' },
+  { name: 'Compass', icon: Compass, label: 'بوصلة', category: 'جغرافيا وخرائط' },
+  { name: 'MapPin', icon: MapPin, label: 'موقع', category: 'جغرافيا وخرائط' },
+  { name: 'Map', icon: Map, label: 'خريطة', category: 'جغرافيا وخرائط' },
+  { name: 'Building', icon: Building, label: 'مباني', category: 'جغرافيا وخرائط' },
+  { name: 'Landmark', icon: Landmark, label: 'معلم تاريخي', category: 'جغرافيا وخرائط' }
 ];
 
 // Group icons by category for organized display
