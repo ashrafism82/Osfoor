@@ -1,5 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star } from "lucide-react";
+import { 
+  AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star,
+  Newspaper, Globe, GraduationCap, Stethoscope, Smartphone, Camera, Music, 
+  Car, Plane, Building2, ShoppingBag, Utensils, Home, Users, Map, BookOpen, 
+  Heart, Gamepad2, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette
+} from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 
@@ -25,6 +30,7 @@ interface AdminSubcategory {
   nameAr: string;
   nameEn: string;
   description: string;
+  icon: string;
   categoryId: number;
   isActive: boolean;
   sortOrder: number;
@@ -39,19 +45,42 @@ interface RSSFeed {
   isActive: boolean;
 }
 
-const iconMap: Record<string, any> = {
-  'politics': AlertCircle,
-  'sports': Trophy,
-  'technology': Laptop,
-  'entertainment': Film,
-  'business': Briefcase,
-  'religion': Star,
-  'science': Laptop,
-  'health': AlertCircle,
-  'culture': Film,
-  'youtube': Youtube,
-  'twitter': Twitter,
-  'default': AlertCircle
+// Available icons for subcategories - same as admin panel
+const availableIcons = [
+  { name: 'Newspaper', icon: Newspaper, label: 'أخبار عامة' },
+  { name: 'Globe', icon: Globe, label: 'عالمي' },
+  { name: 'Trophy', icon: Trophy, label: 'رياضة' },
+  { name: 'Briefcase', icon: Briefcase, label: 'أعمال' },
+  { name: 'GraduationCap', icon: GraduationCap, label: 'تعليم' },
+  { name: 'Stethoscope', icon: Stethoscope, label: 'صحة' },
+  { name: 'Smartphone', icon: Smartphone, label: 'تكنولوجيا' },
+  { name: 'Camera', icon: Camera, label: 'تصوير' },
+  { name: 'Music', icon: Music, label: 'موسيقى' },
+  { name: 'Film', icon: Film, label: 'سينما' },
+  { name: 'Car', icon: Car, label: 'سيارات' },
+  { name: 'Plane', icon: Plane, label: 'طيران' },
+  { name: 'Building2', icon: Building2, label: 'عقارات' },
+  { name: 'ShoppingBag', icon: ShoppingBag, label: 'تسوق' },
+  { name: 'Utensils', icon: Utensils, label: 'طعام' },
+  { name: 'Home', icon: Home, label: 'منزل' },
+  { name: 'Users', icon: Users, label: 'مجتمع' },
+  { name: 'Map', icon: Map, label: 'سفر' },
+  { name: 'BookOpen', icon: BookOpen, label: 'كتب' },
+  { name: 'Heart', icon: Heart, label: 'صحة ولياقة' },
+  { name: 'Laptop', icon: Laptop, label: 'حاسوب' },
+  { name: 'Gamepad2', icon: Gamepad2, label: 'ألعاب' },
+  { name: 'Scale', icon: Scale, label: 'قانون' },
+  { name: 'Gavel', icon: Gavel, label: 'محكمة' },
+  { name: 'Shield', icon: Shield, label: 'أمن' },
+  { name: 'Flag', icon: Flag, label: 'علم' },
+  { name: 'Zap', icon: Zap, label: 'طاقة' },
+  { name: 'Lightbulb', icon: Lightbulb, label: 'ابتكار' },
+  { name: 'Palette', icon: Palette, label: 'فن' }
+];
+
+const getIconComponent = (iconName: string) => {
+  const iconData = availableIcons.find(icon => icon.name === iconName);
+  return iconData ? iconData.icon : Newspaper;
 };
 
 export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategoryPageProps) {
@@ -111,8 +140,6 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
     );
   }
 
-  const IconComponent = iconMap[currentCategory.name.toLowerCase()] || iconMap.default;
-
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
       {currentCategory.subcategories.map((subcategory) => (
@@ -120,7 +147,6 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
           key={subcategory.id} 
           subcategory={subcategory} 
           categoryName={currentCategory.name}
-          IconComponent={IconComponent}
         />
       ))}
     </div>
@@ -129,13 +155,13 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
 
 function SubcategoryCard({ 
   subcategory, 
-  categoryName, 
-  IconComponent 
+  categoryName
 }: { 
   subcategory: AdminSubcategory; 
   categoryName: string;
-  IconComponent: any;
 }) {
+  // Get the specific icon for this subcategory, fallback to Newspaper if not found
+  const IconComponent = getIconComponent(subcategory.icon || 'Newspaper');
   const { data: news = [], isLoading } = useQuery({
     queryKey: ['/api/news/subcategory', subcategory.id],
     queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=3`).then(res => res.json()),
