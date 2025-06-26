@@ -541,6 +541,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Trigger RSS feed updates manually
+  app.post("/api/admin/update-feeds", async (req, res) => {
+    try {
+      // Import feedAggregator and trigger update
+      const { feedAggregator } = await import("./feedAggregator");
+      await feedAggregator.updateAllFeeds();
+      res.json({ message: "RSS feeds updated successfully with keyword filtering" });
+    } catch (error) {
+      console.error("Error updating RSS feeds:", error);
+      res.status(500).json({ message: "Failed to update RSS feeds" });
+    }
+  });
+
   // YouTube API routes
   app.get("/api/youtube/trending-videos", async (req, res) => {
     try {
