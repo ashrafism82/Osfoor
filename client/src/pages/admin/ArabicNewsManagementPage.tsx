@@ -63,8 +63,7 @@ import {
   // Communication
   Phone, Mail, Send, Bell, Headphones, Speaker,
   // Tools & Objects
-  Wrench, Hammer, Scissors, Paperclip, Pin, Tag, Archive,
-  GripVertical
+  Wrench, Hammer, Scissors, Paperclip, Pin, Tag, Archive, GripVertical
 } from "lucide-react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 
