@@ -171,10 +171,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nameAr: z.string().optional(),
         nameEn: z.string().optional(),
         description: z.string().optional(),
-        categoryId: z.number().optional(),
+        categoryId: z.coerce.number().optional(),
         keywords: z.array(z.string()).optional(),
         isActive: z.boolean().optional(),
-        sortOrder: z.number().optional(),
+        sortOrder: z.coerce.number().optional(),
       });
 
       const validatedData = updateSchema.parse(req.body);
@@ -199,10 +199,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nameAr: z.string().optional(),
         nameEn: z.string().optional(),
         description: z.string().optional(),
-        categoryId: z.number().optional(),
+        categoryId: z.coerce.number().optional(),
         keywords: z.array(z.string()).optional(),
         isActive: z.boolean().optional(),
-        sortOrder: z.number().optional(),
+        sortOrder: z.coerce.number().optional(),
       });
 
       const validatedData = updateSchema.parse(req.body);
@@ -346,13 +346,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updateSchema = z.object({
         name: z.string().optional(),
         url: z.string().url().optional(),
-        subcategoryId: z.number().optional(),
-        countryId: z.number().optional(),
+        subcategoryId: z.coerce.number().optional(),
+        countryId: z.coerce.number().optional(),
         language: z.string().optional(),
         keywords: z.array(z.string()).optional(),
         isActive: z.boolean().optional(),
-        updateFrequency: z.number().optional(),
-        feedWeight: z.number().optional(),
+        updateFrequency: z.coerce.number().optional(),
+        feedWeight: z.coerce.number().optional(),
       });
 
       const validatedData = updateSchema.parse(req.body);
@@ -375,13 +375,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updateSchema = z.object({
         name: z.string().optional(),
         url: z.string().url().optional(),
-        subcategoryId: z.number().optional(),
-        countryId: z.number().optional(),
+        subcategoryId: z.coerce.number().optional(),
+        countryId: z.coerce.number().optional(),
         language: z.string().optional(),
         keywords: z.array(z.string()).optional(),
         isActive: z.boolean().optional(),
-        updateFrequency: z.number().optional(),
-        feedWeight: z.number().optional(),
+        updateFrequency: z.coerce.number().optional(),
+        feedWeight: z.coerce.number().optional(),
       });
 
       const validatedData = updateSchema.parse(req.body);
