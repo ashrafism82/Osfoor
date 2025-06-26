@@ -40,10 +40,11 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 
 // Sortable Item Component for Subcategories
-function SortableSubcategoryItem({ subcategory, onEdit, onDelete }: { 
+function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus }: { 
   subcategory: any, 
   onEdit: (subcategory: any) => void,
-  onDelete: (id: number) => void 
+  onDelete: (id: number) => void,
+  onToggleStatus: (subcategory: any) => void
 }) {
   const {
     attributes,
@@ -68,14 +69,14 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete }: {
       Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette
     };
     const IconComponent = iconMap[iconName] || Newspaper;
-    return <IconComponent className="h-4 w-4" />;
+    return <IconComponent className="h-5 w-5 text-blue-600" />;
   };
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
+      className="flex items-center justify-between p-3 border rounded-lg"
     >
       <div className="flex items-center gap-3">
         <button
@@ -85,32 +86,47 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete }: {
         >
           <GripVertical className="h-4 w-4" />
         </button>
-        {getIconComponent(subcategory.icon)}
-        <div>
-          <div className="font-medium text-sm">{subcategory.nameAr || subcategory.name}</div>
-          {subcategory.nameEn && (
-            <div className="text-xs text-gray-500">{subcategory.nameEn}</div>
-          )}
+        <div className="p-2 bg-blue-50 rounded-lg">
+          {getIconComponent(subcategory.icon)}
         </div>
-        <Badge variant={subcategory.isActive ? "default" : "secondary"}>
-          {subcategory.isActive ? 'نشط' : 'معطل'}
-        </Badge>
+        <div>
+          <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
+          <div className="text-sm text-gray-500">{subcategory.nameEn}</div>
+        </div>
       </div>
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onEdit(subcategory)}
-        >
-          <Edit className="h-3 w-3" />
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onDelete(subcategory.id)}
-        >
-          <Trash2 className="h-3 w-3" />
-        </Button>
+      <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <Switch 
+            checked={subcategory.isActive} 
+            onCheckedChange={() => onToggleStatus(subcategory)}
+            className="data-[state=checked]:bg-green-600"
+          />
+          <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+            subcategory.isActive 
+              ? 'bg-green-100 text-green-800 border border-green-200' 
+              : 'bg-gray-100 text-gray-600 border border-gray-200'
+          }`}>
+            {subcategory.isActive ? '✓ نشط' : '○ معطل'}
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button 
+            size="sm" 
+            variant="outline"
+            className="hover:bg-blue-50 hover:border-blue-300"
+            onClick={() => onEdit(subcategory)}
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
+          <Button 
+            size="sm" 
+            variant="outline"
+            className="hover:bg-red-50 hover:border-red-300 hover:text-red-600"
+            onClick={() => onDelete(subcategory.id)}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -509,11 +525,12 @@ export default function ArabicNewsManagementPage() {
       return;
     }
 
-    const activeIndex = subcategoriesData?.findIndex((item: any) => item.id === active.id);
-    const overIndex = subcategoriesData?.findIndex((item: any) => item.id === over.id);
+    const filteredSubcategories = getFilteredSubcategories();
+    const activeIndex = filteredSubcategories?.findIndex((item: any) => item.id === active.id);
+    const overIndex = filteredSubcategories?.findIndex((item: any) => item.id === over.id);
     
     if (activeIndex !== undefined && overIndex !== undefined) {
-      const reorderedItems = arrayMove(subcategoriesData, activeIndex, overIndex);
+      const reorderedItems = arrayMove(filteredSubcategories, activeIndex, overIndex);
       
       // Update sort orders
       const itemsWithNewOrder = reorderedItems.map((item: any, index: number) => ({
@@ -808,65 +825,35 @@ export default function ArabicNewsManagementPage() {
                         </Dialog>
                       </div>
 
-                      <div className="space-y-2">
-                        {getFilteredSubcategories().map((subcategory: any) => {
-                          const IconComponent = getIconComponent(subcategory.icon);
-                          return (
-                            <div key={subcategory.id} className="flex items-center justify-between p-3 border rounded-lg">
-                              <div className="flex items-center gap-3">
-                                <div className="p-2 bg-blue-50 rounded-lg">
-                                  <IconComponent className="h-5 w-5 text-blue-600" />
-                                </div>
-                                <div>
-                                  <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
-                                  <div className="text-sm text-gray-500">{subcategory.nameEn}</div>
-                                </div>
+                      <DndContext 
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleDragEnd}
+                      >
+                        <SortableContext 
+                          items={getFilteredSubcategories().map((sub: any) => sub.id)}
+                          strategy={verticalListSortingStrategy}
+                        >
+                          <div className="space-y-2">
+                            {getFilteredSubcategories().map((subcategory: any) => (
+                              <SortableSubcategoryItem
+                                key={subcategory.id}
+                                subcategory={subcategory}
+                                onEdit={handleEditSubcategory}
+                                onDelete={handleDeleteSubcategory}
+                                onToggleStatus={handleToggleSubcategoryStatus}
+                              />
+                            ))}
+                            {getFilteredSubcategories().length === 0 && (
+                              <div className="text-center py-8 text-gray-500">
+                                <Globe className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                                <p>لا توجد تصنيفات فرعية لهذا العنصر</p>
+                                <p className="text-sm">أضف تصنيف فرعي للبدء</p>
                               </div>
-                              <div className="flex items-center gap-3">
-                                <div className="flex items-center gap-2">
-                                  <Switch 
-                                    checked={subcategory.isActive} 
-                                    onCheckedChange={() => handleToggleSubcategoryStatus(subcategory)}
-                                    className="data-[state=checked]:bg-green-600"
-                                  />
-                                  <div className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                    subcategory.isActive 
-                                      ? 'bg-green-100 text-green-800 border border-green-200' 
-                                      : 'bg-gray-100 text-gray-600 border border-gray-200'
-                                  }`}>
-                                    {subcategory.isActive ? '✓ نشط' : '○ معطل'}
-                                  </div>
-                                </div>
-                                <div className="flex gap-2">
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    className="hover:bg-blue-50 hover:border-blue-300"
-                                    onClick={() => handleEditSubcategory(subcategory)}
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    className="hover:bg-red-50 hover:border-red-300 hover:text-red-600"
-                                    onClick={() => handleDeleteSubcategory(subcategory.id)}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                        {getFilteredSubcategories().length === 0 && (
-                          <div className="text-center py-8 text-gray-500">
-                            <Globe className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                            <p>لا توجد تصنيفات فرعية لهذا العنصر</p>
-                            <p className="text-sm">أضف تصنيف فرعي للبدء</p>
+                            )}
                           </div>
-                        )}
-                      </div>
+                        </SortableContext>
+                      </DndContext>
                     </div>
                   </div>
                 )}

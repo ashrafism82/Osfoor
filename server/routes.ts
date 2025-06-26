@@ -263,6 +263,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reorder subcategories
+  app.post("/api/admin/subcategories/reorder", async (req, res) => {
+    try {
+      const reorderSchema = z.object({
+        subcategories: z.array(z.object({
+          id: z.number(),
+          sortOrder: z.number()
+        }))
+      });
+
+      const { subcategories } = reorderSchema.parse(req.body);
+      await storage.reorderSubcategories(subcategories);
+      
+      res.json({ message: "Subcategories reordered successfully" });
+    } catch (error) {
+      console.error("Error reordering subcategories:", error);
+      res.status(500).json({ message: "Failed to reorder subcategories" });
+    }
+  });
+
   // RSS Feed management routes
   app.get("/api/rss-feeds", async (req, res) => {
     try {
