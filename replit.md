@@ -130,7 +130,7 @@ Changelog:
 - June 26, 2025. Simplified subcategory management by removing description and keywords fields from forms
 - June 26, 2025. Fixed critical RSS feed issue - added missing /api/news/subcategory/{id} endpoint to serve news data from admin-configured RSS feeds, ensuring admin panel remains single source of truth for all content
 - June 26, 2025. Implemented RSS feed status tracking system - added blocked/error detection for 403 errors, status badges in admin interface, and refresh mechanism to monitor feed health in real-time
-- June 26, 2025. Simplified subcategory management by removing description and keywords fields from forms
+- June 26, 2025. Fixed subcategory icon display to match admin-selected icons instead of using default category icons
 ```
 
 ## User Preferences
