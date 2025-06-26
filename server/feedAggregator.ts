@@ -196,6 +196,16 @@ class FeedAggregator {
         if (!item.title || !item.link) continue;
         
         const publishedAt = item.pubDate ? new Date(item.pubDate) : new Date();
+        
+        // Skip articles older than 30 days to ensure fresh content only
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        
+        if (publishedAt < thirtyDaysAgo) {
+          console.log(`Skipping old article from ${publishedAt.toLocaleDateString()}: ${item.title?.substring(0, 50)}...`);
+          continue;
+        }
+        
         const content = item.content || item.description || '';
         const excerpt = this.cleanText(item.description || content || '').substring(0, 300);
         

@@ -85,6 +85,7 @@ export interface IStorage {
   searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
   categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem>;
   getCategoryRollupNews(categoryId: number, limit?: number): Promise<NewsItem[]>;
+  deleteOldArticles(cutoffDate: Date): Promise<number>;
   
   // Page settings operations
   getPageSettings(pageId: string): Promise<PageSettings | undefined>;
@@ -538,6 +539,14 @@ class DatabaseStorage implements IStorage {
       .where(eq(contactMessages.id, id))
       .returning();
     return updated;
+  }
+
+  async deleteOldArticles(cutoffDate: Date): Promise<number> {
+    const result = await db.delete(newsItems)
+      .where(sql`${newsItems.publishedAt} < ${cutoffDate}`)
+      .returning({ id: newsItems.id });
+    
+    return result.length;
   }
 }
 

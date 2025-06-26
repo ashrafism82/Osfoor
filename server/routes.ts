@@ -581,6 +581,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // RSS content management routes
+  app.post("/api/admin/cleanup-old-articles", async (req, res) => {
+    try {
+      // Delete articles older than 30 days
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      
+      const deletedCount = await storage.deleteOldArticles(thirtyDaysAgo);
+      
+      // Trigger fresh RSS feed update
+      feedAggregator.updateAllFeeds().catch(console.error);
+      
+      res.json({ 
+        message: "Old articles cleaned up successfully",
+        deletedCount,
+        cutoffDate: thirtyDaysAgo
+      });
+    } catch (error) {
+      console.error("Error cleaning up old articles:", error);
+      res.status(500).json({ message: "Failed to cleanup old articles" });
+    }
+  });
+
+  app.post("/api/admin/refresh-feeds", async (req, res) => {
+    try {
+      // Trigger immediate RSS feed update
+      feedAggregator.updateAllFeeds().catch(console.error);
+      
+      res.json({ 
+        message: "RSS feed refresh triggered successfully"
+      });
+    } catch (error) {
+      console.error("Error triggering feed refresh:", error);
+      res.status(500).json({ message: "Failed to trigger feed refresh" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
