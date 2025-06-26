@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { 
-  Plus, Edit, Trash2, RotateCw, Globe, Rss, Eye, EyeOff, Settings,
+  Plus, Edit, Trash2, RotateCw, Globe, Rss, Eye, EyeOff, Settings, RefreshCw,
   Newspaper, BookOpen, Trophy, Heart, Car, Plane, Building2, 
   Briefcase, GraduationCap, Users, Map, Camera, Music, Film,
   ShoppingBag, Utensils, Home, Smartphone, Laptop, Gamepad2,
@@ -764,7 +764,7 @@ export default function ArabicNewsManagementPage() {
                   }}
                   className="text-xs"
                 >
-                  <RefreshCw className="h-4 w-4 ml-1" />
+                  <RotateCw className="h-4 w-4 ml-1" />
                   تحديث الحالة
                 </Button>
               </CardTitle>
