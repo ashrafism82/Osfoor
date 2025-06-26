@@ -407,22 +407,43 @@ export default function ArabicNewsManagementPage() {
                 let previewUrl = '/';
                 
                 if (selectedCategory) {
+                  console.log('Selected category:', selectedCategory); // Debug log
+                  
                   if (selectedCategory.type === 'category') {
-                    // Map to existing English category routes
+                    // Map to existing English category routes - handle multiple possible names
                     const categoryMappings: Record<string, string> = {
                       'Politics': '/politics',
-                      'Business': '/business', 
+                      'politics': '/politics',
+                      'POLITICS': '/politics',
+                      'سياسة': '/politics',
+                      'Business': '/business',
+                      'business': '/business', 
                       'Sports': '/sports',
+                      'sports': '/sports',
                       'Technology': '/technology',
+                      'technology': '/technology',
                       'Entertainment': '/entertainment',
+                      'entertainment': '/entertainment',
                       'Science': '/science',
+                      'science': '/science',
                       'Health': '/health',
+                      'health': '/health',
                       'Culture': '/culture',
+                      'culture': '/culture',
                       'Religion': '/religion',
+                      'religion': '/religion',
                       'YouTube': '/youtube',
-                      'Twitter': '/twitter'
+                      'youtube': '/youtube',
+                      'Twitter': '/twitter',
+                      'twitter': '/twitter'
                     };
-                    previewUrl = categoryMappings[selectedCategory.name] || '/';
+                    
+                    // Try exact match first, then lowercase
+                    previewUrl = categoryMappings[selectedCategory.name] || 
+                                categoryMappings[selectedCategory.name?.toLowerCase()] || 
+                                '/politics'; // Default to politics for fallback
+                                
+                    console.log('Category name:', selectedCategory.name, 'Preview URL:', previewUrl); // Debug log
                   } else if (selectedCategory.type === 'country') {
                     // Map to existing country routes
                     const countryMappings: Record<string, string> = {
