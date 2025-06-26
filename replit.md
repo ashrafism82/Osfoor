@@ -133,6 +133,7 @@ Changelog:
 - June 26, 2025. Fixed subcategory icon display to match admin-selected icons instead of using default category icons
 - June 26, 2025. Implemented RSS content freshness rules - added 24-hour date filtering to ensure only breaking news and current articles are saved and displayed
 - June 26, 2025. Streamlined RSS management - removed all manual RSS update and health check buttons, system now operates purely on automated 60-minute schedule with real-time status display
+- June 26, 2025. Enhanced admin interface - implemented comprehensive categorized icon selector with 100+ icons organized in 13 categories and added drag-and-drop subcategory reordering functionality
 ```
 
 ## User Preferences

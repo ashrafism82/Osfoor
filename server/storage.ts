@@ -265,14 +265,6 @@ class DatabaseStorage implements IStorage {
     return (result.rowCount || 0) > 0;
   }
 
-  async reorderSubcategories(updates: { id: number; sortOrder: number }[]): Promise<void> {
-    for (const update of updates) {
-      await db.update(subcategories)
-        .set({ sortOrder: update.sortOrder, updatedAt: new Date() })
-        .where(eq(subcategories.id, update.id));
-    }
-  }
-
   async reorderSubcategory(id: number, newSortOrder: number, newCategoryId?: number): Promise<boolean> {
     try {
       const updateData: any = { 
@@ -290,10 +282,12 @@ class DatabaseStorage implements IStorage {
       
       return (result.rowCount || 0) > 0;
     } catch (error) {
-      console.error("Error reordering subcategory:", error);
+      console.error("Error updating subcategory:", error);
       return false;
     }
   }
+
+
 
   // RSS Feed operations - Admin panel controls these  
   async getRssFeeds(): Promise<RssFeed[]> {
