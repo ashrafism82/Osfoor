@@ -485,8 +485,8 @@ export default function ArabicNewsManagementPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Categories Panel */}
+        <div className="space-y-6">
+          {/* Category Selection */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -518,6 +518,23 @@ export default function ArabicNewsManagementPage() {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Content Management - Only show when category is selected */}
+          {selectedCategory && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Subcategories Panel */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Globe className="h-5 w-5" />
+                    التصنيفات الفرعية
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
 
                 {selectedCategory && (
                   <div className="space-y-4">
