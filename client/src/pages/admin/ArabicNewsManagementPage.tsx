@@ -10,7 +10,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, RotateCw, Globe, Rss, Eye, EyeOff, Settings } from "lucide-react";
+import { 
+  Plus, Edit, Trash2, RotateCw, Globe, Rss, Eye, EyeOff, Settings,
+  Newspaper, BookOpen, Trophy, Heart, Car, Plane, Building2, 
+  Briefcase, GraduationCap, Users, Map, Camera, Music, Film,
+  ShoppingBag, Utensils, Home, Smartphone, Laptop, Gamepad2,
+  Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette
+} from "lucide-react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 
 export default function ArabicNewsManagementPage() {
@@ -31,6 +37,7 @@ export default function ArabicNewsManagementPage() {
     nameAr: '',
     nameEn: '',
     description: '',
+    icon: 'Newspaper',
     keywords: [] as string[],
     isActive: true,
     sortOrder: 0
@@ -84,6 +91,7 @@ export default function ArabicNewsManagementPage() {
         nameAr: '',
         nameEn: '',
         description: '',
+        icon: 'Newspaper',
         keywords: [],
         isActive: true,
         sortOrder: 0
@@ -252,6 +260,7 @@ export default function ArabicNewsManagementPage() {
       nameAr: subcategory.nameAr || subcategory.name,
       nameEn: subcategory.nameEn || '',
       description: subcategory.description || '',
+      icon: subcategory.icon || 'Newspaper',
       keywords: subcategory.keywords || [],
       isActive: subcategory.isActive,
       sortOrder: subcategory.sortOrder || 0

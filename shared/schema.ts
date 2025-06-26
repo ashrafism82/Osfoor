@@ -46,6 +46,7 @@ export const subcategories = pgTable("subcategories", {
   nameAr: varchar("name_ar", { length: 100 }).notNull(),
   nameEn: varchar("name_en", { length: 100 }).notNull(),
   description: text("description"),
+  icon: varchar("icon", { length: 50 }).default("Newspaper"),
   categoryId: integer("category_id").references(() => categories.id).notNull(),
   keywords: json("keywords").$type<string[]>().default([]),
   isActive: boolean("is_active").default(true),
