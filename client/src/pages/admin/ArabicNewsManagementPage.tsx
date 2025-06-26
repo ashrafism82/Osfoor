@@ -47,6 +47,7 @@ export default function ArabicNewsManagementPage() {
   });
 
   const [keywordInput, setKeywordInput] = useState('');
+  const [feedKeywordInput, setFeedKeywordInput] = useState('');
 
   // Fetch data
   const { data: allCategories, isLoading: categoriesLoading } = useQuery({
@@ -223,6 +224,23 @@ export default function ArabicNewsManagementPage() {
 
   const removeKeyword = (keyword: string) => {
     setSubcategoryForm(prev => ({
+      ...prev,
+      keywords: prev.keywords.filter(k => k !== keyword)
+    }));
+  };
+
+  const addFeedKeyword = () => {
+    if (feedKeywordInput.trim() && !feedForm.keywords.includes(feedKeywordInput.trim())) {
+      setFeedForm(prev => ({
+        ...prev,
+        keywords: [...prev.keywords, feedKeywordInput.trim()]
+      }));
+      setFeedKeywordInput('');
+    }
+  };
+
+  const removeFeedKeyword = (keyword: string) => {
+    setFeedForm(prev => ({
       ...prev,
       keywords: prev.keywords.filter(k => k !== keyword)
     }));
@@ -665,6 +683,31 @@ export default function ArabicNewsManagementPage() {
                           </SelectContent>
                         </Select>
                       </div>
+                      <div>
+                        <Label>الكلمات المفتاحية للتصفية</Label>
+                        <div className="flex gap-2 mb-2">
+                          <Input
+                            value={feedKeywordInput}
+                            onChange={(e) => setFeedKeywordInput(e.target.value)}
+                            placeholder="أضف كلمة مفتاحية للتصفية"
+                            onKeyPress={(e) => e.key === 'Enter' && addFeedKeyword()}
+                          />
+                          <Button type="button" onClick={addFeedKeyword} size="sm">
+                            إضافة
+                          </Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {feedForm.keywords.map((keyword, index) => (
+                            <Badge key={index} variant="secondary" className="cursor-pointer"
+                              onClick={() => removeFeedKeyword(keyword)}>
+                              {keyword} ×
+                            </Badge>
+                          ))}
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          ستعرض الأخبار التي تحتوي على هذه الكلمات المفتاحية فقط
+                        </p>
+                      </div>
                     </div>
                     <DialogFooter>
                       <Button
@@ -680,9 +723,19 @@ export default function ArabicNewsManagementPage() {
                 <div className="space-y-2">
                   {getFilteredFeeds().slice(0, 5).map((feed: any) => (
                     <div key={feed.id} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div>
+                      <div className="flex-1">
                         <div className="font-medium">{feed.name}</div>
                         <div className="text-sm text-gray-500">{feed.url}</div>
+                        {feed.keywords && feed.keywords.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            <span className="text-xs text-gray-600">الكلمات المفتاحية:</span>
+                            {feed.keywords.map((keyword: string, index: number) => (
+                              <Badge key={index} variant="outline" className="text-xs">
+                                {keyword}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <div className="flex items-center gap-2">
                         <Switch 
@@ -864,6 +917,31 @@ export default function ArabicNewsManagementPage() {
                   onChange={(e) => setFeedForm(prev => ({ ...prev, feedWeight: parseFloat(e.target.value) || 1.0 }))}
                   placeholder="1.0"
                 />
+              </div>
+              <div>
+                <Label>الكلمات المفتاحية للتصفية</Label>
+                <div className="flex gap-2 mb-2">
+                  <Input
+                    value={feedKeywordInput}
+                    onChange={(e) => setFeedKeywordInput(e.target.value)}
+                    placeholder="أضف كلمة مفتاحية للتصفية"
+                    onKeyPress={(e) => e.key === 'Enter' && addFeedKeyword()}
+                  />
+                  <Button type="button" onClick={addFeedKeyword} size="sm">
+                    إضافة
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {feedForm.keywords.map((keyword, index) => (
+                    <Badge key={index} variant="secondary" className="cursor-pointer"
+                      onClick={() => removeFeedKeyword(keyword)}>
+                      {keyword} ×
+                    </Badge>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  ستعرض الأخبار التي تحتوي على هذه الكلمات المفتاحية فقط
+                </p>
               </div>
               <div className="flex items-center space-x-2">
                 <Switch

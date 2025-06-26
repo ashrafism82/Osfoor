@@ -120,10 +120,15 @@ class FeedAggregator {
     try {
       console.log(`Updating feed: ${feed.name}`);
       
-      // Get the database RSS feed ID for tracking
+      // Get the database RSS feed ID and keywords for filtering
       const dbFeeds = await storage.getRssFeeds();
       const dbFeed = dbFeeds.find(f => f.url === feed.url);
       const feedDbId = dbFeed?.id;
+      
+      // Update feed config with keywords from database
+      if (dbFeed && dbFeed.keywords) {
+        feed.keywords = dbFeed.keywords;
+      }
       
       const response = await this.parser.parseURL(feed.url);
       const articles = await this.parseArticles(response, feed);
@@ -133,7 +138,7 @@ class FeedAggregator {
       }
       
       this.lastUpdateTime.set(feed.id, new Date());
-      console.log(`Successfully updated ${feed.name}: ${articles.length} articles`);
+      console.log(`Successfully updated ${feed.name}: ${articles.length} articles (filtered by keywords: ${feed.keywords?.join(', ') || 'none'})`);
       
     } catch (error: any) {
       console.error(`Error updating feed ${feed.name}:`, error.message);
