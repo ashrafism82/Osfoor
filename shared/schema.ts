@@ -66,9 +66,15 @@ export const rssFeeds = pgTable("rss_feeds", {
   isActive: boolean("is_active").default(true),
   lastUpdated: timestamp("last_updated"),
   updateFrequency: integer("update_frequency").default(30), // minutes
-  articlesCount: integer("articles_count").default(0),
   feedWeight: numeric("feed_weight", { precision: 5, scale: 2 }).default("1.0"), // For weighted round-robin
   lastServed: timestamp("last_served"), // For temporal decay
+  // Status tracking for RSS feed health
+  status: varchar("status", { length: 20 }).default("active"), // active, blocked, error, disabled
+  lastChecked: timestamp("last_checked"),
+  lastError: text("last_error"),
+  errorCount: integer("error_count").default(0),
+  lastSuccessfulFetch: timestamp("last_successful_fetch"),
+  articlesCount: integer("articles_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
