@@ -56,6 +56,44 @@ export default function ArabicNewsManagementPage() {
   const [keywordInput, setKeywordInput] = useState('');
   const [feedKeywordInput, setFeedKeywordInput] = useState('');
 
+  // Available icons for subcategories
+  const availableIcons = [
+    { name: 'Newspaper', icon: Newspaper, label: 'أخبار عامة' },
+    { name: 'Globe', icon: Globe, label: 'عالمي' },
+    { name: 'Trophy', icon: Trophy, label: 'رياضة' },
+    { name: 'Briefcase', icon: Briefcase, label: 'أعمال' },
+    { name: 'GraduationCap', icon: GraduationCap, label: 'تعليم' },
+    { name: 'Stethoscope', icon: Stethoscope, label: 'صحة' },
+    { name: 'Smartphone', icon: Smartphone, label: 'تكنولوجيا' },
+    { name: 'Camera', icon: Camera, label: 'تصوير' },
+    { name: 'Music', icon: Music, label: 'موسيقى' },
+    { name: 'Film', icon: Film, label: 'سينما' },
+    { name: 'Car', icon: Car, label: 'سيارات' },
+    { name: 'Plane', icon: Plane, label: 'طيران' },
+    { name: 'Building2', icon: Building2, label: 'عقارات' },
+    { name: 'ShoppingBag', icon: ShoppingBag, label: 'تسوق' },
+    { name: 'Utensils', icon: Utensils, label: 'طعام' },
+    { name: 'Home', icon: Home, label: 'منزل' },
+    { name: 'Users', icon: Users, label: 'مجتمع' },
+    { name: 'Map', icon: Map, label: 'سفر' },
+    { name: 'BookOpen', icon: BookOpen, label: 'كتب' },
+    { name: 'Heart', icon: Heart, label: 'صحة ولياقة' },
+    { name: 'Laptop', icon: Laptop, label: 'حاسوب' },
+    { name: 'Gamepad2', icon: Gamepad2, label: 'ألعاب' },
+    { name: 'Scale', icon: Scale, label: 'قانون' },
+    { name: 'Gavel', icon: Gavel, label: 'محكمة' },
+    { name: 'Shield', icon: Shield, label: 'أمان' },
+    { name: 'Flag', icon: Flag, label: 'سياسة' },
+    { name: 'Zap', icon: Zap, label: 'طاقة' },
+    { name: 'Lightbulb', icon: Lightbulb, label: 'إبداع' },
+    { name: 'Palette', icon: Palette, label: 'فن' }
+  ];
+
+  const getIconComponent = (iconName: string) => {
+    const iconData = availableIcons.find(icon => icon.name === iconName);
+    return iconData ? iconData.icon : Newspaper;
+  };
+
   // Fetch data
   const { data: allCategories, isLoading: categoriesLoading } = useQuery({
     queryKey: ['/api/admin/all-categories'],
@@ -561,6 +599,32 @@ export default function ArabicNewsManagementPage() {
                                 />
                               </div>
                               <div>
+                                <Label>الأيقونة</Label>
+                                <div className="grid grid-cols-5 gap-2 mt-2 p-3 border rounded-lg max-h-32 overflow-y-auto">
+                                  {availableIcons.map((iconOption) => {
+                                    const IconComponent = iconOption.icon;
+                                    return (
+                                      <button
+                                        key={iconOption.name}
+                                        type="button"
+                                        onClick={() => setSubcategoryForm(prev => ({ ...prev, icon: iconOption.name }))}
+                                        className={`p-2 rounded-md border transition-colors ${
+                                          subcategoryForm.icon === iconOption.name 
+                                            ? 'bg-blue-100 border-blue-500' 
+                                            : 'hover:bg-gray-100'
+                                        }`}
+                                        title={iconOption.label}
+                                      >
+                                        <IconComponent className="h-5 w-5 mx-auto" />
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                                <p className="text-sm text-gray-500 mt-1">
+                                  الأيقونة المحددة: {availableIcons.find(i => i.name === subcategoryForm.icon)?.label}
+                                </p>
+                              </div>
+                              <div>
                                 <Label>الكلمات المفتاحية</Label>
                                 <div className="flex gap-2 mb-2">
                                   <Input
@@ -596,34 +660,42 @@ export default function ArabicNewsManagementPage() {
                       </div>
 
                       <div className="space-y-2">
-                        {getFilteredSubcategories().map((subcategory: any) => (
-                          <div key={subcategory.id} className="flex items-center justify-between p-3 border rounded-lg">
-                            <div>
-                              <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
-                              <div className="text-sm text-gray-500">{subcategory.description}</div>
+                        {getFilteredSubcategories().map((subcategory: any) => {
+                          const IconComponent = getIconComponent(subcategory.icon);
+                          return (
+                            <div key={subcategory.id} className="flex items-center justify-between p-3 border rounded-lg">
+                              <div className="flex items-center gap-3">
+                                <div className="p-2 bg-blue-50 rounded-lg">
+                                  <IconComponent className="h-5 w-5 text-blue-600" />
+                                </div>
+                                <div>
+                                  <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
+                                  <div className="text-sm text-gray-500">{subcategory.description}</div>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Switch 
+                                  checked={subcategory.isActive} 
+                                  onCheckedChange={() => handleToggleSubcategoryStatus(subcategory)}
+                                />
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  onClick={() => handleEditSubcategory(subcategory)}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  onClick={() => handleDeleteSubcategory(subcategory.id)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-2">
-                              <Switch 
-                                checked={subcategory.isActive} 
-                                onCheckedChange={() => handleToggleSubcategoryStatus(subcategory)}
-                              />
-                              <Button 
-                                size="sm" 
-                                variant="outline"
-                                onClick={() => handleEditSubcategory(subcategory)}
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button 
-                                size="sm" 
-                                variant="outline"
-                                onClick={() => handleDeleteSubcategory(subcategory.id)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                         {getFilteredSubcategories().length === 0 && (
                           <div className="text-center py-8 text-gray-500">
                             <Globe className="h-12 w-12 mx-auto mb-4 text-gray-300" />
