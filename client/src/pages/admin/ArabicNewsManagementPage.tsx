@@ -284,7 +284,11 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
           <GripVertical className="h-4 w-4" />
         </button>
         <div className="p-2 bg-blue-50 rounded-lg">
-          {getIconComponent(subcategory.icon)}
+          {(() => {
+            const iconData = enhancedAvailableIcons.find(icon => icon.name === subcategory.icon);
+            const IconComponent = iconData ? iconData.icon : Newspaper;
+            return <IconComponent className="h-5 w-5 text-blue-600" />;
+          })()}
         </div>
         <div>
           <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
@@ -407,7 +411,8 @@ export default function ArabicNewsManagementPage() {
   ];
 
   const getIconComponent = (iconName: string) => {
-    const IconComponent = allAvailableIcons[iconName] || Newspaper;
+    const iconData = enhancedAvailableIcons.find(icon => icon.name === iconName);
+    const IconComponent = iconData ? iconData.icon : Newspaper;
     return <IconComponent className="h-5 w-5 text-blue-600" />;
   };
 
@@ -1333,27 +1338,42 @@ export default function ArabicNewsManagementPage() {
                       </div>
                       
                       <div className="max-h-80 overflow-y-auto">
-                        {availableIcons.filter(iconOption => 
-                          iconOption.name.toLowerCase().includes(iconSearchQuery.toLowerCase()) ||
-                          iconOption.label.toLowerCase().includes(iconSearchQuery.toLowerCase())
-                        ).map((iconOption) => {
-                          const IconComponent = iconOption.icon;
+                        {Object.entries(iconsByCategory).map(([categoryName, categoryIcons]) => {
+                          const filteredIcons = categoryIcons.filter(iconOption => 
+                            iconOption.name.toLowerCase().includes(iconSearchQuery.toLowerCase()) ||
+                            iconOption.label.toLowerCase().includes(iconSearchQuery.toLowerCase()) ||
+                            categoryName.includes(iconSearchQuery)
+                          );
+                          
+                          if (filteredIcons.length === 0) return null;
+                          
                           return (
-                            <div key={iconOption.name} className="inline-block p-1">
-                              <button
-                                type="button"
-                                className={`p-2 rounded-md border hover:bg-gray-50 transition-colors ${
-                                  subcategoryForm.icon === iconOption.name ? 'bg-blue-50 border-blue-200' : 'border-gray-200'
-                                }`}
-                                onClick={() => {
-                                  setSubcategoryForm(prev => ({ ...prev, icon: iconOption.name }));
-                                  setIconSelectorOpen(false);
-                                  setIconSearchQuery('');
-                                }}
-                                title={iconOption.label}
-                              >
-                                <IconComponent className="h-5 w-5 text-blue-600" />
-                              </button>
+                            <div key={categoryName} className="p-3 border-b last:border-b-0">
+                              <h4 className="text-sm font-semibold text-gray-700 mb-2 text-right">
+                                {categoryName}
+                              </h4>
+                              <div className="grid grid-cols-6 gap-2">
+                                {filteredIcons.map((iconOption) => {
+                                  const IconComponent = iconOption.icon;
+                                  return (
+                                    <button
+                                      key={iconOption.name}
+                                      type="button"
+                                      className={`p-2 rounded-md border hover:bg-gray-50 transition-colors ${
+                                        subcategoryForm.icon === iconOption.name ? 'bg-blue-50 border-blue-200' : 'border-gray-200'
+                                      }`}
+                                      onClick={() => {
+                                        setSubcategoryForm(prev => ({ ...prev, icon: iconOption.name }));
+                                        setIconSelectorOpen(false);
+                                        setIconSearchQuery('');
+                                      }}
+                                      title={iconOption.label}
+                                    >
+                                      <IconComponent className="h-5 w-5 text-blue-600" />
+                                    </button>
+                                  );
+                                })}
+                              </div>
                             </div>
                           );
                         })}
