@@ -191,6 +191,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/admin/subcategories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateSchema = z.object({
+        name: z.string().optional(),
+        nameAr: z.string().optional(),
+        nameEn: z.string().optional(),
+        description: z.string().optional(),
+        categoryId: z.number().optional(),
+        keywords: z.array(z.string()).optional(),
+        isActive: z.boolean().optional(),
+        sortOrder: z.number().optional(),
+      });
+
+      const validatedData = updateSchema.parse(req.body);
+      const subcategory = await storage.updateSubcategory(id, validatedData);
+      
+      if (!subcategory) {
+        return res.status(404).json({ message: "Subcategory not found" });
+      }
+      
+      res.json(subcategory);
+    } catch (error) {
+      console.error("Error updating subcategory:", error);
+      res.status(500).json({ message: "Failed to update subcategory" });
+    }
+  });
+
   // Reorder subcategories
   app.put("/api/admin/subcategories/reorder", async (req, res) => {
     try {
@@ -338,6 +366,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating RSS feed:", error);
       res.status(500).json({ message: "Failed to update RSS feed" });
+    }
+  });
+
+  app.patch("/api/rss-feeds/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateSchema = z.object({
+        name: z.string().optional(),
+        url: z.string().url().optional(),
+        subcategoryId: z.number().optional(),
+        countryId: z.number().optional(),
+        language: z.string().optional(),
+        keywords: z.array(z.string()).optional(),
+        isActive: z.boolean().optional(),
+        updateFrequency: z.number().optional(),
+        feedWeight: z.number().optional(),
+      });
+
+      const validatedData = updateSchema.parse(req.body);
+      const feed = await storage.updateRssFeed(id, validatedData);
+      
+      if (!feed) {
+        return res.status(404).json({ message: "RSS feed not found" });
+      }
+      
+      res.json(feed);
+    } catch (error) {
+      console.error("Error updating RSS feed:", error);
+      res.status(500).json({ message: "Failed to update RSS feed" });
+    }
+  });
+
+  app.delete("/api/rss-feeds/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteRssFeed(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "RSS feed not found" });
+      }
+      
+      res.json({ message: "RSS feed deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting RSS feed:", error);
+      res.status(500).json({ message: "Failed to delete RSS feed" });
     }
   });
 
