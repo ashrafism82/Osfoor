@@ -380,7 +380,11 @@ export default function ArabicNewsManagementPage() {
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold">إعدادات الأخبار</h1>
           <div className="flex items-center gap-4">
-            <Button variant="outline" size="sm">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => window.open('/', '_blank')}
+            >
               <Eye className="h-4 w-4 ml-2" />
               معاينة الصفحة
             </Button>
