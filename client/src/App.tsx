@@ -181,6 +181,7 @@ function Router() {
       <Route path="/admin/users" component={UsersManagementPage} />
       <Route path="/admin/news" component={NewsManagementPage} />
       <Route path="/admin/news-settings" component={ArabicNewsManagementPage} />
+      <Route path="/admin/arabic-news" component={ArabicNewsManagementPage} />
       <Route path="/admin/hierarchy-tree" component={HierarchyTreePage} />
       <Route path="/admin/news-center" component={ArabicNewsManagementPage} />
       <Route path="/admin/news-management" component={NewsManagementCenterPage} />
