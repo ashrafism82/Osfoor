@@ -16,7 +16,42 @@ import {
   Briefcase, GraduationCap, Users, Map, Camera, Music, Film,
   ShoppingBag, Utensils, Home, Smartphone, Laptop, Gamepad2,
   Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette,
-  GripVertical
+  GripVertical, Search, ChevronDown,
+  // News & Media
+  Tv, Radio, Megaphone, Mic, Video, FileText, Calendar, Clock,
+  // Politics & Government
+  Building, Vote, Landmark, Crown, Scroll,
+  // Business & Finance
+  TrendingUp, TrendingDown, DollarSign, Euro, PoundSterling, Bitcoin,
+  CreditCard, Wallet, PiggyBank, Calculator, BarChart3, LineChart,
+  // Sports & Activities
+  Bike, Medal, Award, Target, Dumbbell,
+  // Technology & Science
+  Computer, Monitor, HardDrive, Cpu, Wifi, Bluetooth,
+  Microscope, TestTube, Atom, Rocket, Satellite, Globe2,
+  // Health & Medicine
+  Pill, Syringe, Thermometer, HeartPulse, Brain, Cross,
+  Ambulance, Hospital, Activity,
+  // Entertainment & Culture
+  Theater, Brush, Mic2, Headphones, Speaker,
+  Guitar, Piano, Ticket,
+  // Transportation & Travel
+  Ship, Train, Bus, Truck,
+  MapPin, Compass, Luggage, Hotel, Mountain,
+  // Food & Lifestyle
+  Coffee, Pizza, Wine, ChefHat, UtensilsCrossed, Apple,
+  // Education & Learning
+  Library, Pen, Pencil, Ruler, Glasses, Presentation,
+  // Nature & Environment
+  TreePine, Flower, Sun, Cloud, Snowflake, Umbrella,
+  Leaf, Sprout, Waves,
+  // Social & Community
+  MessageCircle, Share, ThumbsUp, ThumbsDown, Star,
+  Handshake, UserPlus, UserMinus, Group, Baby,
+  // Security & Safety
+  Lock, Unlock, Key, ShieldCheck, AlertTriangle, Bell, Fingerprint,
+  // Tools & Utilities
+  Wrench, Hammer, Cog, Power, Battery, Plug, Archive, Folder, File
 } from "lucide-react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import {
@@ -61,14 +96,87 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
     opacity: isDragging ? 0.5 : 1,
   };
 
+  // Comprehensive icon library organized by categories (using only available Lucide React icons)
+  const iconCategories = {
+    'إعلام وأخبار': [
+      'Newspaper', 'Tv', 'Radio', 'Megaphone', 'Mic', 'Video', 'FileText', 'Calendar', 'Clock'
+    ],
+    'سياسة وحكومة': [
+      'Building', 'Vote', 'Landmark', 'Crown', 'Scroll', 'Flag', 'Globe', 'Shield'
+    ],
+    'أعمال ومالية': [
+      'TrendingUp', 'TrendingDown', 'DollarSign', 'Euro', 'PoundSterling', 'Bitcoin',
+      'CreditCard', 'Wallet', 'PiggyBank', 'Calculator', 'BarChart3', 'LineChart', 'Briefcase'
+    ],
+    'رياضة وأنشطة': [
+      'Bike', 'Medal', 'Award', 'Target', 'Dumbbell', 'Trophy'
+    ],
+    'تكنولوجيا وعلوم': [
+      'Computer', 'Monitor', 'HardDrive', 'Cpu', 'Wifi', 'Bluetooth', 'Smartphone', 'Laptop',
+      'Microscope', 'TestTube', 'Atom', 'Rocket', 'Satellite', 'Globe2', 'Zap', 'Lightbulb'
+    ],
+    'صحة وطب': [
+      'Stethoscope', 'Pill', 'Syringe', 'Thermometer', 'HeartPulse', 'Brain', 'Cross',
+      'Ambulance', 'Hospital', 'Activity', 'Heart'
+    ],
+    'ترفيه وثقافة': [
+      'Theater', 'Brush', 'Mic2', 'Headphones', 'Speaker', 'Music',
+      'Guitar', 'Piano', 'Ticket', 'Film', 'Camera', 'Palette'
+    ],
+    'نقل وسفر': [
+      'Car', 'Plane', 'Ship', 'Train', 'Bus', 'Truck',
+      'MapPin', 'Compass', 'Luggage', 'Hotel', 'Mountain', 'Map'
+    ],
+    'طعام ونمط حياة': [
+      'Coffee', 'Pizza', 'Wine', 'ChefHat', 'UtensilsCrossed', 'Apple', 'Utensils',
+      'ShoppingBag', 'Home'
+    ],
+    'تعليم وتعلم': [
+      'GraduationCap', 'BookOpen', 'Library', 'Pen', 'Pencil', 'Ruler', 'Glasses', 'Presentation'
+    ],
+    'طبيعة وبيئة': [
+      'TreePine', 'Flower', 'Sun', 'Cloud', 'Snowflake', 'Umbrella',
+      'Leaf', 'Sprout', 'Waves'
+    ],
+    'مجتمع وتواصل': [
+      'Users', 'MessageCircle', 'Share', 'ThumbsUp', 'ThumbsDown', 'Star',
+      'Handshake', 'UserPlus', 'UserMinus', 'Group', 'Baby'
+    ],
+    'أمان وحماية': [
+      'Lock', 'Unlock', 'Key', 'ShieldCheck', 'AlertTriangle', 'Bell', 'Fingerprint'
+    ],
+    'أدوات ومرافق': [
+      'Wrench', 'Hammer', 'Cog', 'Power', 'Battery', 'Plug', 'Archive', 'Folder', 'File', 'Scale', 'Gavel', 'Settings'
+    ]
+  };
+
+  const allAvailableIcons: Record<string, any> = {
+    Newspaper, Tv, Radio, Megaphone, Mic, Video, FileText, Calendar, Clock,
+    Building, Vote, Landmark, Crown, Scroll, Flag, Globe, Shield,
+    TrendingUp, TrendingDown, DollarSign, Euro, PoundSterling, Bitcoin,
+    CreditCard, Wallet, PiggyBank, Calculator, BarChart3, LineChart, Briefcase,
+    Bike, Medal, Award, Target, Dumbbell, Trophy,
+    Computer, Monitor, HardDrive, Cpu, Wifi, Bluetooth, Smartphone, Laptop,
+    Microscope, TestTube, Atom, Rocket, Satellite, Globe2, Zap, Lightbulb,
+    Stethoscope, Pill, Syringe, Thermometer, HeartPulse, Brain, Cross,
+    Ambulance, Hospital, Activity, Heart,
+    Theater, Brush, Mic2, Headphones, Speaker, Music,
+    Guitar, Piano, Ticket, Film, Camera, Palette,
+    Car, Plane, Ship, Train, Bus, Truck,
+    MapPin, Compass, Luggage, Hotel, Mountain, Map,
+    Coffee, Pizza, Wine, ChefHat, UtensilsCrossed, Apple, Utensils,
+    ShoppingBag, Home,
+    GraduationCap, BookOpen, Library, Pen, Pencil, Ruler, Glasses, Presentation,
+    TreePine, Flower, Sun, Cloud, Snowflake, Umbrella,
+    Leaf, Sprout, Waves,
+    Users, MessageCircle, Share, ThumbsUp, ThumbsDown, Star,
+    Handshake, UserPlus, UserMinus, Group, Baby,
+    Lock, Unlock, Key, ShieldCheck, AlertTriangle, Bell, Fingerprint,
+    Wrench, Hammer, Cog, Power, Battery, Plug, Archive, Folder, File, Scale, Gavel, Settings
+  };
+
   const getIconComponent = (iconName: string) => {
-    const iconMap: Record<string, any> = {
-      Newspaper, BookOpen, Trophy, Heart, Car, Plane, Building2,
-      Briefcase, GraduationCap, Users, Map, Camera, Music, Film,
-      ShoppingBag, Utensils, Home, Smartphone, Laptop, Gamepad2,
-      Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette
-    };
-    const IconComponent = iconMap[iconName] || Newspaper;
+    const IconComponent = allAvailableIcons[iconName] || Newspaper;
     return <IconComponent className="h-5 w-5 text-blue-600" />;
   };
 
