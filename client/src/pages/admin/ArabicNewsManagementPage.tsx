@@ -36,9 +36,7 @@ export default function ArabicNewsManagementPage() {
   const [subcategoryForm, setSubcategoryForm] = useState({
     nameAr: '',
     nameEn: '',
-    description: '',
     icon: 'Newspaper',
-    keywords: [] as string[],
     isActive: true,
     sortOrder: 0
   });
@@ -128,9 +126,7 @@ export default function ArabicNewsManagementPage() {
       setSubcategoryForm({
         nameAr: '',
         nameEn: '',
-        description: '',
         icon: 'Newspaper',
-        keywords: [],
         isActive: true,
         sortOrder: 0
       });
@@ -258,22 +254,6 @@ export default function ArabicNewsManagementPage() {
   });
 
   // Helper functions
-  const addKeyword = () => {
-    if (keywordInput.trim() && !subcategoryForm.keywords.includes(keywordInput.trim())) {
-      setSubcategoryForm(prev => ({
-        ...prev,
-        keywords: [...prev.keywords, keywordInput.trim()]
-      }));
-      setKeywordInput('');
-    }
-  };
-
-  const removeKeyword = (keyword: string) => {
-    setSubcategoryForm(prev => ({
-      ...prev,
-      keywords: prev.keywords.filter(k => k !== keyword)
-    }));
-  };
 
   const addFeedKeyword = () => {
     if (feedKeywordInput.trim() && !feedForm.keywords.includes(feedKeywordInput.trim())) {
@@ -297,9 +277,7 @@ export default function ArabicNewsManagementPage() {
     setSubcategoryForm({
       nameAr: subcategory.nameAr || subcategory.name,
       nameEn: subcategory.nameEn || '',
-      description: subcategory.description || '',
       icon: subcategory.icon || 'Newspaper',
-      keywords: subcategory.keywords || [],
       isActive: subcategory.isActive,
       sortOrder: subcategory.sortOrder || 0
     });
@@ -590,15 +568,6 @@ export default function ArabicNewsManagementPage() {
                                 />
                               </div>
                               <div>
-                                <Label htmlFor="description">الوصف</Label>
-                                <Textarea
-                                  id="description"
-                                  value={subcategoryForm.description}
-                                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, description: e.target.value }))}
-                                  placeholder="وصف التصنيف الفرعي"
-                                />
-                              </div>
-                              <div>
                                 <Label>الأيقونة</Label>
                                 <div className="grid grid-cols-5 gap-2 mt-2 p-3 border rounded-lg max-h-32 overflow-y-auto">
                                   {availableIcons.map((iconOption) => {
@@ -624,28 +593,6 @@ export default function ArabicNewsManagementPage() {
                                   الأيقونة المحددة: {availableIcons.find(i => i.name === subcategoryForm.icon)?.label}
                                 </p>
                               </div>
-                              <div>
-                                <Label>الكلمات المفتاحية</Label>
-                                <div className="flex gap-2 mb-2">
-                                  <Input
-                                    value={keywordInput}
-                                    onChange={(e) => setKeywordInput(e.target.value)}
-                                    placeholder="أضف كلمة مفتاحية"
-                                    onKeyPress={(e) => e.key === 'Enter' && addKeyword()}
-                                  />
-                                  <Button type="button" onClick={addKeyword} size="sm">
-                                    إضافة
-                                  </Button>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                  {subcategoryForm.keywords.map((keyword, index) => (
-                                    <Badge key={index} variant="secondary" className="cursor-pointer"
-                                      onClick={() => removeKeyword(keyword)}>
-                                      {keyword} ×
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </div>
                             </div>
                             <DialogFooter>
                               <Button
@@ -670,7 +617,7 @@ export default function ArabicNewsManagementPage() {
                                 </div>
                                 <div>
                                   <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
-                                  <div className="text-sm text-gray-500">{subcategory.description}</div>
+                                  <div className="text-sm text-gray-500">{subcategory.nameEn}</div>
                                 </div>
                               </div>
                               <div className="flex items-center gap-2">
@@ -908,15 +855,6 @@ export default function ArabicNewsManagementPage() {
                 />
               </div>
               <div>
-                <Label htmlFor="editDescription">الوصف</Label>
-                <Textarea
-                  id="editDescription"
-                  value={subcategoryForm.description}
-                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="وصف التصنيف الفرعي"
-                />
-              </div>
-              <div>
                 <Label>الأيقونة</Label>
                 <div className="grid grid-cols-5 gap-2 mt-2 p-3 border rounded-lg max-h-32 overflow-y-auto">
                   {availableIcons.map((iconOption) => {
@@ -941,28 +879,6 @@ export default function ArabicNewsManagementPage() {
                 <p className="text-sm text-gray-500 mt-1">
                   الأيقونة المحددة: {availableIcons.find(i => i.name === subcategoryForm.icon)?.label}
                 </p>
-              </div>
-              <div>
-                <Label>الكلمات المفتاحية</Label>
-                <div className="flex gap-2 mb-2">
-                  <Input
-                    value={keywordInput}
-                    onChange={(e) => setKeywordInput(e.target.value)}
-                    placeholder="أضف كلمة مفتاحية"
-                    onKeyPress={(e) => e.key === 'Enter' && addKeyword()}
-                  />
-                  <Button type="button" onClick={addKeyword} size="sm">
-                    إضافة
-                  </Button>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {subcategoryForm.keywords.map((keyword, index) => (
-                    <Badge key={index} variant="secondary" className="cursor-pointer"
-                      onClick={() => removeKeyword(keyword)}>
-                      {keyword} ×
-                    </Badge>
-                  ))}
-                </div>
               </div>
               <div className="flex items-center space-x-2">
                 <Switch
