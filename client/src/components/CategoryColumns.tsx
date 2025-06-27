@@ -123,7 +123,7 @@ interface PageSettings {
 
 export function CategoryColumns() {
   // Fetch admin-controlled categories and subcategories - SINGLE SOURCE OF TRUTH
-  const { data: adminCategories = [], isLoading: adminCategoriesLoading } = useQuery({
+  const { data: adminCategories = [], isLoading: adminCategoriesLoading } = useQuery<any[]>({
     queryKey: ['/api/admin/categories-with-subcategories'],
     staleTime: 30000,
   });
@@ -267,7 +267,7 @@ export function CategoryColumns() {
                 );
                 
                 // Filter only active subcategories
-                const activeSubcategories = adminCategory?.subcategories?.filter(sub => sub.isActive) || [];
+                const activeSubcategories = adminCategory?.subcategories?.filter((sub: any) => sub.isActive) || [];
                 
                 if (!adminCategory || activeSubcategories.length === 0) {
                   return (
