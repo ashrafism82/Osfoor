@@ -142,19 +142,24 @@ export function AdminControlledNews() {
               </div>
               
               <div className="space-y-3">
-                {category.subcategories.length > 0 ? (
-                  category.subcategories.slice(0, 3).map((subcategory) => (
-                    <AdminSubcategoryNews 
-                      key={subcategory.id} 
-                      subcategory={subcategory} 
-                      categoryName={category.name}
-                    />
-                  ))
-                ) : (
-                  <div className="text-sm text-gray-500 p-2 border border-dashed border-gray-200 rounded">
-                    لا توجد تصنيفات فرعية
-                  </div>
-                )}
+                {(() => {
+                  // Filter only active subcategories
+                  const activeSubcategories = category.subcategories.filter(sub => sub.isActive);
+                  
+                  return activeSubcategories.length > 0 ? (
+                    activeSubcategories.slice(0, 3).map((subcategory) => (
+                      <AdminSubcategoryNews 
+                        key={subcategory.id} 
+                        subcategory={subcategory} 
+                        categoryName={category.name}
+                      />
+                    ))
+                  ) : (
+                    <div className="text-sm text-gray-500 p-2 border border-dashed border-gray-200 rounded">
+                      لا توجد تصنيفات فرعية نشطة
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Special handling for YouTube and Twitter */}

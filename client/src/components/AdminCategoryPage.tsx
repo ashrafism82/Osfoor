@@ -126,15 +126,18 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
     );
   }
 
-  if (currentCategory.subcategories.length === 0) {
+  // Filter only active subcategories
+  const activeSubcategories = currentCategory.subcategories.filter(sub => sub.isActive);
+
+  if (activeSubcategories.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
         <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
         <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-          لا توجد تصنيفات فرعية في {categoryNameAr}
+          لا توجد تصنيفات فرعية نشطة في {categoryNameAr}
         </h3>
         <p className="text-gray-600 dark:text-gray-400 max-w-md">
-          يرجى إضافة تصنيفات فرعية وخلاصات RSS لفئة {categoryNameAr} من لوحة الإدارة
+          يرجى تفعيل تصنيفات فرعية لفئة {categoryNameAr} من لوحة الإدارة
         </p>
       </div>
     );
@@ -142,7 +145,7 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
-      {currentCategory.subcategories.map((subcategory) => (
+      {activeSubcategories.map((subcategory) => (
         <SubcategoryCard 
           key={subcategory.id} 
           subcategory={subcategory} 

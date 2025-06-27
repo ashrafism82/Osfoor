@@ -266,10 +266,13 @@ export function CategoryColumns() {
                   adminCat.nameAr === category.name
                 );
                 
-                if (!adminCategory || !adminCategory.subcategories?.length) {
+                // Filter only active subcategories
+                const activeSubcategories = adminCategory?.subcategories?.filter(sub => sub.isActive) || [];
+                
+                if (!adminCategory || activeSubcategories.length === 0) {
                   return (
                     <div className="text-xs text-gray-500 p-2">
-                      لا توجد تصنيفات فرعية محددة في لوحة الإدارة
+                      لا توجد تصنيفات فرعية نشطة محددة في لوحة الإدارة
                     </div>
                   );
                 }
