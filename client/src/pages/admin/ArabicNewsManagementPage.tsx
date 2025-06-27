@@ -305,7 +305,6 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
           <Switch 
             checked={subcategory.isActive} 
             onCheckedChange={() => onToggleStatus(subcategory)}
-            className="data-[state=checked]:bg-green-600"
           />
           <div className={`px-2 py-1 rounded-full text-xs font-medium ${
             subcategory.isActive 
@@ -1570,7 +1569,6 @@ export default function ArabicNewsManagementPage() {
               </div>
               <div className="flex items-center space-x-2">
                 <Switch
-                  id="editIsActive"
                   checked={subcategoryForm.isActive}
                   onCheckedChange={(checked) => setSubcategoryForm(prev => ({ ...prev, isActive: checked }))}
                 />
@@ -1676,7 +1674,6 @@ export default function ArabicNewsManagementPage() {
               </div>
               <div className="flex items-center space-x-2">
                 <Switch
-                  id="editFeedIsActive"
                   checked={feedForm.isActive}
                   onCheckedChange={(checked) => setFeedForm(prev => ({ ...prev, isActive: checked }))}
                 />
