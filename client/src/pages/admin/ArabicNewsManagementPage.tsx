@@ -677,15 +677,12 @@ export default function ArabicNewsManagementPage() {
   // Update subcategory mutation
   const updateSubcategoryMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number, data: any }) => {
-      console.log('Updating subcategory:', { id, data });
       const response = await fetch(`/api/admin/subcategories/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Update failed:', errorText);
         throw new Error(`Failed to update subcategory: ${response.status}`);
       }
       return response.json();
@@ -701,7 +698,6 @@ export default function ArabicNewsManagementPage() {
       });
     },
     onError: (error: any) => {
-      console.error('Update error:', error);
       toast({
         title: "خطأ في تحديث التصنيف الفرعي",
         description: error.message || "حدث خطأ أثناء تحديث التصنيف الفرعي",
@@ -834,7 +830,6 @@ export default function ArabicNewsManagementPage() {
   };
 
   const handleToggleSubcategoryStatus = (subcategory: any) => {
-    console.log('Toggle status for subcategory:', subcategory.id, 'from', subcategory.isActive, 'to', !subcategory.isActive);
     updateSubcategoryMutation.mutate({
       id: subcategory.id,
       data: { isActive: !subcategory.isActive }
