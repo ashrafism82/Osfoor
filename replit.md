@@ -136,6 +136,7 @@ Changelog:
 - June 26, 2025. Implemented drag and drop reordering for subcategories - added sortable interface with grip handles, real-time database updates, and order persistence across category/country pages
 - June 26, 2025. Expanded icon library from 29 to 100+ icons with comprehensive categorization - organized into 15 Arabic categories (إعلام وأخبار, سياسة وحكومة, أعمال ومالية, رياضة وأنشطة, تكنولوجيا وعلوم, صحة وطب, ترفيه وثقافة, نقل وسفر, طعام ونمط حياة, تعليم وتعلم, طبيعة وبيئة, مجتمع وتواصل, أمان وحماية, أدوات ومرافق, جغرافيا وخرائط) with searchable interface and Arabic labels
 - June 26, 2025. Added geographical and map icons category - included 26 icons for navigation, natural geography, weather/climate, and landmarks to support location-based news subcategories across Arab regions
+- June 27, 2025. Fixed homepage "Learn More" routing - removed hardcoded non-existent routes (/politics, /news, /sports, etc.) and corrected to route to actual category pages (/category/{name}) that exist in the system
 ```
 
 ## User Preferences

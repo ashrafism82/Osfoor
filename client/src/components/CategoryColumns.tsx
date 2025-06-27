@@ -436,20 +436,9 @@ export function CategoryColumns() {
             <div className="mt-4 pt-3 border-t border-gray-100">
               <Link 
                 to={
-                  category.id === 'politics' ? '/politics' :
-                  category.id === 'news' ? '/news' :
-                  category.id === 'sports' ? '/sports' :
-                  category.id === 'technology' ? '/technology' :
-                  category.id === 'business' ? '/business' :
-                  category.id === 'entertainment' ? '/entertainment' :
-                  category.id === 'religion' ? '/religion' :
-                  category.id === 'science' ? '/science' :
-                  category.id === 'health' ? '/health' :
-                  category.id === 'culture' ? '/culture' :
                   category.id === 'youtube' ? '/youtube' :
                   category.id === 'twitter' ? '/twitter' :
-
-                  '#'
+                  `/category/${category.nameEn?.toLowerCase() || category.name.toLowerCase()}`
                 }
                 className="text-sm text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
                 onClick={() => trackEvent('learn_more_click', category.nameEn || category.name)}
