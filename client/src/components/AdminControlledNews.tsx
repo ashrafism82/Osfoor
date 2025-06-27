@@ -209,7 +209,20 @@ export function AdminControlledNews() {
               
               <div className="mt-4 pt-3 border-t border-gray-100">
                 <Link 
-                  to={`/category/${category.name.toLowerCase()}`}
+                  to={
+                    category.name === 'Politics' ? '/politics' :
+                    category.name === 'Sports' ? '/sports' :
+                    category.name === 'Technology' ? '/technology' :
+                    category.name === 'Business' ? '/business' :
+                    category.name === 'Entertainment' ? '/entertainment' :
+                    category.name === 'Religion' ? '/religion' :
+                    category.name === 'Science' ? '/science' :
+                    category.name === 'Health' ? '/health' :
+                    category.name === 'Culture' ? '/culture' :
+                    category.name === 'YouTube' ? '/youtube' :
+                    category.name === 'Twitter' ? '/twitter' :
+                    '#'
+                  }
                   className="text-sm text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
                   onClick={() => trackEvent('learn_more_click', category.name)}
                 >
