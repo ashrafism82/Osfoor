@@ -317,9 +317,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/rss-feeds", async (req, res) => {
     try {
+      console.log("RSS feed creation request body:", req.body);
+      
       const feedSchema = z.object({
         name: z.string().min(1),
-        url: z.string().url(),
+        url: z.string().min(1).refine((url) => {
+          try {
+            // More flexible URL validation - allow various protocols and formats
+            return url.includes('.') && (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('www.'));
+          } catch {
+            return false;
+          }
+        }, { message: "يجب أن يكون رابط RSS صحيحاً" }),
         subcategoryId: z.number(),
         countryId: z.number().optional(),
         language: z.string().default("ar"),
@@ -334,6 +343,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(feed);
     } catch (error: any) {
       console.error("Error creating RSS feed:", error);
+      if (error.name === 'ZodError') {
+        const urlError = error.issues.find((issue: any) => issue.path.includes('url'));
+        if (urlError) {
+          res.status(400).json({ message: "رابط RSS غير صحيح. يرجى التأكد من صحة الرابط." });
+          return;
+        }
+        res.status(400).json({ message: "بيانات غير صحيحة" });
+        return;
+      }
       if (error.message && error.message.includes('RSS feed URL already exists')) {
         res.status(409).json({ message: error.message });
       } else {
