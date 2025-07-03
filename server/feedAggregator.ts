@@ -286,11 +286,12 @@ class FeedAggregator {
         feedId: feedId, // Track which RSS feed this article came from
         publishedAt: processedArticle.publishedAt,
         isActive: true,
-        // LiveArabia metadata
+        // LiveArabia metadata - handle both camelCase and snake_case from protocol
         language: processedArticle.language || 'ar',
-        isTranslated: processedArticle.isTranslated || false,
+        isTranslated: processedArticle.is_translated || processedArticle.isTranslated || false,
         originalLanguage: processedArticle.originalLanguage,
-        osfoorAISummary: processedArticle.osfoorAISummary,
+        originalTitle: processedArticle.original_title || processedArticle.originalTitle,
+        osfoorAISummary: processedArticle.osfoor_ai_summary || processedArticle.osfoorAISummary,
         translationConfidence: processedArticle.translationConfidence ? String(processedArticle.translationConfidence) : undefined
       });
     } catch (error) {

@@ -57,10 +57,10 @@ class LiveArabiaProtocol {
       return {
         ...article,
         title: translation.arabicTitle,
-        originalTitle: article.title,
+        original_title: article.title, // Use snake_case for database field
         content: translation.arabicContent,
-        osfoorAISummary: translation.osfoorAISummary,
-        isTranslated: true,
+        osfoor_ai_summary: translation.osfoorAISummary, // Use snake_case for database field
+        is_translated: true, // Use snake_case for database field
         source: `${article.source} (إنجليزي)`,
         readingTime: translation.readingTime
       };
@@ -69,9 +69,9 @@ class LiveArabiaProtocol {
       return {
         ...article,
         title: `أخبار دولية: ${this.extractKeywords(article.title || '')}`,
-        originalTitle: article.title,
-        osfoorAISummary: `ملخص بواسطة OsfoorAI: تطورات مهمة من المصادر الدولية. متابعة للأحداث العالمية والأخبار البارزة.`,
-        isTranslated: true,
+        original_title: article.title,
+        osfoor_ai_summary: `ملخص بواسطة OsfoorAI: تطورات مهمة من المصادر الدولية. متابعة للأحداث العالمية والأخبار البارزة.`,
+        is_translated: true,
         source: `${article.source} (إنجليزي)`
       };
     }
@@ -176,7 +176,7 @@ class LiveArabiaProtocol {
 
     // Find matching pattern and generate contextual title
     for (const pattern of patterns) {
-      if (pattern.test(cleanTitle)) {
+      if (pattern.test.test(cleanTitle)) {
         const keywords = this.extractMeaningfulKeywords(cleanTitle);
         return pattern.template(keywords);
       }
@@ -252,13 +252,8 @@ class LiveArabiaProtocol {
       return translatedTerms.join(' و');
     }
 
-    // Fallback: Create descriptive phrase from meaningful words
-    const meaningfulWords = words.filter(word => 
-      !['the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'is', 'are', 'was', 'were'].includes(word)
-    );
-
-    const firstWords = meaningfulWords.slice(0, 2).join(' ');
-    return `تطورات حول ${firstWords}`;
+    // Fallback: Return generic description instead of garbled transliteration
+    return 'تطورات دولية مهمة';
   }
 
   /**
