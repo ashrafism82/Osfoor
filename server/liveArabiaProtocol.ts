@@ -57,10 +57,10 @@ class LiveArabiaProtocol {
       return {
         ...article,
         title: translation.arabicTitle,
-        original_title: article.title, // Use snake_case for database field
+        originalTitle: article.title,
         content: translation.arabicContent,
-        osfoor_ai_summary: translation.osfoorAISummary, // Use snake_case for database field
-        is_translated: true, // Use snake_case for database field
+        osfoorAISummary: translation.osfoorAISummary,
+        isTranslated: true,
         source: `${article.source} (إنجليزي)`,
         readingTime: translation.readingTime
       };
@@ -69,9 +69,9 @@ class LiveArabiaProtocol {
       return {
         ...article,
         title: `أخبار دولية: ${this.extractKeywords(article.title || '')}`,
-        original_title: article.title,
-        osfoor_ai_summary: `ملخص بواسطة OsfoorAI: تطورات مهمة من المصادر الدولية. متابعة للأحداث العالمية والأخبار البارزة.`,
-        is_translated: true,
+        originalTitle: article.title,
+        osfoorAISummary: `ملخص بواسطة OsfoorAI: تطورات مهمة من المصادر الدولية. متابعة للأحداث العالمية والأخبار البارزة.`,
+        isTranslated: true,
         source: `${article.source} (إنجليزي)`
       };
     }
@@ -176,7 +176,7 @@ class LiveArabiaProtocol {
 
     // Find matching pattern and generate contextual title
     for (const pattern of patterns) {
-      if (pattern.test.test(cleanTitle)) {
+      if (pattern.test(cleanTitle)) {
         const keywords = this.extractMeaningfulKeywords(cleanTitle);
         return pattern.template(keywords);
       }
