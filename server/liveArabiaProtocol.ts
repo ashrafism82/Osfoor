@@ -541,7 +541,11 @@ class LiveArabiaProtocol {
       'Variety', 'People', 'Entertainment Weekly', 'Christian Post',
       'Religion News Service', 'Vatican News', 'Environmental News',
       'ScienceDaily', 'Climate Central', 'Art News', 'Literary Hub',
-      'UNESCO', 'Festival News'
+      'UNESCO', 'Festival News', 'DW TV', 'DW', 'Deutsche Welle',
+      'BBC World Service', 'BBC News', 'Al Jazeera English', 'France 24',
+      'RT', 'Russia Today', 'Euronews', 'CGTN', 'NHK World', 'TRT World',
+      'Saudi Gazette', 'Arab News', 'Gulf News', 'Times of Oman',
+      'Khaleej Times', 'The National', 'Jordan Times'
     ];
     
     // Check if source matches English outlets (exact match)
