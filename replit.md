@@ -144,6 +144,7 @@ Changelog:
 - July 3, 2025. Fixed RSS feed validation data types - updated feedWeight and updateFrequency fields to use z.coerce.number() to handle string-to-number conversion and prevent validation errors during RSS feed creation
 - July 3, 2025. Fixed critical RSS feed URL malformation issue - implemented comprehensive URL cleaning system to handle Al-Asharq Al-Awsat's malformed URLs containing HTML anchor tags and double URL encoding, added missing /api/feeds/* endpoints for frontend feed management, and enhanced RSS parser to extract clean URLs from href attributes while preserving data integrity as single source of truth
 - July 3, 2025. Removed redundant hierarchy tree tab from admin panel - eliminated /admin/hierarchy-tree route, AdminSidebar menu item, and HierarchyTreePage component since feeds and subcategories are managed exclusively through the news management tab, maintaining single source of truth principle
+- July 3, 2025. Implemented Weighted Round-Robin with Temporal Decay algorithm for subcategory news display - replaced simple chronological sorting with sophisticated algorithm that considers RSS feed weights, article freshness (24h=full weight, 1-7 days=linear decay, >7 days=minimal weight), and ensures feed diversity across top 5 headlines, providing balanced content representation from multiple sources
 ```
 
 ## User Preferences

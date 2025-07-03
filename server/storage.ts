@@ -459,10 +459,140 @@ class DatabaseStorage implements IStorage {
   }
 
   async getNewsItemsBySubcategory(subcategoryId: number, limit = 20): Promise<NewsItem[]> {
-    return await db.select().from(newsItems)
-      .where(eq(newsItems.subcategoryId, subcategoryId))
-      .orderBy(desc(newsItems.publishedAt))
-      .limit(limit);
+    // Get all RSS feeds for this subcategory with their weights
+    const feedsQuery = await db.select().from(rssFeeds)
+      .where(and(eq(rssFeeds.subcategoryId, subcategoryId), eq(rssFeeds.isActive, true)));
+    
+    if (feedsQuery.length === 0) {
+      return [];
+    }
+    
+    // Get articles from all feeds for this subcategory
+    const allArticles = await db.select({
+      id: newsItems.id,
+      title: newsItems.title,
+      content: newsItems.content,
+      excerpt: newsItems.excerpt,
+      url: newsItems.url,
+      publishedAt: newsItems.publishedAt,
+      imageUrl: newsItems.imageUrl,
+      author: newsItems.author,
+      source: newsItems.source,
+      subcategoryId: newsItems.subcategoryId,
+      isTranslated: newsItems.isTranslated,
+      originalLanguage: newsItems.originalLanguage,
+      translationConfidence: newsItems.translationConfidence,
+      createdAt: newsItems.createdAt,
+      feedId: newsItems.feedId,
+      feedWeight: rssFeeds.feedWeight
+    })
+    .from(newsItems)
+    .innerJoin(rssFeeds as any, eq(newsItems.feedId, rssFeeds.id))
+    .where(and(
+      eq(newsItems.subcategoryId, subcategoryId),
+      eq(rssFeeds.isActive, true)
+    ))
+    .orderBy(desc(newsItems.publishedAt))
+    .limit(Math.min(limit * 10, 200)); // Get more articles to apply algorithm
+    
+    if (allArticles.length === 0) {
+      return [];
+    }
+    
+    // Apply Weighted Round-Robin with Temporal Decay
+    const weightedArticles = this.applyWeightedRoundRobinWithTemporalDecay(allArticles, feedsQuery, limit);
+    
+    return weightedArticles;
+  }
+
+  private applyWeightedRoundRobinWithTemporalDecay(articles: any[], feeds: any[], limit: number): NewsItem[] {
+    const now = new Date();
+    const oneDayMs = 24 * 60 * 60 * 1000;
+    const oneWeekMs = 7 * oneDayMs;
+    
+    // Group articles by feed
+    const articlesByFeed = new Map<number, any[]>();
+    feeds.forEach(feed => {
+      articlesByFeed.set(feed.id, []);
+    });
+    
+    articles.forEach(article => {
+      if (articlesByFeed.has(article.feedId)) {
+        articlesByFeed.get(article.feedId)!.push(article);
+      }
+    });
+    
+    // Calculate weighted scores for each article
+    const scoredArticles = articles.map(article => {
+      const feed = feeds.find(f => f.id === article.feedId);
+      const feedWeight = feed ? parseFloat(feed.feedWeight.toString()) : 1.0;
+      
+      // Calculate temporal decay
+      const articleAge = now.getTime() - new Date(article.publishedAt).getTime();
+      let temporalScore: number;
+      
+      if (articleAge < oneDayMs) {
+        // Fresh articles (< 24h): Full weight
+        temporalScore = 1.0;
+      } else if (articleAge < oneWeekMs) {
+        // Recent articles (1-7 days): Linear decay
+        temporalScore = 1.0 - (articleAge - oneDayMs) / (oneWeekMs - oneDayMs) * 0.7;
+      } else {
+        // Older articles: Minimal weight
+        temporalScore = 0.1;
+      }
+      
+      // Combined score: feed weight × temporal decay
+      const finalScore = feedWeight * temporalScore;
+      
+      return {
+        ...article,
+        score: finalScore,
+        feedWeight,
+        temporalScore,
+        age: articleAge
+      };
+    });
+    
+    // Sort by score (highest first) and take top articles
+    const topArticles = scoredArticles
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit);
+    
+    // Apply round-robin distribution to ensure feed diversity
+    const result = this.ensureFeedDiversity(topArticles, feeds, limit);
+    
+    return result;
+  }
+
+  private ensureFeedDiversity(articles: any[], feeds: any[], limit: number): NewsItem[] {
+    const result: any[] = [];
+    const usedFeeds = new Set<number>();
+    
+    // First pass: Take top article from each feed
+    feeds.forEach(feed => {
+      const feedArticles = articles.filter(a => a.feedId === feed.id);
+      if (feedArticles.length > 0) {
+        result.push(feedArticles[0]);
+        usedFeeds.add(feed.id);
+      }
+    });
+    
+    // Second pass: Fill remaining slots with highest scoring articles
+    const remainingArticles = articles.filter(a => !result.some(r => r.id === a.id));
+    const remainingSlots = limit - result.length;
+    
+    result.push(...remainingArticles.slice(0, remainingSlots));
+    
+    // Remove scoring metadata and return clean NewsItem objects
+    return result.slice(0, limit).map(article => {
+      const {
+        score, feedWeight, temporalScore, age, // Remove algorithm metadata
+        ...cleanArticle
+      } = article;
+      
+      return cleanArticle as NewsItem;
+    });
   }
 
   async getNewsItemsByCountry(countryId: number, limit = 20): Promise<NewsItem[]> {

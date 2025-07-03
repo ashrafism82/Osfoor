@@ -4,6 +4,18 @@ import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star } 
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 
+// Utility function for time formatting
+const formatTimeAgo = (dateString: string) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+  
+  if (diffInHours < 1) return 'منذ دقائق';
+  if (diffInHours < 24) return `منذ ${diffInHours} ساعة`;
+  const diffInDays = Math.floor(diffInHours / 24);
+  return `منذ ${diffInDays} يوم`;
+};
+
 // Icon mapping for categories
 const iconMap: Record<string, any> = {
   'politics': AlertCircle,
@@ -240,7 +252,7 @@ export function AdminControlledNews() {
 function AdminSubcategoryNews({ subcategory, categoryName }: { subcategory: AdminSubcategory, categoryName: string }) {
   const { data: news = [] } = useQuery({
     queryKey: ['/api/news/subcategory', subcategory.id],
-    queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=1`).then(res => res.json()),
+    queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=5`).then(res => res.json()),
     staleTime: 30000,
     enabled: !!subcategory.id && subcategory.rssFeeds.length > 0,
   });
@@ -261,29 +273,53 @@ function AdminSubcategoryNews({ subcategory, categoryName }: { subcategory: Admi
     );
   }
 
-  const article = news[0];
-  const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
+  return (
+    <div className="mb-4">
+      <div className="text-xs font-medium text-gray-700 mb-2 px-2 flex items-center justify-between">
+        <span>{subcategory.nameAr}</span>
+        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+          {news.length} أخبار
+        </span>
+      </div>
+      <div className="space-y-2">
+        {news.slice(0, 5).map((article: any, index: number) => {
+          const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
+          
+          const articleElement = (
+            <a 
+              key={article.id}
+              href={article.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+              onClick={() => trackEvent('article_click', categoryName, article.title)}
+            >
+              <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1 flex items-start">
+                <span className="text-xs bg-gray-200 text-gray-700 px-1.5 py-0.5 rounded mr-2 mt-0.5 flex-shrink-0">
+                  {index + 1}
+                </span>
+                <span className="flex-1">
+                  {article.title}
+                  {isTranslated && (
+                    <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">
+                      مترجم
+                    </span>
+                  )}
+                </span>
+              </div>
+              <div className="text-xs text-gray-500 mr-6">
+                {article.source} • {formatTimeAgo(article.publishedAt)}
+              </div>
+            </a>
+          );
 
-  const articleElement = (
-    <a 
-      href={article.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
-      onClick={() => trackEvent('article_click', categoryName, article.title)}
-    >
-      <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
-        {article.title}
+          return isTranslated ? (
+            <LiveArabiaTooltip key={article.id} article={article}>
+              {articleElement}
+            </LiveArabiaTooltip>
+          ) : articleElement;
+        })}
       </div>
-      <div className="text-xs text-gray-500">
-        {article.source} • {subcategory.nameAr}
-      </div>
-    </a>
+    </div>
   );
-
-  return isTranslated ? (
-    <LiveArabiaTooltip article={article}>
-      {articleElement}
-    </LiveArabiaTooltip>
-  ) : articleElement;
 }

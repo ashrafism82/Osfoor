@@ -167,7 +167,7 @@ function SubcategoryCard({
   const IconComponent = getIconComponent(subcategory.icon || 'Newspaper');
   const { data: news = [], isLoading } = useQuery({
     queryKey: ['/api/news/subcategory', subcategory.id],
-    queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=3`).then(res => res.json()),
+    queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=5`).then(res => res.json()),
     staleTime: 30000,
     enabled: !!subcategory.id && subcategory.rssFeeds.length > 0,
   });
