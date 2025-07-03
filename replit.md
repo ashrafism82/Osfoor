@@ -138,6 +138,7 @@ Changelog:
 - June 26, 2025. Added geographical and map icons category - included 26 icons for navigation, natural geography, weather/climate, and landmarks to support location-based news subcategories across Arab regions
 - June 27, 2025. Fixed homepage "Learn More" routing - corrected links to route to proper admin-controlled category pages (/politics, /sports, /technology, etc.) instead of incorrectly routing to /category/{name}
 - June 27, 2025. Resolved AdminControlledNews routing bug - fixed component to use correct category routing logic matching CategoryColumns behavior
+- June 27, 2025. Enhanced toggle UI design - replaced button-style status indicators with clean toggle switches for subcategory and RSS feed activation/deactivation in admin panel
 ```
 
 ## User Preferences

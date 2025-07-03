@@ -305,14 +305,11 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
           <Switch 
             checked={subcategory.isActive} 
             onCheckedChange={() => onToggleStatus(subcategory)}
+            className="data-[state=checked]:bg-green-600"
           />
-          <div className={`px-2 py-1 rounded-full text-xs font-medium ${
-            subcategory.isActive 
-              ? 'bg-green-100 text-green-800 border border-green-200' 
-              : 'bg-gray-100 text-gray-600 border border-gray-200'
-          }`}>
-            {subcategory.isActive ? '✓ نشط' : '○ معطل'}
-          </div>
+          <span className="text-sm text-gray-600">
+            {subcategory.isActive ? 'نشط' : 'معطل'}
+          </span>
         </div>
         <div className="flex gap-2">
           <Button 
@@ -1414,13 +1411,9 @@ export default function ArabicNewsManagementPage() {
                             onCheckedChange={() => handleToggleFeedStatus(feed)}
                             className="data-[state=checked]:bg-green-600"
                           />
-                          <div className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            feed.isActive 
-                              ? 'bg-green-100 text-green-800 border border-green-200' 
-                              : 'bg-gray-100 text-gray-600 border border-gray-200'
-                          }`}>
-                            {feed.isActive ? '✓ نشط' : '○ معطل'}
-                          </div>
+                          <span className="text-sm text-gray-600">
+                            {feed.isActive ? 'نشط' : 'معطل'}
+                          </span>
                         </div>
                         <div className="flex gap-2">
                           <Button 
