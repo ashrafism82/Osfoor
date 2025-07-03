@@ -1386,7 +1386,7 @@ export default function ArabicNewsManagementPage() {
                         )}
                         {feed.lastChecked && (
                           <div className="text-xs text-gray-400 mt-1">
-                            آخر فحص: {new Date(feed.lastChecked).toLocaleString('ar-SA')}
+                            آخر فحص: {new Date(feed.lastChecked).toLocaleString('en-GB')}
                           </div>
                         )}
                         {feed.keywords && feed.keywords.length > 0 && (

@@ -139,6 +139,9 @@ Changelog:
 - June 27, 2025. Fixed homepage "Learn More" routing - corrected links to route to proper admin-controlled category pages (/politics, /sports, /technology, etc.) instead of incorrectly routing to /category/{name}
 - June 27, 2025. Resolved AdminControlledNews routing bug - fixed component to use correct category routing logic matching CategoryColumns behavior
 - June 27, 2025. Enhanced toggle UI design - replaced button-style status indicators with clean toggle switches for subcategory and RSS feed activation/deactivation in admin panel
+- July 3, 2025. Improved RSS feed creation with comprehensive URL validation and error handling - added smart format checking that validates RSS-specific URLs (.xml, .rss, .feed extensions or RSS keywords), automatic URL normalization (adds https:// if missing), real-time URL testing endpoint for admins to validate feeds before creation, and enhanced error messages in Arabic
+- July 3, 2025. Standardized all admin interface dates to Gregorian calendar format - replaced Arabic hijri dates ('ar-SA') with English Gregorian format ('en-GB') across ContactMessagesPage, ArabicBlogManagementPage, ArabicNewsManagementPage, BlogManagementPage, and UsersManagementPage to ensure consistent date display
+- July 3, 2025. Fixed RSS feed validation data types - updated feedWeight and updateFrequency fields to use z.coerce.number() to handle string-to-number conversion and prevent validation errors during RSS feed creation
 ```
 
 ## User Preferences

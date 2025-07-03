@@ -351,8 +351,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         language: z.string().default("ar"),
         keywords: z.array(z.string()).default([]),
         isActive: z.boolean().default(true),
-        updateFrequency: z.number().default(30),
-        feedWeight: z.number().default(1.0),
+        updateFrequency: z.coerce.number().default(30),
+        feedWeight: z.coerce.number().default(1.0),
       });
 
       const validatedData = feedSchema.parse(req.body);
@@ -425,8 +425,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         language: z.string().default("ar"),
         keywords: z.array(z.string()).default([]),
         isActive: z.boolean().default(true),
-        updateFrequency: z.number().default(30),
-        feedWeight: z.number().default(1.0),
+        updateFrequency: z.coerce.number().default(30),
+        feedWeight: z.coerce.number().default(1.0),
       });
 
       const validatedData = feedSchema.parse(req.body);

@@ -438,7 +438,7 @@ export default function BlogManagementPage() {
                   <TableCell>{post.category?.name || 'Uncategorized'}</TableCell>
                   <TableCell>{post.viewCount}</TableCell>
                   <TableCell>
-                    {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString() : 'Not published'}
+                    {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en-GB') : 'Not published'}
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">

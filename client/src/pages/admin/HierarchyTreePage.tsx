@@ -23,7 +23,8 @@ import {
   GripVertical,
   ChevronDown,
   ChevronRight,
-  Settings
+  Settings,
+  RotateCw
 } from 'lucide-react';
 
 interface TreeNode {

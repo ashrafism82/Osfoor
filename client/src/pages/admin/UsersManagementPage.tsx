@@ -81,7 +81,7 @@ export default function UsersManagementPage() {
       email: newUser.email.trim(),
       role: newUser.role,
       status: "نشط",
-      joinDate: new Date().toLocaleDateString('ar-SA'),
+      joinDate: new Date().toLocaleDateString('en-GB'),
       lastLogin: "منذ دقائق",
       articles: 0,
       avatar: avatars[Math.floor(Math.random() * avatars.length)]
