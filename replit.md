@@ -146,6 +146,7 @@ Changelog:
 - July 3, 2025. Removed redundant hierarchy tree tab from admin panel - eliminated /admin/hierarchy-tree route, AdminSidebar menu item, and HierarchyTreePage component since feeds and subcategories are managed exclusively through the news management tab, maintaining single source of truth principle
 - July 3, 2025. Implemented Weighted Round-Robin with Temporal Decay algorithm for subcategory news display - replaced simple chronological sorting with sophisticated algorithm that considers RSS feed weights, article freshness (24h=full weight, 1-7 days=linear decay, >7 days=minimal weight), and ensures feed diversity across top 5 headlines, providing balanced content representation from multiple sources
 - July 3, 2025. Fixed homepage category rollup implementation - updated CategoryColumns component to use proper /api/news/category/{id}/rollup endpoint instead of single subcategory fetching, ensuring each category displays exactly 5 news headlines aggregated from all subcategories using Weighted Round-Robin with Temporal Decay algorithm, maintaining consistent display across all homepage category cards
+- July 3, 2025. Standardized all components to display exactly 5 headlines - updated AdminCategoryPage, CategoryColumns (YouTube/Twitter sections), and all subcategory cards to consistently show 5 items instead of 3, ensuring uniform display across homepage, category pages, and subcategory views with proper Weighted Round-Robin algorithm application
 ```
 
 ## User Preferences

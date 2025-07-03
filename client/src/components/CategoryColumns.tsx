@@ -286,7 +286,7 @@ export function CategoryColumns() {
 
                 if (category.id === 'youtube') {
                   return youtubeTrending.length > 0 ? (
-                    youtubeTrending.slice(0, 3).map((video: any) => (
+                    youtubeTrending.slice(0, 5).map((video: any) => (
                       <a 
                         key={video.videoId}
                         href={video.videoUrl}
@@ -333,7 +333,7 @@ export function CategoryColumns() {
 
                 if (category.id === 'twitter') {
                   return twitterTrending.length > 0 ? (
-                    twitterTrending.slice(0, 3).map((tweet: any) => (
+                    twitterTrending.slice(0, 5).map((tweet: any) => (
                       <a 
                         key={tweet.id}
                         href={tweet.tweetUrl || `https://twitter.com/${tweet.handle}/status/${tweet.tweetId}`}

@@ -200,7 +200,7 @@ function SubcategoryCard({
               لا توجد أخبار متاحة حالياً
             </div>
           ) : (
-            news.slice(0, 3).map((article: any) => {
+            news.slice(0, 5).map((article: any) => {
               const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
               
               const articleElement = (
