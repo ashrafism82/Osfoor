@@ -275,11 +275,8 @@ function AdminSubcategoryNews({ subcategory, categoryName }: { subcategory: Admi
 
   return (
     <div className="mb-4">
-      <div className="text-xs font-medium text-gray-700 mb-2 px-2 flex items-center justify-between">
+      <div className="text-xs font-medium text-gray-700 mb-2 px-2">
         <span>{subcategory.nameAr}</span>
-        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
-          {news.length} أخبار
-        </span>
       </div>
       <div className="space-y-2">
         {news.slice(0, 5).map((article: any, index: number) => {
@@ -294,20 +291,15 @@ function AdminSubcategoryNews({ subcategory, categoryName }: { subcategory: Admi
               className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
               onClick={() => trackEvent('article_click', categoryName, article.title)}
             >
-              <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1 flex items-start">
-                <span className="text-xs bg-gray-200 text-gray-700 px-1.5 py-0.5 rounded mr-2 mt-0.5 flex-shrink-0">
-                  {index + 1}
-                </span>
-                <span className="flex-1">
-                  {article.title}
-                  {isTranslated && (
-                    <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">
-                      مترجم
-                    </span>
-                  )}
-                </span>
+              <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
+                {article.title}
+                {isTranslated && (
+                  <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">
+                    مترجم
+                  </span>
+                )}
               </div>
-              <div className="text-xs text-gray-500 mr-6">
+              <div className="text-xs text-gray-500">
                 {article.source} • {formatTimeAgo(article.publishedAt)}
               </div>
             </a>
