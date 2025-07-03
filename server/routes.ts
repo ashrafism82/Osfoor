@@ -5,6 +5,24 @@ import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 
 // Helper function for real-time translation
+function generateProperArabicSummary(article: any, arabicTitle?: string): string {
+  // Always generate a proper Arabic summary for articles
+  const baseTitle = arabicTitle || article.title;
+  let defaultSummary = `ملخص بواسطة OsfoorAI: ${baseTitle}. أحدث التطورات والأخبار المهمة في المنطقة العربية والعالم.`;
+  
+  // If database has a proper Arabic summary (not HTML content), use it
+  if (article.osfoorAISummary && 
+      article.osfoorAISummary.includes('ملخص بواسطة OsfoorAI') &&
+      !article.osfoorAISummary.includes('You need to enable JavaScript') &&
+      !article.osfoorAISummary.includes('<') &&
+      !article.osfoorAISummary.includes('DW –') &&
+      article.osfoorAISummary.length < 300) {
+    return article.osfoorAISummary;
+  }
+  
+  return defaultSummary;
+}
+
 function generateIntelligentArabicHeadline(englishText: string): string {
   const text = englishText.toLowerCase();
   
@@ -827,7 +845,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (isEnglishSource && isEnglishTitle) {
           // Generate proper Arabic translation
           const arabicTitle = generateIntelligentArabicHeadline(article.title);
-          const aiSummary = article.osfoorAISummary || `ملخص بواسطة OsfoorAI: ${arabicTitle.split(':')[1] || arabicTitle}. تطورات مهمة في الأحداث الدولية مع تأثيرات محتملة على المنطقة.`;
+          const aiSummary = generateProperArabicSummary(article, arabicTitle);
           
           // Update the article in the response (not database for real-time processing)
           return {
@@ -839,7 +857,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
         }
         
-        return article;
+        // For all articles, ensure they have proper summaries
+        return {
+          ...article,
+          osfoorAISummary: generateProperArabicSummary(article)
+        };
       }));
       
       res.json(translatedNews);
@@ -893,7 +915,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (isEnglishSource && isEnglishTitle) {
           // Generate proper Arabic translation
           const arabicTitle = generateIntelligentArabicHeadline(article.title);
-          const aiSummary = article.osfoorAISummary || `ملخص بواسطة OsfoorAI: ${arabicTitle.split(':')[1] || arabicTitle}. تطورات مهمة في الأحداث الدولية مع تأثيرات محتملة على المنطقة.`;
+          const aiSummary = generateProperArabicSummary(article, arabicTitle);
           
           // Update the article in the response (not database for real-time processing)
           return {
@@ -905,7 +927,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
         }
         
-        return article;
+        // For all articles, ensure they have proper summaries
+        return {
+          ...article,
+          osfoorAISummary: generateProperArabicSummary(article)
+        };
       }));
       
       res.json(translatedNews);
