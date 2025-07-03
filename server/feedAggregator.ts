@@ -9,7 +9,7 @@ interface FeedConfig {
   name: string;
   url: string;
   categoryId: number;
-  subcategoryId?: string;
+  subcategoryId?: number;
   countryId?: number;
   keywords?: string[];
   isActive: boolean;
@@ -26,7 +26,7 @@ interface ParsedArticle {
   author?: string;
   source: string;
   categoryId?: number;
-  subcategoryId?: string;
+  subcategoryId?: number;
   countryId?: number;
   language?: string;
   isTranslated?: boolean;
@@ -67,7 +67,7 @@ class FeedAggregator {
             id: feed.id.toString(),
             name: feed.name,
             url: feed.url,
-            categoryId: feed.categoryId || 1,
+            categoryId: 1, // We'll get category from subcategory
             subcategoryId: feed.subcategoryId || undefined,
             countryId: feed.countryId || undefined,
             keywords: feed.keywords || [],
@@ -209,11 +209,18 @@ class FeedAggregator {
         const content = item.content || item.description || '';
         const excerpt = this.cleanText(item.description || content || '').substring(0, 300);
         
+        // Clean and validate URL
+        const cleanedUrl = this.cleanUrl(item.link);
+        if (!cleanedUrl || !this.isValidUrl(cleanedUrl)) {
+          console.log(`Skipping article with invalid URL: ${item.link}`);
+          continue;
+        }
+        
         const article: ParsedArticle = {
           title: this.cleanText(item.title),
           content: this.cleanText(content),
           excerpt: excerpt,
-          url: item.link,
+          url: cleanedUrl,
           publishedAt,
           imageUrl: item.enclosure?.url || item.image?.url || undefined,
           author: item.author || item.creator || undefined,
@@ -258,8 +265,8 @@ class FeedAggregator {
           processedArticle = liveArabiaResult.translatedArticle;
           
           console.log(`LiveArabia: Translated ${article.source} -> ${processedArticle.source}`);
-        } catch (liveArabiaError) {
-          console.warn('LiveArabia processing failed, using original:', liveArabiaError.message);
+        } catch (liveArabiaError: any) {
+          console.warn('LiveArabia processing failed, using original:', liveArabiaError?.message || 'Unknown error');
           // Continue with original article if translation fails
         }
       }
@@ -273,8 +280,8 @@ class FeedAggregator {
         sourceUrl: processedArticle.url,
         author: processedArticle.author,
         imageUrl: processedArticle.imageUrl,
-        categoryId: processedArticle.categoryId,
-        subcategoryId: processedArticle.subcategoryId,
+
+        subcategoryId: processedArticle.subcategoryId || 993, // Default to بي بي سي بالعربي subcategory if not specified
         countryId: processedArticle.countryId,
         feedId: feedId, // Track which RSS feed this article came from
         publishedAt: processedArticle.publishedAt,
@@ -306,6 +313,50 @@ class FeedAggregator {
       .replace(/&gt;/g, '>')
       .replace(/&quot;/g, '"')
       .trim();
+  }
+
+  private cleanUrl(url: string): string {
+    if (!url) return '';
+    
+    // Remove HTML tags first
+    let cleanedUrl = this.stripHtml(url);
+    
+    // Extract actual URL if it's wrapped in HTML anchor tags
+    const anchorMatch = cleanedUrl.match(/href="([^"]+)"/);
+    if (anchorMatch) {
+      cleanedUrl = anchorMatch[1];
+    }
+    
+    // Decode URL encoding step by step
+    try {
+      // First decode the outer URL encoding
+      if (cleanedUrl.includes('%')) {
+        cleanedUrl = decodeURIComponent(cleanedUrl);
+        
+        // If there's still encoding, decode again
+        if (cleanedUrl.includes('%')) {
+          cleanedUrl = decodeURIComponent(cleanedUrl);
+        }
+      }
+    } catch (e) {
+      // If decoding fails, use the original
+    }
+    
+    // Remove any remaining HTML artifacts
+    cleanedUrl = cleanedUrl.replace(/<[^>]*>/g, '');
+    
+    return cleanedUrl.trim();
+  }
+
+  private isValidUrl(url: string): boolean {
+    if (!url) return false;
+    
+    try {
+      const parsedUrl = new URL(url);
+      return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:';
+    } catch (e) {
+      return false;
+    }
   }
 
   private stripHtml(html: string): string {

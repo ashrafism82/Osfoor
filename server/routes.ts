@@ -690,6 +690,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Feed aggregator management endpoints
+  app.get("/api/feeds", async (req, res) => {
+    try {
+      const feeds = feedAggregator.getFeeds();
+      res.json(feeds);
+    } catch (error) {
+      console.error("Error fetching feeds:", error);
+      res.status(500).json({ message: "Failed to fetch feeds" });
+    }
+  });
+
+  app.get("/api/feeds/stats", async (req, res) => {
+    try {
+      const stats = feedAggregator.getFeedStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching feed stats:", error);
+      res.status(500).json({ message: "Failed to fetch feed stats" });
+    }
+  });
+
+  app.post("/api/feeds/update", async (req, res) => {
+    try {
+      console.log("Manual RSS feed update triggered");
+      await feedAggregator.updateAllFeeds();
+      res.json({ message: "Feed update completed", success: true });
+    } catch (error) {
+      console.error("Error updating feeds:", error);
+      res.status(500).json({ message: "Failed to update feeds" });
+    }
+  });
+
+  app.patch("/api/feeds/:id/status", async (req, res) => {
+    try {
+      const feedId = req.params.id;
+      const { isActive } = req.body;
+      
+      await feedAggregator.updateFeedStatus(feedId, isActive);
+      res.json({ message: "Feed status updated successfully" });
+    } catch (error) {
+      console.error("Error updating feed status:", error);
+      res.status(500).json({ message: "Failed to update feed status" });
+    }
+  });
+
   // Database maintenance endpoint - cleanup orphaned RSS feeds
   app.post("/api/admin/cleanup-orphaned-feeds", async (req, res) => {
     try {

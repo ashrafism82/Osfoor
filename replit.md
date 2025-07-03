@@ -142,6 +142,7 @@ Changelog:
 - July 3, 2025. Improved RSS feed creation with comprehensive URL validation and error handling - added smart format checking that validates RSS-specific URLs (.xml, .rss, .feed extensions or RSS keywords), automatic URL normalization (adds https:// if missing), real-time URL testing endpoint for admins to validate feeds before creation, and enhanced error messages in Arabic
 - July 3, 2025. Standardized all admin interface dates to Gregorian calendar format - replaced Arabic hijri dates ('ar-SA') with English Gregorian format ('en-GB') across ContactMessagesPage, ArabicBlogManagementPage, ArabicNewsManagementPage, BlogManagementPage, and UsersManagementPage to ensure consistent date display
 - July 3, 2025. Fixed RSS feed validation data types - updated feedWeight and updateFrequency fields to use z.coerce.number() to handle string-to-number conversion and prevent validation errors during RSS feed creation
+- July 3, 2025. Fixed critical RSS feed URL malformation issue - implemented comprehensive URL cleaning system to handle Al-Asharq Al-Awsat's malformed URLs containing HTML anchor tags and double URL encoding, added missing /api/feeds/* endpoints for frontend feed management, and enhanced RSS parser to extract clean URLs from href attributes while preserving data integrity as single source of truth
 ```
 
 ## User Preferences
