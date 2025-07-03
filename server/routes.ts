@@ -33,7 +33,7 @@ async function generateIntelligentArabicHeadline(englishText: string): Promise<s
       source: ''
     });
     
-    return translationResult.translatedTitle;
+    return translationResult.arabicTitle;
   } catch (error) {
     console.error('Translation failed:', error);
     // Fallback to direct translation prefix

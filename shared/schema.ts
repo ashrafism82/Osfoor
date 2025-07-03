@@ -128,6 +128,7 @@ export const newsItems = pgTable("news_items", {
   // LiveArabia Protocol fields
   language: varchar("language", { length: 5 }).default("ar"),
   isTranslated: boolean("is_translated").default(false),
+  originalTitle: text("original_title"),
   originalLanguage: varchar("original_language", { length: 5 }),
   translationConfidence: numeric("translation_confidence", { precision: 5, scale: 2 }),
   osfoorAISummary: text("osfoor_ai_summary"),
