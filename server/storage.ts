@@ -26,6 +26,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, sql, like, and, or } from "drizzle-orm";
+import { isNull, inArray } from "drizzle-orm";
 
 // Storage interface - Admin panel is single source of truth
 export interface IStorage {
@@ -261,6 +262,10 @@ class DatabaseStorage implements IStorage {
   }
 
   async deleteSubcategory(id: number): Promise<boolean> {
+    // First delete all RSS feeds associated with this subcategory
+    await db.delete(rssFeeds).where(eq(rssFeeds.subcategoryId, id));
+    
+    // Then delete the subcategory itself
     const result = await db.delete(subcategories).where(eq(subcategories.id, id));
     return (result.rowCount || 0) > 0;
   }
@@ -358,6 +363,28 @@ class DatabaseStorage implements IStorage {
   async deleteRssFeed(id: number): Promise<boolean> {
     const result = await db.delete(rssFeeds).where(eq(rssFeeds.id, id));
     return (result.rowCount || 0) > 0;
+  }
+
+  async cleanupOrphanedRssFeeds(): Promise<number> {
+    // Find RSS feeds that reference non-existent subcategories
+    const orphanedFeeds = await db
+      .select({ id: rssFeeds.id })
+      .from(rssFeeds)
+      .leftJoin(subcategories, eq(rssFeeds.subcategoryId, subcategories.id))
+      .where(isNull(subcategories.id));
+    
+    if (orphanedFeeds.length > 0) {
+      const orphanedIds = orphanedFeeds.map(feed => feed.id);
+      
+      // First delete any news items associated with these feeds
+      await db.delete(newsItems).where(inArray(newsItems.feedId, orphanedIds));
+      
+      // Then delete the orphaned RSS feeds
+      const result = await db.delete(rssFeeds).where(inArray(rssFeeds.id, orphanedIds));
+      return result.rowCount || 0;
+    }
+    
+    return 0;
   }
 
   async updateRssFeedStatus(id: number, statusData: {

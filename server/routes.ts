@@ -332,9 +332,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = feedSchema.parse(req.body);
       const feed = await storage.createRssFeed(validatedData);
       res.json(feed);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating RSS feed:", error);
-      res.status(500).json({ message: "Failed to create RSS feed" });
+      if (error.message && error.message.includes('RSS feed URL already exists')) {
+        res.status(409).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "Failed to create RSS feed" });
+      }
     }
   });
 
@@ -355,9 +359,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = feedSchema.parse(req.body);
       const feed = await storage.createRssFeed(validatedData);
       res.json(feed);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating RSS feed:", error);
-      res.status(500).json({ message: "Failed to create RSS feed" });
+      if (error.message && error.message.includes('RSS feed URL already exists')) {
+        res.status(409).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "Failed to create RSS feed" });
+      }
     }
   });
 
@@ -448,6 +456,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting RSS feed:", error);
       res.status(500).json({ message: "Failed to delete RSS feed" });
+    }
+  });
+
+  // Database maintenance endpoint - cleanup orphaned RSS feeds
+  app.post("/api/admin/cleanup-orphaned-feeds", async (req, res) => {
+    try {
+      const deletedCount = await storage.cleanupOrphanedRssFeeds();
+      res.json({ 
+        message: `Cleaned up ${deletedCount} orphaned RSS feeds`,
+        deletedCount 
+      });
+    } catch (error) {
+      console.error("Error cleaning up orphaned RSS feeds:", error);
+      res.status(500).json({ message: "Failed to cleanup orphaned RSS feeds" });
     }
   });
 
