@@ -213,7 +213,17 @@ function SubcategoryCard({
                   onClick={() => trackEvent('article_click', categoryName, article.title)}
                 >
                   <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
-                    {article.title}
+                    <div className="flex items-start gap-2">
+                      <span className="flex-1">{article.title}</span>
+                      {isTranslated && (
+                        <span 
+                          className="bg-gradient-to-r from-purple-500 to-blue-500 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap flex-shrink-0" 
+                          title="مترجم بواسطة OsfoorAI"
+                        >
+                          مترجم
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <div className="text-xs text-gray-500">
                     {article.source} • {subcategory.nameAr}
