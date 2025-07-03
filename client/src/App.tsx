@@ -45,7 +45,7 @@ import FeedManagementPage from "@/pages/admin/FeedManagementPage";
 import { AdminRSSManagement } from "@/pages/AdminRSSManagement";
 import CategoryPage from "@/pages/CategoryPage";
 import CountryPage from "@/pages/CountryPage";
-import HierarchyTreePage from "@/pages/admin/HierarchyTreePage";
+
 import BlogPage from "@/pages/BlogPage";
 import BlogPostPage from "@/pages/BlogPostPage";
 import ArabicBlogPage from "@/pages/ArabicBlogPage";
@@ -177,7 +177,7 @@ function Router() {
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
       <Route path="/admin/news" component={ArabicNewsManagementPage} />
-      <Route path="/admin/hierarchy-tree" component={HierarchyTreePage} />
+
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
       <Route path="/admin/youtube-management" component={YouTubeManagementPage} />
       <Route path="/admin/twitter-management" component={SimpleTwitterManagementPage} />
