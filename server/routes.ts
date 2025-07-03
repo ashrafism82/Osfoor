@@ -632,8 +632,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
       } catch (fetchError: any) {
         console.error("RSS URL test fetch error:", fetchError);
+        
+        let errorMessage = "لا يمكن الوصول إلى الرابط أو قراءة المحتوى";
+        if (fetchError.name === 'AbortError') {
+          errorMessage = "انتهت مهلة الاتصال - الرابط يستغرق وقتاً طويلاً للاستجابة";
+        } else if (fetchError.code === 'ECONNRESET') {
+          errorMessage = "تم رفض الاتصال من الخادم - قد يكون الرابط محظوراً";
+        } else if (fetchError.code === 'ENOTFOUND') {
+          errorMessage = "لم يتم العثور على الخادم - تحقق من صحة الرابط";
+        }
+        
         res.status(400).json({ 
-          message: "لا يمكن الوصول إلى الرابط أو قراءة المحتوى", 
+          message: errorMessage, 
           isValid: false,
           error: fetchError.message
         });

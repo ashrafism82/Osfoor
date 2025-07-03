@@ -637,6 +637,35 @@ export default function ArabicNewsManagementPage() {
     }
   });
 
+  const testUrlMutation = useMutation({
+    mutationFn: async (url: string) => {
+      const response = await fetch('/api/admin/test-rss-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'فشل في اختبار الرابط');
+      }
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "الرابط صحيح",
+        description: data.message,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "خطأ في الرابط",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
   const createFeedMutation = useMutation({
     mutationFn: async (data: any) => {
       const response = await fetch('/api/rss-feeds', {
@@ -644,7 +673,10 @@ export default function ArabicNewsManagementPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (!response.ok) throw new Error('Failed to create feed');
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to create feed');
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -1592,12 +1624,34 @@ export default function ArabicNewsManagementPage() {
               </div>
               <div>
                 <Label htmlFor="editFeedUrl">رابط RSS</Label>
-                <Input
-                  id="editFeedUrl"
-                  value={feedForm.url}
-                  onChange={(e) => setFeedForm(prev => ({ ...prev, url: e.target.value }))}
-                  placeholder="https://example.com/feed.xml"
-                />
+                <div className="flex gap-2">
+                  <Input
+                    id="editFeedUrl"
+                    value={feedForm.url}
+                    onChange={(e) => setFeedForm(prev => ({ ...prev, url: e.target.value }))}
+                    placeholder="https://example.com/feed.xml"
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => feedForm.url && testUrlMutation.mutate(feedForm.url)}
+                    disabled={!feedForm.url || testUrlMutation.isPending}
+                  >
+                    {testUrlMutation.isPending ? (
+                      <>
+                        <RefreshCw className="h-4 w-4 animate-spin ml-2" />
+                        جاري الاختبار
+                      </>
+                    ) : (
+                      <>
+                        <Globe className="h-4 w-4 ml-2" />
+                        اختبار الرابط
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
               <div>
                 <Label>اللغة</Label>
