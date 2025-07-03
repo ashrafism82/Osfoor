@@ -323,12 +323,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: z.string().min(1),
         url: z.string().min(1).refine((url) => {
           try {
-            // More flexible URL validation - allow various protocols and formats
-            return url.includes('.') && (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('www.'));
+            // Normalize URL - add https:// if missing protocol
+            let normalizedUrl = url.trim();
+            if (normalizedUrl.startsWith('www.')) {
+              normalizedUrl = 'https://' + normalizedUrl;
+            } else if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+              normalizedUrl = 'https://' + normalizedUrl;
+            }
+            
+            // Validate using URL constructor
+            new URL(normalizedUrl);
+            
+            // Additional RSS-specific validation
+            const validExtensions = ['.xml', '.rss', '.feed'];
+            const hasValidExtension = validExtensions.some(ext => normalizedUrl.includes(ext));
+            const hasRssKeywords = ['rss', 'feed', 'xml', 'atom'].some(keyword => 
+              normalizedUrl.toLowerCase().includes(keyword)
+            );
+            
+            return hasValidExtension || hasRssKeywords;
           } catch {
             return false;
           }
-        }, { message: "يجب أن يكون رابط RSS صحيحاً" }),
+        }, { message: "يجب أن يكون رابط RSS صحيحاً ويحتوي على .xml أو .rss أو كلمات مفتاحية RSS" }),
         subcategoryId: z.number(),
         countryId: z.number().optional(),
         language: z.string().default("ar"),
@@ -339,7 +356,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const validatedData = feedSchema.parse(req.body);
-      const feed = await storage.createRssFeed(validatedData);
+      
+      // Normalize URL before saving
+      let normalizedUrl = validatedData.url.trim();
+      if (normalizedUrl.startsWith('www.')) {
+        normalizedUrl = 'https://' + normalizedUrl;
+      } else if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+        normalizedUrl = 'https://' + normalizedUrl;
+      }
+      
+      const feedData = {
+        ...validatedData,
+        url: normalizedUrl
+      };
+      
+      const feed = await storage.createRssFeed(feedData);
       res.json(feed);
     } catch (error: any) {
       console.error("Error creating RSS feed:", error);
@@ -364,7 +395,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const feedSchema = z.object({
         name: z.string().min(1),
-        url: z.string().url(),
+        url: z.string().min(1).refine((url) => {
+          try {
+            // Normalize URL - add https:// if missing protocol
+            let normalizedUrl = url.trim();
+            if (normalizedUrl.startsWith('www.')) {
+              normalizedUrl = 'https://' + normalizedUrl;
+            } else if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+              normalizedUrl = 'https://' + normalizedUrl;
+            }
+            
+            // Validate using URL constructor
+            new URL(normalizedUrl);
+            
+            // Additional RSS-specific validation
+            const validExtensions = ['.xml', '.rss', '.feed'];
+            const hasValidExtension = validExtensions.some(ext => normalizedUrl.includes(ext));
+            const hasRssKeywords = ['rss', 'feed', 'xml', 'atom'].some(keyword => 
+              normalizedUrl.toLowerCase().includes(keyword)
+            );
+            
+            return hasValidExtension || hasRssKeywords;
+          } catch {
+            return false;
+          }
+        }, { message: "يجب أن يكون رابط RSS صحيحاً ويحتوي على .xml أو .rss أو كلمات مفتاحية RSS" }),
         subcategoryId: z.number(),
         countryId: z.number().optional(),
         language: z.string().default("ar"),
@@ -375,10 +430,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const validatedData = feedSchema.parse(req.body);
-      const feed = await storage.createRssFeed(validatedData);
+      
+      // Normalize URL before saving
+      let normalizedUrl = validatedData.url.trim();
+      if (normalizedUrl.startsWith('www.')) {
+        normalizedUrl = 'https://' + normalizedUrl;
+      } else if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+        normalizedUrl = 'https://' + normalizedUrl;
+      }
+      
+      const feedData = {
+        ...validatedData,
+        url: normalizedUrl
+      };
+      
+      const feed = await storage.createRssFeed(feedData);
       res.json(feed);
     } catch (error: any) {
       console.error("Error creating RSS feed:", error);
+      if (error.name === 'ZodError') {
+        const urlError = error.issues.find((issue: any) => issue.path.includes('url'));
+        if (urlError) {
+          res.status(400).json({ message: "رابط RSS غير صحيح. يرجى التأكد من صحة الرابط." });
+          return;
+        }
+        res.status(400).json({ message: "بيانات غير صحيحة" });
+        return;
+      }
       if (error.message && error.message.includes('RSS feed URL already exists')) {
         res.status(409).json({ message: error.message });
       } else {
@@ -392,7 +470,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       const updateSchema = z.object({
         name: z.string().optional(),
-        url: z.string().url().optional(),
+        url: z.string().optional().refine((url) => {
+          if (!url) return true; // Optional field, allow undefined
+          try {
+            // Normalize URL - add https:// if missing protocol
+            let normalizedUrl = url.trim();
+            if (normalizedUrl.startsWith('www.')) {
+              normalizedUrl = 'https://' + normalizedUrl;
+            } else if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+              normalizedUrl = 'https://' + normalizedUrl;
+            }
+            
+            // Validate using URL constructor
+            new URL(normalizedUrl);
+            
+            // Additional RSS-specific validation
+            const validExtensions = ['.xml', '.rss', '.feed'];
+            const hasValidExtension = validExtensions.some(ext => normalizedUrl.includes(ext));
+            const hasRssKeywords = ['rss', 'feed', 'xml', 'atom'].some(keyword => 
+              normalizedUrl.toLowerCase().includes(keyword)
+            );
+            
+            return hasValidExtension || hasRssKeywords;
+          } catch {
+            return false;
+          }
+        }, { message: "يجب أن يكون رابط RSS صحيحاً ويحتوي على .xml أو .rss أو كلمات مفتاحية RSS" }),
         subcategoryId: z.coerce.number().optional(),
         countryId: z.coerce.number().optional(),
         language: z.string().optional(),
@@ -442,6 +545,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating RSS feed:", error);
       res.status(500).json({ message: "Failed to update RSS feed" });
+    }
+  });
+
+  // Test RSS feed URL endpoint
+  app.post("/api/admin/test-rss-url", async (req, res) => {
+    try {
+      const { url } = req.body;
+      
+      if (!url) {
+        return res.status(400).json({ message: "URL is required" });
+      }
+      
+      // Normalize URL
+      let normalizedUrl = url.trim();
+      if (normalizedUrl.startsWith('www.')) {
+        normalizedUrl = 'https://' + normalizedUrl;
+      } else if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+        normalizedUrl = 'https://' + normalizedUrl;
+      }
+      
+      // Validate URL format
+      try {
+        new URL(normalizedUrl);
+      } catch {
+        return res.status(400).json({ 
+          message: "صيغة URL غير صحيحة", 
+          isValid: false 
+        });
+      }
+      
+      // Check if URL looks like RSS feed
+      const validExtensions = ['.xml', '.rss', '.feed'];
+      const hasValidExtension = validExtensions.some(ext => normalizedUrl.includes(ext));
+      const hasRssKeywords = ['rss', 'feed', 'xml', 'atom'].some(keyword => 
+        normalizedUrl.toLowerCase().includes(keyword)
+      );
+      
+      if (!hasValidExtension && !hasRssKeywords) {
+        return res.status(400).json({ 
+          message: "الرابط لا يبدو أنه خاص بـ RSS feed", 
+          isValid: false,
+          suggestion: "تأكد أن الرابط يحتوي على .xml أو .rss أو كلمات مثل feed أو atom"
+        });
+      }
+      
+      // Try to fetch and parse the RSS feed
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        
+        const response = await fetch(normalizedUrl, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (compatible; Osfoor News Aggregator)',
+            'Accept': 'application/rss+xml, application/xml, text/xml'
+          },
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+          return res.status(400).json({ 
+            message: `خطأ HTTP ${response.status}: ${response.statusText}`, 
+            isValid: false,
+            httpStatus: response.status
+          });
+        }
+        
+        const content = await response.text();
+        
+        // Basic XML validation
+        if (!content.includes('<rss') && !content.includes('<feed') && !content.includes('<?xml')) {
+          return res.status(400).json({ 
+            message: "المحتوى لا يبدو أنه RSS أو XML صحيح", 
+            isValid: false 
+          });
+        }
+        
+        res.json({ 
+          message: "RSS feed صحيح ويمكن الوصول إليه", 
+          isValid: true,
+          normalizedUrl,
+          contentType: response.headers.get('content-type') || 'unknown'
+        });
+        
+      } catch (fetchError: any) {
+        console.error("RSS URL test fetch error:", fetchError);
+        res.status(400).json({ 
+          message: "لا يمكن الوصول إلى الرابط أو قراءة المحتوى", 
+          isValid: false,
+          error: fetchError.message
+        });
+      }
+      
+    } catch (error: any) {
+      console.error("RSS URL test error:", error);
+      res.status(500).json({ 
+        message: "خطأ في اختبار الرابط", 
+        isValid: false 
+      });
     }
   });
 

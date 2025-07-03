@@ -208,7 +208,11 @@ export default function HierarchyTreePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (!response.ok) throw new Error('Failed to create feed');
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to create feed');
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -217,6 +221,42 @@ export default function HierarchyTreePage() {
       toast({
         title: "تم إنشاء مصدر RSS",
         description: "تم إضافة مصدر RSS بنجاح",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "خطأ في إنشاء مصدر RSS",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+  const testUrlMutation = useMutation({
+    mutationFn: async (url: string) => {
+      const response = await fetch('/api/admin/test-rss-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'فشل في اختبار الرابط');
+      }
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "الرابط صحيح",
+        description: data.message,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "خطأ في الرابط",
+        description: error.message,
+        variant: "destructive",
       });
     }
   });
@@ -680,14 +720,36 @@ export default function HierarchyTreePage() {
                     </div>
                     <div>
                       <Label>رابط RSS</Label>
-                      <Input
-                        value={editForm.data.url}
-                        onChange={(e) => setEditForm({
-                          ...editForm,
-                          data: { ...editForm.data, url: e.target.value }
-                        })}
-                        placeholder="https://example.com/feed.xml"
-                      />
+                      <div className="flex gap-2">
+                        <Input
+                          value={editForm.data.url}
+                          onChange={(e) => setEditForm({
+                            ...editForm,
+                            data: { ...editForm.data, url: e.target.value }
+                          })}
+                          placeholder="https://example.com/feed.xml"
+                          className="flex-1"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => editForm.data.url && testUrlMutation.mutate(editForm.data.url)}
+                          disabled={!editForm.data.url || testUrlMutation.isPending}
+                        >
+                          {testUrlMutation.isPending ? (
+                            <>
+                              <RotateCw className="h-4 w-4 animate-spin ml-2" />
+                              جاري الاختبار
+                            </>
+                          ) : (
+                            <>
+                              <Globe className="h-4 w-4 ml-2" />
+                              اختبار الرابط
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     </div>
                     <div>
                       <Label>اللغة</Label>
