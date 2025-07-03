@@ -532,6 +532,7 @@ class DatabaseStorage implements IStorage {
       isTranslated: newsItems.isTranslated,
       originalLanguage: newsItems.originalLanguage,
       translationConfidence: newsItems.translationConfidence,
+      osfoorAISummary: newsItems.osfoorAISummary,
       createdAt: newsItems.createdAt,
       feedId: newsItems.feedId,
       feedWeight: rssFeeds.feedWeight

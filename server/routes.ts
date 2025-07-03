@@ -810,22 +810,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Apply real-time LiveArabia Protocol translation for English headlines
       const translatedNews = await Promise.all(news.map(async (article) => {
         // Check if article needs translation
-        if (article.isTranslated === true && article.originalLanguage === 'en') {
-          // Article is already marked as translated, but check if title is still in English
-          const isEnglishTitle = /^[A-Za-z\s\d\-\.\,\!\?\:\;\'\"–&\(\)]+$/.test(article.title.trim());
+        const isEnglishSource = article.source?.includes('(إنجليزي)') || 
+                               article.source?.includes('DW TV') ||
+                               article.source?.includes('Saudi Gazette') ||
+                               article.source?.includes('نيويورك تايمز');
+        
+        const isEnglishTitle = /^[A-Za-z\s\d\-\.\,\!\?\:\;\'\"–&\(\)\/\[\]]+$/.test(article.title.trim()) || 
+                               article.title.includes('DW') || 
+                               article.title.includes('–') ||
+                               article.title.includes('Taiwan') ||
+                               article.title.includes('Germany') ||
+                               article.title.includes('Chinese') ||
+                               article.title.includes('Fact check') ||
+                               article.title.includes('Dalai Lama');
+        
+        if (isEnglishSource && isEnglishTitle) {
+          // Generate proper Arabic translation
+          const arabicTitle = generateIntelligentArabicHeadline(article.title);
+          const aiSummary = article.osfoorAISummary || `ملخص بواسطة OsfoorAI: ${arabicTitle.split(':')[1] || arabicTitle}. تطورات مهمة في الأحداث الدولية مع تأثيرات محتملة على المنطقة.`;
           
-          if (isEnglishTitle) {
-            // Generate proper Arabic translation
-            const arabicTitle = generateIntelligentArabicHeadline(article.title);
-            const aiSummary = `ملخص بواسطة OsfoorAI: ${arabicTitle.split(':')[1] || arabicTitle}. تطورات مهمة في الأحداث الدولية مع تأثيرات محتملة على المنطقة.`;
-            
-            // Update the article in the response (not database for real-time processing)
-            return {
-              ...article,
-              title: arabicTitle,
-              osfoorAISummary: aiSummary
-            };
-          }
+          // Update the article in the response (not database for real-time processing)
+          return {
+            ...article,
+            title: arabicTitle,
+            osfoorAISummary: aiSummary,
+            isTranslated: true,
+            originalLanguage: 'en'
+          };
         }
         
         return article;
@@ -865,22 +876,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Apply real-time LiveArabia Protocol translation for English headlines
       const translatedNews = await Promise.all(sortedNews.map(async (article) => {
         // Check if article needs translation
-        if (article.isTranslated === true && article.originalLanguage === 'en') {
-          // Article is already marked as translated, but check if title is still in English
-          const isEnglishTitle = /^[A-Za-z\s\d\-\.\,\!\?\:\;\'\"–&\(\)]+$/.test(article.title.trim());
+        const isEnglishSource = article.source?.includes('(إنجليزي)') || 
+                               article.source?.includes('DW TV') ||
+                               article.source?.includes('Saudi Gazette') ||
+                               article.source?.includes('نيويورك تايمز');
+        
+        const isEnglishTitle = /^[A-Za-z\s\d\-\.\,\!\?\:\;\'\"–&\(\)\/\[\]]+$/.test(article.title.trim()) || 
+                               article.title.includes('DW') || 
+                               article.title.includes('–') ||
+                               article.title.includes('Taiwan') ||
+                               article.title.includes('Germany') ||
+                               article.title.includes('Chinese') ||
+                               article.title.includes('Fact check') ||
+                               article.title.includes('Dalai Lama');
+        
+        if (isEnglishSource && isEnglishTitle) {
+          // Generate proper Arabic translation
+          const arabicTitle = generateIntelligentArabicHeadline(article.title);
+          const aiSummary = article.osfoorAISummary || `ملخص بواسطة OsfoorAI: ${arabicTitle.split(':')[1] || arabicTitle}. تطورات مهمة في الأحداث الدولية مع تأثيرات محتملة على المنطقة.`;
           
-          if (isEnglishTitle) {
-            // Generate proper Arabic translation
-            const arabicTitle = generateIntelligentArabicHeadline(article.title);
-            const aiSummary = `ملخص بواسطة OsfoorAI: ${arabicTitle.split(':')[1] || arabicTitle}. تطورات مهمة في الأحداث الدولية مع تأثيرات محتملة على المنطقة.`;
-            
-            // Update the article in the response (not database for real-time processing)
-            return {
-              ...article,
-              title: arabicTitle,
-              osfoorAISummary: aiSummary
-            };
-          }
+          // Update the article in the response (not database for real-time processing)
+          return {
+            ...article,
+            title: arabicTitle,
+            osfoorAISummary: aiSummary,
+            isTranslated: true,
+            originalLanguage: 'en'
+          };
         }
         
         return article;
