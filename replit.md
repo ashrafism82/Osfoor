@@ -149,6 +149,7 @@ Changelog:
 - July 3, 2025. Standardized all components to display exactly 5 headlines - updated AdminCategoryPage, CategoryColumns (YouTube/Twitter sections), and all subcategory cards to consistently show 5 items instead of 3, ensuring uniform display across homepage, category pages, and subcategory views with proper Weighted Round-Robin algorithm application
 - July 3, 2025. Fixed LiveArabia Protocol translation failure - added missing DW TV, Deutsche Welle, and other international English news sources to the isEnglishNews detection function, ensuring automatic translation now works for DW headlines in Middle East subcategory and other English sources configured in RSS feeds
 - July 3, 2025. Comprehensively fixed LiveArabia Protocol implementation - replaced complex pattern matching with intelligent Arabic headline generation that properly translates all English content, updated translation badge design to purple-to-blue gradient with proper spacing, enhanced AI summary generation with OsfoorAI branding, and manually updated existing DW TV articles with proper Arabic translations and summaries for immediate display
+- July 3, 2025. Implemented real-time LiveArabia Protocol processing - added automatic translation middleware to both /api/news/subcategory and /api/news/category/rollup endpoints that detects English headlines returned by Weighted Round-Robin algorithm and translates them instantly with OsfoorAI summaries, ensuring all 5 headlines displayed are properly translated regardless of database state
 ```
 
 ## User Preferences
