@@ -173,18 +173,17 @@ export function CategoryColumns() {
     retry: false, // Don't retry failed requests
   });
 
-  // Get the first subcategory ID from Politics category for consistent hook calls
-  const firstSubcategoryId = adminCategories.length > 0 && adminCategories[0]?.subcategories?.length > 0 
-    ? adminCategories[0].subcategories[0].id 
-    : null;
-
-  // Single news query for admin-controlled content
-  const { data: adminNews = [], isLoading: adminNewsLoading } = useQuery({
-    queryKey: ['/api/news/subcategory', firstSubcategoryId],
-    queryFn: () => fetch(`/api/news/subcategory/${firstSubcategoryId}?limit=12`).then(res => res.json()),
-    staleTime: 30000,
-    enabled: !!firstSubcategoryId,
+  // Create category-specific news queries using rollup endpoint
+  const categoryNewsQueries = adminCategories.map(category => {
+    return useQuery({
+      queryKey: ['/api/news/category', category.id, 'rollup'],
+      queryFn: () => fetch(`/api/news/category/${category.id}/rollup?limit=5`).then(res => res.json()),
+      staleTime: 30000,
+      enabled: !!category.id,
+    });
   });
+
+  const adminNewsLoading = categoryNewsQueries.some(query => query.isLoading);
 
   const newsLoading = adminCategoriesLoading || youtubeLoading || twitterLoading;
 
@@ -277,10 +276,11 @@ export function CategoryColumns() {
                   );
                 }
                 
-                // Use admin-controlled news data distributed across categories
+                // Get category-specific news from rollup queries
                 const categoryIndex = adminCategories.findIndex((cat: any) => cat.id === adminCategory.id);
-                const startIndex = categoryIndex * 3;
-                const subcategoryNews = adminNews.slice(startIndex, startIndex + 3);
+                const categoryNewsData = categoryIndex >= 0 && categoryNewsQueries[categoryIndex] 
+                  ? categoryNewsQueries[categoryIndex].data || [] 
+                  : [];
 
 
 
@@ -376,8 +376,8 @@ export function CategoryColumns() {
 
 
                 // Display real news articles for other categories with LiveArabia Protocol support
-                return subcategoryNews.length > 0 ? (
-                  subcategoryNews.map((article: any) => {
+                return categoryNewsData.length > 0 ? (
+                  categoryNewsData.slice(0, 5).map((article: any) => {
                     // Check if this is a translated English article (LiveArabia Protocol)
                     const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
                     

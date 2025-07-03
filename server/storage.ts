@@ -452,10 +452,60 @@ class DatabaseStorage implements IStorage {
   }
 
   async getNewsItemsByCategory(categoryId: number, limit = 20): Promise<NewsItem[]> {
-    return await db.select().from(newsItems)
-      .where(eq(newsItems.subcategoryId, categoryId))
-      .orderBy(desc(newsItems.publishedAt))
-      .limit(limit);
+    // Get all subcategories for this category
+    const subcategories = await this.getSubcategoriesByCategory(categoryId);
+    
+    if (subcategories.length === 0) {
+      return [];
+    }
+    
+    // Get all RSS feeds for all subcategories in this category
+    const allFeeds = await db.select().from(rssFeeds)
+      .where(and(
+        inArray(rssFeeds.subcategoryId, subcategories.map(s => s.id)),
+        eq(rssFeeds.isActive, true)
+      ));
+    
+    if (allFeeds.length === 0) {
+      return [];
+    }
+    
+    // Get articles from all feeds in this category
+    const allArticles = await db.select({
+      id: newsItems.id,
+      title: newsItems.title,
+      content: newsItems.content,
+      excerpt: newsItems.excerpt,
+      url: newsItems.url,
+      publishedAt: newsItems.publishedAt,
+      imageUrl: newsItems.imageUrl,
+      author: newsItems.author,
+      source: newsItems.source,
+      subcategoryId: newsItems.subcategoryId,
+      isTranslated: newsItems.isTranslated,
+      originalLanguage: newsItems.originalLanguage,
+      translationConfidence: newsItems.translationConfidence,
+      createdAt: newsItems.createdAt,
+      feedId: newsItems.feedId,
+      feedWeight: rssFeeds.feedWeight
+    })
+    .from(newsItems)
+    .innerJoin(rssFeeds as any, eq(newsItems.feedId, rssFeeds.id))
+    .where(and(
+      inArray(newsItems.subcategoryId, subcategories.map(s => s.id)),
+      eq(rssFeeds.isActive, true)
+    ))
+    .orderBy(desc(newsItems.publishedAt))
+    .limit(Math.min(limit * 15, 300)); // Get more articles for better algorithm results
+    
+    if (allArticles.length === 0) {
+      return [];
+    }
+    
+    // Apply Weighted Round-Robin with Temporal Decay at category level
+    const weightedArticles = this.applyWeightedRoundRobinWithTemporalDecay(allArticles, allFeeds, limit);
+    
+    return weightedArticles;
   }
 
   async getNewsItemsBySubcategory(subcategoryId: number, limit = 20): Promise<NewsItem[]> {
