@@ -301,15 +301,11 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
         </div>
       </div>
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center">
           <Switch 
             checked={subcategory.isActive} 
             onCheckedChange={() => onToggleStatus(subcategory)}
-            className="data-[state=checked]:bg-green-600"
           />
-          <span className="text-sm text-gray-600">
-            {subcategory.isActive ? 'نشط' : 'معطل'}
-          </span>
         </div>
         <div className="flex gap-2">
           <Button 
@@ -1405,15 +1401,11 @@ export default function ArabicNewsManagementPage() {
                         )}
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center">
                           <Switch 
                             checked={feed.isActive} 
                             onCheckedChange={() => handleToggleFeedStatus(feed)}
-                            className="data-[state=checked]:bg-green-600"
                           />
-                          <span className="text-sm text-gray-600">
-                            {feed.isActive ? 'نشط' : 'معطل'}
-                          </span>
                         </div>
                         <div className="flex gap-2">
                           <Button 
