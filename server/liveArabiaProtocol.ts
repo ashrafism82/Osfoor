@@ -234,7 +234,7 @@ class LiveArabiaProtocol {
   /**
    * Translate content to Arabic
    */
-  private async translateToArabic(content: { title: string; content: string; source: string }): Promise<TranslationResult> {
+  async translateToArabic(content: { title: string; content: string; source: string }): Promise<TranslationResult> {
     const cacheKey = `translate_${JSON.stringify(content)}`;
     
     // Check cache
@@ -274,93 +274,360 @@ class LiveArabiaProtocol {
    * Simple translation fallback (replace with real API)
    */
   private async simpleTranslate(text: string): Promise<string> {
-    // For any English text, use intelligent Arabic headline generation
-    // This ensures all English content gets properly translated
-    return this.generateIntelligentArabicHeadline(text);
+    // Implement literal translation using word-by-word mapping
+    return this.literalTranslateToArabic(text);
   }
 
   /**
-   * Generate intelligent Arabic headline for English text
+   * Literal translation function using word-by-word mapping
+   * Follows LiveArabia Protocol: literal translation first, then proper summarization
    */
-  private generateIntelligentArabicHeadline(englishText: string): string {
-    // Extract key topics and generate contextual Arabic headlines
-    const text = englishText.toLowerCase();
+  private literalTranslateToArabic(englishText: string): string {
+    // Clean and prepare text for translation
+    let text = englishText.trim()
+      .replace(/&#x27;/g, "'")  // Decode HTML entities for apostrophes
+      .replace(/&quot;/g, '"')  // Decode HTML entities for quotes  
+      .replace(/&amp;/g, '&')   // Decode HTML entities for ampersands
+      .replace(/&lt;/g, '<')    // Decode HTML entities for less than
+      .replace(/&gt;/g, '>')    // Decode HTML entities for greater than
+      .replace(/[""'']/g, '"')  // Normalize quotes
+      .replace(/–/g, '-')       // Normalize em-dash
+      .replace(/—/g, '-');      // Normalize em-dash
     
-    // Political headlines
-    if (text.includes('trump') || text.includes('president')) {
-      if (text.includes('border') || text.includes('asylum')) {
-        return 'ترامب يتخذ إجراءات جديدة بشأن الحدود واللجوء';
+    // Comprehensive English-to-Arabic word dictionary
+    const translationDict: Record<string, string> = {
+      // Common words
+      'the': '',
+      'a': '',
+      'an': '',
+      'and': 'و',
+      'or': 'أو',
+      'of': '',
+      'in': 'في',
+      'on': 'على',
+      'at': 'في',
+      'to': 'إلى',
+      'for': 'لـ',
+      'with': 'مع',
+      'from': 'من',
+      'by': 'بواسطة',
+      'as': 'كـ',
+      'is': '',
+      'are': '',
+      'was': '',
+      'were': '',
+      'will': 'سوف',
+      'would': '',
+      'should': 'يجب',
+      'could': 'يمكن',
+      'may': 'قد',
+      'might': 'ربما',
+      'can': 'يمكن',
+      'why': 'لماذا',
+      'how': 'كيف',
+      'what': 'ماذا',
+      'when': 'متى',
+      'where': 'أين',
+      'who': 'من',
+      'which': 'أي',
+      
+      // Countries
+      'kenya': 'كينيا',
+      'kenyans': 'الكينيين',
+      'dalai': 'الدالاي',
+      'lama': 'لاما',
+      'germany': 'ألمانيا',
+      'american': 'أمريكي',
+      'america': 'أمريكا',
+      'china': 'الصين',
+      'chinese': 'صيني',
+      'japan': 'اليابان',
+      'japanese': 'ياباني',
+      'korean': 'كوري',
+      'korea': 'كوريا',
+      'russia': 'روسيا',
+      'russian': 'روسي',
+      'france': 'فرنسا',
+      'french': 'فرنسي',
+      'british': 'بريطاني',
+      'britain': 'بريطانيا',
+      'uk': 'المملكة المتحدة',
+      'usa': 'الولايات المتحدة',
+      'us': 'الولايات المتحدة',
+      'united': 'متحد',
+      'states': 'ولايات',
+      'europe': 'أوروبا',
+      'european': 'أوروبي',
+      'africa': 'أفريقيا',
+      'african': 'أفريقي',
+      
+      // People and titles
+      'president': 'رئيس',
+      'trump': 'ترامب',
+      'biden': 'بايدن',
+      'minister': 'وزير',
+      'government': 'حكومة',
+      'official': 'مسؤول',
+      'leader': 'قائد',
+      'people': 'شعب',
+      'protesters': 'محتجون',
+      'citizens': 'مواطنون',
+      
+      // Actions and verbs
+      'protest': 'احتجاج',
+      'protests': 'احتجاجات',
+      'protesting': 'احتجاج',
+      'reclaimed': 'استعاد',
+      'reclaim': 'استعادة',
+      'voice': 'صوت',
+      'voices': 'أصوات',
+      'spot': 'اكتشاف',
+      'check': 'فحص',
+      'fact': 'حقيقة',
+      'generated': 'مُولد',
+      'artificial': 'اصطناعي',
+      'intelligence': 'ذكاء',
+      'ai': 'الذكاء الاصطناعي',
+      'technology': 'تكنولوجيا',
+      'tech': 'تقنية',
+      'newscasts': 'نشرات أخبار',
+      'news': 'أخبار',
+      'breaking': 'عاجل',
+      'report': 'تقرير',
+      'reports': 'تقارير',
+      'says': 'يقول',
+      'said': 'قال',
+      'tells': 'يخبر',
+      'told': 'أخبر',
+      'announces': 'يعلن',
+      'announced': 'أعلن',
+      
+      // Time and dates
+      'july': 'يوليو',
+      'june': 'يونيو',
+      'may': 'مايو',
+      'april': 'أبريل',
+      'march': 'مارس',
+      'february': 'فبراير',
+      'january': 'يناير',
+      'august': 'أغسطس',
+      'september': 'سبتمبر',
+      'october': 'أكتوبر',
+      'november': 'نوفمبر',
+      'december': 'ديسمبر',
+      'today': 'اليوم',
+      'yesterday': 'أمس',
+      'tomorrow': 'غداً',
+      'week': 'أسبوع',
+      'month': 'شهر',
+      'year': 'سنة',
+      
+      // Common news terms
+      'crisis': 'أزمة',
+      'emergency': 'طوارئ',
+      'economy': 'اقتصاد',
+      'economic': 'اقتصادي',
+      'market': 'سوق',
+      'markets': 'أسواق',
+      'business': 'أعمال',
+      'company': 'شركة',
+      'health': 'صحة',
+      'medical': 'طبي',
+      'hospital': 'مستشفى',
+      'doctor': 'طبيب',
+      'medicine': 'طب',
+      'climate': 'مناخ',
+      'environment': 'بيئة',
+      'weather': 'طقس',
+      'temperature': 'درجة حرارة',
+      'war': 'حرب',
+      'peace': 'سلام',
+      'military': 'عسكري',
+      'army': 'جيش',
+      'police': 'شرطة',
+      'court': 'محكمة',
+      'law': 'قانون',
+      'legal': 'قانوني',
+      'trial': 'محاكمة',
+      'judge': 'قاضي',
+      'election': 'انتخابات',
+      'vote': 'تصويت',
+      'democracy': 'ديمقراطية',
+      'political': 'سياسي',
+      'politics': 'سياسة',
+      'policy': 'سياسة',
+      'security': 'أمن',
+      'safety': 'سلامة',
+      'attack': 'هجوم',
+      'violence': 'عنف',
+      'terrorism': 'إرهاب',
+      'terrorist': 'إرهابي',
+      'religious': 'ديني',
+      'religion': 'دين',
+      'church': 'كنيسة',
+      'mosque': 'مسجد',
+      'temple': 'معبد',
+      'education': 'تعليم',
+      'school': 'مدرسة',
+      'university': 'جامعة',
+      'student': 'طالب',
+      'teacher': 'معلم',
+      'sports': 'رياضة',
+      'football': 'كرة قدم',
+      'basketball': 'كرة سلة',
+      'tennis': 'تنس',
+      'olympics': 'أولمبياد',
+      'culture': 'ثقافة',
+      'art': 'فن',
+      'music': 'موسيقى',
+      'film': 'فيلم',
+      'movie': 'فيلم',
+      'celebrity': 'مشهور',
+      'entertainment': 'ترفيه',
+      
+      // Organizations and media
+      'dw': 'دويتشه فيله',
+      'bbc': 'بي بي سي',
+      'cnn': 'سي إن إن',
+      'reuters': 'رويترز',
+      'associated': 'أسوشيتد',
+      'press': 'صحافة',
+      'agency': 'وكالة',
+      'media': 'إعلام',
+      'television': 'تلفزيون',
+      'tv': 'تلفزيون',
+      'radio': 'راديو',
+      'internet': 'إنترنت',
+      'online': 'على الإنترنت',
+      'digital': 'رقمي',
+      'social': 'اجتماعي',
+      'facebook': 'فيسبوك',
+      'twitter': 'تويتر',
+      'instagram': 'إنستغرام',
+      'youtube': 'يوتيوب',
+      
+      // Numbers (common ones)
+      'one': 'واحد',
+      'two': 'اثنان',
+      'three': 'ثلاثة',
+      'four': 'أربعة',
+      'five': 'خمسة',
+      'six': 'ستة',
+      'seven': 'سبعة',
+      'eight': 'ثمانية',
+      'nine': 'تسعة',
+      'ten': 'عشرة',
+      'first': 'أول',
+      'second': 'ثاني',
+      'third': 'ثالث',
+      'last': 'أخير',
+      'next': 'التالي',
+      'new': 'جديد',
+      'old': 'قديم',
+      'latest': 'الأحدث',
+      'recent': 'حديث',
+      'current': 'حالي',
+      'former': 'سابق',
+      'future': 'مستقبل',
+      'past': 'ماضي',
+      'present': 'حاضر',
+      
+      // Common adjectives
+      'big': 'كبير',
+      'small': 'صغير',
+      'large': 'كبير',
+      'major': 'رئيسي',
+      'minor': 'ثانوي',
+      'important': 'مهم',
+      'significant': 'مهم',
+      'serious': 'خطير',
+      'dangerous': 'خطير',
+      'safe': 'آمن',
+      'good': 'جيد',
+      'bad': 'سيء',
+      'better': 'أفضل',
+      'worse': 'أسوأ',
+      'best': 'الأفضل',
+      'worst': 'الأسوأ',
+      'high': 'عالي',
+      'low': 'منخفض',
+      'fast': 'سريع',
+      'slow': 'بطيء',
+      'strong': 'قوي',
+      'weak': 'ضعيف',
+      'powerful': 'قوي',
+      'successful': 'ناجح',
+      'failed': 'فاشل',
+      'effective': 'فعال',
+      'efficient': 'كفء',
+      'popular': 'شعبي',
+      'famous': 'مشهور',
+      'unknown': 'مجهول',
+      'public': 'عام',
+      'private': 'خاص',
+      'international': 'دولي',
+      'national': 'وطني',
+      'local': 'محلي',
+      'global': 'عالمي',
+      'worldwide': 'عالمي',
+      'regional': 'إقليمي'
+    };
+    
+    // Split text into words and translate each
+    const words = text.toLowerCase()
+      .replace(/[^\w\s']/g, ' ') // Remove punctuation but keep apostrophes
+      .split(/\s+/)
+      .filter(word => word.length > 0);
+    
+    const translatedWords: string[] = [];
+    
+    for (const word of words) {
+      const cleanWord = word.replace(/['']/g, '');
+      
+      if (translationDict[cleanWord]) {
+        const translation = translationDict[cleanWord];
+        if (translation.trim() !== '') {
+          translatedWords.push(translation);
+        }
+      } else {
+        // For unknown words, try to transliterate or keep important ones
+        if (word.length > 2) {
+          translatedWords.push(this.transliterateWord(word));
+        }
       }
-      if (text.includes('bill') || text.includes('congress')) {
-        return 'ترامب يطرح مشروع قانون جديد في الكونغرس';
-      }
-      if (text.includes('court') || text.includes('federal')) {
-        return 'محكمة فيدرالية تتعامل مع قرارات ترامب';
-      }
-      return 'أخبار سياسية: تطورات جديدة في الإدارة الأمريكية';
     }
     
-    // European Union headlines
-    if (text.includes('eu') || text.includes('european') || text.includes('commission')) {
-      if (text.includes('climate') || text.includes('heat wave')) {
-        return 'الاتحاد الأوروبي يضع أهدافاً مناخية جديدة وسط موجة حر شديدة';
-      }
-      if (text.includes('von der leyen') || text.includes('confidence')) {
-        return 'المفوضية الأوروبية تواجه تصويتاً على الثقة';
-      }
-      return 'الاتحاد الأوروبي: قرارات وسياسات جديدة';
+    // Clean up and format the result
+    let result = translatedWords.join(' ').trim();
+    
+    // Post-processing to improve Arabic flow
+    result = result
+      .replace(/\s+/g, ' ') // Remove extra spaces
+      .replace(/و\s+و/g, 'و') // Fix duplicate "و"
+      .trim();
+    
+    // Ensure we have a meaningful translation
+    if (result.length < 5) {
+      // Fallback for very short or empty results
+      return 'ترجمة: ' + englishText;
     }
     
-    // Technology headlines
-    if (text.includes('ai') || text.includes('artificial intelligence')) {
-      return 'الذكاء الاصطناعي: تطورات تقنية حديثة';
-    }
-    if (text.includes('tech') || text.includes('technology')) {
-      return 'التكنولوجيا: آخر الابتكارات والتطورات';
-    }
+    return result;
+  }
+  
+  /**
+   * Transliterate unknown English words to Arabic script
+   */
+  private transliterateWord(word: string): string {
+    const transliterationMap: Record<string, string> = {
+      'a': 'ا', 'e': 'ي', 'i': 'ي', 'o': 'و', 'u': 'و',
+      'b': 'ب', 'c': 'ك', 'd': 'د', 'f': 'ف', 'g': 'غ',
+      'h': 'ه', 'j': 'ج', 'k': 'ك', 'l': 'ل', 'm': 'م',
+      'n': 'ن', 'p': 'ب', 'q': 'ق', 'r': 'ر', 's': 'س',
+      't': 'ت', 'v': 'ف', 'w': 'و', 'x': 'كس', 'y': 'ي', 'z': 'ز'
+    };
     
-    // Sports headlines
-    if (text.includes('nba') || text.includes('basketball')) {
-      return 'كرة السلة الأمريكية: أحدث الأخبار الرياضية';
-    }
-    if (text.includes('formula 1') || text.includes('f1')) {
-      return 'الفورمولا 1: تطورات عالم السباقات';
-    }
-    if (text.includes('football') || text.includes('soccer')) {
-      return 'كرة القدم: تقارير وأخبار رياضية';
-    }
-    
-    // Business and economy
-    if (text.includes('market') || text.includes('economy') || text.includes('economic')) {
-      return 'الاقتصاد والأسواق: تحليلات مالية حديثة';
-    }
-    if (text.includes('oil') || text.includes('energy')) {
-      return 'أسواق الطاقة والنفط: آخر التطورات';
-    }
-    
-    // Health and environment
-    if (text.includes('climate') || text.includes('environment')) {
-      return 'البيئة والمناخ: دراسات وتقارير علمية';
-    }
-    if (text.includes('health') || text.includes('medical')) {
-      return 'الصحة والطب: أحدث الأبحاث والتطورات';
-    }
-    
-    // International relations
-    if (text.includes('china') || text.includes('chinese')) {
-      return 'الصين: تطورات سياسية واقتصادية دولية';
-    }
-    if (text.includes('north korea') || text.includes('korea')) {
-      return 'كوريا الشمالية: أخبار وتطورات دولية';
-    }
-    
-    // Generic fallback with better context
-    if (text.includes('breaking') || text.includes('urgent')) {
-      return 'عاجل: أخبار مهمة من المصادر الدولية';
-    }
-    
-    // Default translation
-    return 'أخبار دولية: تطورات حديثة من المصادر العالمية';
+    return word.split('').map(char => transliterationMap[char.toLowerCase()] || char).join('');
   }
 
   /**

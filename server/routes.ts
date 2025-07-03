@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
+import { liveArabiaProtocol } from "./liveArabiaProtocol";
 
 // Helper function for real-time translation
 function generateProperArabicSummary(article: any, arabicTitle?: string): string {
@@ -23,52 +24,21 @@ function generateProperArabicSummary(article: any, arabicTitle?: string): string
   return defaultSummary;
 }
 
-function generateIntelligentArabicHeadline(englishText: string): string {
-  const text = englishText.toLowerCase();
-  
-  // Political headlines
-  if (text.includes('trump') || text.includes('president')) {
-    if (text.includes('border') || text.includes('asylum')) {
-      return 'ترامب يتخذ إجراءات جديدة بشأن الحدود واللجوء';
-    }
-    if (text.includes('bill') || text.includes('congress')) {
-      return 'ترامب يطرح مشروع قانون جديد في الكونغرس';
-    }
-    if (text.includes('court') || text.includes('federal')) {
-      return 'محكمة فيدرالية تتعامل مع قرارات ترامب';
-    }
-    return 'أخبار سياسية: تطورات جديدة في الإدارة الأمريكية';
+async function generateIntelligentArabicHeadline(englishText: string): Promise<string> {
+  // Use LiveArabia Protocol for proper literal translation
+  try {
+    const translationResult = await liveArabiaProtocol.translateToArabic({
+      title: englishText,
+      content: '',
+      source: ''
+    });
+    
+    return translationResult.translatedTitle;
+  } catch (error) {
+    console.error('Translation failed:', error);
+    // Fallback to direct translation prefix
+    return `ترجمة: ${englishText}`;
   }
-  
-  // European Union headlines
-  if (text.includes('eu') || text.includes('european') || text.includes('commission')) {
-    if (text.includes('climate') || text.includes('heat wave')) {
-      return 'الاتحاد الأوروبي يضع أهدافاً مناخية جديدة وسط موجة حر شديدة';
-    }
-    if (text.includes('von der leyen') || text.includes('confidence')) {
-      return 'المفوضية الأوروبية تواجه تصويتاً على الثقة';
-    }
-    return 'الاتحاد الأوروبي: قرارات وسياسات جديدة';
-  }
-  
-  // Technology headlines
-  if (text.includes('ai') || text.includes('artificial intelligence')) {
-    return 'الذكاء الاصطناعي: تطورات تقنية حديثة';
-  }
-  if (text.includes('tech') || text.includes('technology')) {
-    return 'التكنولوجيا: آخر الابتكارات والتطورات';
-  }
-  
-  // International relations
-  if (text.includes('china') || text.includes('chinese')) {
-    return 'الصين: تطورات سياسية واقتصادية دولية';
-  }
-  if (text.includes('north korea') || text.includes('korea')) {
-    return 'كوريا الشمالية: أخبار وتطورات دولية';
-  }
-  
-  // Default translation
-  return 'أخبار دولية: تطورات حديثة من المصادر العالمية';
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -844,13 +814,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (isEnglishSource && isEnglishTitle) {
           // Generate proper Arabic translation
-          const arabicTitle = generateIntelligentArabicHeadline(article.title);
+          const arabicTitle = await generateIntelligentArabicHeadline(article.title);
           const aiSummary = generateProperArabicSummary(article, arabicTitle);
           
           // Update the article in the response (not database for real-time processing)
           return {
             ...article,
             title: arabicTitle,
+            originalTitle: article.title, // Preserve original English title
             osfoorAISummary: aiSummary,
             isTranslated: true,
             originalLanguage: 'en'
@@ -914,13 +885,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (isEnglishSource && isEnglishTitle) {
           // Generate proper Arabic translation
-          const arabicTitle = generateIntelligentArabicHeadline(article.title);
+          const arabicTitle = await generateIntelligentArabicHeadline(article.title);
           const aiSummary = generateProperArabicSummary(article, arabicTitle);
           
           // Update the article in the response (not database for real-time processing)
           return {
             ...article,
             title: arabicTitle,
+            originalTitle: article.title, // Preserve original English title
             osfoorAISummary: aiSummary,
             isTranslated: true,
             originalLanguage: 'en'
