@@ -262,7 +262,7 @@ class FeedAggregator {
       if (liveArabiaProtocol.isEnglishNews(article)) {
         try {
           const liveArabiaResult = await liveArabiaProtocol.processEnglishNews(article);
-          processedArticle = liveArabiaResult.translatedArticle;
+          processedArticle = liveArabiaResult; // Direct response, not wrapped
           
           console.log(`LiveArabia: Translated ${article.source} -> ${processedArticle.source}`);
         } catch (liveArabiaError: any) {

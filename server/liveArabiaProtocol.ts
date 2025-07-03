@@ -125,66 +125,41 @@ class LiveArabiaProtocol {
       .replace(/–/g, '-')
       .replace(/—/g, '-');
 
-    // Content pattern recognition for contextual translation
-    const patterns = [
-      // Saudi Arabia specific
-      {
-        test: /saudi\s+arabia|kingdom.*saudi|riyadh|mbs|crown\s+prince/i,
-        template: (keywords: string) => `السعودية: ${keywords}`
-      },
-      // Business & Investment
-      {
-        test: /billion|million|investment|fund|economy|market|business|company/i,
-        template: (keywords: string) => `أعمال واستثمار: ${keywords}`
-      },
-      // Technology
-      {
-        test: /ai|artificial\s+intelligence|technology|tech|digital|cyber|innovation/i,
-        template: (keywords: string) => `تكنولوجيا: ${keywords}`
-      },
-      // Health & Medical
-      {
-        test: /health|medical|hospital|doctor|medicine|covid|virus|treatment/i,
-        template: (keywords: string) => `صحة وطب: ${keywords}`
-      },
-      // Politics & Government
-      {
-        test: /government|ministry|minister|policy|political|congress|parliament|election/i,
-        template: (keywords: string) => `سياسة: ${keywords}`
-      },
-      // International Affairs
-      {
-        test: /international|global|world|nato|un|united\s+nations|diplomacy/i,
-        template: (keywords: string) => `شؤون دولية: ${keywords}`
-      },
-      // Sports
-      {
-        test: /sport|football|soccer|basketball|olympic|championship|league|team/i,
-        template: (keywords: string) => `رياضة: ${keywords}`
-      },
-      // Environment & Climate
-      {
-        test: /climate|environment|green|renewable|energy|sustainability/i,
-        template: (keywords: string) => `بيئة ومناخ: ${keywords}`
-      },
-      // Specific sources
-      {
-        test: /dw|deutsche\s+welle/i,
-        template: (keywords: string) => `دويتشه فيله: ${keywords}`
-      }
-    ];
-
-    // Find matching pattern and generate contextual title
-    for (const pattern of patterns) {
-      if (pattern.test(cleanTitle)) {
-        const keywords = this.extractMeaningfulKeywords(cleanTitle);
-        return pattern.template(keywords);
-      }
+    // Simple keyword-based categorization (avoiding pattern object issues)
+    const title = cleanTitle.toLowerCase();
+    const extractedKeywords = this.extractMeaningfulKeywords(cleanTitle);
+    
+    // Categorize based on content keywords
+    if (/saudi\s+arabia|kingdom.*saudi|riyadh|mbs|crown\s+prince/i.test(title)) {
+      return `السعودية: ${extractedKeywords}`;
+    }
+    if (/billion|million|investment|fund|economy|market|business|company/i.test(title)) {
+      return `أعمال واستثمار: ${extractedKeywords}`;
+    }
+    if (/ai|artificial\s+intelligence|technology|tech|digital|cyber|innovation/i.test(title)) {
+      return `تكنولوجيا: ${extractedKeywords}`;
+    }
+    if (/health|medical|hospital|doctor|medicine|covid|virus|treatment/i.test(title)) {
+      return `صحة وطب: ${extractedKeywords}`;
+    }
+    if (/government|ministry|minister|policy|political|congress|parliament|election/i.test(title)) {
+      return `سياسة: ${extractedKeywords}`;
+    }
+    if (/international|global|world|nato|un|united\s+nations|diplomacy/i.test(title)) {
+      return `شؤون دولية: ${extractedKeywords}`;
+    }
+    if (/sport|football|soccer|basketball|olympic|championship|league|team/i.test(title)) {
+      return `رياضة: ${extractedKeywords}`;
+    }
+    if (/climate|environment|green|renewable|energy|sustainability/i.test(title)) {
+      return `بيئة ومناخ: ${extractedKeywords}`;
+    }
+    if (/dw|deutsche\s+welle/i.test(title) || source.includes('DW')) {
+      return `دويتشه فيله: ${extractedKeywords}`;
     }
 
     // Default: Extract key information for general news
-    const keywords = this.extractMeaningfulKeywords(cleanTitle);
-    return `أخبار دولية: ${keywords}`;
+    return `أخبار دولية: ${extractedKeywords}`;
   }
 
   /**
@@ -282,41 +257,82 @@ class LiveArabiaProtocol {
   }
 
   /**
-   * Generate OsfoorAI summary based on Arabic title
+   * Generate OsfoorAI summary based on Arabic title with paywall detection
    */
   private generateOsfoorSummary(arabicTitle: string, englishContent: string): string {
-    return `ملخص بواسطة OsfoorAI: ${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
+    let summary = `ملخص بواسطة OsfoorAI: ${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
+    
+    // Detect paywall indicators
+    const paywallIndicators = [
+      /subscribe|subscription|premium|member|paywall|pay wall/gi,
+      /sign in|log in|create account|register/gi,
+      /\$\d+\/month|\$\d+\/year|free trial|limited access/gi,
+      /continue reading|read more|full article|complete story/gi,
+      /this article is available to|subscribers only|premium content/gi
+    ];
+    
+    const hasPaywall = paywallIndicators.some(pattern => pattern.test(englishContent));
+    
+    if (hasPaywall) {
+      summary += ' - المقال قد يتطلب اشتراكاً للوصول الكامل.';
+    }
+    
+    return summary;
   }
 
   /**
    * Check if content is English and needs translation
    */
   isEnglishNews(article: any): boolean {
+    const source = article.source || '';
+    const title = article.title || '';
+    const content = article.content || '';
+    
+    // Known English sources (including Arabic names for English sources)
     const englishSources = [
       'DW TV', 'Deutsche Welle', 'Saudi Gazette', 'New York Times', 'نيويورك تايمز',
       'BBC', 'CNN', 'Reuters', 'Associated Press', 'AP News', 'The Guardian',
       'Financial Times', 'Wall Street Journal', 'Washington Post', 'USA Today'
     ];
     
-    const source = article.source || '';
-    const title = article.title || '';
-    const content = article.content || '';
-    
     // Check if source is known English source
     if (englishSources.some(es => source.toLowerCase().includes(es.toLowerCase()))) {
       return true;
     }
     
-    // Check for English patterns in title or content
+    // Enhanced English detection patterns
     const englishPatterns = [
-      /\b(the|and|of|to|in|a|is|are|was|were|will|would|could|should)\b/gi,
-      /\b(fact\s+check|dalai\s+lama|dw|deutsche|welle)\b/gi,
-      /\b[A-Z][a-z]+\s+[A-Z][a-z]+/g // English proper nouns
+      // Common English words
+      /\b(the|and|of|to|in|a|is|are|was|were|will|would|could|should|with|for|at|by)\b/gi,
+      // English sentence structure
+      /\b[A-Z][a-z]+['']?s?\s+(said|says|told|announced|reported|confirmed)\b/gi,
+      // English proper nouns and names
+      /\b[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}/g,
+      // English questions
+      /^(How|What|When|Where|Why|Who|Can|Could|Would|Will|Is|Are)\s+/gi,
+      // English possessives and contractions
+      /\b\w+['']s\b|\b(don['']t|won['']t|can['']t|isn['']t|aren['']t)\b/gi,
+      // English articles and prepositions
+      /\b(an|the)\s+[A-Z]/g
     ];
     
-    return englishPatterns.some(pattern => 
-      pattern.test(title) || pattern.test(content)
-    );
+    // Check title for English patterns (title is most reliable indicator)
+    const titleHasEnglish = englishPatterns.some(pattern => pattern.test(title));
+    
+    // If title is clearly English, mark for translation
+    if (titleHasEnglish) {
+      console.log(`English content detected in title: "${title.substring(0, 50)}..."`);
+      return true;
+    }
+    
+    // Additional check for content if title is ambiguous
+    const contentHasEnglish = englishPatterns.some(pattern => pattern.test(content));
+    if (contentHasEnglish && title.length > 10) {
+      console.log(`English content detected in article from source: ${source}`);
+      return true;
+    }
+    
+    return false;
   }
 
   /**
