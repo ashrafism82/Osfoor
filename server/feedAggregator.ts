@@ -271,7 +271,7 @@ class FeedAggregator {
         }
       }
 
-      await storage.createNewsItem({
+      const articleData = {
         title: processedArticle.title,
         url: processedArticle.url,
         excerpt: processedArticle.excerpt,
@@ -292,7 +292,18 @@ class FeedAggregator {
         originalLanguage: processedArticle.originalLanguage,
         osfoorAISummary: processedArticle.osfoorAISummary,
         translationConfidence: processedArticle.translationConfidence ? String(processedArticle.translationConfidence) : undefined
-      });
+      };
+      
+      // Debug translated articles
+      if (processedArticle.isTranslated) {
+        console.log('DEBUG: Saving translated article:', {
+          title: articleData.title?.substring(0, 50),
+          originalLanguage: articleData.originalLanguage,
+          isTranslated: articleData.isTranslated
+        });
+      }
+
+      await storage.createNewsItem(articleData);
     } catch (error) {
       // Ignore duplicates, just continue
     }

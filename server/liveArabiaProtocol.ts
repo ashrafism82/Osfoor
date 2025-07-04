@@ -61,6 +61,7 @@ class LiveArabiaProtocol {
         content: translation.arabicContent,
         osfoorAISummary: translation.osfoorAISummary,
         isTranslated: true,
+        originalLanguage: 'en',
         source: `${article.source} (إنجليزي)`,
         readingTime: translation.readingTime
       };
@@ -72,6 +73,7 @@ class LiveArabiaProtocol {
         originalTitle: article.title,
         osfoorAISummary: `ملخص بواسطة OsfoorAI: تطورات مهمة من المصادر الدولية. متابعة للأحداث العالمية والأخبار البارزة.`,
         isTranslated: true,
+        originalLanguage: 'en',
         source: `${article.source} (إنجليزي)`
       };
     }
