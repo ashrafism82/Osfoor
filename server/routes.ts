@@ -9,11 +9,11 @@ import { liveArabiaProtocol } from "./liveArabiaProtocol";
 function generateProperArabicSummary(article: any, arabicTitle?: string): string {
   // Always generate a proper Arabic summary for articles
   const baseTitle = arabicTitle || article.title;
-  let defaultSummary = `ملخص بواسطة OsfoorAI: ${baseTitle}. أحدث التطورات والأخبار المهمة في المنطقة العربية والعالم.`;
+  let defaultSummary = `${baseTitle}. أحدث التطورات والأخبار المهمة في المنطقة العربية والعالم.`;
   
   // If database has a proper Arabic summary (not HTML content), use it
   if (article.osfoorAISummary && 
-      article.osfoorAISummary.includes('ملخص بواسطة OsfoorAI') &&
+      article.osfoorAISummary.length > 20 &&
       !article.osfoorAISummary.includes('You need to enable JavaScript') &&
       !article.osfoorAISummary.includes('<') &&
       !article.osfoorAISummary.includes('DW –') &&

@@ -99,7 +99,7 @@ class LiveArabiaProtocol {
         ...article,
         title: `أخبار دولية: ${this.extractKeywords(article.title || '')}`,
         originalTitle: article.title,
-        osfoorAISummary: `ملخص بواسطة OsfoorAI: تطورات مهمة من المصادر الدولية. متابعة للأحداث العالمية والأخبار البارزة.`,
+        osfoorAISummary: `تطورات مهمة من المصادر الدولية. متابعة للأحداث العالمية والأخبار البارزة.`,
         isTranslated: true,
         originalLanguage: 'en',
         source: `${article.source} (إنجليزي)`
@@ -543,7 +543,7 @@ Arabic translation:`
               role: "user",
               content: `You are OsfoorAI, an Arabic news summarization AI. Create a brief, informative summary in Arabic based on the English content provided. 
 
-Keep it concise (2-3 sentences) and focused on the key points. Start with "ملخص بواسطة OsfoorAI:" and write in natural Arabic.
+Keep it concise (2-3 sentences) and focused on the key points. Write in natural Arabic.
 
 English content: "${englishContent.substring(0, 500)}"
 
@@ -553,7 +553,7 @@ Arabic summary:`
           temperature: 0.4,
         });
 
-        let summary = (response.content[0] as any).text?.trim() || `ملخص بواسطة OsfoorAI: ${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
+        let summary = (response.content[0] as any).text?.trim() || `${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
         
         if (hasPaywall) {
           summary += ' - المقال قد يتطلب اشتراكاً للوصول الكامل.';
@@ -563,7 +563,7 @@ Arabic summary:`
       }
       
       // Fallback for short content
-      let summary = `ملخص بواسطة OsfoorAI: ${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
+      let summary = `${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
       
       if (hasPaywall) {
         summary += ' - المقال قد يتطلب اشتراكاً للوصول الكامل.';
@@ -574,7 +574,7 @@ Arabic summary:`
     } catch (error) {
       console.error('Claude summary generation error:', error);
       // Fallback summary
-      let summary = `ملخص بواسطة OsfoorAI: ${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
+      let summary = `${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
       
       const hasPaywall = /subscribe|subscription|premium|member|paywall/gi.test(englishContent);
       if (hasPaywall) {
