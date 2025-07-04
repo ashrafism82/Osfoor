@@ -292,7 +292,7 @@ class FeedAggregator {
         originalTitle: processedArticle.originalTitle, // Store original English title
         originalLanguage: processedArticle.originalLanguage,
         osfoorAISummary: processedArticle.osfoorAISummary,
-        translationConfidence: processedArticle.translationConfidence ? String(processedArticle.translationConfidence) : undefined
+        translationConfidence: processedArticle.translationConfidence ? processedArticle.translationConfidence.toString() : null
       };
       
       // Debug translated articles
@@ -300,7 +300,8 @@ class FeedAggregator {
         console.log('DEBUG: Saving translated article:', {
           title: articleData.title?.substring(0, 50),
           originalLanguage: articleData.originalLanguage,
-          isTranslated: articleData.isTranslated
+          isTranslated: articleData.isTranslated,
+          translationConfidence: articleData.translationConfidence
         });
       }
 

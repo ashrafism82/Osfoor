@@ -31,6 +31,7 @@ interface TranslationResult {
   originalTitle: string;
   isTranslated: boolean;
   readingTime: number;
+  translationConfidence: number;
 }
 
 interface ContentExtractionResult {
@@ -91,7 +92,8 @@ class LiveArabiaProtocol {
         isTranslated: true,
         originalLanguage: 'en',
         source: `${article.source} (إنجليزي)`,
-        readingTime: translation.readingTime
+        readingTime: translation.readingTime,
+        translationConfidence: translation.translationConfidence
       };
     } catch (error) {
       console.error('LiveArabia translation error:', error);
@@ -102,7 +104,8 @@ class LiveArabiaProtocol {
         osfoorAISummary: `تطورات مهمة من المصادر الدولية. متابعة للأحداث العالمية والأخبار البارزة.`,
         isTranslated: true,
         originalLanguage: 'en',
-        source: `${article.source} (إنجليزي)`
+        source: `${article.source} (إنجليزي)`,
+        translationConfidence: 45 // Lower confidence for fallback translation
       };
     }
   }
@@ -129,13 +132,17 @@ class LiveArabiaProtocol {
       const osfoorAISummary = await this.generateOsfoorSummary(arabicTitle, content.content);
       const readingTime = Math.ceil((content.content || '').length / 1000);
 
+      const confidence = this.calculateTranslationConfidence(content, arabicTitle, osfoorAISummary);
+      console.log('DEBUG: Translation confidence calculated:', confidence, 'for title:', content.title.substring(0, 50));
+      
       const result: TranslationResult = {
         arabicTitle,
         arabicContent,
         osfoorAISummary,
         originalTitle: content.title,
         isTranslated: true,
-        readingTime
+        readingTime,
+        translationConfidence: confidence
       };
 
       this.translationCache.set(cacheKey, result);
@@ -658,6 +665,48 @@ Arabic summary:`
 
     this.contentCache.set(cacheKey, result);
     return result;
+  }
+
+  /**
+   * Calculate translation confidence based on multiple factors
+   */
+  private calculateTranslationConfidence(
+    content: { title: string; content: string; source: string },
+    arabicTitle: string,
+    osfoorAISummary: string
+  ): number {
+    let confidence = 0;
+    
+    // Base confidence for AI-generated translation
+    confidence += 70; // Claude API provides high-quality translations
+    
+    // Content quality factors
+    if (content.content && content.content.length > 100) {
+      confidence += 10; // More content = better translation context
+    }
+    
+    if (content.content && content.content.length > 300) {
+      confidence += 5; // Rich content provides excellent context
+    }
+    
+    // Arabic translation quality indicators
+    if (arabicTitle && arabicTitle.length > 10 && !arabicTitle.includes('undefined')) {
+      confidence += 8; // Good Arabic title generated
+    }
+    
+    // OsfoorAI summary quality
+    if (osfoorAISummary && osfoorAISummary.length > 50 && !osfoorAISummary.includes('أحدث التطورات')) {
+      confidence += 5; // Custom AI summary generated (not fallback)
+    }
+    
+    // Source reliability bonus
+    const reliableSources = ['BBC', 'Reuters', 'Associated Press', 'New York Times', 'Guardian', 'DW', 'Saudi Gazette'];
+    if (reliableSources.some(source => content.source.includes(source))) {
+      confidence += 2; // Reliable news source
+    }
+    
+    // Ensure confidence is within 0-100 range
+    return Math.min(100, Math.max(0, confidence));
   }
 
   /**
