@@ -65,9 +65,19 @@ class LiveArabiaProtocol {
       const extractedContent = await this.extractContent(article.url || '');
       
       // Translate using AI-based approach
+      // Use excerpt (which contains the real English content) for better summaries
+      // If content extraction fails, prioritize excerpt over extracted content
+      let contentForSummary = '';
+      if (extractedContent.content && extractedContent.content.length > 100 && !extractedContent.content.includes('Content extraction not available')) {
+        contentForSummary = extractedContent.content;
+      } else {
+        // Use excerpt which contains the actual RSS content
+        contentForSummary = article.excerpt || article.content || '';
+      }
+      
       const translation = await this.translateToArabic({
         title: extractedContent.title || article.title,
-        content: extractedContent.content || article.content || '',
+        content: contentForSummary,
         source: article.source
       });
 
@@ -111,6 +121,11 @@ class LiveArabiaProtocol {
       // Create contextual Arabic translation based on content analysis
       const arabicTitle = await this.generateContextualArabicTitle(content.title, content.source);
       const arabicContent = this.generateArabicContent(content.content);
+      console.log('DEBUG Summary Generation:', {
+        arabicTitle,
+        contentLength: content.content?.length || 0,
+        contentPreview: content.content?.substring(0, 100) || 'No content'
+      });
       const osfoorAISummary = await this.generateOsfoorSummary(arabicTitle, content.content);
       const readingTime = Math.ceil((content.content || '').length / 1000);
 
@@ -499,6 +514,13 @@ Arabic translation:`
    */
   private async generateOsfoorSummary(arabicTitle: string, englishContent: string): Promise<string> {
     try {
+      console.log('DEBUG OsfoorAI Summary Input:', {
+        titleLength: arabicTitle?.length || 0,
+        contentLength: englishContent?.length || 0,
+        hasContent: !!englishContent,
+        contentPreview: englishContent?.substring(0, 150) || 'NO CONTENT'
+      });
+      
       // Detect paywall indicators first
       const paywallIndicators = [
         /subscribe|subscription|premium|member|paywall|pay wall/gi,
@@ -512,6 +534,7 @@ Arabic translation:`
       
       // Generate AI summary if content is substantial
       if (englishContent && englishContent.length > 50) {
+        console.log('DEBUG: Calling Claude for OsfoorAI summary...');
         const response = await anthropic.messages.create({
           model: DEFAULT_MODEL_STR, // "claude-sonnet-4-20250514"
           max_tokens: 200,
