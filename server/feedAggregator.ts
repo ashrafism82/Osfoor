@@ -289,6 +289,7 @@ class FeedAggregator {
         // LiveArabia metadata 
         language: processedArticle.language || 'ar',
         isTranslated: processedArticle.isTranslated || false,
+        originalTitle: processedArticle.originalTitle, // Store original English title
         originalLanguage: processedArticle.originalLanguage,
         osfoorAISummary: processedArticle.osfoorAISummary,
         translationConfidence: processedArticle.translationConfidence ? String(processedArticle.translationConfidence) : undefined
