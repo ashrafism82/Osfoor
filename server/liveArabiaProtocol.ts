@@ -309,44 +309,83 @@ class LiveArabiaProtocol {
   }
   
   /**
-   * Extract meaningful Arabic title from English when no pattern matches
+   * Word-by-word translation system (Google Translate style)
    */
   private extractMeaningfulArabicTitle(englishTitle: string): string {
-    // Key name and place translations
-    const nameMapping: Record<string, string> = {
-      'trump': 'ترامب', 'putin': 'بوتين', 'biden': 'بايدن',
-      'gaza': 'غزة', 'hamas': 'حماس', 'ukraine': 'أوكرانيا', 'russia': 'روسيا',
-      'china': 'الصين', 'america': 'أمريكا', 'saudi': 'السعودية',
-      'nigeria': 'نيجيريا', 'tinubu': 'تينوبو', 'liverpool': 'ليفربول'
+    // Comprehensive word translation dictionary
+    const dictionary: Record<string, string> = {
+      // Countries and Places
+      'malaysia': 'ماليزيا', 'indonesia': 'إندونيسيا', 'russia': 'روسيا', 'russian': 'روسي', 
+      'ukraine': 'أوكرانيا', 'ukrainian': 'أوكراني', 'lebanon': 'لبنان', 'syria': 'سوريا',
+      'israel': 'إسرائيل', 'israeli': 'إسرائيلي', 'gaza': 'غزة', 'america': 'أمريكا', 
+      'american': 'أمريكي', 'china': 'الصين', 'chinese': 'صيني', 'antarctica': 'القارة القطبية الجنوبية',
+      'hollywood': 'هوليوود', 'syria': 'سوريا', 'nigeria': 'نيجيريا',
+      
+      // People and Organizations  
+      'trump': 'ترامب', 'putin': 'بوتين', 'biden': 'بايدن', 'hamas': 'حماس',
+      'tinubu': 'تينوبو', 'kidjo': 'كيدجو', 'padukone': 'بادوكوني',
+      
+      // Actions and Verbs
+      'why': 'لماذا', 'are': 'هل', 'boosting': 'يعززون', 'ties': 'العلاقات', 'with': 'مع',
+      'can': 'يمكن', 'help': 'يساعد', 'broker': 'يتوسط', 'new': 'جديدة', 'to': 'إلى',
+      'make': 'يصنعون', 'walk': 'ممشى', 'fame': 'الشهرة', 'history': 'التاريخ',
+      'teen': 'مراهق', 'pilot': 'طيار', 'detained': 'محتجز', 'small': 'صغيرة', 'island': 'جزيرة',
+      'us': 'الولايات المتحدة', 'the': '', 'in': 'في', 'on': 'على', 'for': 'من أجل',
+      
+      // Common words
+      'and': 'و', 'or': 'أو', 'but': 'لكن', 'is': 'هو', 'was': 'كان', 'will': 'سوف',
+      'has': 'لديه', 'have': 'لديهم', 'had': 'كان لديه', 'be': 'يكون', 'been': 'كان',
+      'from': 'من', 'at': 'في', 'by': 'بواسطة', 'up': 'فوق', 'out': 'خارج'
     };
     
-    // Topic-based classification
-    if (/trump|biden|putin|politics|election|government/i.test(englishTitle)) {
-      return 'أخبار سياسية دولية مهمة';
-    }
-    if (/gaza|hamas|israel|palestine/i.test(englishTitle)) {
-      return 'تطورات الوضع في غزة والشرق الأوسط';
-    }
-    if (/ukraine|russia|war|military/i.test(englishTitle)) {
-      return 'أخبار الصراع الروسي الأوكراني';
-    }
-    if (/business|economy|market|billion|million/i.test(englishTitle)) {
-      return 'أخبار اقتصادية ومالية عالمية';
-    }
-    if (/sports|football|soccer|basketball|olympics/i.test(englishTitle)) {
-      return 'أخبار رياضية دولية';
-    }
-    if (/technology|ai|digital|cyber|innovation/i.test(englishTitle)) {
-      return 'أخبار التكنولوجيا والابتكار';
-    }
-    if (/health|medical|hospital|doctor|covid/i.test(englishTitle)) {
-      return 'أخبار صحية وطبية';
-    }
-    if (/climate|environment|energy|green/i.test(englishTitle)) {
-      return 'أخبار البيئة والمناخ';
-    }
+    // Clean and split the title
+    const words = englishTitle
+      .toLowerCase()
+      .replace(/[^\w\s]/g, ' ')
+      .split(/\s+/)
+      .filter(word => word.length > 0);
     
-    return 'أخبار دولية عاجلة';
+    // Translate each word
+    const arabicWords = words.map(word => {
+      // Check exact match first
+      if (dictionary[word]) {
+        return dictionary[word];
+      }
+      
+      // Handle plurals and variations
+      if (word.endsWith('s') && dictionary[word.slice(0, -1)]) {
+        return dictionary[word.slice(0, -1)];
+      }
+      
+      // Handle -ing endings
+      if (word.endsWith('ing') && dictionary[word.slice(0, -3)]) {
+        return dictionary[word.slice(0, -3)];
+      }
+      
+      // Handle -ed endings  
+      if (word.endsWith('ed') && dictionary[word.slice(0, -2)]) {
+        return dictionary[word.slice(0, -2)];
+      }
+      
+      // For unknown words, keep as transliteration or return original
+      return this.transliterateWord(word);
+    }).filter(word => word && word.length > 0);
+    
+    return arabicWords.join(' ').trim() || 'أخبار دولية';
+  }
+  
+  /**
+   * Simple transliteration for unknown English words
+   */
+  private transliterateWord(word: string): string {
+    const translitMap: Record<string, string> = {
+      'a': 'ا', 'b': 'ب', 'c': 'س', 'd': 'د', 'e': 'ي', 'f': 'ف', 'g': 'غ',
+      'h': 'ه', 'i': 'ي', 'j': 'ج', 'k': 'ك', 'l': 'ل', 'm': 'م', 'n': 'ن',
+      'o': 'و', 'p': 'ب', 'q': 'ق', 'r': 'ر', 's': 'س', 't': 'ت', 'u': 'و',
+      'v': 'ف', 'w': 'و', 'x': 'كس', 'y': 'ي', 'z': 'ز'
+    };
+    
+    return word.split('').map(char => translitMap[char.toLowerCase()] || char).join('');
   }
 
   /**
