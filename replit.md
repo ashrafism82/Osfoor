@@ -164,6 +164,7 @@ Changelog:
 - July 5, 2025. Implemented mobile-optimized LiveArabia tooltip system - desktop maintains clean hover tooltips while mobile uses simplified expandable sections; mobile users see "مترجم من الإنجليزية" label with downward arrow that expands to show OsfoorAI summaries, translation confidence percentages, and paywall warnings; provides touch-friendly UX without cluttering interface
 - July 5, 2025. Enhanced admin panel dropdown organization - separated categories and countries in news management "Categories and Countries Management" dropdown with distinct sections, added alphabetical sorting for each group using Arabic localeCompare, and included item counts for better navigation and organization
 - July 5, 2025. Implemented RSS favicon integration for subcategory icons - added "أيقونات مصادر الأخبار" section to icon picker showing real website favicons from RSS feeds using Google Favicon API, enhanced getIconComponent function to handle favicon URLs with automatic fallback, updated AdminCategoryPage and sortable components to display favicon icons properly with consistent h-5 w-5 sizing
+- July 5, 2025. Modified RSS feed system to allow duplicate URLs across multiple subcategories - removed unique constraint on RSS feed URLs, updated storage logic to support same RSS source serving different subcategories with keyword filtering, enabling content differentiation from single source (e.g., Al Jazeera feed serving both general news and political subcategories with different keyword filters)
 ```
 
 ## User Preferences

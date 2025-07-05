@@ -58,7 +58,7 @@ export const subcategories = pgTable("subcategories", {
 export const rssFeeds = pgTable("rss_feeds", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 200 }).notNull(),
-  url: varchar("url", { length: 1000 }).notNull().unique(),
+  url: varchar("url", { length: 1000 }).notNull(),
   subcategoryId: integer("subcategory_id").references(() => subcategories.id).notNull(),
   countryId: integer("country_id").references(() => countries.id),
   language: varchar("language", { length: 5 }).default("ar"),

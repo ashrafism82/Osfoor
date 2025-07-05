@@ -328,20 +328,17 @@ class DatabaseStorage implements IStorage {
       const [newFeed] = await db.insert(rssFeeds).values([insertData]).returning();
       return newFeed;
     } catch (error: any) {
-      // Handle duplicate URL constraint violation
-      if (error.code === '23505' && error.constraint === 'rss_feeds_url_unique') {
-        // Check if this URL already exists for a different subcategory
-        const existingFeed = await db.select().from(rssFeeds).where(eq(rssFeeds.url, feed.url)).limit(1);
-        if (existingFeed.length > 0) {
-          const existing = existingFeed[0];
-          // If trying to assign to same subcategory, just return existing feed
-          if (existing.subcategoryId === feed.subcategoryId) {
-            return existing;
-          }
-          // If different subcategory, throw more descriptive error
-          throw new Error(`RSS feed URL already exists for another subcategory (ID: ${existing.subcategoryId}). Each RSS feed can only be assigned to one subcategory.`);
-        }
+      // Check if this exact URL + subcategory combination already exists
+      const existingFeed = await db.select().from(rssFeeds).where(
+        and(eq(rssFeeds.url, feed.url), eq(rssFeeds.subcategoryId, feed.subcategoryId))
+      ).limit(1);
+      
+      if (existingFeed.length > 0) {
+        // Same URL and subcategory already exists, return existing feed
+        return existingFeed[0];
       }
+      
+      // For other errors, throw as normal
       throw error;
     }
   }
