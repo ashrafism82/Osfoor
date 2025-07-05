@@ -163,6 +163,7 @@ Changelog:
 - July 5, 2025. Enhanced paywall detection system with comprehensive patterns - added 15+ detection rules for subscription terms, authentication barriers, pricing indicators, content gates, and access restrictions; implemented enhanced Arabic paywall warnings with lock icons "🔒 المحتوى الكامل يتطلب اشتراكاً مدفوعاً في الموقع الأصلي"; system automatically detects subscription requirements in news articles and marks them appropriately
 - July 5, 2025. Implemented mobile-optimized LiveArabia tooltip system - desktop maintains clean hover tooltips while mobile uses simplified expandable sections; mobile users see "مترجم من الإنجليزية" label with downward arrow that expands to show OsfoorAI summaries, translation confidence percentages, and paywall warnings; provides touch-friendly UX without cluttering interface
 - July 5, 2025. Enhanced admin panel dropdown organization - separated categories and countries in news management "Categories and Countries Management" dropdown with distinct sections, added alphabetical sorting for each group using Arabic localeCompare, and included item counts for better navigation and organization
+- July 5, 2025. Implemented RSS favicon integration for subcategory icons - added "أيقونات مصادر الأخبار" section to icon picker showing real website favicons from RSS feeds using Google Favicon API, enhanced getIconComponent function to handle favicon URLs with automatic fallback, updated AdminCategoryPage and sortable components to display favicon icons properly with consistent h-5 w-5 sizing
 ```
 
 ## User Preferences

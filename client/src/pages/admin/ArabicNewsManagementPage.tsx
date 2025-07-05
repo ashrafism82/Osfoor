@@ -101,6 +101,21 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
     opacity: isDragging ? 0.5 : 1,
   };
 
+  // Local icon component function for this sortable item
+  const getLocalIconComponent = (iconName: string) => {
+    // Check if it's a favicon
+    if (iconName && iconName.startsWith('favicon-')) {
+      const feedId = parseInt(iconName.replace('favicon-', ''));
+      // For simplicity in the list view, just show a generic RSS icon for favicons
+      return <Rss className="h-5 w-5 text-blue-600" />;
+    }
+    
+    // Standard Lucide icons
+    const iconData = enhancedAvailableIcons.find((icon: any) => icon.name === iconName);
+    const IconComponent = iconData ? iconData.icon : Newspaper;
+    return <IconComponent className="h-5 w-5 text-blue-600" />;
+  };
+
   // Enhanced comprehensive icon library organized by categories
   const enhancedAvailableIcons = [
     // إعلام وأخبار
@@ -289,7 +304,7 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
           <GripVertical className="h-4 w-4" />
         </button>
         <div className="p-2 bg-blue-50 rounded-lg">
-          {getIconComponent(subcategory.icon || 'Newspaper')}
+          {getLocalIconComponent(subcategory.icon || 'Newspaper')}
         </div>
         <div>
           <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
