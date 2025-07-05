@@ -99,6 +99,16 @@ export function AdminControlledNews() {
     retry: false,
   });
 
+  // Create category-specific news queries using rollup endpoint for exactly 5 headlines
+  const categoryNewsQueries = adminCategories.map(category => {
+    return useQuery({
+      queryKey: ['/api/news/category', category.id, 'rollup'],
+      queryFn: () => fetch(`/api/news/category/${category.id}/rollup?limit=5`).then(res => res.json()),
+      staleTime: 30000,
+      enabled: !!category.id,
+    });
+  });
+
   if (adminCategoriesLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
