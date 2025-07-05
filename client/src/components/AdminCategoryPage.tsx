@@ -92,7 +92,16 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
     
     if (feed) {
       try {
-        const faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(feed.url).hostname}&sz=32`;
+        // Map proxy domains to actual website domains for favicon fetching
+        const domainMapping: Record<string, string> = {
+          'feedfry.com': 'aljazeera.net',
+          'feeds.skynewsarabia.com': 'skynewsarabia.com',
+          'www.bbc.co.uk': 'bbc.com'
+        };
+        
+        const originalDomain = new URL(feed.url).hostname;
+        const faviconDomain = domainMapping[originalDomain] || originalDomain;
+        const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=32`;
         return (
           <img 
             src={faviconUrl} 
