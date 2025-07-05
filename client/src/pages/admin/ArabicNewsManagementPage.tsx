@@ -1135,15 +1135,52 @@ export default function ArabicNewsManagementPage() {
                     <SelectValue placeholder="اختر التصنيف أو البلد (31 عنصر)" />
                   </SelectTrigger>
                   <SelectContent>
-                    {Array.isArray(allCategories) && allCategories.map((item: any) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        <div className="flex items-center gap-2">
-                          {item.flag && <span>{item.flag}</span>}
-                          <span>{item.name}</span>
-                          <span className="text-xs text-gray-500">({item.type === 'category' ? 'تصنيف' : 'دولة'})</span>
-                        </div>
-                      </SelectItem>
-                    ))}
+                    {Array.isArray(allCategories) && (() => {
+                      // Separate categories and countries
+                      const categories = allCategories.filter((item: any) => item.type === 'category');
+                      const countries = allCategories.filter((item: any) => item.type === 'country');
+                      
+                      // Sort each group alphabetically by Arabic name
+                      const sortedCategories = categories.sort((a: any, b: any) => a.name.localeCompare(b.name, 'ar'));
+                      const sortedCountries = countries.sort((a: any, b: any) => a.name.localeCompare(b.name, 'ar'));
+                      
+                      return (
+                        <>
+                          {/* Categories Section */}
+                          {sortedCategories.length > 0 && (
+                            <>
+                              <div className="px-2 py-1.5 text-xs font-semibold text-gray-500 bg-gray-50 dark:bg-gray-800">
+                                التصنيفات ({sortedCategories.length})
+                              </div>
+                              {sortedCategories.map((item: any) => (
+                                <SelectItem key={item.id} value={item.id}>
+                                  <div className="flex items-center gap-2">
+                                    <span>{item.name}</span>
+                                  </div>
+                                </SelectItem>
+                              ))}
+                            </>
+                          )}
+                          
+                          {/* Countries Section */}
+                          {sortedCountries.length > 0 && (
+                            <>
+                              <div className="px-2 py-1.5 text-xs font-semibold text-gray-500 bg-gray-50 dark:bg-gray-800">
+                                الدول ({sortedCountries.length})
+                              </div>
+                              {sortedCountries.map((item: any) => (
+                                <SelectItem key={item.id} value={item.id}>
+                                  <div className="flex items-center gap-2">
+                                    {item.flag && <span>{item.flag}</span>}
+                                    <span>{item.name}</span>
+                                  </div>
+                                </SelectItem>
+                              ))}
+                            </>
+                          )}
+                        </>
+                      );
+                    })()}
                   </SelectContent>
                 </Select>
 

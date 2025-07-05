@@ -162,6 +162,7 @@ Changelog:
 - July 4, 2025. Removed "ملخص بواسطة OsfoorAI:" prefix from all summary tooltips - cleaned Arabic summaries now display as natural professional content without branding prefix, updated detection logic to use content length validation instead of prefix checking, maintaining quality filtering for HTML/malformed content
 - July 5, 2025. Enhanced paywall detection system with comprehensive patterns - added 15+ detection rules for subscription terms, authentication barriers, pricing indicators, content gates, and access restrictions; implemented enhanced Arabic paywall warnings with lock icons "🔒 المحتوى الكامل يتطلب اشتراكاً مدفوعاً في الموقع الأصلي"; system automatically detects subscription requirements in news articles and marks them appropriately
 - July 5, 2025. Implemented mobile-optimized LiveArabia tooltip system - desktop maintains clean hover tooltips while mobile uses simplified expandable sections; mobile users see "مترجم من الإنجليزية" label with downward arrow that expands to show OsfoorAI summaries, translation confidence percentages, and paywall warnings; provides touch-friendly UX without cluttering interface
+- July 5, 2025. Enhanced admin panel dropdown organization - separated categories and countries in news management "Categories and Countries Management" dropdown with distinct sections, added alphabetical sorting for each group using Arabic localeCompare, and included item counts for better navigation and organization
 ```
 
 ## User Preferences
