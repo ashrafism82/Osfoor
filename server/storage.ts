@@ -358,6 +358,10 @@ class DatabaseStorage implements IStorage {
   }
 
   async deleteRssFeed(id: number): Promise<boolean> {
+    // First delete all news items associated with this RSS feed
+    await db.delete(newsItems).where(eq(newsItems.feedId, id));
+    
+    // Then delete the RSS feed itself
     const result = await db.delete(rssFeeds).where(eq(rssFeeds.id, id));
     return (result.rowCount || 0) > 0;
   }
