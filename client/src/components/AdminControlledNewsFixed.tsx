@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star, Play, Eye } from "lucide-react";
+import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star, Play, Eye, Scale, Building2 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 
@@ -27,7 +27,7 @@ function formatArabicTime(dateString: string): string {
 
 // Icon mapping for categories
 const iconMap: Record<string, any> = {
-  'politics': AlertCircle,
+  'politics': Scale,
   'sports': Trophy,
   'technology': Laptop,
   'entertainment': Film,
