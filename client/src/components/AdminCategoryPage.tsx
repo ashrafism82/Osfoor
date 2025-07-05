@@ -289,7 +289,7 @@ function SubcategoryCard({
                     </div>
                   </div>
                   <div className="text-xs text-gray-600">
-                    {article.source}
+                    {article.source} • {formatTimeAgo(article.publishedAt)}
                   </div>
                 </a>
               );
