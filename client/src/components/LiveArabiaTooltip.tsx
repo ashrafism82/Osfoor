@@ -105,26 +105,13 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
     );
   }
 
-  // Desktop implementation with hover tooltips
+  // Desktop implementation with clean hover tooltips (no visible badges)
   return (
     <TooltipProvider delayDuration={300}>
       <Tooltip>
         <TooltipTrigger asChild>
           <div className="relative cursor-pointer transition-all duration-200 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg p-2">
             {children}
-            
-            {/* Translation confidence badge - always visible on desktop */}
-            <div className="absolute top-2 left-2 flex items-center space-x-1 space-x-reverse">
-              <div className="flex items-center bg-gradient-to-r from-purple-500 to-blue-500 text-white px-2 py-1 rounded-full text-xs font-bold opacity-90">
-                <Sparkles className="w-3 h-3 ml-1" />
-                OsfoorAI
-              </div>
-              {hasPaywall && (
-                <span className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-2 py-1 rounded text-xs">
-                  🔒
-                </span>
-              )}
-            </div>
           </div>
         </TooltipTrigger>
         
