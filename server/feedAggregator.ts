@@ -141,7 +141,7 @@ class FeedAggregator {
       console.log(`RSS response items count: ${response?.items?.length || 0}`);
       
       const articles = await this.parseArticles(response, feed);
-      console.log(`Parsed articles count: ${articles.length}`);
+      console.log(`Parsed articles count: ${articles.length} for ${feed.name} (keywords: ${feed.keywords?.join(', ') || 'none'})`);
       
       for (const article of articles) {
         console.log(`Saving article: ${article.title.substring(0, 50)}...`);
@@ -192,24 +192,24 @@ class FeedAggregator {
 
   private async parseArticles(feedData: any, feedConfig: FeedConfig): Promise<ParsedArticle[]> {
     const articles: ParsedArticle[] = [];
+    const fallbackArticles: ParsedArticle[] = [];
     
     if (!feedData.items || !Array.isArray(feedData.items)) {
       return articles;
     }
+    
+    const twentyFourHoursAgo = new Date();
+    twentyFourHoursAgo.setHours(twentyFourHoursAgo.getHours() - 24);
     
     for (const item of feedData.items.slice(0, 30)) { // Limit to 30 articles per feed
       try {
         if (!item.title || !item.link) continue;
         
         const publishedAt = item.pubDate ? new Date(item.pubDate) : new Date();
+        const isFresh = publishedAt >= twentyFourHoursAgo;
         
-        // Skip articles older than 24 hours to ensure only fresh content
-        const twentyFourHoursAgo = new Date();
-        twentyFourHoursAgo.setHours(twentyFourHoursAgo.getHours() - 24);
-        
-        if (publishedAt < twentyFourHoursAgo) {
-          console.log(`Skipping old article from ${publishedAt.toLocaleString()}: ${item.title?.substring(0, 50)}...`);
-          continue;
+        if (!isFresh) {
+          console.log(`Old article from ${publishedAt.toLocaleString()}: ${item.title?.substring(0, 50)}...`);
         }
         
         const content = item.content || item.description || '';
@@ -237,23 +237,75 @@ class FeedAggregator {
         };
         
         // Apply keyword filtering if keywords are specified for this feed
+        let includeArticle = true;
         if (feedConfig.keywords && feedConfig.keywords.length > 0) {
           const articleText = `${article.title} ${article.content || ''} ${article.excerpt || ''}`.toLowerCase();
           const hasKeywordMatch = feedConfig.keywords.some(keyword => 
             articleText.includes(keyword.toLowerCase())
           );
-          
-          // Only include article if it matches at least one keyword
-          if (hasKeywordMatch) {
+          includeArticle = hasKeywordMatch;
+        }
+        
+        if (includeArticle) {
+          if (isFresh) {
+            // Add to fresh articles (priority)
             articles.push(article);
+          } else {
+            // Add to fallback articles (in case no fresh content available)
+            fallbackArticles.push(article);
           }
-        } else {
-          // If no keywords specified, include all articles
-          articles.push(article);
         }
         
       } catch (error) {
         console.error('Error parsing article:', error);
+      }
+    }
+    
+    // RSS Feed Fallback Rule: Never leave active feeds empty
+    // If no fresh articles (24h rule), use latest 5 articles regardless of age and keyword restrictions
+    if (articles.length === 0) {
+      console.log(`⚠️ No fresh articles for ${feedConfig.name}, applying fallback rule...`);
+      
+      // For fallback, collect articles regardless of keyword filtering to ensure content availability
+      const fallbackIgnoreKeywords: ParsedArticle[] = [];
+      
+      for (const item of feedData.items.slice(0, 10)) { // Latest 10 items
+        try {
+          if (!item.title || !item.link) continue;
+          
+          const publishedAt = item.pubDate ? new Date(item.pubDate) : new Date();
+          const content = item.content || item.description || '';
+          const excerpt = this.cleanText(item.description || content || '').substring(0, 300);
+          
+          const cleanedUrl = this.cleanUrl(item.link);
+          if (!cleanedUrl || !this.isValidUrl(cleanedUrl)) continue;
+          
+          const article: ParsedArticle = {
+            title: this.cleanText(item.title),
+            content: this.cleanText(content),
+            excerpt: excerpt,
+            url: cleanedUrl,
+            publishedAt,
+            imageUrl: item.enclosure?.url || item.image?.url || undefined,
+            author: item.author || item.creator || undefined,
+            source: feedConfig.name,
+            categoryId: feedConfig.categoryId,
+            subcategoryId: feedConfig.subcategoryId,
+            countryId: feedConfig.countryId
+          };
+          
+          fallbackIgnoreKeywords.push(article);
+          
+          if (fallbackIgnoreKeywords.length >= 5) break; // Only need 5 for fallback
+          
+        } catch (error) {
+          console.error('Error parsing fallback article:', error);
+        }
+      }
+      
+      if (fallbackIgnoreKeywords.length > 0) {
+        console.log(`✅ Using ${fallbackIgnoreKeywords.length} fallback articles for ${feedConfig.name} (ignoring keyword restrictions to ensure content)`);
+        return fallbackIgnoreKeywords;
       }
     }
     
