@@ -276,11 +276,11 @@ export function AdminControlledNewsFixed() {
                               </div>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-medium text-gray-900 leading-tight line-clamp-2 mb-1">
+                              <h3 className="font-medium text-gray-900 dark:text-white leading-tight line-clamp-2 mb-1">
                                 {video.titleAr || video.title}
                               </h3>
-                              <p className="text-gray-600 text-xs mb-1">{video.channelName}</p>
-                              <div className="flex items-center gap-2 text-xs text-gray-500">
+                              <p className="text-gray-600 dark:text-gray-300 text-xs mb-1">{video.channelName}</p>
+                              <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                                 <div className="flex items-center gap-1">
                                   <Eye className="w-3 h-3" />
                                   <span>{video.views}</span>
@@ -292,7 +292,7 @@ export function AdminControlledNewsFixed() {
                       ))
                     ) : (
                       <div className="text-sm p-2">
-                        <p className="text-gray-500 text-xs">لا توجد فيديوهات متاحة حالياً</p>
+                        <p className="text-gray-500 dark:text-gray-400 text-xs">لا توجد فيديوهات متاحة حالياً</p>
                       </div>
                     );
                   }
@@ -316,13 +316,13 @@ export function AdminControlledNewsFixed() {
                               </div>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-medium text-gray-900 leading-tight line-clamp-2 mb-1">
+                              <h3 className="font-medium text-gray-900 dark:text-white leading-tight line-clamp-2 mb-1">
                                 {tweet.content}
                               </h3>
-                              <p className="text-gray-600 text-xs mb-1">
+                              <p className="text-gray-600 dark:text-gray-300 text-xs mb-1">
                                 @{tweet.username}
                               </p>
-                              <div className="flex items-center gap-3 text-xs text-gray-500">
+                              <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
                                 <span>❤️ {tweet.likeCount || 0}</span>
                                 <span>🔄 {tweet.retweetCount || 0}</span>
                               </div>
@@ -332,7 +332,7 @@ export function AdminControlledNewsFixed() {
                       ))
                     ) : (
                       <div className="text-sm p-2">
-                        <p className="text-gray-500 text-xs">لا توجد تغريدات متاحة حالياً</p>
+                        <p className="text-gray-500 dark:text-gray-400 text-xs">لا توجد تغريدات متاحة حالياً</p>
                       </div>
                     );
                   }
@@ -353,7 +353,7 @@ export function AdminControlledNewsFixed() {
                           onClick={() => trackEvent('article_click', category.name, article.title)}
                         >
                           <div className="mb-2 flex items-center gap-3">
-                            <h3 className="font-medium text-gray-900 leading-tight line-clamp-2 flex-1">
+                            <h3 className="font-medium text-gray-900 dark:text-white leading-tight line-clamp-2 flex-1">
                               {article.title}
                             </h3>
                             {isTranslated && (
@@ -361,7 +361,7 @@ export function AdminControlledNewsFixed() {
                                     title="مترجم بواسطة OsfoorAI">مترجم</span>
                             )}
                           </div>
-                          <p className="text-gray-600 text-xs">
+                          <p className="text-gray-600 dark:text-gray-300 text-xs">
                             {article.source} • {formatArabicTime(article.publishedAt || article.createdAt)}
                           </p>
                         </a>
@@ -390,7 +390,7 @@ export function AdminControlledNewsFixed() {
                     })
                   ) : (
                     <div className="text-sm p-2">
-                      <p className="text-gray-500 text-xs">لا توجد أخبار متاحة حالياً</p>
+                      <p className="text-gray-500 dark:text-gray-400 text-xs">لا توجد أخبار متاحة حالياً</p>
                     </div>
                   );
                 })()}
