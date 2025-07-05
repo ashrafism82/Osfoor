@@ -94,8 +94,7 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
           alt={feed.name}
           className="h-5 w-5 object-contain favicon-orange-theme"
           style={{
-            filter: 'sepia(1) saturate(2) hue-rotate(20deg) brightness(0.9) contrast(1.2)',
-            opacity: 0.8
+            filter: 'brightness(0) saturate(100%) invert(40%) sepia(100%) saturate(2000%) hue-rotate(15deg) brightness(1.1) contrast(1)'
           }}
           onError={(e) => {
             const img = e.target as HTMLImageElement;
@@ -132,7 +131,7 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
   
   const iconData = enhancedAvailableIcons.find((icon: any) => icon.name === iconName);
   const IconComponent = iconData ? iconData.icon : Newspaper;
-  return <IconComponent className="h-5 w-5 text-blue-600" />;
+  return <IconComponent className="h-5 w-5 text-[#EC4E20]" />;
 };
 
 // Sortable Item Component for Subcategories
@@ -1126,7 +1125,7 @@ export default function ArabicNewsManagementPage() {
               <Settings className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{Array.isArray(allCategories) ? allCategories.length : 0}</div>
+              <div className="text-2xl font-bold text-[#EC4E20]">{Array.isArray(allCategories) ? allCategories.length : 0}</div>
               <p className="text-xs text-muted-foreground">تصنيف وبلد (31 عنصر)</p>
             </CardContent>
           </Card>
@@ -1675,7 +1674,7 @@ export default function ArabicNewsManagementPage() {
                                               if (parent) {
                                                 const rssIcon = document.createElement('div');
                                                 rssIcon.innerHTML = '📡';
-                                                rssIcon.className = 'h-5 w-5 flex items-center justify-center text-blue-600';
+                                                rssIcon.className = 'h-5 w-5 flex items-center justify-center text-[#EC4E20]';
                                                 parent.appendChild(rssIcon);
                                               }
                                             }}
@@ -1723,7 +1722,7 @@ export default function ArabicNewsManagementPage() {
                                       }}
                                       title={iconOption.label}
                                     >
-                                      <IconComponent className="h-5 w-5 text-blue-600" />
+                                      <IconComponent className="h-5 w-5 text-[#EC4E20]" />
                                     </button>
                                   );
                                 })}

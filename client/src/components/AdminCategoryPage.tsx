@@ -98,8 +98,7 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
           alt={feed.name}
           className="h-5 w-5 object-contain"
           style={{
-            filter: 'sepia(1) saturate(2) hue-rotate(20deg) brightness(0.9) contrast(1.2)',
-            opacity: 0.8
+            filter: 'brightness(0) saturate(100%) invert(40%) sepia(100%) saturate(2000%) hue-rotate(15deg) brightness(1.1) contrast(1)'
           }}
           onError={(e) => {
             const img = e.target as HTMLImageElement;
@@ -119,7 +118,7 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
   
   // Standard Lucide icons
   const IconComponent = getIconComponent(iconName, rssFeeds);
-  return <IconComponent className="h-5 w-5 text-blue-600" />;
+  return <IconComponent className="h-5 w-5 text-[#EC4E20]" />;
 };
 
 export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategoryPageProps) {
