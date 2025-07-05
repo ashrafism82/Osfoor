@@ -8,6 +8,19 @@ import {
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 
+// Utility function for time formatting - matches homepage format
+const formatTimeAgo = (dateString: string) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+  
+  if (diffInHours < 1) return 'منذ دقائق';
+  if (diffInHours < 24) return `منذ ${diffInHours} ساعة`;
+  const diffInDays = Math.floor(diffInHours / 24);
+  if (diffInDays === 1) return 'منذ يوم';
+  return `منذ ${diffInDays} أيام`;
+};
+
 interface AdminCategoryPageProps {
   categoryName: string;
   categoryNameAr: string;
@@ -275,8 +288,8 @@ function SubcategoryCard({
                       )}
                     </div>
                   </div>
-                  <div className="text-xs text-gray-500">
-                    {article.source} • {subcategory.nameAr}
+                  <div className="text-xs text-gray-600">
+                    {article.source}
                   </div>
                 </a>
               );

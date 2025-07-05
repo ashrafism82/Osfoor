@@ -172,6 +172,7 @@ Changelog:
 - July 5, 2025. Simplified favicon styling - removed orange border, background, and shadow effects to provide clean favicon appearance while maintaining subtle contrast and saturation enhancement for optimal visibility
 - July 5, 2025. Optimized RSS feed update frequency and timing - reduced automatic update interval from 30 minutes to 10 minutes for fresher breaking news content, added immediate feed update on server startup (5-second delay), ensuring new RSS feeds populate content quickly instead of waiting for first scheduled update cycle
 - July 5, 2025. Implemented RSS feed fallback mechanism to guarantee content availability - under no circumstances should active RSS feeds result in empty subcategories; when 24-hour freshness rule yields no content, system automatically displays latest 5 articles regardless of age and ignores keyword restrictions to ensure every subcategory shows meaningful content, preventing empty states while maintaining content quality standards
+- July 5, 2025. Standardized subcategory metadata format to match homepage design - updated subcategory news article metadata from "{source} • {subcategory}" format to simplified "{source}" format with consistent text-gray-600 styling, ensuring uniform visual consistency between homepage category cards and subcategory pages
 ```
 
 ## User Preferences
