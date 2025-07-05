@@ -170,6 +170,7 @@ Changelog:
 - July 5, 2025. Fixed subcategory deletion cascade issue - enhanced deleteSubcategory function to properly handle foreign key constraints by first deleting all news items from associated RSS feeds, then deleting the RSS feeds, and finally deleting the subcategory itself, eliminating "violates foreign key constraint" errors during subcategory removal
 - July 5, 2025. Fixed favicon functionality with domain mapping - resolved proxy URL issues by implementing domain mapping system (feedfry.com→aljazeera.net, bbc.co.uk→bbc.com) for accurate favicon fetching, cleared orphaned favicon references, enhanced CSS styling with stronger borders and shadows for better visibility, and added proper error handling for missing RSS feeds
 - July 5, 2025. Simplified favicon styling - removed orange border, background, and shadow effects to provide clean favicon appearance while maintaining subtle contrast and saturation enhancement for optimal visibility
+- July 5, 2025. Optimized RSS feed update frequency and timing - reduced automatic update interval from 30 minutes to 10 minutes for fresher breaking news content, added immediate feed update on server startup (5-second delay), ensuring new RSS feeds populate content quickly instead of waiting for first scheduled update cycle
 ```
 
 ## User Preferences

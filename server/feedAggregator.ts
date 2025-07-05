@@ -94,11 +94,17 @@ class FeedAggregator {
   }
 
   private startScheduledUpdates() {
-    // Update feeds every 30 minutes
-    cron.schedule('*/30 * * * *', () => {
+    // Update feeds every 10 minutes for better freshness
+    cron.schedule('*/10 * * * *', () => {
       console.log('Starting scheduled feed update...');
       this.updateAllFeeds().catch(console.error);
     });
+    
+    // Run initial update immediately on startup
+    setTimeout(() => {
+      console.log('Running initial feed update...');
+      this.updateAllFeeds().catch(console.error);
+    }, 5000); // 5 second delay to ensure database is ready
   }
 
   async updateAllFeeds(): Promise<void> {
@@ -420,6 +426,28 @@ class FeedAggregator {
         return acc;
       }, {} as Record<number, number>)
     };
+  }
+
+  async refreshFeeds(): Promise<void> {
+    console.log('Manual feed refresh triggered...');
+    await this.initializeFeeds();
+    await this.updateAllFeeds();
+  }
+
+  async updateSingleFeed(feedId: number): Promise<void> {
+    console.log(`Manual refresh for feed ID: ${feedId}`);
+    
+    // Reload feeds to get the latest configuration
+    await this.initializeFeeds();
+    
+    // Find and update the specific feed
+    const feed = this.feeds.find(f => f.id === feedId.toString());
+    if (feed && feed.isActive) {
+      await this.updateFeed(feed);
+      console.log(`Feed ${feed.name} updated successfully`);
+    } else {
+      console.log(`Feed with ID ${feedId} not found or inactive`);
+    }
   }
 }
 
