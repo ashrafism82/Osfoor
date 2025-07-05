@@ -92,7 +92,11 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
         <img 
           src={faviconUrl} 
           alt={feed.name}
-          className="h-5 w-5 object-contain"
+          className="h-5 w-5 object-contain favicon-orange-theme"
+          style={{
+            filter: 'sepia(1) saturate(2) hue-rotate(20deg) brightness(0.9) contrast(1.2)',
+            opacity: 0.8
+          }}
           onError={(e) => {
             const img = e.target as HTMLImageElement;
             img.style.display = 'none';
@@ -100,7 +104,7 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
             if (parent) {
               const fallbackIcon = document.createElement('div');
               fallbackIcon.innerHTML = '📡';
-              fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-blue-600';
+              fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-[#EC4E20]';
               parent.appendChild(fallbackIcon);
             }
           }}

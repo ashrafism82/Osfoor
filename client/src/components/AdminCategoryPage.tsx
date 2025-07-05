@@ -97,6 +97,10 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
           src={faviconUrl} 
           alt={feed.name}
           className="h-5 w-5 object-contain"
+          style={{
+            filter: 'sepia(1) saturate(2) hue-rotate(20deg) brightness(0.9) contrast(1.2)',
+            opacity: 0.8
+          }}
           onError={(e) => {
             const img = e.target as HTMLImageElement;
             img.style.display = 'none';
@@ -104,7 +108,7 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
             if (parent) {
               const fallbackIcon = document.createElement('div');
               fallbackIcon.innerHTML = '📡';
-              fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-blue-600';
+              fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-[#EC4E20]';
               parent.appendChild(fallbackIcon);
             }
           }}
