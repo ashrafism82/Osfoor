@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Target, Sparkles, DollarSign } from "lucide-react";
 
@@ -12,10 +12,30 @@ interface LiveArabiaTooltipProps {
     translationConfidence?: number;
     originalLanguage?: string;
   };
+  onMobileTooltipToggle?: (toggle: () => void) => void;
 }
 
-export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps) {
+export function LiveArabiaTooltip({ children, article, onMobileTooltipToggle }: LiveArabiaTooltipProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileTooltipOpen, setMobileTooltipOpen] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768 || 'ontouchstart' in window);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    // Provide the toggle function to parent component
+    if (onMobileTooltipToggle && isMobile) {
+      onMobileTooltipToggle(() => setMobileTooltipOpen(!mobileTooltipOpen));
+    }
+  }, [onMobileTooltipToggle, isMobile, mobileTooltipOpen]);
 
   // Only show LiveArabia features for translated English content
   if (!article.isTranslated || article.originalLanguage !== 'en') {
@@ -32,19 +52,37 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
                      article.source?.includes('Financial Times') ||
                      article.source?.includes('Wall Street');
 
+  // Mobile-specific click handler
+  const handleMobileClick = (e: React.MouseEvent) => {
+    if (isMobile) {
+      e.preventDefault();
+      e.stopPropagation();
+      setMobileTooltipOpen(!mobileTooltipOpen);
+    }
+  };
+
   return (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
+    <TooltipProvider delayDuration={isMobile ? 0 : 300}>
+      <Tooltip open={isMobile ? mobileTooltipOpen : undefined}>
         <TooltipTrigger asChild>
           <div 
             className="relative cursor-pointer transition-all duration-200 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg p-2"
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
+            onMouseEnter={() => !isMobile && setIsHovered(true)}
+            onMouseLeave={() => !isMobile && setIsHovered(false)}
+            onClick={handleMobileClick}
           >
             {children}
 
-            {/* Hover hint for users */}
-            {isHovered && (
+            {/* Mobile hint - show tap instruction instead of hover */}
+            {isMobile && !mobileTooltipOpen && (
+              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-xs rounded-lg whitespace-nowrap z-50 opacity-75">
+                اضغط على "إنجليزي" للملخص
+                <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
+              </div>
+            )}
+
+            {/* Desktop hover hint */}
+            {!isMobile && isHovered && (
               <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-xs rounded-lg whitespace-nowrap z-50">
                 مرر الماوس لرؤية الملخص
                 <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
@@ -57,6 +95,7 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
           side="bottom" 
           className="max-w-md p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg"
           sideOffset={8}
+          onPointerDownOutside={() => isMobile && setMobileTooltipOpen(false)}
         >
           <div className="space-y-3">
             {/* OsfoorAI branding header */}
