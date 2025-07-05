@@ -25,7 +25,6 @@ import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
-import { TranslationBadge } from "./TranslationBadge";
 
 // Icon mapping for categories
 const iconMap: Record<string, any> = {
@@ -382,7 +381,6 @@ export function CategoryColumns() {
                     // Check if this is a translated English article (LiveArabia Protocol)
                     const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
                     
-                    // Create the article element with mobile-friendly translation badge
                     const articleElement = (
                       <a 
                         key={article.id}
@@ -397,19 +395,15 @@ export function CategoryColumns() {
                             {article.title}
                           </h3>
                           {isTranslated && (
-                            <TranslationBadge 
-                              className="bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium text-xs px-1.5 py-0.5 rounded-full whitespace-nowrap"
-                              title="مترجم بواسطة OsfoorAI"
-                            >
-                              مترجم
-                            </TranslationBadge>
+                            <span className="bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium text-xs px-1.5 py-0.5 rounded-full whitespace-nowrap" 
+                                  title="مترجم بواسطة OsfoorAI">مترجم</span>
                           )}
                         </div>
                         <p className="text-gray-600 text-xs">{article.source}</p>
                       </a>
                     );
 
-                    // Wrap translated articles with LiveArabia tooltip (handles both desktop hover and mobile click)
+                    // Wrap translated articles with LiveArabia tooltip
                     if (isTranslated && article.osfoorAISummary) {
                       return (
                         <LiveArabiaTooltip
