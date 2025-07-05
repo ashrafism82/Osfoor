@@ -78,9 +78,44 @@ const availableIcons = [
   { name: 'Palette', icon: Palette, label: 'فن' }
 ];
 
-const getIconComponent = (iconName: string) => {
+const getIconComponent = (iconName: string, rssFeeds?: RSSFeed[]) => {
+  // Standard Lucide icons (most common case)
   const iconData = availableIcons.find(icon => icon.name === iconName);
   return iconData ? iconData.icon : Newspaper;
+};
+
+const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
+  // Check if it's a favicon
+  if (iconName && iconName.startsWith('favicon-')) {
+    const feedId = parseInt(iconName.replace('favicon-', ''));
+    const feed = Array.isArray(rssFeeds) ? rssFeeds.find((f: RSSFeed) => f.id === feedId) : null;
+    
+    if (feed) {
+      const faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(feed.url).hostname}&sz=32`;
+      return (
+        <img 
+          src={faviconUrl} 
+          alt={feed.name}
+          className="h-5 w-5 object-contain"
+          onError={(e) => {
+            const img = e.target as HTMLImageElement;
+            img.style.display = 'none';
+            const parent = img.parentElement;
+            if (parent) {
+              const fallbackIcon = document.createElement('div');
+              fallbackIcon.innerHTML = '📡';
+              fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-blue-600';
+              parent.appendChild(fallbackIcon);
+            }
+          }}
+        />
+      );
+    }
+  }
+  
+  // Standard Lucide icons
+  const IconComponent = getIconComponent(iconName, rssFeeds);
+  return <IconComponent className="h-5 w-5 text-blue-600" />;
 };
 
 export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategoryPageProps) {
@@ -163,8 +198,6 @@ function SubcategoryCard({
   subcategory: AdminSubcategory; 
   categoryName: string;
 }) {
-  // Get the specific icon for this subcategory, fallback to Newspaper if not found
-  const IconComponent = getIconComponent(subcategory.icon || 'Newspaper');
   const { data: news = [], isLoading } = useQuery({
     queryKey: ['/api/news/subcategory', subcategory.id],
     queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=5`).then(res => res.json()),
@@ -177,7 +210,7 @@ function SubcategoryCard({
       <div className="p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
-            <IconComponent className="w-5 h-5 text-[#EC4E20]" />
+            {renderIcon(subcategory.icon || 'Newspaper', subcategory.rssFeeds)}
           </div>
           <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
             {subcategory.nameAr}

@@ -289,11 +289,7 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
           <GripVertical className="h-4 w-4" />
         </button>
         <div className="p-2 bg-blue-50 rounded-lg">
-          {(() => {
-            const iconData = enhancedAvailableIcons.find(icon => icon.name === subcategory.icon);
-            const IconComponent = iconData ? iconData.icon : Newspaper;
-            return <IconComponent className="h-5 w-5 text-blue-600" />;
-          })()}
+          {getIconComponent(subcategory.icon || 'Newspaper')}
         </div>
         <div>
           <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
@@ -579,6 +575,35 @@ export default function ArabicNewsManagementPage() {
   const availableIcons = enhancedAvailableIcons;
 
   const getIconComponent = (iconName: string) => {
+    // Check if it's a favicon
+    if (iconName && iconName.startsWith('favicon-')) {
+      const feedId = parseInt(iconName.replace('favicon-', ''));
+      const feed = Array.isArray(feeds) ? feeds.find((f: any) => f.id === feedId) : null;
+      
+      if (feed) {
+        const faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(feed.url).hostname}&sz=32`;
+        return (
+          <img 
+            src={faviconUrl} 
+            alt={feed.name}
+            className="h-5 w-5 object-contain"
+            onError={(e) => {
+              const img = e.target as HTMLImageElement;
+              img.style.display = 'none';
+              const parent = img.parentElement;
+              if (parent) {
+                const fallbackIcon = document.createElement('div');
+                fallbackIcon.innerHTML = '📡';
+                fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-blue-600';
+                parent.appendChild(fallbackIcon);
+              }
+            }}
+          />
+        );
+      }
+    }
+    
+    // Standard Lucide icons
     const iconData = enhancedAvailableIcons.find((icon: any) => icon.name === iconName);
     const IconComponent = iconData ? iconData.icon : Newspaper;
     return <IconComponent className="h-5 w-5 text-blue-600" />;
@@ -1577,6 +1602,71 @@ export default function ArabicNewsManagementPage() {
                       </div>
                       
                       <div className="max-h-80 overflow-y-auto">
+                        {/* RSS Feed Favicons Section */}
+                        {(() => {
+                          const subcategoryFeeds = Array.isArray(feeds) ? feeds.filter((feed: any) => feed.subcategoryId === editingSubcategory?.id) : [];
+                          
+                          if (subcategoryFeeds.length > 0) {
+                            const filteredFeeds = subcategoryFeeds.filter((feed: any) =>
+                              feed.name.toLowerCase().includes(iconSearchQuery.toLowerCase()) ||
+                              'favicon'.includes(iconSearchQuery.toLowerCase()) ||
+                              'مصادر الأخبار'.includes(iconSearchQuery)
+                            );
+                            
+                            if (filteredFeeds.length > 0) {
+                              return (
+                                <div className="p-3 border-b bg-blue-50">
+                                  <h4 className="text-sm font-semibold text-blue-700 mb-2 text-right">
+                                    أيقونات مصادر الأخبار ({filteredFeeds.length})
+                                  </h4>
+                                  <div className="grid grid-cols-6 gap-2">
+                                    {filteredFeeds.map((feed: any) => {
+                                      const faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(feed.url).hostname}&sz=32`;
+                                      const faviconKey = `favicon-${feed.id}`;
+                                      
+                                      return (
+                                        <button
+                                          key={faviconKey}
+                                          type="button"
+                                          className={`p-2 rounded-md border hover:bg-blue-100 transition-colors ${
+                                            subcategoryForm.icon === faviconKey ? 'bg-blue-100 border-blue-300' : 'border-blue-200'
+                                          }`}
+                                          onClick={() => {
+                                            setSubcategoryForm(prev => ({ ...prev, icon: faviconKey }));
+                                            setIconSelectorOpen(false);
+                                            setIconSearchQuery('');
+                                          }}
+                                          title={`${feed.name} - Favicon`}
+                                        >
+                                          <img 
+                                            src={faviconUrl} 
+                                            alt={feed.name}
+                                            className="h-5 w-5 object-contain"
+                                            onError={(e) => {
+                                              // Fallback to RSS icon if favicon fails to load
+                                              const img = e.target as HTMLImageElement;
+                                              img.style.display = 'none';
+                                              const parent = img.parentElement;
+                                              if (parent) {
+                                                const rssIcon = document.createElement('div');
+                                                rssIcon.innerHTML = '📡';
+                                                rssIcon.className = 'h-5 w-5 flex items-center justify-center text-blue-600';
+                                                parent.appendChild(rssIcon);
+                                              }
+                                            }}
+                                          />
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            }
+                          }
+                          return null;
+                        })()}
+                        
+                        {/* Standard Icons */}
                         {Object.entries(iconsByCategory).map(([categoryName, categoryIcons]: [string, any[]]) => {
                           const filteredIcons = categoryIcons.filter((iconOption: any) => 
                             iconOption.name.toLowerCase().includes(iconSearchQuery.toLowerCase()) ||
