@@ -149,8 +149,9 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
 };
 
 // Sortable Item Component for Subcategories
-function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus }: { 
-  subcategory: any, 
+function SortableSubcategoryItem({ subcategory, feeds, onEdit, onDelete, onToggleStatus }: { 
+  subcategory: any,
+  feeds?: any[],
   onEdit: (subcategory: any) => void,
   onDelete: (id: number) => void,
   onToggleStatus: (subcategory: any) => void
@@ -1353,6 +1354,7 @@ export default function ArabicNewsManagementPage() {
                               <SortableSubcategoryItem
                                 key={subcategory.id}
                                 subcategory={subcategory}
+                                feeds={feeds}
                                 onEdit={handleEditSubcategory}
                                 onDelete={handleDeleteSubcategory}
                                 onToggleStatus={handleToggleSubcategoryStatus}
