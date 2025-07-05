@@ -93,9 +93,6 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
           src={faviconUrl} 
           alt={feed.name}
           className="h-5 w-5 object-contain favicon-orange-theme"
-          style={{
-            filter: 'brightness(0) saturate(100%) invert(40%) sepia(100%) saturate(2000%) hue-rotate(15deg) brightness(1.1) contrast(1)'
-          }}
           onError={(e) => {
             const img = e.target as HTMLImageElement;
             img.style.display = 'none';

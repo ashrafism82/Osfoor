@@ -59,8 +59,12 @@
   }
 }
 
-/* Global favicon styling for exact orange theme consistency */
+/* Global favicon styling for orange theme consistency */
 .favicon-orange-theme {
-  filter: brightness(0) saturate(100%) invert(40%) sepia(100%) saturate(2000%) hue-rotate(15deg) brightness(1.1) contrast(1);
+  border: 2px solid #EC4E20;
+  border-radius: 4px;
+  padding: 1px;
+  background: rgba(236, 78, 32, 0.1);
+  box-shadow: 0 0 0 1px rgba(236, 78, 32, 0.2);
 }
 
