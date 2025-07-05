@@ -167,6 +167,7 @@ Changelog:
 - July 5, 2025. Modified RSS feed system to allow duplicate URLs across multiple subcategories - removed unique constraint on RSS feed URLs, updated storage logic to support same RSS source serving different subcategories with keyword filtering, enabling content differentiation from single source (e.g., Al Jazeera feed serving both general news and political subcategories with different keyword filters)
 - July 5, 2025. Fixed RSS feed deletion foreign key constraint issue - enhanced deleteRssFeed function to properly cascade delete associated news items before removing RSS feed, eliminating foreign key constraint violations that previously prevented feed removal
 - July 5, 2025. Applied comprehensive orange theme styling (#EC4E20) across all subcategory icons - updated favicon filter to exact color matching using brightness(0) and invert transforms, converted all Lucide icons from text-blue-600 to text-[#EC4E20], ensuring perfect design consistency between favicon icons and standard icons across AdminCategoryPage and ArabicNewsManagementPage components
+- July 5, 2025. Fixed subcategory deletion cascade issue - enhanced deleteSubcategory function to properly handle foreign key constraints by first deleting all news items from associated RSS feeds, then deleting the RSS feeds, and finally deleting the subcategory itself, eliminating "violates foreign key constraint" errors during subcategory removal
 ```
 
 ## User Preferences

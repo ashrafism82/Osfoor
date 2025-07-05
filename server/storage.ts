@@ -262,10 +262,18 @@ class DatabaseStorage implements IStorage {
   }
 
   async deleteSubcategory(id: number): Promise<boolean> {
-    // First delete all RSS feeds associated with this subcategory
+    // First, get all RSS feeds associated with this subcategory
+    const subcategoryFeeds = await db.select().from(rssFeeds).where(eq(rssFeeds.subcategoryId, id));
+    
+    // Delete all news items from these RSS feeds
+    for (const feed of subcategoryFeeds) {
+      await db.delete(newsItems).where(eq(newsItems.feedId, feed.id));
+    }
+    
+    // Then delete all RSS feeds associated with this subcategory
     await db.delete(rssFeeds).where(eq(rssFeeds.subcategoryId, id));
     
-    // Then delete the subcategory itself
+    // Finally delete the subcategory itself
     const result = await db.delete(subcategories).where(eq(subcategories.id, id));
     return (result.rowCount || 0) > 0;
   }
