@@ -173,6 +173,7 @@ Changelog:
 - July 5, 2025. Optimized RSS feed update frequency and timing - reduced automatic update interval from 30 minutes to 10 minutes for fresher breaking news content, added immediate feed update on server startup (5-second delay), ensuring new RSS feeds populate content quickly instead of waiting for first scheduled update cycle
 - July 5, 2025. Implemented RSS feed fallback mechanism to guarantee content availability - under no circumstances should active RSS feeds result in empty subcategories; when 24-hour freshness rule yields no content, system automatically displays latest 5 articles regardless of age and ignores keyword restrictions to ensure every subcategory shows meaningful content, preventing empty states while maintaining content quality standards
 - July 5, 2025. Enhanced subcategory metadata with time-based information - updated format to show "{source} • منذ [time]" where time displays "منذ دقائق" for <1 hour, "منذ X ساعة" for <24 hours, "منذ يوم" for 1 day, or "منذ X أيام" for multiple days, providing users with clear context about article freshness
+- July 5, 2025. Fixed homepage Politics category rollup algorithm - replaced simple date sorting with proper Weighted Round-Robin with Temporal Decay algorithm by updating /api/news/category/:id/rollup endpoint to use storage.getNewsByCategory() method, ensuring diverse source representation (Al Jazeera, BBC Arabic, Sky News Arabic) with sophisticated feed weighting and temporal decay scoring
 ```
 
 ## User Preferences

@@ -848,23 +848,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const categoryId = parseInt(req.params.id);
       const limit = parseInt(req.query.limit as string) || 5;
       
-      // Get news from subcategories within this category
-      const subcategories = await storage.getSubcategoriesByCategory(categoryId);
-      const allNews = [];
-      
-      for (const subcategory of subcategories) {
-        const news = await storage.getNewsItemsBySubcategory(subcategory.id, 2);
-        allNews.push(...news);
-      }
-      
-      // Sort by published date and limit
-      const sortedNews = allNews
-        .sort((a, b) => {
-          const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-          const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-          return dateB - dateA;
-        })
-        .slice(0, limit);
+      // Use proper Weighted Round-Robin with Temporal Decay algorithm
+      const sortedNews = await storage.getNewsItemsByCategory(categoryId, limit);
       
       // Apply real-time LiveArabia Protocol translation for English headlines
       const translatedNews = await Promise.all(sortedNews.map(async (article) => {
