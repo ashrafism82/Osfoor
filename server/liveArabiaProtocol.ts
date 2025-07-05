@@ -528,16 +528,38 @@ Arabic translation:`
         contentPreview: englishContent?.substring(0, 150) || 'NO CONTENT'
       });
       
-      // Detect paywall indicators first
+      // Enhanced paywall detection with comprehensive patterns
       const paywallIndicators = [
+        // Subscription terms
         /subscribe|subscription|premium|member|paywall|pay wall/gi,
-        /sign in|log in|create account|register/gi,
-        /\$\d+\/month|\$\d+\/year|free trial|limited access/gi,
-        /continue reading|read more|full article|complete story/gi,
-        /this article is available to|subscribers only|premium content/gi
+        /subscriber|membership|paid content|exclusive content/gi,
+        
+        // Authentication barriers
+        /sign in|log in|create account|register|login required/gi,
+        /please sign in|you must sign in|authentication required/gi,
+        
+        // Pricing and trial indicators
+        /\$\d+\/month|\$\d+\/year|free trial|limited access|trial period/gi,
+        /upgrade to premium|become a member|join now|start free trial/gi,
+        
+        // Content gates and restrictions
+        /continue reading|read more|full article|complete story|read the full/gi,
+        /view full article|access full content|unlock this article/gi,
+        /this article is available to|subscribers only|premium content/gi,
+        /members only|exclusive to subscribers|restricted content/gi,
+        
+        // Common paywall messaging
+        /you have reached your|article limit|free articles remaining/gi,
+        /to read unlimited|for unlimited access|complete access/gi,
+        /digital subscription|print subscription|annual subscription/gi
       ];
       
       const hasPaywall = paywallIndicators.some(pattern => pattern.test(englishContent));
+      
+      // Log paywall detection for debugging
+      if (hasPaywall) {
+        console.log('DEBUG: Paywall detected in content for article:', arabicTitle?.substring(0, 30));
+      }
       
       // Generate AI summary if content is substantial
       if (englishContent && englishContent.length > 50) {
@@ -563,7 +585,7 @@ Arabic summary:`
         let summary = (response.content[0] as any).text?.trim() || `${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
         
         if (hasPaywall) {
-          summary += ' - المقال قد يتطلب اشتراكاً للوصول الكامل.';
+          summary += ' 🔒 المحتوى الكامل يتطلب اشتراكاً مدفوعاً في الموقع الأصلي.';
         }
         
         return summary;
@@ -573,19 +595,20 @@ Arabic summary:`
       let summary = `${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
       
       if (hasPaywall) {
-        summary += ' - المقال قد يتطلب اشتراكاً للوصول الكامل.';
+        summary += ' 🔒 المحتوى الكامل يتطلب اشتراكاً مدفوعاً في الموقع الأصلي.';
       }
       
       return summary;
       
     } catch (error) {
       console.error('Claude summary generation error:', error);
-      // Fallback summary
+      // Fallback summary with enhanced paywall detection
       let summary = `${arabicTitle}. أحدث التطورات والأخبار المهمة من المصادر العالمية الموثقة.`;
       
-      const hasPaywall = /subscribe|subscription|premium|member|paywall/gi.test(englishContent);
+      // Simple paywall check for error scenarios
+      const hasPaywall = /subscribe|subscription|premium|member|paywall|pay wall|sign in|log in|continue reading|full article/gi.test(englishContent);
       if (hasPaywall) {
-        summary += ' - المقال قد يتطلب اشتراكاً للوصول الكامل.';
+        summary += ' 🔒 المحتوى الكامل يتطلب اشتراكاً مدفوعاً في الموقع الأصلي.';
       }
       
       return summary;
