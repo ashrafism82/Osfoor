@@ -44,6 +44,27 @@ const iconMap: Record<string, any> = {
   'sponsored': Star
 };
 
+// Helper function to format Arabic time
+function formatArabicTime(dateString: string): string {
+  const publishedDate = new Date(dateString);
+  const now = new Date();
+  const diffInMinutes = Math.floor((now.getTime() - publishedDate.getTime()) / (1000 * 60));
+  
+  if (diffInMinutes < 60) {
+    return 'منذ دقائق';
+  } else if (diffInMinutes < 1440) { // Less than 24 hours
+    const hours = Math.floor(diffInMinutes / 60);
+    if (hours === 1) return 'منذ ساعة';
+    if (hours === 2) return 'منذ ساعتين';
+    return `منذ ${hours} ساعات`;
+  } else {
+    const days = Math.floor(diffInMinutes / 1440);
+    if (days === 1) return 'منذ يوم';
+    if (days === 2) return 'منذ يومين';
+    return `منذ ${days} أيام`;
+  }
+}
+
 // Homepage specific categories as per specification - will be replaced by API data
 const fallbackCategories = [
   {
@@ -399,7 +420,9 @@ export function CategoryColumns() {
                                   title="مترجم بواسطة OsfoorAI">مترجم</span>
                           )}
                         </div>
-                        <p className="text-gray-600 text-xs">{article.source}</p>
+                        <p className="text-gray-600 text-xs">
+                          {article.source} • {formatArabicTime(article.publishedAt || article.createdAt)}
+                        </p>
                       </a>
                     );
 
