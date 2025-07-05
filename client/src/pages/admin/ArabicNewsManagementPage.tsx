@@ -79,6 +79,58 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
+// Global icon component function - accessible to all components
+const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
+  // Check if it's a favicon
+  if (iconName && iconName.startsWith('favicon-')) {
+    const feedId = parseInt(iconName.replace('favicon-', ''));
+    const feed = Array.isArray(feeds) ? feeds.find((f: any) => f.id === feedId) : null;
+    
+    if (feed) {
+      const faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(feed.url).hostname}&sz=32`;
+      return (
+        <img 
+          src={faviconUrl} 
+          alt={feed.name}
+          className="h-5 w-5 object-contain"
+          onError={(e) => {
+            const img = e.target as HTMLImageElement;
+            img.style.display = 'none';
+            const parent = img.parentElement;
+            if (parent) {
+              const fallbackIcon = document.createElement('div');
+              fallbackIcon.innerHTML = '📡';
+              fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-blue-600';
+              parent.appendChild(fallbackIcon);
+            }
+          }}
+        />
+      );
+    }
+  }
+  
+  // Standard Lucide icons - use enhanced library
+  const enhancedAvailableIcons = [
+    // إعلام وأخبار
+    { name: 'Newspaper', icon: Newspaper, label: 'أخبار عامة', category: 'إعلام وأخبار' },
+    { name: 'Tv', icon: Tv, label: 'تلفزيون', category: 'إعلام وأخبار' },
+    { name: 'Radio', icon: Radio, label: 'راديو', category: 'إعلام وأخبار' },
+    { name: 'Megaphone', icon: Megaphone, label: 'إعلانات', category: 'إعلام وأخبار' },
+    { name: 'Mic', icon: Mic, label: 'ميكروفون', category: 'إعلام وأخبار' },
+    { name: 'Video', icon: Video, label: 'فيديو', category: 'إعلام وأخبار' },
+    { name: 'FileText', icon: FileText, label: 'مقالات', category: 'إعلام وأخبار' },
+    { name: 'Calendar', icon: Calendar, label: 'تقويم', category: 'إعلام وأخبار' },
+    { name: 'Clock', icon: Clock, label: 'وقت', category: 'إعلام وأخبار' },
+    // Add a few key icons to avoid repetition
+    { name: 'Rss', icon: Rss, label: 'RSS', category: 'إعلام وأخبار' },
+    { name: 'Globe', icon: Globe, label: 'عالمي', category: 'إعلام وأخبار' }
+  ];
+  
+  const iconData = enhancedAvailableIcons.find((icon: any) => icon.name === iconName);
+  const IconComponent = iconData ? iconData.icon : Newspaper;
+  return <IconComponent className="h-5 w-5 text-blue-600" />;
+};
+
 // Sortable Item Component for Subcategories
 function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus }: { 
   subcategory: any, 
@@ -101,20 +153,7 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
     opacity: isDragging ? 0.5 : 1,
   };
 
-  // Local icon component function for this sortable item
-  const getLocalIconComponent = (iconName: string) => {
-    // Check if it's a favicon
-    if (iconName && iconName.startsWith('favicon-')) {
-      const feedId = parseInt(iconName.replace('favicon-', ''));
-      // For simplicity in the list view, just show a generic RSS icon for favicons
-      return <Rss className="h-5 w-5 text-blue-600" />;
-    }
-    
-    // Standard Lucide icons
-    const iconData = enhancedAvailableIcons.find((icon: any) => icon.name === iconName);
-    const IconComponent = iconData ? iconData.icon : Newspaper;
-    return <IconComponent className="h-5 w-5 text-blue-600" />;
-  };
+
 
   // Enhanced comprehensive icon library organized by categories
   const enhancedAvailableIcons = [
@@ -304,7 +343,7 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
           <GripVertical className="h-4 w-4" />
         </button>
         <div className="p-2 bg-blue-50 rounded-lg">
-          {getLocalIconComponent(subcategory.icon || 'Newspaper')}
+          {getGlobalIconComponent(subcategory.icon || 'Newspaper')}
         </div>
         <div>
           <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
@@ -589,40 +628,7 @@ export default function ArabicNewsManagementPage() {
   // Available icons for subcategories (use enhanced library)
   const availableIcons = enhancedAvailableIcons;
 
-  const getIconComponent = (iconName: string) => {
-    // Check if it's a favicon
-    if (iconName && iconName.startsWith('favicon-')) {
-      const feedId = parseInt(iconName.replace('favicon-', ''));
-      const feed = Array.isArray(feeds) ? feeds.find((f: any) => f.id === feedId) : null;
-      
-      if (feed) {
-        const faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(feed.url).hostname}&sz=32`;
-        return (
-          <img 
-            src={faviconUrl} 
-            alt={feed.name}
-            className="h-5 w-5 object-contain"
-            onError={(e) => {
-              const img = e.target as HTMLImageElement;
-              img.style.display = 'none';
-              const parent = img.parentElement;
-              if (parent) {
-                const fallbackIcon = document.createElement('div');
-                fallbackIcon.innerHTML = '📡';
-                fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-blue-600';
-                parent.appendChild(fallbackIcon);
-              }
-            }}
-          />
-        );
-      }
-    }
-    
-    // Standard Lucide icons
-    const iconData = enhancedAvailableIcons.find((icon: any) => icon.name === iconName);
-    const IconComponent = iconData ? iconData.icon : Newspaper;
-    return <IconComponent className="h-5 w-5 text-blue-600" />;
-  };
+
 
   // Fetch data
   const { data: allCategories, isLoading: categoriesLoading } = useQuery({
@@ -1595,7 +1601,7 @@ export default function ArabicNewsManagementPage() {
                     onClick={() => setIconSelectorOpen(!iconSelectorOpen)}
                   >
                     <div className="flex items-center gap-2">
-                      {subcategoryForm.icon && getIconComponent(subcategoryForm.icon)}
+                      {subcategoryForm.icon && getGlobalIconComponent(subcategoryForm.icon, feeds)}
                       <span>{subcategoryForm.icon || "اختر أيقونة"}</span>
                     </div>
                     <ChevronDown className="h-4 w-4" />
