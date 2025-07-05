@@ -360,7 +360,7 @@ function SortableSubcategoryItem({ subcategory, onEdit, onDelete, onToggleStatus
           <GripVertical className="h-4 w-4" />
         </button>
         <div className="p-2 bg-blue-50 rounded-lg">
-          {getGlobalIconComponent(subcategory.icon || 'Newspaper')}
+          {getGlobalIconComponent(subcategory.icon || 'Newspaper', feeds)}
         </div>
         <div>
           <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
