@@ -169,6 +169,7 @@ Changelog:
 - July 5, 2025. Applied comprehensive orange theme styling (#EC4E20) across all subcategory icons - updated favicon filter to exact color matching using brightness(0) and invert transforms, converted all Lucide icons from text-blue-600 to text-[#EC4E20], ensuring perfect design consistency between favicon icons and standard icons across AdminCategoryPage and ArabicNewsManagementPage components
 - July 5, 2025. Fixed subcategory deletion cascade issue - enhanced deleteSubcategory function to properly handle foreign key constraints by first deleting all news items from associated RSS feeds, then deleting the RSS feeds, and finally deleting the subcategory itself, eliminating "violates foreign key constraint" errors during subcategory removal
 - July 5, 2025. Fixed favicon functionality with domain mapping - resolved proxy URL issues by implementing domain mapping system (feedfry.com→aljazeera.net, bbc.co.uk→bbc.com) for accurate favicon fetching, cleared orphaned favicon references, enhanced CSS styling with stronger borders and shadows for better visibility, and added proper error handling for missing RSS feeds
+- July 5, 2025. Simplified favicon styling - removed orange border, background, and shadow effects to provide clean favicon appearance while maintaining subtle contrast and saturation enhancement for optimal visibility
 ```
 
 ## User Preferences
