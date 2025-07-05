@@ -61,10 +61,11 @@
 
 /* Global favicon styling for orange theme consistency */
 .favicon-orange-theme {
-  border: 2px solid #EC4E20;
-  border-radius: 4px;
-  padding: 1px;
-  background: rgba(236, 78, 32, 0.1);
-  box-shadow: 0 0 0 1px rgba(236, 78, 32, 0.2);
+  border: 2px solid #EC4E20 !important;
+  border-radius: 6px !important;
+  padding: 2px !important;
+  background: rgba(236, 78, 32, 0.15) !important;
+  box-shadow: 0 2px 4px rgba(236, 78, 32, 0.3) !important;
+  filter: contrast(1.1) saturate(1.1) !important;
 }
 

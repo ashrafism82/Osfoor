@@ -87,25 +87,33 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
     const feed = Array.isArray(feeds) ? feeds.find((f: any) => f.id === feedId) : null;
     
     if (feed) {
-      const faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(feed.url).hostname}&sz=32`;
-      return (
-        <img 
-          src={faviconUrl} 
-          alt={feed.name}
-          className="h-5 w-5 object-contain favicon-orange-theme"
-          onError={(e) => {
-            const img = e.target as HTMLImageElement;
-            img.style.display = 'none';
-            const parent = img.parentElement;
-            if (parent) {
-              const fallbackIcon = document.createElement('div');
-              fallbackIcon.innerHTML = '📡';
-              fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-[#EC4E20]';
-              parent.appendChild(fallbackIcon);
-            }
-          }}
-        />
-      );
+      try {
+        const faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(feed.url).hostname}&sz=32`;
+        return (
+          <img 
+            src={faviconUrl} 
+            alt={feed.name}
+            className="h-5 w-5 object-contain favicon-orange-theme"
+            onError={(e) => {
+              const img = e.target as HTMLImageElement;
+              img.style.display = 'none';
+              const parent = img.parentElement;
+              if (parent) {
+                const fallbackIcon = document.createElement('div');
+                fallbackIcon.innerHTML = '📡';
+                fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-[#EC4E20]';
+                parent.appendChild(fallbackIcon);
+              }
+            }}
+          />
+        );
+      } catch (error) {
+        console.warn('Invalid RSS feed URL for favicon:', feed.url);
+        // Fall through to default icon handling
+      }
+    } else {
+      console.warn('RSS feed not found for favicon ID:', feedId);
+      // Fall through to default icon handling
     }
   }
   
