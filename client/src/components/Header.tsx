@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Search, Menu, ChevronDown, ChevronUp, Globe, X, User } from "lucide-react";
+import { Search, Menu, ChevronDown, ChevronUp, Globe, X, User, Sun, Moon } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 
 interface HeaderProps {
   onOpenAuth: () => void;
@@ -14,6 +15,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { isAuthenticated, user, logout } = useAuth();
+  const { theme, setTheme, actualTheme } = useTheme();
   const [isGulfCountriesOpen, setIsGulfCountriesOpen] = useState(false);
   const [isLevantCountriesOpen, setIsLevantCountriesOpen] = useState(false);
   const [isAfricanCountriesOpen, setIsAfricanCountriesOpen] = useState(false);
@@ -246,6 +248,25 @@ export function Header({ onOpenAuth }: HeaderProps) {
               )}
             </div>
 
+            {/* Theme Toggle */}
+            <div className="flex items-center">
+              <button
+                onClick={() => {
+                  const nextTheme = actualTheme === 'light' ? 'dark' : 'light';
+                  setTheme(nextTheme);
+                  trackEvent('theme_toggle', 'header', nextTheme);
+                }}
+                className="p-2 text-[#EC4E20] hover:text-[#FF9505] transition-colors rounded-md hover:bg-gray-100 dark:hover:bg-gray-700"
+                title={actualTheme === 'light' ? 'تبديل إلى الوضع الليلي' : 'تبديل إلى الوضع النهاري'}
+              >
+                {actualTheme === 'light' ? (
+                  <Moon className="h-5 w-5" />
+                ) : (
+                  <Sun className="h-5 w-5" />
+                )}
+              </button>
+            </div>
+
             {/* User Menu */}
             {isAuthenticated ? (
               <div className="relative">
@@ -356,6 +377,33 @@ export function Header({ onOpenAuth }: HeaderProps) {
                   </button>
                 </div>
               )}
+
+              {/* Theme Toggle in Mobile */}
+              <div className="mb-6 pb-4 border-b border-gray-200">
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-700 dark:text-gray-300 font-medium">المظهر</span>
+                  <button
+                    onClick={() => {
+                      const nextTheme = actualTheme === 'light' ? 'dark' : 'light';
+                      setTheme(nextTheme);
+                      trackEvent('theme_toggle', 'mobile_menu', nextTheme);
+                    }}
+                    className="flex items-center space-x-2 space-x-reverse text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-lg transition-colors border border-[#EC4E20] hover:border-[#FF9505]"
+                  >
+                    {actualTheme === 'light' ? (
+                      <>
+                        <Moon className="h-4 w-4" />
+                        <span className="text-sm">ليلي</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sun className="h-4 w-4" />
+                        <span className="text-sm">نهاري</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
 
               {/* Navigation Links */}
               <nav className="space-y-1">
