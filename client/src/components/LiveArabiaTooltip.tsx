@@ -45,58 +45,59 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
                     article.source?.includes('Financial Times') ||
                     article.source?.includes('Wall Street');
 
-  // Mobile implementation with expandable sections
+  // Mobile implementation with simplified expandable section
   if (isMobile) {
     return (
-      <div className="space-y-2">
+      <div>
         {children}
         
-        {/* Mobile: Expandable summary section */}
-        <div className="border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800/50">
-          <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="w-full flex items-center justify-between p-3 text-right hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
-          >
-            <div className="flex items-center space-x-2 space-x-reverse">
-              <div className="flex items-center bg-gradient-to-r from-purple-500 to-blue-500 text-white px-2 py-1 rounded-full text-xs font-bold">
-                <Sparkles className="w-3 h-3 ml-1" />
-                OsfoorAI
-              </div>
-              <span className="text-xs text-gray-600 dark:text-gray-400">ملخص ذكي</span>
-              {hasPaywall && (
-                <span className="text-xs bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-2 py-1 rounded">
-                  🔒 محتوى مدفوع
-                </span>
-              )}
-            </div>
-            
-            <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
-              <span className="ml-2">{confidence}% دقة</span>
+        {/* Mobile: Simple translated label with expand arrow */}
+        <div className="mt-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-gray-500 dark:text-gray-400">مترجم من الإنجليزية</span>
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="flex items-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors p-1"
+            >
               {isExpanded ? (
                 <ChevronUp className="w-4 h-4" />
               ) : (
                 <ChevronDown className="w-4 h-4" />
               )}
-            </div>
-          </button>
+            </button>
+          </div>
           
           {isExpanded && (
-            <div className="px-3 pb-3 space-y-3 border-t border-gray-200 dark:border-gray-600">
+            <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+              {/* OsfoorAI header */}
+              <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-200 dark:border-gray-600">
+                <div className="flex items-center">
+                  <div className="flex items-center bg-gradient-to-r from-purple-500 to-blue-500 text-white px-2 py-1 rounded-full text-xs font-bold">
+                    <Sparkles className="w-3 h-3 ml-1" />
+                    OsfoorAI
+                  </div>
+                  <span className="text-xs text-gray-600 dark:text-gray-400 mr-2">ملخص ذكي</span>
+                </div>
+                
+                <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
+                  <Target className="w-3 h-3 ml-1" />
+                  {confidence}% دقة
+                </div>
+              </div>
+
               {/* AI Summary */}
-              <div className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed pt-3">
+              <div className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mb-3">
                 {summary}
               </div>
 
-              {/* Source information */}
-              <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-100 dark:border-gray-700">
-                <span>المصدر: {article.source}</span>
-                <span>مترجم من الإنجليزية</span>
-              </div>
-
-              {/* Translation confidence indicator */}
-              <div className="flex items-center justify-center text-xs text-blue-600 dark:text-blue-400">
-                <Target className="w-3 h-3 ml-1" />
-                {confidence}% دقة الترجمة
+              {/* Source and paywall info */}
+              <div className="text-xs text-gray-500 dark:text-gray-400 space-y-1">
+                <div>المصدر: {article.source}</div>
+                {hasPaywall && (
+                  <div className="text-red-600 dark:text-red-400 font-medium">
+                    🔒 محتوى مدفوع - يتطلب اشتراك
+                  </div>
+                )}
               </div>
             </div>
           )}
