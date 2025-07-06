@@ -326,7 +326,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
                   </div>
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">فريق التطوير</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Author</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">المؤلف</p>
                   </div>
                 </div>
 
