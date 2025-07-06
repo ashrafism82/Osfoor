@@ -349,7 +349,7 @@ export const ProductBlogManagementPage = () => {
 
   return (
     <AdminDashboard>
-      <div className="space-y-6 p-6 bg-white dark:bg-gray-900">
+      <div className="space-y-6 p-6 bg-white dark:bg-gray-900" dir="rtl">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">إدارة مدونة المنتج</h1>
@@ -467,30 +467,30 @@ export const ProductBlogManagementPage = () => {
         {/* Posts Tab */}
         <TabsContent value="posts" className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Blog Posts</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">مقالات المدونة</h2>
             <Button onClick={() => openPostDialog()}>
-              <Plus className="h-4 w-4 mr-2" />
-              New Post
+              <Plus className="h-4 w-4 ml-2" />
+              مقال جديد
             </Button>
           </div>
 
           <Card>
             <CardContent className="p-0">
               {postsLoading ? (
-                <div className="p-6 text-center text-gray-500 dark:text-gray-400">Loading posts...</div>
+                <div className="p-6 text-center text-gray-500 dark:text-gray-400">جاري تحميل المقالات...</div>
               ) : posts.length === 0 ? (
-                <div className="p-6 text-center text-gray-500 dark:text-gray-400">No posts found</div>
+                <div className="p-6 text-center text-gray-500 dark:text-gray-400">لم يتم العثور على مقالات</div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead className="border-b dark:border-gray-700">
                       <tr>
-                        <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Title</th>
-                        <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Status</th>
-                        <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Category</th>
-                        <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Views</th>
-                        <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Published</th>
-                        <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Actions</th>
+                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">العنوان</th>
+                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">الحالة</th>
+                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">التصنيف</th>
+                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">المشاهدات</th>
+                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">تاريخ النشر</th>
+                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">الإجراءات</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -498,20 +498,20 @@ export const ProductBlogManagementPage = () => {
                         const category = categories.find((c: BlogCategory) => c.id === post.categoryId);
                         return (
                           <tr key={post.id} className="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
-                            <td className="p-4">
+                            <td className="p-4 text-right">
                               <div>
                                 <p className="font-medium text-gray-900 dark:text-white">{post.title}</p>
                                 <p className="text-sm text-muted-foreground truncate max-w-xs">{post.excerpt}</p>
                               </div>
                             </td>
-                            <td className="p-4">{getStatusBadge(post.status)}</td>
-                            <td className="p-4 text-gray-900 dark:text-white">{category?.name || 'Uncategorized'}</td>
-                            <td className="p-4 text-gray-900 dark:text-white">{post.viewCount}</td>
-                            <td className="p-4 text-gray-600 dark:text-gray-300">
-                              {post.publishedAt ? formatDate(post.publishedAt) : 'Not published'}
+                            <td className="p-4 text-right">{getStatusBadge(post.status)}</td>
+                            <td className="p-4 text-gray-900 dark:text-white text-right">{category?.name || 'غير مصنف'}</td>
+                            <td className="p-4 text-gray-900 dark:text-white text-right">{post.viewCount}</td>
+                            <td className="p-4 text-gray-600 dark:text-gray-300 text-right">
+                              {post.publishedAt ? formatDate(post.publishedAt) : 'غير منشور'}
                             </td>
-                            <td className="p-4">
-                              <div className="flex items-center space-x-2">
+                            <td className="p-4 text-right">
+                              <div className="flex items-center space-x-reverse space-x-2">
                                 <Button 
                                   variant="ghost" 
                                   size="sm"
@@ -543,10 +543,10 @@ export const ProductBlogManagementPage = () => {
         {/* Categories Tab */}
         <TabsContent value="categories" className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Categories</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">التصنيفات</h2>
             <Button onClick={() => openCategoryDialog()}>
-              <Plus className="h-4 w-4 mr-2" />
-              New Category
+              <Plus className="h-4 w-4 ml-2" />
+              تصنيف جديد
             </Button>
           </div>
 
@@ -557,7 +557,7 @@ export const ProductBlogManagementPage = () => {
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-gray-900 dark:text-white">{category.name}</CardTitle>
                     <Badge variant={category.isActive ? "default" : "secondary"}>
-                      {category.isActive ? 'Active' : 'Inactive'}
+                      {category.isActive ? 'نشط' : 'غير نشط'}
                     </Badge>
                   </div>
                   {category.description && (
@@ -567,9 +567,9 @@ export const ProductBlogManagementPage = () => {
                 <CardContent>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">
-                      {category.postCount} posts
+                      {category.postCount} مقال
                     </span>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-reverse space-x-2">
                       <Button 
                         variant="ghost" 
                         size="sm"
@@ -597,15 +597,15 @@ export const ProductBlogManagementPage = () => {
         <TabsContent value="settings" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-gray-900 dark:text-white">Blog Settings</CardTitle>
-              <CardDescription>Configure blog-wide settings and preferences</CardDescription>
+              <CardTitle className="text-gray-900 dark:text-white">إعدادات المدونة</CardTitle>
+              <CardDescription>تكوين إعدادات المدونة والتفضيلات العامة</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">RSS Feed</h3>
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">خدمة RSS</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Your blog RSS feed is available at:
+                    خدمة RSS للمدونة متاحة على:
                   </p>
                   <div className="bg-gray-100 dark:bg-gray-800 p-3 rounded-md">
                     <code className="text-sm text-gray-900 dark:text-white">/api/product-blog/rss</code>
@@ -621,13 +621,13 @@ export const ProductBlogManagementPage = () => {
 
       {/* Post Dialog */}
       <Dialog open={isPostDialogOpen} onOpenChange={setIsPostDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" dir="rtl">
           <DialogHeader>
             <DialogTitle className="text-gray-900 dark:text-white">
-              {selectedPost ? 'Edit Post' : 'Create New Post'}
+              {selectedPost ? 'تعديل المقال' : 'إنشاء مقال جديد'}
             </DialogTitle>
             <DialogDescription>
-              {selectedPost ? 'Update the blog post details below.' : 'Fill in the details to create a new blog post.'}
+              {selectedPost ? 'تحديث تفاصيل المقال أدناه.' : 'أدخل التفاصيل لإنشاء مقال جديد.'}
             </DialogDescription>
           </DialogHeader>
           
@@ -639,9 +639,9 @@ export const ProductBlogManagementPage = () => {
                   name="title"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-900 dark:text-white">Title *</FormLabel>
+                      <FormLabel className="text-gray-900 dark:text-white">العنوان *</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="Enter post title" />
+                        <Input {...field} placeholder="أدخل عنوان المقال" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -653,16 +653,16 @@ export const ProductBlogManagementPage = () => {
                   name="status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-900 dark:text-white">Status</FormLabel>
+                      <FormLabel className="text-gray-900 dark:text-white">الحالة</FormLabel>
                       <FormControl>
                         <Select value={field.value} onValueChange={field.onChange}>
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="draft">Draft</SelectItem>
-                            <SelectItem value="published">Published</SelectItem>
-                            <SelectItem value="archived">Archived</SelectItem>
+                            <SelectItem value="draft">مسودة</SelectItem>
+                            <SelectItem value="published">منشور</SelectItem>
+                            <SelectItem value="archived">مؤرشف</SelectItem>
                           </SelectContent>
                         </Select>
                       </FormControl>
@@ -677,9 +677,9 @@ export const ProductBlogManagementPage = () => {
                 name="excerpt"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Excerpt</FormLabel>
+                    <FormLabel className="text-gray-900 dark:text-white">الملخص</FormLabel>
                     <FormControl>
-                      <Textarea {...field} placeholder="Brief description of the post" rows={3} />
+                      <Textarea {...field} placeholder="وصف مختصر للمقال" rows={3} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -691,11 +691,11 @@ export const ProductBlogManagementPage = () => {
                 name="content"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Content *</FormLabel>
+                    <FormLabel className="text-gray-900 dark:text-white">المحتوى *</FormLabel>
                     <FormControl>
                       <Textarea 
                         {...field} 
-                        placeholder="Write your post content here (HTML supported)" 
+                        placeholder="اكتب محتوى المقال هنا (HTML مدعوم)" 
                         rows={10}
                       />
                     </FormControl>
@@ -710,7 +710,7 @@ export const ProductBlogManagementPage = () => {
                   name="featuredImage"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-900 dark:text-white">Featured Image URL</FormLabel>
+                      <FormLabel className="text-gray-900 dark:text-white">رابط الصورة المميزة</FormLabel>
                       <FormControl>
                         <Input {...field} placeholder="https://example.com/image.jpg" />
                       </FormControl>
@@ -724,14 +724,14 @@ export const ProductBlogManagementPage = () => {
                   name="categoryId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-900 dark:text-white">Category</FormLabel>
+                      <FormLabel className="text-gray-900 dark:text-white">التصنيف</FormLabel>
                       <FormControl>
                         <Select 
                           value={field.value?.toString()} 
                           onValueChange={(value) => field.onChange(parseInt(value))}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select category" />
+                            <SelectValue placeholder="اختر التصنيف" />
                           </SelectTrigger>
                           <SelectContent>
                             {categories.map((category: BlogCategory) => (
@@ -753,107 +753,14 @@ export const ProductBlogManagementPage = () => {
                 name="tags"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Tags</FormLabel>
+                    <FormLabel className="text-gray-900 dark:text-white">العلامات</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Enter tags separated by commas" />
+                      <Input {...field} placeholder="أدخل العلامات مفصولة بفواصل" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-
-              {/* SEO Fields */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white">SEO Settings</h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <FormField
-                    control={postForm.control}
-                    name="metaTitle"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-gray-900 dark:text-white">Meta Title</FormLabel>
-                        <FormControl>
-                          <Input {...field} placeholder="SEO title" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={postForm.control}
-                    name="metaKeywords"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-gray-900 dark:text-white">Meta Keywords</FormLabel>
-                        <FormControl>
-                          <Input {...field} placeholder="keyword1, keyword2, keyword3" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={postForm.control}
-                  name="metaDescription"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-gray-900 dark:text-white">Meta Description</FormLabel>
-                      <FormControl>
-                        <Textarea {...field} placeholder="SEO description" rows={3} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <FormField
-                    control={postForm.control}
-                    name="ogTitle"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-gray-900 dark:text-white">Open Graph Title</FormLabel>
-                        <FormControl>
-                          <Input {...field} placeholder="Social media title" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={postForm.control}
-                    name="ogImage"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-gray-900 dark:text-white">Open Graph Image</FormLabel>
-                        <FormControl>
-                          <Input {...field} placeholder="https://example.com/og-image.jpg" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={postForm.control}
-                  name="ogDescription"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-gray-900 dark:text-white">Open Graph Description</FormLabel>
-                      <FormControl>
-                        <Textarea {...field} placeholder="Social media description" rows={2} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
 
               <DialogFooter>
                 <Button 
@@ -861,14 +768,14 @@ export const ProductBlogManagementPage = () => {
                   variant="outline" 
                   onClick={() => setIsPostDialogOpen(false)}
                 >
-                  Cancel
+                  إلغاء
                 </Button>
                 <Button 
                   type="submit" 
                   disabled={createPostMutation.isPending || updatePostMutation.isPending}
                 >
-                  {createPostMutation.isPending || updatePostMutation.isPending ? 'Saving...' : 
-                   selectedPost ? 'Update Post' : 'Create Post'}
+                  {createPostMutation.isPending || updatePostMutation.isPending ? 'جاري الحفظ...' : 
+                   selectedPost ? 'تحديث المقال' : 'إنشاء المقال'}
                 </Button>
               </DialogFooter>
             </form>
@@ -878,13 +785,13 @@ export const ProductBlogManagementPage = () => {
 
       {/* Category Dialog */}
       <Dialog open={isCategoryDialogOpen} onOpenChange={setIsCategoryDialogOpen}>
-        <DialogContent>
+        <DialogContent dir="rtl">
           <DialogHeader>
             <DialogTitle className="text-gray-900 dark:text-white">
-              {selectedCategory ? 'Edit Category' : 'Create New Category'}
+              {selectedCategory ? 'تعديل التصنيف' : 'إنشاء تصنيف جديد'}
             </DialogTitle>
             <DialogDescription>
-              {selectedCategory ? 'Update the category details below.' : 'Fill in the details to create a new category.'}
+              {selectedCategory ? 'تحديث تفاصيل التصنيف أدناه.' : 'أدخل التفاصيل لإنشاء تصنيف جديد.'}
             </DialogDescription>
           </DialogHeader>
           
