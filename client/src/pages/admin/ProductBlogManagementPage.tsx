@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
+import { AdminDashboard } from "../../components/admin/AdminDashboard";
 import { 
   Plus, 
   Edit2, 
@@ -172,7 +173,7 @@ export const ProductBlogManagementPage = () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/posts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/analytics"] });
       setIsPostDialogOpen(false);
-      toast({ title: "Post created successfully" });
+      toast({ title: "تم إنشاء المقال بنجاح" });
     }
   });
 
@@ -185,7 +186,7 @@ export const ProductBlogManagementPage = () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/posts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/analytics"] });
       setIsPostDialogOpen(false);
-      toast({ title: "Post updated successfully" });
+      toast({ title: "تم تحديث المقال بنجاح" });
     }
   });
 
@@ -198,7 +199,7 @@ export const ProductBlogManagementPage = () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/posts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/analytics"] });
       setIsDeleteDialogOpen(false);
-      toast({ title: "Post deleted successfully" });
+      toast({ title: "تم حذف المقال بنجاح" });
     }
   });
 
@@ -210,7 +211,7 @@ export const ProductBlogManagementPage = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/categories"] });
       setIsCategoryDialogOpen(false);
-      toast({ title: "Category created successfully" });
+      toast({ title: "تم إنشاء التصنيف بنجاح" });
     }
   });
 
@@ -222,7 +223,7 @@ export const ProductBlogManagementPage = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/categories"] });
       setIsCategoryDialogOpen(false);
-      toast({ title: "Category updated successfully" });
+      toast({ title: "تم تحديث التصنيف بنجاح" });
     }
   });
 
@@ -234,7 +235,7 @@ export const ProductBlogManagementPage = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/categories"] });
       setIsDeleteDialogOpen(false);
-      toast({ title: "Category deleted successfully" });
+      toast({ title: "تم حذف التصنيف بنجاح" });
     }
   });
 
@@ -368,20 +369,21 @@ export const ProductBlogManagementPage = () => {
   };
 
   return (
-    <div className="space-y-6 p-6 bg-white dark:bg-gray-900">
+    <AdminDashboard>
+      <div className="space-y-6 p-6 bg-white dark:bg-gray-900">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Product Blog Management</h1>
-          <p className="text-gray-600 dark:text-gray-300 mt-2">Manage blog posts, categories, and analytics</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">إدارة مدونة المنتج</h1>
+          <p className="text-gray-600 dark:text-gray-300 mt-2">إدارة مقالات المدونة والتصنيفات والتحليلات</p>
         </div>
       </div>
 
       <Tabs defaultValue="analytics" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="posts">Posts</TabsTrigger>
-          <TabsTrigger value="categories">Categories</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
+          <TabsTrigger value="analytics">التحليلات</TabsTrigger>
+          <TabsTrigger value="posts">المقالات</TabsTrigger>
+          <TabsTrigger value="categories">التصنيفات</TabsTrigger>
+          <TabsTrigger value="settings">الإعدادات</TabsTrigger>
         </TabsList>
 
         {/* Analytics Tab */}
@@ -392,7 +394,7 @@ export const ProductBlogManagementPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">Total Posts</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">إجمالي المقالات</CardTitle>
                     <FileText className="h-4 w-4 text-muted-foreground" />
                   </CardHeader>
                   <CardContent>
@@ -1037,6 +1039,7 @@ export const ProductBlogManagementPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+      </div>
+    </AdminDashboard>
   );
 };
