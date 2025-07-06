@@ -17,21 +17,29 @@ interface BlogPost {
   featuredImage?: string;
   publishedAt: string;
   viewCount: number;
+  readingTime: number;
+  seoScore: number;
+  readabilityScore: number;
+  categoryId?: number;
   category?: {
     name: string;
     slug: string;
   };
   tags: string[];
-  author: {
-    name: string;
-    avatar?: string;
-  };
+  language: string;
+  status: string;
   metaTitle?: string;
   metaDescription?: string;
   metaKeywords?: string;
   ogTitle?: string;
   ogDescription?: string;
   ogImage?: string;
+  searchImpressions: number;
+  clicks: number;
+  ctr: number;
+  avgPosition: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface RelatedPost {
@@ -52,12 +60,12 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
   const slug = propSlug || params.slug;
 
   const { data: post, isLoading } = useQuery<BlogPost>({
-    queryKey: [`/api/blog/posts/${slug}`],
+    queryKey: [`/api/product-blog/posts/${slug}`],
     enabled: !!slug,
   });
 
   const { data: relatedPosts } = useQuery<RelatedPost[]>({
-    queryKey: ["/api/blog/posts", { limit: 3 }],
+    queryKey: ["/api/product-blog/posts", { limit: 3 }],
     enabled: !!post,
   });
 
@@ -99,7 +107,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
         { property: 'og:url', content: `${window.location.origin}/blog/${post.slug}` },
         { property: 'og:type', content: 'article' },
         { property: 'article:published_time', content: post.publishedAt },
-        { property: 'article:author', content: post.author?.name || 'Osfoor Team' },
+        { property: 'article:author', content: 'Osfoor Team' },
         { property: 'article:section', content: post.category?.name || 'Product Updates' },
       ];
 
@@ -153,7 +161,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
         "image": post.featuredImage || post.ogImage,
         "author": {
           "@type": "Organization",
-          "name": post.author?.name || "Osfoor Team"
+          "name": "Osfoor Team"
         },
         "publisher": {
           "@type": "Organization",
@@ -246,7 +254,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
     );
   }
 
-  const readingTime = calculateReadingTime(post.content);
+  const readingTime = post.readingTime;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -315,16 +323,12 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
               {/* Author and Share */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  {post.author?.avatar && (
-                    <img
-                      src={post.author.avatar}
-                      alt={post.author.name}
-                      className="w-10 h-10 rounded-full object-cover"
-                    />
-                  )}
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">O</span>
+                  </div>
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">
-                      {post.author?.name || 'Osfoor Team'}
+                      Osfoor Team
                     </p>
                     <p className="text-sm text-gray-500 dark:text-gray-400">Author</p>
                   </div>
