@@ -294,11 +294,11 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
                 </span>
                 <span className="flex items-center">
                   <Clock className="h-4 w-4 mr-1" />
-                  {readingTime} min read
+                  {readingTime} دقيقة قراءة
                 </span>
                 <span className="flex items-center">
                   <Eye className="h-4 w-4 mr-1" />
-                  {post.viewCount} views
+                  {post.viewCount} مشاهدة
                 </span>
               </div>
 
@@ -388,7 +388,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
               <footer className="border-t pt-6 mb-8">
                 <div className="flex flex-wrap gap-2">
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300 mr-2">
-                    Tags:
+                    العلامات:
                   </span>
                   {post.tags.map((tag) => (
                     <Badge key={tag} variant="outline" className="text-xs">
@@ -405,7 +405,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
           {relatedPosts && relatedPosts.length > 0 && (
             <section className="mt-12">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-                Related Posts
+                مقالات ذات صلة
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {relatedPosts.filter(rp => rp.slug !== post.slug).slice(0, 3).map((relatedPost) => (
@@ -445,19 +445,20 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
           {/* Newsletter Signup */}
           <section className="mt-12 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-8 text-center">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              Stay Updated with Product News
+              ابق على اطلاع بأخبار المنتج
             </h2>
             <p className="text-gray-600 dark:text-gray-300 mb-6 max-w-2xl mx-auto">
-              Subscribe to our newsletter to get the latest product updates, feature announcements, 
-              and development insights delivered directly to your inbox.
+              اشترك في نشرتنا الإخبارية للحصول على آخر تحديثات المنتج وإعلانات المميزات الجديدة 
+              ونظرات تطويرية مباشرة في صندوق بريدك الإلكتروني.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
               <input
                 type="email"
-                placeholder="Enter your email address"
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="أدخل عنوان بريدك الإلكتروني"
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-right"
+                dir="rtl"
               />
-              <Button className="px-8">Subscribe</Button>
+              <Button className="px-8">اشتراك</Button>
             </div>
           </section>
         </div>
