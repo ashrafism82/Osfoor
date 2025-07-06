@@ -77,12 +77,13 @@ export default function ContactUsPage() {
 
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
+      <Header />
       
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">تواصل معنا</h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">تواصل معنا</h1>
+          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             نحن هنا للإجابة على جميع استفساراتكم ومساعدتكم. لا تترددوا في التواصل معنا
           </p>
         </div>
@@ -91,12 +92,12 @@ export default function ContactUsPage() {
           {/* Contact Form */}
           <div className="lg:col-span-2">
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">أرسل لنا رسالة</h2>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">أرسل لنا رسالة</h2>
               
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       الاسم الكامل *
                     </label>
                     <input
@@ -110,7 +111,7 @@ export default function ContactUsPage() {
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       البريد الإلكتروني *
                     </label>
                     <input
@@ -127,7 +128,7 @@ export default function ContactUsPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       نوع الاستفسار
                     </label>
                     <select
@@ -142,7 +143,7 @@ export default function ContactUsPage() {
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       الموضوع *
                     </label>
                     <input
@@ -157,7 +158,7 @@ export default function ContactUsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     الرسالة *
                   </label>
                   <textarea
@@ -192,9 +193,9 @@ export default function ContactUsPage() {
                       {info.icon}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 mb-1">{info.title}</h3>
+                      <h3 className="font-semibold text-gray-900 dark:text-white mb-1">{info.title}</h3>
                       <p className="text-[#EC4E20] font-medium mb-1">{info.value}</p>
-                      <p className="text-sm text-gray-600">{info.description}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-300">{info.description}</p>
                     </div>
                   </div>
                 </div>
@@ -203,17 +204,17 @@ export default function ContactUsPage() {
 
             {/* Social Media */}
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-              <h3 className="font-semibold text-gray-900 mb-4">تابعنا على</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4">تابعنا على</h3>
               <div className="space-y-3">
-                <a href="#" className="flex items-center text-gray-600 hover:text-[#EC4E20] transition-colors">
+                <a href="#" className="flex items-center text-gray-600 dark:text-gray-300 hover:text-[#EC4E20] transition-colors">
                   <MessageCircle className="h-5 w-5 ml-3" />
                   <span>تويتر</span>
                 </a>
-                <a href="#" className="flex items-center text-gray-600 hover:text-[#EC4E20] transition-colors">
+                <a href="#" className="flex items-center text-gray-600 dark:text-gray-300 hover:text-[#EC4E20] transition-colors">
                   <Users className="h-5 w-5 ml-3" />
                   <span>فيسبوك</span>
                 </a>
-                <a href="#" className="flex items-center text-gray-600 hover:text-[#EC4E20] transition-colors">
+                <a href="#" className="flex items-center text-gray-600 dark:text-gray-300 hover:text-[#EC4E20] transition-colors">
                   <Globe className="h-5 w-5 ml-3" />
                   <span>لينكد إن</span>
                 </a>
@@ -222,19 +223,19 @@ export default function ContactUsPage() {
 
             {/* FAQ */}
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-              <h3 className="font-semibold text-gray-900 mb-4">الأسئلة الشائعة</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4">الأسئلة الشائعة</h3>
               <div className="space-y-3 text-sm">
                 <div>
                   <p className="font-medium text-gray-900 dark:text-white">كيف يمكنني إنشاء حساب؟</p>
-                  <p className="text-gray-600">اضغط على "تسجيل الدخول" واتبع الخطوات</p>
+                  <p className="text-gray-600 dark:text-gray-300">اضغط على "تسجيل الدخول" واتبع الخطوات</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-900 dark:text-white">هل الموقع مجاني؟</p>
-                  <p className="text-gray-600">نعم، جميع الخدمات مجانية</p>
+                  <p className="text-gray-600 dark:text-gray-300">نعم، جميع الخدمات مجانية</p>
                 </div>
                 <div>
                   <p className="font-medium text-gray-900 dark:text-white">كيف يمكنني إرسال خبر؟</p>
-                  <p className="text-gray-600">تواصل معنا عبر النموذج أعلاه</p>
+                  <p className="text-gray-600 dark:text-gray-300">تواصل معنا عبر النموذج أعلاه</p>
                 </div>
               </div>
             </div>
