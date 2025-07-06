@@ -7,7 +7,7 @@ import { FileText, Scale, AlertTriangle, Users, Shield, Globe } from "lucide-rea
 export default function TermsOfServicePage() {
 
   return (
-    <div className="bg-gray-100 min-h-screen" dir="rtl">
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Header */}
@@ -21,7 +21,7 @@ export default function TermsOfServicePage() {
           </p>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm p-8 space-y-8">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8 space-y-8">
           {/* Introduction */}
           <section>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">مقدمة</h2>

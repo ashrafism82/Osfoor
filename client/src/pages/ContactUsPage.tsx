@@ -76,7 +76,7 @@ export default function ContactUsPage() {
   ];
 
   return (
-    <div className="bg-gray-100 min-h-screen" dir="rtl">
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Header */}
@@ -90,7 +90,7 @@ export default function ContactUsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Contact Form */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-sm p-8">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">أرسل لنا رسالة</h2>
               
               <form onSubmit={handleSubmit} className="space-y-6">
@@ -186,7 +186,7 @@ export default function ContactUsPage() {
             {/* Contact Cards */}
             <div className="space-y-4">
               {contactInfo.map((info, index) => (
-                <div key={index} className="bg-white rounded-lg shadow-sm p-6">
+                <div key={index} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
                   <div className="flex items-start">
                     <div className="text-[#EC4E20] ml-4 mt-1">
                       {info.icon}
@@ -202,7 +202,7 @@ export default function ContactUsPage() {
             </div>
 
             {/* Social Media */}
-            <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
               <h3 className="font-semibold text-gray-900 mb-4">تابعنا على</h3>
               <div className="space-y-3">
                 <a href="#" className="flex items-center text-gray-600 hover:text-[#EC4E20] transition-colors">
@@ -221,7 +221,7 @@ export default function ContactUsPage() {
             </div>
 
             {/* FAQ */}
-            <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
               <h3 className="font-semibold text-gray-900 mb-4">الأسئلة الشائعة</h3>
               <div className="space-y-3 text-sm">
                 <div>

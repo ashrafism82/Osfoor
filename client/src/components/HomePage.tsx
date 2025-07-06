@@ -86,7 +86,7 @@ export default function HomePage() {
   // }, [pageValidated]);
 
   return (
-    <div className="bg-gray-100 min-h-screen" dir="rtl">
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       <Header />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">

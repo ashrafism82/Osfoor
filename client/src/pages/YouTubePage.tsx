@@ -57,7 +57,7 @@ export default function YouTubePage() {
   };
 
   return (
-    <div className="bg-gray-100 min-h-screen" dir="rtl">
+    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       <Header />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
@@ -72,7 +72,7 @@ export default function YouTubePage() {
           <h2 className="text-2xl font-bold text-gray-900 mb-6">القنوات الرائجة</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {trendingChannels.map((channel: any) => (
-              <div key={channel.channelId} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
+              <div key={channel.channelId} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="p-6 text-center">
                   <div className="mb-4">
                     <img 
@@ -113,7 +113,7 @@ export default function YouTubePage() {
           
           {trendingChannels.length === 0 && (
             <div className="text-center py-8">
-              <div className="bg-white rounded-xl p-6 border border-gray-200">
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
                 <Users className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد قنوات متاحة حالياً</h3>
                 <p className="text-gray-600">جاري تحديث المحتوى، يرجى المحاولة لاحقاً</p>
@@ -127,7 +127,7 @@ export default function YouTubePage() {
           <h2 className="text-2xl font-bold text-gray-900 mb-6">الفيديوهات الرائجة</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {trendingVideos.map((video: any) => (
-              <div key={video.videoId} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
+              <div key={video.videoId} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="relative group">
                   <img 
                     src={video.thumbnail} 
@@ -191,7 +191,7 @@ export default function YouTubePage() {
           
           {trendingVideos.length === 0 && (
             <div className="text-center py-12">
-              <div className="bg-white rounded-xl p-8 border border-gray-200">
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-8 border border-gray-200 dark:border-gray-700">
                 <Play className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد فيديوهات متاحة حالياً</h3>
                 <p className="text-gray-600">جاري تحديث المحتوى، يرجى المحاولة لاحقاً</p>

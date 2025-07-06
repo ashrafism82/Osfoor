@@ -112,7 +112,7 @@ export default function UserSettingsPage() {
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-        <div className="bg-white rounded-lg shadow-sm">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm">
           <div className="border-b border-gray-200 p-6">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">إعدادات الحساب</h1>
             <p className="text-gray-600 mt-1">إدارة حسابك وتفضيلاتك</p>
