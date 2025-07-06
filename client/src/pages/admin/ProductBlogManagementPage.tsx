@@ -718,7 +718,79 @@ export const ProductBlogManagementPage = () => {
                     <FormItem>
                       <FormLabel className="text-gray-900 dark:text-white">تحديث الصورة</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="https://example.com/image.jpg" />
+                        <div className="space-y-4">
+                          <div 
+                            className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-gray-400 dark:hover:border-gray-500 transition-colors cursor-pointer"
+                            onClick={() => document.getElementById('photo-upload')?.click()}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              e.currentTarget.classList.add('border-blue-400', 'bg-blue-50', 'dark:bg-blue-900/20');
+                            }}
+                            onDragLeave={(e) => {
+                              e.currentTarget.classList.remove('border-blue-400', 'bg-blue-50', 'dark:bg-blue-900/20');
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              e.currentTarget.classList.remove('border-blue-400', 'bg-blue-50', 'dark:bg-blue-900/20');
+                              const file = e.dataTransfer.files[0];
+                              if (file && file.type.startsWith('image/')) {
+                                const imageUrl = URL.createObjectURL(file);
+                                field.onChange(imageUrl);
+                              }
+                            }}
+                          >
+                            <div className="flex flex-col items-center space-y-2">
+                              <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                                <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                </svg>
+                              </div>
+                              <div className="text-sm text-gray-600 dark:text-gray-300">
+                                <span className="font-medium text-blue-600 dark:text-blue-400">اضغط لاختيار صورة</span>
+                                <span className="mx-2">أو</span>
+                                <span>اسحب وأفلت هنا</span>
+                              </div>
+                              <p className="text-xs text-gray-500 dark:text-gray-400">
+                                PNG, JPG, GIF حتى 10MB
+                              </p>
+                            </div>
+                          </div>
+                          
+                          <input
+                            id="photo-upload"
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                const imageUrl = URL.createObjectURL(file);
+                                field.onChange(imageUrl);
+                              }
+                            }}
+                          />
+                          
+                          {field.value && (
+                            <div className="relative">
+                              <img 
+                                src={field.value} 
+                                alt="معاينة الصورة" 
+                                className="w-full max-w-xs h-48 object-cover rounded-lg border shadow-sm"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  field.onChange("");
+                                  const input = document.getElementById('photo-upload') as HTMLInputElement;
+                                  if (input) input.value = "";
+                                }}
+                                className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
