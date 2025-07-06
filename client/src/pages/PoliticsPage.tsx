@@ -8,11 +8,10 @@ export default function PoliticsPage() {
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Politics Categories Grid */}
         <section className="mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">السياسة والأخبار</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">السياسة</h1>
           <AdminCategoryPage categoryName="politics" categoryNameAr="السياسة والأخبار" />
         </section>
 
@@ -52,7 +51,6 @@ export default function PoliticsPage() {
         </section>
 
       </main>
-      
       <Footer />
     </div>
   );
