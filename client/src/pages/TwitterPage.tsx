@@ -154,10 +154,10 @@ export default function TwitterPage() {
         {/* Page Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-4 mb-4">
-            <XLogo className="w-8 h-8 text-black" />
-            <h1 className="text-4xl font-bold text-gray-900">تويتر العربي</h1>
+            <XLogo className="w-8 h-8 text-black dark:text-white" />
+            <h1 className="text-4xl font-bold text-gray-900 dark:text-white">تويتر العربي</h1>
           </div>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
             اكتشف أحدث المحتوى العربي الرائج على تويتر
           </p>
           <Button 

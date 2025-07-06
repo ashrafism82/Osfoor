@@ -114,7 +114,7 @@ export default function UserSettingsPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <div className="bg-white rounded-lg shadow-sm">
           <div className="border-b border-gray-200 p-6">
-            <h1 className="text-2xl font-bold text-gray-900">إعدادات الحساب</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">إعدادات الحساب</h1>
             <p className="text-gray-600 mt-1">إدارة حسابك وتفضيلاتك</p>
           </div>
 
@@ -146,7 +146,7 @@ export default function UserSettingsPage() {
             <div className="flex-1 p-6">
               {activeTab === 'profile' && (
                 <div className="space-y-6">
-                  <h2 className="text-lg font-semibold text-gray-900">المعلومات الشخصية</h2>
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">المعلومات الشخصية</h2>
                   
                   {/* Avatar */}
                   <div className="flex items-center space-x-6 space-x-reverse">
@@ -161,7 +161,7 @@ export default function UserSettingsPage() {
                       </button>
                     </div>
                     <div>
-                      <h3 className="text-sm font-medium text-gray-900">الصورة الشخصية</h3>
+                      <h3 className="text-sm font-medium text-gray-900 dark:text-white">الصورة الشخصية</h3>
                       <p className="text-xs text-gray-500">JPG أو PNG. الحد الأقصى 2MB</p>
                     </div>
                   </div>
@@ -217,12 +217,12 @@ export default function UserSettingsPage() {
 
               {activeTab === 'notifications' && (
                 <div className="space-y-6">
-                  <h2 className="text-lg font-semibold text-gray-900">إعدادات الإشعارات</h2>
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">إعدادات الإشعارات</h2>
                   
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-medium text-gray-900">إشعارات الأخبار</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">إشعارات الأخبار</h3>
                         <p className="text-sm text-gray-500">تلقي إشعارات عند توفر أخبار جديدة</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
@@ -238,7 +238,7 @@ export default function UserSettingsPage() {
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-medium text-gray-900">العروض والخصومات</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">العروض والخصومات</h3>
                         <p className="text-sm text-gray-500">تلقي إشعارات حول العروض الخاصة</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
@@ -254,7 +254,7 @@ export default function UserSettingsPage() {
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-medium text-gray-900">المواضيع المتابعة</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">المواضيع المتابعة</h3>
                         <p className="text-sm text-gray-500">إشعارات حول المواضيع التي تتابعها</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
@@ -270,7 +270,7 @@ export default function UserSettingsPage() {
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-medium text-gray-900">البريد الإلكتروني</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">البريد الإلكتروني</h3>
                         <p className="text-sm text-gray-500">تلقي إشعارات عبر البريد الإلكتروني</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
@@ -289,7 +289,7 @@ export default function UserSettingsPage() {
 
               {activeTab === 'privacy' && (
                 <div className="space-y-6">
-                  <h2 className="text-lg font-semibold text-gray-900">إعدادات الخصوصية</h2>
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">إعدادات الخصوصية</h2>
                   
                   <div className="space-y-4">
                     <div>
@@ -306,7 +306,7 @@ export default function UserSettingsPage() {
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-medium text-gray-900">إظهار البريد الإلكتروني</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">إظهار البريد الإلكتروني</h3>
                         <p className="text-sm text-gray-500">السماح للآخرين برؤية بريدك الإلكتروني</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
@@ -322,7 +322,7 @@ export default function UserSettingsPage() {
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-medium text-gray-900">السماح بالرسائل</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">السماح بالرسائل</h3>
                         <p className="text-sm text-gray-500">السماح للمستخدمين بإرسال رسائل لك</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
@@ -341,7 +341,7 @@ export default function UserSettingsPage() {
 
               {activeTab === 'preferences' && (
                 <div className="space-y-6">
-                  <h2 className="text-lg font-semibold text-gray-900">تفضيلات الأخبار</h2>
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">تفضيلات الأخبار</h2>
                   
                   <div className="space-y-4">
                     <div>
@@ -359,7 +359,7 @@ export default function UserSettingsPage() {
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-medium text-gray-900">التحديث التلقائي</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">التحديث التلقائي</h3>
                         <p className="text-sm text-gray-500">تحديث الأخبار تلقائياً كل دقيقتين</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
@@ -375,7 +375,7 @@ export default function UserSettingsPage() {
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-medium text-gray-900">إظهار الصور</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">إظهار الصور</h3>
                         <p className="text-sm text-gray-500">عرض صور الأخبار في القوائم</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
@@ -391,7 +391,7 @@ export default function UserSettingsPage() {
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-sm font-medium text-gray-900">العرض المضغوط</h3>
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white">العرض المضغوط</h3>
                         <p className="text-sm text-gray-500">عرض المزيد من الأخبار في مساحة أقل</p>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer">
@@ -410,7 +410,7 @@ export default function UserSettingsPage() {
 
               {activeTab === 'display' && (
                 <div className="space-y-6">
-                  <h2 className="text-lg font-semibold text-gray-900">إعدادات العرض</h2>
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">إعدادات العرض</h2>
                   
                   <div className="space-y-4">
                     <div>

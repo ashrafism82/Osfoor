@@ -291,7 +291,7 @@ export const AdminRSSManagement = () => {
     <div className="p-6 max-w-7xl mx-auto" dir="rtl">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">إدارة مصادر الأخبار</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">إدارة مصادر الأخبار</h1>
           <p className="text-gray-600 mt-1">إدارة وتحديث مصادر RSS للأخبار</p>
         </div>
         <div className="flex gap-2">

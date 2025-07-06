@@ -225,15 +225,15 @@ export default function ContactUsPage() {
               <h3 className="font-semibold text-gray-900 mb-4">الأسئلة الشائعة</h3>
               <div className="space-y-3 text-sm">
                 <div>
-                  <p className="font-medium text-gray-900">كيف يمكنني إنشاء حساب؟</p>
+                  <p className="font-medium text-gray-900 dark:text-white">كيف يمكنني إنشاء حساب؟</p>
                   <p className="text-gray-600">اضغط على "تسجيل الدخول" واتبع الخطوات</p>
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900">هل الموقع مجاني؟</p>
+                  <p className="font-medium text-gray-900 dark:text-white">هل الموقع مجاني؟</p>
                   <p className="text-gray-600">نعم، جميع الخدمات مجانية</p>
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900">كيف يمكنني إرسال خبر؟</p>
+                  <p className="font-medium text-gray-900 dark:text-white">كيف يمكنني إرسال خبر؟</p>
                   <p className="text-gray-600">تواصل معنا عبر النموذج أعلاه</p>
                 </div>
               </div>
