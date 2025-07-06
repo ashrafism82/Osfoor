@@ -334,11 +334,17 @@ export const ProductBlogManagementPage = () => {
       archived: "outline"
     } as const;
     
-    return <Badge variant={variants[status as keyof typeof variants]}>{status}</Badge>;
+    const statusLabels = {
+      draft: "مسودة",
+      published: "منشور",
+      archived: "مؤرشف"
+    };
+    
+    return <Badge variant={variants[status as keyof typeof variants]}>{statusLabels[status as keyof typeof statusLabels] || status}</Badge>;
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-GB', {
+    return new Date(dateString).toLocaleDateString('ar-SA', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -481,16 +487,16 @@ export const ProductBlogManagementPage = () => {
               ) : posts.length === 0 ? (
                 <div className="p-6 text-center text-gray-500 dark:text-gray-400">لم يتم العثور على مقالات</div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" dir="rtl">
                   <table className="w-full">
                     <thead className="border-b dark:border-gray-700">
                       <tr>
                         <th className="text-right p-4 font-medium text-gray-900 dark:text-white">العنوان</th>
-                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">الحالة</th>
-                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">التصنيف</th>
-                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">المشاهدات</th>
-                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">تاريخ النشر</th>
-                        <th className="text-right p-4 font-medium text-gray-900 dark:text-white">الإجراءات</th>
+                        <th className="text-center p-4 font-medium text-gray-900 dark:text-white">الحالة</th>
+                        <th className="text-center p-4 font-medium text-gray-900 dark:text-white">التصنيف</th>
+                        <th className="text-center p-4 font-medium text-gray-900 dark:text-white">المشاهدات</th>
+                        <th className="text-center p-4 font-medium text-gray-900 dark:text-white">تاريخ النشر</th>
+                        <th className="text-left p-4 font-medium text-gray-900 dark:text-white">الإجراءات</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -504,14 +510,14 @@ export const ProductBlogManagementPage = () => {
                                 <p className="text-sm text-muted-foreground truncate max-w-xs">{post.excerpt}</p>
                               </div>
                             </td>
-                            <td className="p-4 text-right">{getStatusBadge(post.status)}</td>
-                            <td className="p-4 text-gray-900 dark:text-white text-right">{category?.name || 'غير مصنف'}</td>
-                            <td className="p-4 text-gray-900 dark:text-white text-right">{post.viewCount}</td>
-                            <td className="p-4 text-gray-600 dark:text-gray-300 text-right">
+                            <td className="p-4 text-center">{getStatusBadge(post.status)}</td>
+                            <td className="p-4 text-gray-900 dark:text-white text-center">{category?.name || 'غير مصنف'}</td>
+                            <td className="p-4 text-gray-900 dark:text-white text-center">{post.viewCount}</td>
+                            <td className="p-4 text-gray-600 dark:text-gray-300 text-center">
                               {post.publishedAt ? formatDate(post.publishedAt) : 'غير منشور'}
                             </td>
-                            <td className="p-4 text-right">
-                              <div className="flex items-center space-x-reverse space-x-2">
+                            <td className="p-4 text-left">
+                              <div className="flex items-center space-x-2">
                                 <Button 
                                   variant="ghost" 
                                   size="sm"
