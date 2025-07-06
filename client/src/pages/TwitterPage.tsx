@@ -143,7 +143,7 @@ export default function TwitterPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900" dir="rtl">
       <Header 
         onCategorySelect={() => {}}
         onCountrySelect={() => {}}
@@ -205,7 +205,7 @@ export default function TwitterPage() {
                         href={profile.profileUrl || `https://twitter.com/${profile.handle}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                        className="flex items-center gap-3 p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                       >
                         <Avatar className="w-12 h-12">
                           <AvatarImage src={profile.avatar} alt={profile.displayName} />
@@ -213,14 +213,14 @@ export default function TwitterPage() {
                         </Avatar>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="font-semibold text-sm truncate">{profile.displayName}</p>
+                            <p className="font-semibold text-sm truncate text-gray-900 dark:text-white">{profile.displayName}</p>
                             {profile.verified && <Badge variant="secondary" className="text-xs">✓</Badge>}
                             <ExternalLink className="w-3 h-3 text-gray-400" />
                           </div>
-                          <p className="text-gray-500 text-xs">@{profile.handle}</p>
-                          <p className="text-gray-600 text-xs truncate">{profile.bioAr || profile.bio}</p>
+                          <p className="text-gray-500 dark:text-gray-400 text-xs">@{profile.handle}</p>
+                          <p className="text-gray-600 dark:text-gray-300 text-xs truncate">{profile.bioAr || profile.bio}</p>
                           <div className="flex items-center gap-3 mt-1">
-                            <span className="text-xs text-gray-500">{formatNumber(profile.followersCount)} متابع</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">{formatNumber(profile.followersCount)} متابع</span>
                             <Badge variant="outline" className="text-xs">
                               نقاط: {Number(profile.trendingScore).toFixed(1)}
                             </Badge>
@@ -278,18 +278,18 @@ export default function TwitterPage() {
                           href={tweetUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block p-4 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                          className="block p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                           title="عرض التغريدة على تويتر"
                         >
                           <div className="flex items-center gap-2 mb-2">
-                            <span className="font-semibold text-sm">{tweet.username}</span>
-                            <span className="text-gray-500 text-xs">@{tweet.handle}</span>
+                            <span className="font-semibold text-sm text-gray-900 dark:text-white">{tweet.username}</span>
+                            <span className="text-gray-500 dark:text-gray-400 text-xs">@{tweet.handle}</span>
                             <Clock className="w-3 h-3 text-gray-400" />
                             <span className="text-gray-400 text-xs">{formatTimeAgo(tweet.publishedAt)}</span>
                             <ExternalLink className="w-3 h-3 text-gray-400 mr-auto" />
                           </div>
                           
-                          <p className="text-sm mb-3 leading-relaxed">
+                          <p className="text-sm mb-3 leading-relaxed text-gray-900 dark:text-white">
                             {tweet.contentAr || tweet.content}
                           </p>
                           
@@ -303,7 +303,7 @@ export default function TwitterPage() {
                             </div>
                           )}
                           
-                          <div className="flex items-center justify-between text-xs text-gray-500">
+                          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
                             <div className="flex items-center gap-4">
                               <div className="flex items-center gap-1">
                                 <Heart className="w-4 h-4" />
@@ -361,11 +361,11 @@ export default function TwitterPage() {
                         href={`https://twitter.com/hashtag/${hashtag.hashtag.replace('#', '')}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block p-3 border rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                        className="block p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                       >
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-lg font-bold text-gray-400">#{index + 1}</span>
+                            <span className="text-lg font-bold text-gray-400 dark:text-gray-500">#{index + 1}</span>
                             <span className="font-semibold text-blue-600">#{hashtag.hashtag}</span>
                             <ExternalLink className="w-3 h-3 text-gray-400" />
                           </div>
@@ -375,7 +375,7 @@ export default function TwitterPage() {
                         </div>
                         
                         {(hashtag.descriptionAr || hashtag.description) && (
-                          <p className="text-sm text-gray-600 mb-2 leading-relaxed">
+                          <p className="text-sm text-gray-600 dark:text-gray-300 mb-2 leading-relaxed">
                             {hashtag.descriptionAr || hashtag.description}
                           </p>
                         )}
