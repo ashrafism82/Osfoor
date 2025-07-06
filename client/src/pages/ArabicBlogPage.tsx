@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Calendar, Eye, Tag, ArrowRight, Mail, User, Clock } from "lucide-react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 import { useState } from "react";
 
 interface BlogPost {
@@ -110,6 +112,8 @@ export default function ArabicBlogPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800" dir="rtl">
+      <Header />
+      
       {/* Header Section */}
       <div className="bg-white dark:bg-slate-800 shadow-sm border-b">
         <div className="container mx-auto px-4 py-8">
@@ -327,6 +331,8 @@ export default function ArabicBlogPage() {
           </div>
         </div>
       </div>
+      
+      <Footer />
     </div>
   );
 }

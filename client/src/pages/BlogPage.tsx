@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Calendar, Eye, Tag, ArrowRight } from "lucide-react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 import { useState } from "react";
 
 interface BlogPost {
@@ -73,6 +75,8 @@ export default function BlogPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Header />
+      
       {/* SEO-optimized Header */}
       <header className="bg-white dark:bg-gray-800 shadow-sm border-b">
         <div className="container mx-auto px-4 py-8">
@@ -291,6 +295,8 @@ export default function BlogPage() {
           </aside>
         </div>
       </main>
+      
+      <Footer />
     </div>
   );
 }

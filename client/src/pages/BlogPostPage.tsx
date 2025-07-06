@@ -1,3 +1,5 @@
+import { Header } from "../components/Header";
+import { Footer } from "../components/Footer";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
@@ -248,6 +250,8 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Header />
+      
       {/* Navigation */}
       <div className="bg-white dark:bg-gray-800 border-b">
         <div className="container mx-auto px-4 py-4">
@@ -458,6 +462,8 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
           </section>
         </div>
       </main>
+      
+      <Footer />
     </div>
   );
 }
