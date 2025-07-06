@@ -424,7 +424,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
                       <h3 className="font-semibold text-lg mb-2 line-clamp-2">
                         <Link
                           href={`/blog/${relatedPost.slug}`}
-                          className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                          className="hover:text-[#EC4E20] dark:hover:text-[#EC4E20] transition-colors"
                         >
                           {relatedPost.title}
                         </Link>
@@ -443,7 +443,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
           )}
 
           {/* Newsletter Signup */}
-          <section className="mt-12 bg-blue-50 dark:bg-blue-900/20 rounded-lg p-8 text-center">
+          <section className="mt-12 bg-orange-50 dark:bg-orange-900/20 rounded-lg p-8 text-center">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               ابق على اطلاع بأخبار المنتج
             </h2>
@@ -455,7 +455,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
               <input
                 type="email"
                 placeholder="أدخل عنوان بريدك الإلكتروني"
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-right"
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent text-right"
                 dir="rtl"
               />
               <Button className="px-8">اشتراك</Button>

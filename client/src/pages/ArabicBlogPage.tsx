@@ -260,7 +260,7 @@ export default function ArabicBlogPage() {
                         <span>{post.readingTime} دقائق قراءة</span>
                       </div>
                       
-                      <CardTitle className="text-xl leading-tight hover:text-blue-600 transition-colors">
+                      <CardTitle className="text-xl leading-tight hover:text-[#EC4E20] transition-colors">
                         <Link href={`/blog/${post.slug}`}>
                           {post.title}
                         </Link>

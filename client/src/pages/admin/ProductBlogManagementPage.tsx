@@ -724,14 +724,14 @@ export const ProductBlogManagementPage = () => {
                             onClick={() => document.getElementById('photo-upload')?.click()}
                             onDragOver={(e) => {
                               e.preventDefault();
-                              e.currentTarget.classList.add('border-blue-400', 'bg-blue-50', 'dark:bg-blue-900/20');
+                              e.currentTarget.classList.add('border-[#EC4E20]', 'bg-orange-50', 'dark:bg-orange-900/20');
                             }}
                             onDragLeave={(e) => {
-                              e.currentTarget.classList.remove('border-blue-400', 'bg-blue-50', 'dark:bg-blue-900/20');
+                              e.currentTarget.classList.remove('border-[#EC4E20]', 'bg-orange-50', 'dark:bg-orange-900/20');
                             }}
                             onDrop={(e) => {
                               e.preventDefault();
-                              e.currentTarget.classList.remove('border-blue-400', 'bg-blue-50', 'dark:bg-blue-900/20');
+                              e.currentTarget.classList.remove('border-[#EC4E20]', 'bg-orange-50', 'dark:bg-orange-900/20');
                               const file = e.dataTransfer.files[0];
                               if (file && file.type.startsWith('image/')) {
                                 const imageUrl = URL.createObjectURL(file);
@@ -746,7 +746,7 @@ export const ProductBlogManagementPage = () => {
                                 </svg>
                               </div>
                               <div className="text-sm text-gray-600 dark:text-gray-300">
-                                <span className="font-medium text-blue-600 dark:text-blue-400">اضغط لاختيار صورة</span>
+                                <span className="font-medium text-[#EC4E20] dark:text-[#EC4E20]">اضغط لاختيار صورة</span>
                                 <span className="mx-2">أو</span>
                                 <span>اسحب وأفلت هنا</span>
                               </div>
