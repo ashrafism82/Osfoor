@@ -113,8 +113,6 @@ class ProductBlogService {
             <li>حفظ الوقت والجهد في البحث عن المحتوى المجاني</li>
           </ul>
           
-          <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=800&h=400&fit=crop&auto=format" alt="نظام حماية المحتوى المتقدم" />
-          
           <h3>التقنيات المستخدمة</h3>
           
           <p>يعتمد النظام على تقنيات الذكاء الاصطناعي المتقدمة:</p>
@@ -130,7 +128,7 @@ class ProductBlogService {
             <p>"🔒 المحتوى الكامل قد يتطلب اشتراكاً مدفوعاً في الموقع الأصلي - نظام عصفور للكشف المتقدم"</p>
           </blockquote>`,
           excerpt: "نظام متطور بتقنيات الذكاء الاصطناعي لكشف المحتوى المدفوع وحماية تجربة المستخدم مع شفافية كاملة.",
-          featuredImage: "https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=800&h=400&fit=crop&auto=format",
+          featuredImage: "/uploaded-images/paywall-detection-custom.jpg",
           status: "published" as const,
           publishedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
           categoryId: featuresCategory.id,
@@ -168,8 +166,6 @@ class ProductBlogService {
             <li>دعم كامل للقراءة بالخط العربي التقليدي والحديث</li>
           </ul>
           
-          <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=400&fit=crop&auto=format" alt="تصميم الوضع المظلم المتقدم" />
-          
           <h3>الدراسات العلمية</h3>
           
           <p>تستند التطويرات إلى أحدث الأبحاث في:</p>
@@ -181,7 +177,7 @@ class ProductBlogService {
             <li>معايير الوصولية الدولية WCAG 2.2</li>
           </ul>`,
           excerpt: "تطوير متقدم للوضع المظلم بمعايير علمية وتقنيات حديثة لتجربة قراءة مثالية وحماية صحة العينين.",
-          featuredImage: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=400&fit=crop&auto=format",
+          featuredImage: "/uploaded-images/dark-theme-custom.jpg",
           status: "published" as const,
           publishedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
           categoryId: featuresCategory.id,
@@ -207,8 +203,6 @@ class ProductBlogService {
             <li><strong>تلخيص ذكي:</strong> استخلاص النقاط الأهم مع الحفاظ على المعنى</li>
             <li><strong>كشف التحيز:</strong> تحديد وتوضيح التحيزات الإعلامية في النصوص</li>
           </ul>
-          
-          <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&h=400&fit=crop&auto=format" alt="تقنيات الذكاء الاصطناعي المتقدمة" />
           
           <h3>التقنيات المستخدمة</h3>
           
@@ -236,7 +230,7 @@ class ProductBlogService {
             <p>"عصفور AI لا يترجم فقط، بل يفهم ويتكيف مع الثقافة العربية لتقديم محتوى طبيعي وأصيل."</p>
           </blockquote>`,
           excerpt: "الجيل الجديد من تقنيات الذكاء الاصطناعي للتلخيص والترجمة مع فهم سياقي عميق ودقة عالية.",
-          featuredImage: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&h=400&fit=crop&auto=format",
+          featuredImage: "/uploaded-images/ai-technology-custom.jpg",
           status: "published" as const,
           publishedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
           categoryId: featuresCategory.id,
@@ -248,68 +242,57 @@ class ProductBlogService {
           tags: ["عصفور AI", "ذكاء اصطناعي", "تلخيص ذكي", "ترجمة متقدمة"]
         },
         {
-          title: "بروتوكول LiveArabia: تطوير ثوري في الترجمة الفورية",
-          slug: "livearabia-protocol-revolutionary-real-time-translation",
-          content: `<h2>نقلة نوعية في تقنيات الترجمة الإعلامية</h2>
+          title: "نظام التحديثات التلقائية: مواكبة الأخبار العاجلة",
+          slug: "automatic-updates-breaking-news-system",
+          content: `<h2>نظام تحديث الأخبار في الوقت الفعلي</h2>
           
-          <p>نقدم بروتوكول LiveArabia المطور بالكامل، نظام الترجمة الفورية الأكثر تطوراً للمحتوى الإعلامي الدولي إلى العربية.</p>
+          <p>نقدم نظام التحديثات التلقائية المتطور الذي يضمن وصول آخر الأخبار والتطورات إلى المستخدمين في اللحظة ذاتها.</p>
           
-          <h3>التقنيات الثورية الجديدة</h3>
+          <h3>آلية العمل المتقدمة</h3>
           
           <ul>
-            <li><strong>ترجمة فورية:</strong> معالجة وترجمة النصوص في أقل من 3 ثوانٍ</li>
-            <li><strong>تكيف ثقافي:</strong> فهم السياق الثقافي وتطويع الترجمة للقارئ العربي</li>
-            <li><strong>دقة محسنة:</strong> نسبة دقة 97% في ترجمة المحتوى الإخباري</li>
-            <li><strong>كشف الأخطاء:</strong> نظام تصحيح تلقائي للأخطاء الشائعة</li>
+            <li><strong>مراقبة مستمرة:</strong> نظام يعمل على مدار الساعة لمتابعة مصادر الأخبار العالمية</li>
+            <li><strong>تصنيف تلقائي:</strong> فرز الأخبار حسب الأهمية والموضوع والمنطقة الجغرافية</li>
+            <li><strong>إشعارات ذكية:</strong> تنبيهات مخصصة للأخبار العاجلة المهمة</li>
+            <li><strong>تحديث فوري:</strong> عرض الأخبار خلال ثوانٍ من نشرها في المصادر الأصلية</li>
           </ul>
           
-          <h3>الميزات المتقدمة</h3>
+          <h3>المميزات التقنية</h3>
           
-          <p>البروتوكول الجديد يشمل:</p>
+          <p>النظام يوفر:</p>
           
           <ul>
-            <li>تحليل عاطفي للنصوص ونقل المشاعر بدقة</li>
-            <li>ترجمة المصطلحات التخصصية حسب المجال</li>
-            <li>حفظ النبرة والأسلوب الصحفي الأصلي</li>
-            <li>تكامل مع أنظمة التحقق من المعلومات</li>
+            <li>تحديث تلقائي كل 10 دقائق للمحتوى الجديد</li>
+            <li>نظام تقييم مصداقية المصادر</li>
+            <li>فلترة المحتوى المتكرر والمضلل</li>
+            <li>دعم أكثر من 50 مصدر إخباري موثوق</li>
           </ul>
           
-          <img src="https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=800&h=400&fit=crop&auto=format" alt="تقنية الترجمة الفورية المتقدمة" />
+          <h3>تجربة المستخدم المحسنة</h3>
           
-          <h3>التأثير على الإعلام العربي</h3>
-          
-          <p>هذا التطوير سيحدث نقلة في:</p>
+          <p>المستخدمون يستفيدون من:</p>
           
           <ul>
-            <li>سرعة نقل الأخبار العالمية للقارئ العربي</li>
-            <li>جودة المحتوى المترجم وطبيعيته</li>
-            <li>إمكانية الوصول للمعلومات العالمية</li>
-            <li>تطوير صناعة الإعلام الرقمي العربي</li>
-          </ul>
-          
-          <h3>الإحصائيات المذهلة</h3>
-          
-          <ul>
-            <li>معالجة أكثر من 100,000 كلمة في الدقيقة الواحدة</li>
-            <li>دعم 25 لغة مصدر مختلفة</li>
-            <li>تحديث مستمر لقاعدة البيانات اللغوية</li>
-            <li>تكامل مع 50+ مصدر إخباري عالمي</li>
+            <li>واجهة تفاعلية تظهر التحديثات الجديدة بشكل بارز</li>
+            <li>إمكانية تخصيص أنواع الأخبار المطلوبة</li>
+            <li>نظام تقييم أهمية الخبر تلقائياً</li>
+            <li>حفظ الأخبار المهمة للقراءة لاحقاً</li>
           </ul>
           
           <blockquote>
-            <p>"بروتوكول LiveArabia يختصر المسافات ويربط القارئ العربي بالعالم في لحظات معدودة، بلغة عربية أصيلة وطبيعية."</p>
+            <p>"مع نظام التحديثات التلقائية، لن تفوتك أي قصة إخبارية مهمة - عصفور يبقيك على اطلاع دائم."</p>
           </blockquote>`,
-          excerpt: "تطوير ثوري في تقنيات الترجمة الفورية يحقق دقة استثنائية وسرعة قياسية في نقل المحتوى العالمي.",
-          featuredImage: "https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=800&h=400&fit=crop&auto=format",
+          excerpt: "نظام متطور للتحديثات التلقائية يضمن وصول آخر الأخبار والتطورات في الوقت الفعلي مع تصنيف ذكي.",
+          featuredImage: "/uploaded-images/news-updates-custom.jpg",
           status: "published" as const,
           publishedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
           categoryId: featuresCategory.id,
-          viewCount: 698,
-          readingTime: 6,
+          viewCount: 432,
+          readingTime: 4,
           language: "ar",
           createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
           updatedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
-          tags: ["LiveArabia", "ترجمة فورية", "تقنيات متقدمة", "إعلام رقمي"]
+          tags: ["تحديثات تلقائية", "أخبار عاجلة", "وقت فعلي", "تقنيات متقدمة"]
         }
       ];
 
