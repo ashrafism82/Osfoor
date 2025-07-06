@@ -115,6 +115,34 @@ export const ProductBlogManagementPage = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Image upload handler
+  const handleImageUpload = async (file: File, onChange: (value: string) => void) => {
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+
+      const response = await fetch('/api/product-blog/upload-image', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to upload image');
+      }
+
+      const result = await response.json();
+      onChange(result.imageUrl);
+      toast({ title: "تم رفع الصورة بنجاح" });
+    } catch (error) {
+      console.error('Image upload error:', error);
+      toast({ 
+        title: "خطأ في رفع الصورة", 
+        description: "حاول مرة أخرى",
+        variant: "destructive" 
+      });
+    }
+  };
+
   // Queries
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["/api/product-blog/posts"],
@@ -729,13 +757,12 @@ export const ProductBlogManagementPage = () => {
                             onDragLeave={(e) => {
                               e.currentTarget.classList.remove('border-[#EC4E20]', 'bg-orange-50', 'dark:bg-orange-900/20');
                             }}
-                            onDrop={(e) => {
+                            onDrop={async (e) => {
                               e.preventDefault();
                               e.currentTarget.classList.remove('border-[#EC4E20]', 'bg-orange-50', 'dark:bg-orange-900/20');
                               const file = e.dataTransfer.files[0];
                               if (file && file.type.startsWith('image/')) {
-                                const imageUrl = URL.createObjectURL(file);
-                                field.onChange(imageUrl);
+                                await handleImageUpload(file, field.onChange);
                               }
                             }}
                           >
@@ -761,11 +788,10 @@ export const ProductBlogManagementPage = () => {
                             type="file"
                             accept="image/*"
                             className="hidden"
-                            onChange={(e) => {
+                            onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (file) {
-                                const imageUrl = URL.createObjectURL(file);
-                                field.onChange(imageUrl);
+                                await handleImageUpload(file, field.onChange);
                               }
                             }}
                           />
