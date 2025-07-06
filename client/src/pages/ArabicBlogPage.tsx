@@ -204,30 +204,7 @@ export default function ArabicBlogPage() {
               </CardContent>
             </Card>
 
-            {/* SEO Stats */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">إحصائيات SEO</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-600">إجمالي المقالات</span>
-                    <span className="font-semibold">{posts?.length || 0}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-600">المقالات المنشورة</span>
-                    <span className="font-semibold">{posts?.filter(p => p.publishedAt).length || 0}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-600">متوسط درجة SEO</span>
-                    <span className="font-semibold">
-                      {posts?.length ? Math.round(posts.reduce((acc, post) => acc + post.seoScore, 0) / posts.length) : 0}%
-                    </span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+
           </div>
 
           {/* Main Content */}
