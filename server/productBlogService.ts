@@ -21,29 +21,6 @@ interface BlogPost {
   readingTime: number;
   language: string;
   
-  // SEO fields
-  metaTitle?: string;
-  metaDescription?: string;
-  metaKeywords?: string;
-  canonicalUrl?: string;
-  ogTitle?: string;
-  ogDescription?: string;
-  ogImage?: string;
-  twitterTitle?: string;
-  twitterDescription?: string;
-  twitterImage?: string;
-  
-  // Advanced SEO
-  focusKeyword?: string;
-  seoScore: number;
-  readabilityScore: number;
-  
-  // Analytics
-  searchImpressions: number;
-  clicks: number;
-  ctr: number;
-  avgPosition: number;
-  
   createdAt: Date;
   updatedAt: Date;
   tags: string[];
@@ -157,18 +134,6 @@ class ProductBlogService {
         viewCount: 245,
         readingTime: 5,
         language: "en",
-        seoScore: 85,
-        readabilityScore: 78,
-        metaTitle: "Advanced YouTube Content Management - Product Update",
-        metaDescription: "Learn about our new YouTube content management system with smart filtering, blacklisting, and real-time monitoring capabilities for Arabic video content.",
-        metaKeywords: "YouTube, content management, video filtering, Arabic content, blacklisting",
-        ogTitle: "Revolutionary YouTube Content Management System",
-        ogDescription: "Advanced tools for managing and moderating YouTube video content with comprehensive admin controls.",
-        ogImage: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=1200&h=630&fit=crop",
-        searchImpressions: 1250,
-        clicks: 89,
-        ctr: 7.12,
-        avgPosition: 3.2,
         createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
         tags: ["YouTube", "Content Management", "Video Filtering", "Admin Tools"]
@@ -215,18 +180,6 @@ class ProductBlogService {
         viewCount: 178,
         readingTime: 4,
         language: "en",
-        seoScore: 92,
-        readabilityScore: 83,
-        metaTitle: "Enhanced SEO Optimization - Technical Improvements",
-        metaDescription: "Discover our comprehensive SEO improvements including structured data, meta optimization, and AI crawler compatibility for better search visibility.",
-        metaKeywords: "SEO optimization, structured data, meta tags, search engine visibility, technical SEO",
-        ogTitle: "Major SEO Enhancements for Better Search Visibility",
-        ogDescription: "Technical SEO improvements and content optimization tools for enhanced search engine performance.",
-        ogImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=630&fit=crop",
-        searchImpressions: 890,
-        clicks: 67,
-        ctr: 7.53,
-        avgPosition: 4.1,
         createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
         tags: ["SEO", "Technical Optimization", "Search Visibility", "Meta Tags"]
@@ -269,18 +222,6 @@ class ProductBlogService {
         viewCount: 312,
         readingTime: 6,
         language: "en",
-        seoScore: 88,
-        readabilityScore: 81,
-        metaTitle: "Real-time RSS Feed Monitoring - LiveArabia Protocol",
-        metaDescription: "Learn about our advanced RSS feed monitoring system with AI-powered translation, real-time updates, and intelligent content filtering.",
-        metaKeywords: "RSS feeds, news aggregation, AI translation, content monitoring, Arabic news",
-        ogTitle: "Advanced RSS Feed Monitoring and Translation System",
-        ogDescription: "Real-time news aggregation with AI-powered translation and intelligent content filtering.",
-        ogImage: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200&h=630&fit=crop",
-        searchImpressions: 1456,
-        clicks: 123,
-        ctr: 8.45,
-        avgPosition: 2.8,
         createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
         tags: ["RSS Feeds", "AI Translation", "News Aggregation", "Real-time Monitoring"]
@@ -329,18 +270,6 @@ class ProductBlogService {
         viewCount: 425,
         readingTime: 3,
         language: "en",
-        seoScore: 79,
-        readabilityScore: 85,
-        metaTitle: "Dark Theme and Mobile Optimization - Platform Update",
-        metaDescription: "Discover our new dark theme implementation and mobile optimization improvements for enhanced user experience across all devices.",
-        metaKeywords: "dark theme, mobile optimization, user experience, responsive design, accessibility",
-        ogTitle: "Platform Announcement: Dark Theme and Mobile Optimization",
-        ogDescription: "Major UX improvements with comprehensive dark theme and mobile optimization for better accessibility.",
-        ogImage: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&h=630&fit=crop",
-        searchImpressions: 2100,
-        clicks: 187,
-        ctr: 8.90,
-        avgPosition: 2.1,
         createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
         tags: ["Dark Theme", "Mobile Optimization", "User Experience", "Platform Update"]
@@ -410,12 +339,6 @@ class ProductBlogService {
       viewCount: 0,
       readingTime: this.calculateReadingTime(postData.content || ''),
       language: postData.language || 'en',
-      seoScore: this.calculateSeoScore(postData),
-      readabilityScore: this.calculateReadabilityScore(postData.content || ''),
-      searchImpressions: 0,
-      clicks: 0,
-      ctr: 0,
-      avgPosition: 0,
       createdAt: new Date(),
       updatedAt: new Date(),
       tags: postData.tags || [],
@@ -442,9 +365,7 @@ class ProductBlogService {
     const updatedPost = { 
       ...post, 
       ...updates, 
-      updatedAt: new Date(),
-      seoScore: this.calculateSeoScore(updates),
-      readabilityScore: this.calculateReadabilityScore(updates.content || post.content)
+      updatedAt: new Date()
     };
     
     this.posts.set(id, updatedPost);
@@ -539,58 +460,7 @@ class ProductBlogService {
     return Math.ceil(wordCount / wordsPerMinute);
   }
 
-  private calculateSeoScore(postData: Partial<BlogPost>): number {
-    let score = 0;
-    
-    if (postData.metaTitle) score += 20;
-    if (postData.metaDescription) score += 20;
-    if (postData.metaKeywords) score += 15;
-    if (postData.ogTitle) score += 15;
-    if (postData.ogDescription) score += 10;
-    if (postData.ogImage) score += 10;
-    if (postData.focusKeyword) score += 10;
-    
-    return score;
-  }
 
-  private calculateReadabilityScore(content: string): number {
-    // Simple readability calculation based on sentence and word length
-    const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 0);
-    const words = content.replace(/<[^>]*>/g, '').split(/\s+/).filter(w => w.length > 0);
-    
-    if (sentences.length === 0 || words.length === 0) return 0;
-    
-    const avgWordsPerSentence = words.length / sentences.length;
-    const avgSyllablesPerWord = words.reduce((acc, word) => acc + this.countSyllables(word), 0) / words.length;
-    
-    // Flesch Reading Ease approximation
-    const score = 206.835 - (1.015 * avgWordsPerSentence) - (84.6 * avgSyllablesPerWord);
-    return Math.max(0, Math.min(100, Math.round(score)));
-  }
-
-  private countSyllables(word: string): number {
-    return word.toLowerCase().replace(/[^a-z]/g, '').replace(/e$/i, '').match(/[aeiouy]+/g)?.length || 1;
-  }
-
-  async updateSEOMetrics(postId: number, metrics: {
-    searchImpressions?: number;
-    clicks?: number;
-    avgPosition?: number;
-  }): Promise<void> {
-    const post = this.posts.get(postId);
-    if (post) {
-      if (metrics.searchImpressions !== undefined) post.searchImpressions = metrics.searchImpressions;
-      if (metrics.clicks !== undefined) post.clicks = metrics.clicks;
-      if (metrics.avgPosition !== undefined) post.avgPosition = metrics.avgPosition;
-      
-      // Calculate CTR
-      if (post.searchImpressions > 0) {
-        post.ctr = (post.clicks / post.searchImpressions) * 100;
-      }
-      
-      post.updatedAt = new Date();
-    }
-  }
 
   async generateRSSFeed(): Promise<string> {
     const publishedPosts = await this.getPosts('published', 10);

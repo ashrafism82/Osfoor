@@ -1228,9 +1228,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const tags = await productBlogService.getTags();
       
       const totalViews = posts.reduce((sum, post) => sum + post.viewCount, 0);
-      const totalImpressions = posts.reduce((sum, post) => sum + post.searchImpressions, 0);
-      const totalClicks = posts.reduce((sum, post) => sum + post.clicks, 0);
-      const avgCTR = totalImpressions > 0 ? (totalClicks / totalImpressions) * 100 : 0;
       
       const publishedPosts = posts.filter(p => p.status === 'published');
       const draftPosts = posts.filter(p => p.status === 'draft');
@@ -1242,10 +1239,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           draftPosts: draftPosts.length,
           totalCategories: categories.length,
           totalTags: tags.length,
-          totalViews,
-          totalImpressions,
-          totalClicks,
-          avgCTR: Math.round(avgCTR * 100) / 100
+          totalViews
         },
         topPosts: posts
           .filter(p => p.status === 'published')

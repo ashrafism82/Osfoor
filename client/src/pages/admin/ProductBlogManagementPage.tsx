@@ -43,18 +43,6 @@ interface BlogPost {
   viewCount: number;
   readingTime: number;
   language: string;
-  seoScore: number;
-  readabilityScore: number;
-  metaTitle?: string;
-  metaDescription?: string;
-  metaKeywords?: string;
-  ogTitle?: string;
-  ogDescription?: string;
-  ogImage?: string;
-  searchImpressions: number;
-  clicks: number;
-  ctr: number;
-  avgPosition: number;
   createdAt: string;
   updatedAt: string;
   tags: string[];
@@ -88,9 +76,6 @@ interface BlogAnalytics {
     totalCategories: number;
     totalTags: number;
     totalViews: number;
-    totalImpressions: number;
-    totalClicks: number;
-    avgCTR: number;
   };
   topPosts: BlogPost[];
   recentPosts: BlogPost[];
@@ -304,13 +289,7 @@ export const ProductBlogManagementPage = () => {
         featuredImage: post.featuredImage || "",
         status: post.status,
         categoryId: post.categoryId,
-        tags: post.tags.join(', '),
-        metaTitle: post.metaTitle || "",
-        metaDescription: post.metaDescription || "",
-        metaKeywords: post.metaKeywords || "",
-        ogTitle: post.ogTitle || "",
-        ogDescription: post.ogDescription || "",
-        ogImage: post.ogImage || ""
+        tags: post.tags.join(', ')
       });
     } else {
       postForm.reset();
@@ -418,18 +397,7 @@ export const ProductBlogManagementPage = () => {
                   </CardContent>
                 </Card>
 
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">أداء البحث</CardTitle>
-                    <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold text-gray-900 dark:text-white">{analytics.summary.avgCTR}%</div>
-                    <p className="text-xs text-muted-foreground">
-                      {analytics.summary.totalClicks} نقرة من {analytics.summary.totalImpressions} ظهور
-                    </p>
-                  </CardContent>
-                </Card>
+
 
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -521,7 +489,6 @@ export const ProductBlogManagementPage = () => {
                         <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Status</th>
                         <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Category</th>
                         <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Views</th>
-                        <th className="text-left p-4 font-medium text-gray-900 dark:text-white">SEO Score</th>
                         <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Published</th>
                         <th className="text-left p-4 font-medium text-gray-900 dark:text-white">Actions</th>
                       </tr>
@@ -540,15 +507,6 @@ export const ProductBlogManagementPage = () => {
                             <td className="p-4">{getStatusBadge(post.status)}</td>
                             <td className="p-4 text-gray-900 dark:text-white">{category?.name || 'Uncategorized'}</td>
                             <td className="p-4 text-gray-900 dark:text-white">{post.viewCount}</td>
-                            <td className="p-4">
-                              <div className="flex items-center">
-                                <div className={`w-2 h-2 rounded-full mr-2 ${
-                                  post.seoScore >= 80 ? 'bg-green-500' : 
-                                  post.seoScore >= 60 ? 'bg-yellow-500' : 'bg-red-500'
-                                }`} />
-                                <span className="text-gray-900 dark:text-white">{post.seoScore}%</span>
-                              </div>
-                            </td>
                             <td className="p-4 text-gray-600 dark:text-gray-300">
                               {post.publishedAt ? formatDate(post.publishedAt) : 'Not published'}
                             </td>
@@ -654,21 +612,7 @@ export const ProductBlogManagementPage = () => {
                   </div>
                 </div>
                 
-                <div>
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">SEO Settings</h3>
-                  <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">
-                      Average SEO Score: <span className="font-medium text-gray-900 dark:text-white">
-                        {analytics?.summary ? Math.round(posts.reduce((sum: number, post: BlogPost) => sum + post.seoScore, 0) / posts.length) : 0}%
-                      </span>
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Posts needing SEO improvement: <span className="font-medium text-gray-900 dark:text-white">
-                        {posts.filter((post: BlogPost) => post.seoScore < 70).length}
-                      </span>
-                    </p>
-                  </div>
-                </div>
+
               </div>
             </CardContent>
           </Card>

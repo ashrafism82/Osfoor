@@ -272,14 +272,7 @@ export default function ArabicBlogPage() {
                           </div>
                         </div>
                       )}
-                      <div className="absolute top-2 right-2">
-                        <Badge 
-                          variant="secondary" 
-                          className={`${post.seoScore >= 80 ? 'bg-green-500' : post.seoScore >= 60 ? 'bg-yellow-500' : 'bg-red-500'} text-white`}
-                        >
-                          SEO: {post.seoScore}%
-                        </Badge>
-                      </div>
+
                     </div>
                     
                     <CardHeader>
