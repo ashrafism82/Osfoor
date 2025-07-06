@@ -167,7 +167,11 @@ class BlogService {
         avgPosition: 3.2,
         createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-        tags: ["YouTube", "Content Management", "Video Filtering", "Admin Tools"]
+        tags: ["YouTube", "Content Management", "Video Filtering", "Admin Tools"],
+        language: 'ar',
+        readingTime: 3,
+        seoScore: 88,
+        readabilityScore: 76
       },
       {
         title: "Enhanced SEO Optimization for Better Search Visibility",
@@ -221,7 +225,11 @@ class BlogService {
         avgPosition: 4.1,
         createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-        tags: ["SEO", "Technical Optimization", "Search Visibility", "Meta Tags"]
+        tags: ["SEO", "Technical Optimization", "Search Visibility", "Meta Tags"],
+        language: 'ar',
+        readingTime: 4,
+        seoScore: 92,
+        readabilityScore: 82
       },
       {
         title: "Real-time RSS Feed Monitoring and Translation System",
@@ -271,7 +279,11 @@ class BlogService {
         avgPosition: 2.8,
         createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-        tags: ["RSS Feeds", "AI Translation", "News Aggregation", "Real-time Monitoring"]
+        tags: ["RSS Feeds", "AI Translation", "News Aggregation", "Real-time Monitoring"],
+        language: 'ar',
+        readingTime: 5,
+        seoScore: 88,
+        readabilityScore: 78
       },
       {
         title: "Platform Announcement: Dark Theme and Mobile Optimization",
@@ -327,76 +339,24 @@ class BlogService {
         avgPosition: 2.1,
         createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-        tags: ["Dark Theme", "Mobile Optimization", "User Experience", "Platform Update"]
+        tags: ["Dark Theme", "Mobile Optimization", "User Experience", "Platform Update"],
+        language: 'ar',
+        readingTime: 3,
+        seoScore: 85,
+        readabilityScore: 80
       }
     ];
 
-    // Initialize posts
+    // Add sample posts with required fields
     samplePosts.forEach(postData => {
-      const post: BlogPost = { id: this.nextPostId++, ...postData };
-        title: "Real-time News Aggregation with LiveArabia Protocol",
-        slug: "real-time-news-aggregation-with-livearabia-protocol",
-        content: `<h2>Introducing LiveArabia Protocol</h2>
-        
-        <p>Our new LiveArabia Protocol revolutionizes how English news content is translated and presented to Arabic audiences. This intelligent system provides real-time translation with AI-powered content enhancement.</p>
-        
-        <h3>Protocol Features</h3>
-        
-        <ul>
-          <li><strong>Automatic Translation:</strong> Real-time English to Arabic translation for international news</li>
-          <li><strong>AI Summaries:</strong> Intelligent content summarization with OsfoorAI branding</li>
-          <li><strong>Paywall Bypass:</strong> Smart content extraction from premium news sources</li>
-          <li><strong>Quality Control:</strong> Translation confidence scoring and quality assessment</li>
-        </ul>
-        
-        <h3>Technical Implementation</h3>
-        
-        <p>The protocol uses advanced natural language processing to:</p>
-        
-        <ol>
-          <li>Detect and extract content from English news sources</li>
-          <li>Apply intelligent translation with context awareness</li>
-          <li>Generate AI-powered summaries and headlines</li>
-          <li>Maintain content quality through confidence scoring</li>
-        </ol>
-        
-        <h3>Benefits for Users</h3>
-        
-        <p>Users now have access to:</p>
-        
-        <ul>
-          <li>Broader international news coverage</li>
-          <li>High-quality Arabic translations</li>
-          <li>Faster content availability</li>
-          <li>AI-enhanced readability</li>
-        </ul>
-        
-        <p>This update significantly expands our content coverage while maintaining the quality standards our users expect.</p>`,
-        excerpt: "The LiveArabia Protocol brings real-time English to Arabic translation with AI-powered content enhancement and intelligent summarization.",
-        featuredImage: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&h=400&fit=crop",
-        status: "published",
-        publishedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 1 week ago
-        categoryId: featuresCategory.id,
-        viewCount: 312,
-        metaTitle: "LiveArabia Protocol - Real-time News Translation",
-        metaDescription: "Discover the LiveArabia Protocol for real-time English to Arabic news translation with AI-powered content enhancement and smart summarization.",
-        metaKeywords: "translation, Arabic news, AI, real-time, LiveArabia, news aggregation",
-        ogTitle: "Revolutionary LiveArabia Protocol for News Translation",
-        ogDescription: "Advanced real-time translation system brings international news to Arabic audiences with AI enhancement.",
-        ogImage: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200&h=630&fit=crop",
-        searchImpressions: 1450,
-        clicks: 134,
-        ctr: 9.24,
-        avgPosition: 2.8,
-        createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
-        updatedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-        tags: ["Translation", "AI", "News Aggregation", "Real-time", "Arabic Content"]
-      }
-    ];
-
-    // Add sample posts
-    samplePosts.forEach(postData => {
-      const post: BlogPost = { id: this.nextPostId++, ...postData };
+      const post: BlogPost = { 
+        id: this.nextPostId++, 
+        ...postData,
+        language: 'ar',
+        readingTime: Math.ceil(postData.content.split(' ').length / 200) || 3,
+        seoScore: 85,
+        readabilityScore: 75
+      };
       this.posts.set(post.id, post);
       
       // Update category post count
@@ -461,7 +421,7 @@ class BlogService {
     const post: BlogPost = {
       id: this.nextPostId++,
       title: postData.title || '',
-      slug: postData.slug || this.generateSlug(postData.title || ''),
+      slug: this.generateSlug(postData.title || ''),
       content: postData.content || '',
       excerpt: postData.excerpt || '',
       featuredImage: postData.featuredImage,
@@ -470,12 +430,21 @@ class BlogService {
       authorId: postData.authorId,
       categoryId: postData.categoryId,
       viewCount: 0,
+      readingTime: Math.ceil((postData.content || '').split(' ').length / 200) || 1,
+      language: postData.language || 'ar',
       metaTitle: postData.metaTitle,
       metaDescription: postData.metaDescription,
       metaKeywords: postData.metaKeywords,
+      canonicalUrl: postData.canonicalUrl,
       ogTitle: postData.ogTitle,
       ogDescription: postData.ogDescription,
       ogImage: postData.ogImage,
+      twitterTitle: postData.twitterTitle,
+      twitterDescription: postData.twitterDescription,
+      twitterImage: postData.twitterImage,
+      focusKeyword: postData.focusKeyword,
+      seoScore: this.calculateSeoScore(postData),
+      readabilityScore: this.calculateReadabilityScore(postData.content || ''),
       searchImpressions: 0,
       clicks: 0,
       ctr: 0,
@@ -486,14 +455,6 @@ class BlogService {
     };
 
     this.posts.set(post.id, post);
-    
-    if (post.categoryId) {
-      const category = this.categories.get(post.categoryId);
-      if (category) {
-        category.postCount++;
-      }
-    }
-
     return post;
   }
 
@@ -507,16 +468,6 @@ class BlogService {
   }
 
   async deletePost(id: number): Promise<boolean> {
-    const post = this.posts.get(id);
-    if (!post) return false;
-
-    if (post.categoryId) {
-      const category = this.categories.get(post.categoryId);
-      if (category && category.postCount > 0) {
-        category.postCount--;
-      }
-    }
-
     return this.posts.delete(id);
   }
 
@@ -524,23 +475,23 @@ class BlogService {
     const post = this.posts.get(id);
     if (post) {
       post.viewCount++;
+      this.posts.set(id, post);
     }
   }
 
-  // Categories
   async getCategories(): Promise<BlogCategory[]> {
-    return Array.from(this.categories.values()).filter(cat => cat.isActive);
+    return Array.from(this.categories.values());
   }
 
   async createCategory(categoryData: Partial<BlogCategory>): Promise<BlogCategory> {
     const category: BlogCategory = {
       id: this.nextCategoryId++,
       name: categoryData.name || '',
-      slug: categoryData.slug || this.generateSlug(categoryData.name || ''),
+      slug: this.generateSlug(categoryData.name || ''),
       description: categoryData.description,
       parentId: categoryData.parentId,
       postCount: 0,
-      isActive: categoryData.isActive ?? true,
+      isActive: categoryData.isActive !== false,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -549,7 +500,6 @@ class BlogService {
     return category;
   }
 
-  // Tags
   async getTags(): Promise<BlogTag[]> {
     return Array.from(this.tags.values());
   }
@@ -558,7 +508,7 @@ class BlogService {
     const tag: BlogTag = {
       id: this.nextTagId++,
       name: tagData.name || '',
-      slug: tagData.slug || this.generateSlug(tagData.name || ''),
+      slug: this.generateSlug(tagData.name || ''),
       postCount: 0,
       createdAt: new Date(),
     };
@@ -567,33 +517,59 @@ class BlogService {
     return tag;
   }
 
-  // Utility methods
   private generateSlug(title: string): string {
     return title
       .toLowerCase()
       .replace(/[^\w\s-]/g, '')
       .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
       .trim();
   }
 
-  // SEO and Analytics
+  private calculateSeoScore(postData: Partial<BlogPost>): number {
+    let score = 0;
+    
+    if (postData.metaTitle) score += 20;
+    if (postData.metaDescription) score += 20;
+    if (postData.metaKeywords) score += 15;
+    if (postData.ogTitle) score += 15;
+    if (postData.ogDescription) score += 15;
+    if (postData.focusKeyword) score += 15;
+    
+    return Math.min(score, 100);
+  }
+
+  private calculateReadabilityScore(content: string): number {
+    // Simple readability calculation based on sentence and word length
+    const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 0);
+    const words = content.split(/\s+/).filter(w => w.length > 0);
+    
+    if (sentences.length === 0 || words.length === 0) return 50;
+    
+    const avgWordsPerSentence = words.length / sentences.length;
+    const avgCharsPerWord = words.reduce((sum, word) => sum + word.length, 0) / words.length;
+    
+    // Flesch Reading Ease formula (simplified)
+    const score = 206.835 - (1.015 * avgWordsPerSentence) - (84.6 * (avgCharsPerWord / 4.7));
+    
+    return Math.max(0, Math.min(100, Math.round(score)));
+  }
+
   async updateSEOMetrics(postId: number, metrics: {
-    searchImpressions?: number;
-    clicks?: number;
-    ctr?: number;
-    avgPosition?: number;
+    searchImpressions: number;
+    clicks: number;
+    ctr: number;
+    avgPosition: number;
   }): Promise<void> {
     const post = this.posts.get(postId);
     if (post) {
-      if (metrics.searchImpressions !== undefined) post.searchImpressions = metrics.searchImpressions;
-      if (metrics.clicks !== undefined) post.clicks = metrics.clicks;
-      if (metrics.ctr !== undefined) post.ctr = metrics.ctr;
-      if (metrics.avgPosition !== undefined) post.avgPosition = metrics.avgPosition;
+      post.searchImpressions = metrics.searchImpressions;
+      post.clicks = metrics.clicks;
+      post.ctr = metrics.ctr;
+      post.avgPosition = metrics.avgPosition;
+      this.posts.set(postId, post);
     }
   }
 
-  // RSS Feed Generation
   async generateRSSFeed(): Promise<string> {
     const publishedPosts = await this.getPosts('published', 20);
     
@@ -603,41 +579,36 @@ class BlogService {
         <description><![CDATA[${post.excerpt}]]></description>
         <link>https://osfoor.com/blog/${post.slug}</link>
         <guid>https://osfoor.com/blog/${post.slug}</guid>
-        <pubDate>${post.publishedAt?.toUTCString() || post.createdAt.toUTCString()}</pubDate>
-        ${post.featuredImage ? `<enclosure url="${post.featuredImage}" type="image/jpeg" />` : ''}
+        <pubDate>${(post.publishedAt || post.createdAt).toUTCString()}</pubDate>
+        <category><![CDATA[${post.categoryId}]]></category>
       </item>
     `).join('');
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Osfoor Blog - Product Updates</title>
-    <description>Latest product updates and announcements from Osfoor</description>
-    <link>https://osfoor.com/blog</link>
-    <atom:link href="https://osfoor.com/blog/rss.xml" rel="self" type="application/rss+xml" />
-    <language>en-us</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <ttl>60</ttl>
-    ${items}
-  </channel>
-</rss>`;
+    <rss version="2.0">
+      <channel>
+        <title>Osfoor Product Blog</title>
+        <description>Latest updates and features from Osfoor</description>
+        <link>https://osfoor.com/blog</link>
+        <language>ar</language>
+        <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+        ${items}
+      </channel>
+    </rss>`;
   }
 
-  // Sitemap Generation
   async generateSitemap(): Promise<string[]> {
     const publishedPosts = await this.getPosts('published');
     const categories = await this.getCategories();
     
     const urls: string[] = [
-      'https://osfoor.com/blog', // Blog homepage
+      'https://osfoor.com/blog',
     ];
 
-    // Add category URLs
     categories.forEach(category => {
       urls.push(`https://osfoor.com/blog/category/${category.slug}`);
     });
 
-    // Add post URLs
     publishedPosts.forEach(post => {
       urls.push(`https://osfoor.com/blog/${post.slug}`);
     });
