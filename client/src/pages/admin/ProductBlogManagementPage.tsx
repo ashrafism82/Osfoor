@@ -132,30 +132,42 @@ export const ProductBlogManagementPage = () => {
   // Queries
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["/api/product-blog/posts"],
-    queryFn: () => apiRequest("/api/product-blog/posts")
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/product-blog/posts");
+      return response.json();
+    }
   });
 
   const { data: categories = [] } = useQuery({
     queryKey: ["/api/product-blog/categories"],
-    queryFn: () => apiRequest("/api/product-blog/categories")
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/product-blog/categories");
+      return response.json();
+    }
   });
 
   const { data: tags = [] } = useQuery({
     queryKey: ["/api/product-blog/tags"],
-    queryFn: () => apiRequest("/api/product-blog/tags")
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/product-blog/tags");
+      return response.json();
+    }
   });
 
   const { data: analytics } = useQuery<BlogAnalytics>({
     queryKey: ["/api/product-blog/analytics"],
-    queryFn: () => apiRequest("/api/product-blog/analytics")
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/product-blog/analytics");
+      return response.json();
+    }
   });
 
   // Mutations
   const createPostMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/product-blog/posts", {
-      method: "POST",
-      body: JSON.stringify(data)
-    }),
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("POST", "/api/product-blog/posts", data);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/posts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/analytics"] });
@@ -165,10 +177,10 @@ export const ProductBlogManagementPage = () => {
   });
 
   const updatePostMutation = useMutation({
-    mutationFn: ({ id, ...data }: any) => apiRequest(`/api/product-blog/posts/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(data)
-    }),
+    mutationFn: async ({ id, ...data }: any) => {
+      const response = await apiRequest("PUT", `/api/product-blog/posts/${id}`, data);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/posts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/analytics"] });
@@ -178,9 +190,10 @@ export const ProductBlogManagementPage = () => {
   });
 
   const deletePostMutation = useMutation({
-    mutationFn: (id: number) => apiRequest(`/api/product-blog/posts/${id}`, {
-      method: "DELETE"
-    }),
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("DELETE", `/api/product-blog/posts/${id}`);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/posts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/analytics"] });
@@ -190,10 +203,10 @@ export const ProductBlogManagementPage = () => {
   });
 
   const createCategoryMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/product-blog/categories", {
-      method: "POST",
-      body: JSON.stringify(data)
-    }),
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("POST", "/api/product-blog/categories", data);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/categories"] });
       setIsCategoryDialogOpen(false);
@@ -202,10 +215,10 @@ export const ProductBlogManagementPage = () => {
   });
 
   const updateCategoryMutation = useMutation({
-    mutationFn: ({ id, ...data }: any) => apiRequest(`/api/product-blog/categories/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(data)
-    }),
+    mutationFn: async ({ id, ...data }: any) => {
+      const response = await apiRequest("PUT", `/api/product-blog/categories/${id}`, data);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/categories"] });
       setIsCategoryDialogOpen(false);
@@ -214,9 +227,10 @@ export const ProductBlogManagementPage = () => {
   });
 
   const deleteCategoryMutation = useMutation({
-    mutationFn: (id: number) => apiRequest(`/api/product-blog/categories/${id}`, {
-      method: "DELETE"
-    }),
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("DELETE", `/api/product-blog/categories/${id}`);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/product-blog/categories"] });
       setIsDeleteDialogOpen(false);
