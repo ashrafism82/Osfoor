@@ -47,12 +47,12 @@ export default function ArabicBlogPage() {
   const [emailSubscription, setEmailSubscription] = useState("");
 
   const { data: posts, isLoading: postsLoading } = useQuery<BlogPost[]>({
-    queryKey: ["/api/blog/posts"],
+    queryKey: ["/api/product-blog/posts"],
     retry: false,
   });
 
   const { data: categories } = useQuery<BlogCategory[]>({
-    queryKey: ["/api/blog/categories"],
+    queryKey: ["/api/product-blog/categories"],
     retry: false,
   });
 

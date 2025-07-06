@@ -400,46 +400,46 @@ export const ProductBlogManagementPage = () => {
                   <CardContent>
                     <div className="text-2xl font-bold text-gray-900 dark:text-white">{analytics.summary.totalPosts}</div>
                     <p className="text-xs text-muted-foreground">
-                      {analytics.summary.publishedPosts} published, {analytics.summary.draftPosts} drafts
+                      {analytics.summary.publishedPosts} منشور، {analytics.summary.draftPosts} مسودة
                     </p>
                   </CardContent>
                 </Card>
 
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">Total Views</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">إجمالي المشاهدات</CardTitle>
                     <Eye className="h-4 w-4 text-muted-foreground" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-gray-900 dark:text-white">{analytics.summary.totalViews.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground">
-                      Across all published posts
+                      عبر جميع المقالات المنشورة
                     </p>
                   </CardContent>
                 </Card>
 
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">Search Performance</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">أداء البحث</CardTitle>
                     <TrendingUp className="h-4 w-4 text-muted-foreground" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-gray-900 dark:text-white">{analytics.summary.avgCTR}%</div>
                     <p className="text-xs text-muted-foreground">
-                      {analytics.summary.totalClicks} clicks from {analytics.summary.totalImpressions} impressions
+                      {analytics.summary.totalClicks} نقرة من {analytics.summary.totalImpressions} ظهور
                     </p>
                   </CardContent>
                 </Card>
 
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">Categories & Tags</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">التصنيفات والعلامات</CardTitle>
                     <Folder className="h-4 w-4 text-muted-foreground" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-gray-900 dark:text-white">{analytics.summary.totalCategories}</div>
                     <p className="text-xs text-muted-foreground">
-                      Categories, {analytics.summary.totalTags} tags
+                      تصنيف، {analytics.summary.totalTags} علامة
                     </p>
                   </CardContent>
                 </Card>
@@ -449,8 +449,8 @@ export const ProductBlogManagementPage = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-gray-900 dark:text-white">Top Performing Posts</CardTitle>
-                    <CardDescription>Posts with highest view counts</CardDescription>
+                    <CardTitle className="text-gray-900 dark:text-white">أفضل المنشورات أداءً</CardTitle>
+                    <CardDescription>المنشورات ذات أعلى عدد مشاهدات</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
@@ -461,8 +461,8 @@ export const ProductBlogManagementPage = () => {
                             <p className="text-sm text-muted-foreground">{getStatusBadge(post.status)}</p>
                           </div>
                           <div className="text-right">
-                            <p className="font-medium text-gray-900 dark:text-white">{post.viewCount} views</p>
-                            <p className="text-sm text-muted-foreground">{post.readingTime} min read</p>
+                            <p className="font-medium text-gray-900 dark:text-white">{post.viewCount} مشاهدة</p>
+                            <p className="text-sm text-muted-foreground">{post.readingTime} دقيقة قراءة</p>
                           </div>
                         </div>
                       ))}
@@ -472,8 +472,8 @@ export const ProductBlogManagementPage = () => {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-gray-900 dark:text-white">Recent Posts</CardTitle>
-                    <CardDescription>Latest blog posts</CardDescription>
+                    <CardTitle className="text-gray-900 dark:text-white">المنشورات الأخيرة</CardTitle>
+                    <CardDescription>أحدث منشورات المدونة</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
