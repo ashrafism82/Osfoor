@@ -802,9 +802,9 @@ export const ProductBlogManagementPage = () => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Name *</FormLabel>
+                    <FormLabel className="text-gray-900 dark:text-white">الاسم *</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Enter category name" />
+                      <Input {...field} placeholder="أدخل اسم التصنيف" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -816,9 +816,9 @@ export const ProductBlogManagementPage = () => {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Description</FormLabel>
+                    <FormLabel className="text-gray-900 dark:text-white">الوصف</FormLabel>
                     <FormControl>
-                      <Textarea {...field} placeholder="Category description" rows={3} />
+                      <Textarea {...field} placeholder="وصف التصنيف" rows={3} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -831,9 +831,9 @@ export const ProductBlogManagementPage = () => {
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                     <div className="space-y-0.5">
-                      <FormLabel className="text-base text-gray-900 dark:text-white">Active</FormLabel>
+                      <FormLabel className="text-base text-gray-900 dark:text-white">نشط</FormLabel>
                       <div className="text-sm text-muted-foreground">
-                        Whether this category is active and visible
+                        ما إذا كان هذا التصنيف نشطاً ومرئياً
                       </div>
                     </div>
                     <FormControl>
@@ -852,14 +852,14 @@ export const ProductBlogManagementPage = () => {
                   variant="outline" 
                   onClick={() => setIsCategoryDialogOpen(false)}
                 >
-                  Cancel
+                  إلغاء
                 </Button>
                 <Button 
                   type="submit" 
                   disabled={createCategoryMutation.isPending || updateCategoryMutation.isPending}
                 >
-                  {createCategoryMutation.isPending || updateCategoryMutation.isPending ? 'Saving...' : 
-                   selectedCategory ? 'Update Category' : 'Create Category'}
+                  {createCategoryMutation.isPending || updateCategoryMutation.isPending ? 'جاري الحفظ...' : 
+                   selectedCategory ? 'تحديث التصنيف' : 'إنشاء التصنيف'}
                 </Button>
               </DialogFooter>
             </form>
@@ -869,23 +869,23 @@ export const ProductBlogManagementPage = () => {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent>
+        <DialogContent dir="rtl">
           <DialogHeader>
-            <DialogTitle className="text-gray-900 dark:text-white">Confirm Deletion</DialogTitle>
+            <DialogTitle className="text-gray-900 dark:text-white">تأكيد الحذف</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this {deleteTarget?.type}? This action cannot be undone.
+              هل أنت متأكد من أنك تريد حذف هذا {deleteTarget?.type === 'post' ? 'المقال' : 'التصنيف'}؟ لا يمكن التراجع عن هذا الإجراء.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
-              Cancel
+              إلغاء
             </Button>
             <Button 
               variant="destructive" 
               onClick={handleDelete}
               disabled={deletePostMutation.isPending || deleteCategoryMutation.isPending}
             >
-              {deletePostMutation.isPending || deleteCategoryMutation.isPending ? 'Deleting...' : 'Delete'}
+              {deletePostMutation.isPending || deleteCategoryMutation.isPending ? 'جاري الحذف...' : 'حذف'}
             </Button>
           </DialogFooter>
         </DialogContent>
