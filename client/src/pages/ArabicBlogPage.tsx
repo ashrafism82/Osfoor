@@ -247,29 +247,45 @@ export default function ArabicBlogPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredPosts?.map((post) => (
-                  <Card key={post.id} className="group hover:shadow-lg transition-all duration-300">
-                    {post.featuredImage && (
-                      <div className="relative overflow-hidden rounded-t-lg">
+                  <Card key={post.id} className="group hover:shadow-lg transition-all duration-300 overflow-hidden">
+                    <div className="relative overflow-hidden">
+                      {post.featuredImage ? (
                         <img
                           src={post.featuredImage}
                           alt={post.title}
                           className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                          onError={(e) => {
+                            console.error('Image failed to load:', post.featuredImage);
+                            e.currentTarget.style.display = 'none';
+                          }}
                         />
-                        <div className="absolute top-2 right-2">
-                          <Badge 
-                            variant="secondary" 
-                            className={`${post.seoScore >= 80 ? 'bg-green-500' : post.seoScore >= 60 ? 'bg-yellow-500' : 'bg-red-500'} text-white`}
-                          >
-                            SEO: {post.seoScore}%
-                          </Badge>
+                      ) : (
+                        <div className="w-full h-48 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center">
+                          <div className="text-center text-gray-500 dark:text-gray-400">
+                            <div className="w-16 h-16 mx-auto mb-2 bg-gray-300 dark:bg-gray-600 rounded-lg flex items-center justify-center">
+                              <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                            <p className="text-sm">صورة المقال</p>
+                          </div>
                         </div>
+                      )}
+                      <div className="absolute top-2 right-2">
+                        <Badge 
+                          variant="secondary" 
+                          className={`${post.seoScore >= 80 ? 'bg-green-500' : post.seoScore >= 60 ? 'bg-yellow-500' : 'bg-red-500'} text-white`}
+                        >
+                          SEO: {post.seoScore}%
+                        </Badge>
                       </div>
-                    )}
+                    </div>
                     
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <Calendar className="w-4 h-4" />
-                        <span>{new Date(post.publishedAt).toLocaleDateString('ar-SA')}</span>
+                        <span>{new Date(post.publishedAt).toLocaleDateString('en-GB')}</span>
                         <Clock className="w-4 h-4 mr-2" />
                         <span>{post.readingTime} دقائق قراءة</span>
                       </div>
