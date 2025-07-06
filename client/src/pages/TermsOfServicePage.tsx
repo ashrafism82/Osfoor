@@ -1,15 +1,13 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
-import { SignInModal } from "../components/SignInModal";
+
 import { useState } from "react";
 import { FileText, Scale, AlertTriangle, Users, Shield, Globe } from "lucide-react";
 
 export default function TermsOfServicePage() {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
       
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Header */}
@@ -223,7 +221,6 @@ export default function TermsOfServicePage() {
       </main>
       
       <Footer />
-      <SignInModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
     </div>
   );
 }

@@ -1,13 +1,12 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
-import { SignInModal } from "../components/SignInModal";
+
 import { useState } from "react";
 import { Play, Users, Eye, ThumbsUp, Clock, ExternalLink, Calendar } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 
 export default function YouTubePage() {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   
   // Fetch trending videos from our YouTube API
   const { data: trendingVideos = [], isLoading: videosLoading } = useQuery({
@@ -59,13 +58,7 @@ export default function YouTubePage() {
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header 
-        onSignInClick={() => setIsAuthModalOpen(true)}
-        onCategorySelect={() => {}}
-        onCountrySelect={() => {}}
-        onProfileClick={() => {}}
-        isAuthenticated={false}
-      />
+      <Header />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Title */}
@@ -208,18 +201,9 @@ export default function YouTubePage() {
         </section>
       </main>
 
-      <Footer 
-        onTermsClick={() => {}}
-        onPrivacyClick={() => {}}
-        onContactClick={() => {}}
-      />
+      <Footer />
 
-      {isAuthModalOpen && (
-        <SignInModal 
-          onClose={() => setIsAuthModalOpen(false)}
-          onSuccess={() => setIsAuthModalOpen(false)}
-        />
-      )}
+      {/* Authentication functionality removed */}
     </div>
   );
 }

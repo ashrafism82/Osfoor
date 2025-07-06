@@ -1,15 +1,13 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
-import { SignInModal } from "../components/SignInModal";
+
 import { useState } from "react";
 import { Shield, Eye, Lock, Users, Database, Globe } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
       
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Header */}
@@ -184,7 +182,6 @@ export default function PrivacyPolicyPage() {
       </main>
       
       <Footer />
-      <SignInModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
     </div>
   );
 }

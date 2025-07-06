@@ -2,9 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, AlertCircle, Trophy, Laptop, Film, Briefcase, BookOpen, FlaskConical, HeartPulse, Palette } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { SignInModal } from "@/components/SignInModal";
 import { LiveArabiaTooltip } from "@/components/LiveArabiaTooltip";
-import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 
 interface CategoryPageProps {
@@ -12,9 +10,6 @@ interface CategoryPageProps {
 }
 
 export default function CategoryPage({ categoryId }: CategoryPageProps) {
-  const [showSignIn, setShowSignIn] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
   // Fetch specific category data
   const { data: category } = useQuery({
     queryKey: [`/api/categories/${categoryId}`],
@@ -41,21 +36,10 @@ export default function CategoryPage({ categoryId }: CategoryPageProps) {
     'Culture': Palette
   };
 
-  const handleSignInSuccess = () => {
-    setIsAuthenticated(true);
-    setShowSignIn(false);
-  };
-
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <Header
-          onSignInClick={() => setShowSignIn(true)}
-          onCategorySelect={() => {}}
-          onCountrySelect={() => {}}
-          onProfileClick={() => {}}
-          isAuthenticated={isAuthenticated}
-        />
+        <Header />
         <div className="flex justify-center items-center h-64">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#EC4E20] mx-auto"></div>
@@ -66,151 +50,84 @@ export default function CategoryPage({ categoryId }: CategoryPageProps) {
     );
   }
 
-  if (!category) {
+  if (!category || !news.length) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <Header
-          onSignInClick={() => setShowSignIn(true)}
-          onCategorySelect={() => {}}
-          onCountrySelect={() => {}}
-          onProfileClick={() => {}}
-          isAuthenticated={isAuthenticated}
-        />
-        <div className="flex justify-center items-center h-64">
+        <Header />
+        <div className="max-w-4xl mx-auto px-4 py-8">
           <div className="text-center">
-            <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">القسم غير موجود</h2>
-            <p className="text-gray-600 dark:text-gray-400">لم يتم العثور على هذا القسم</p>
+            <AlertCircle className="mx-auto h-12 w-12 text-gray-400" />
+            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">لا توجد أخبار متاحة</h3>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">جاري تحديث المحتوى...</p>
           </div>
         </div>
       </div>
     );
   }
 
-  const IconComponent = categoryIconMap[category.name] || AlertCircle;
+  const Icon = categoryIconMap[category?.name] || AlertCircle;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900" dir="rtl">
-      <Header
-        onSignInClick={() => setShowSignIn(true)}
-        onCategorySelect={() => {}}
-        onCountrySelect={() => {}}
-        onProfileClick={() => {}}
-        isAuthenticated={isAuthenticated}
-      />
-
-      <main className="container mx-auto px-4 py-8">
+      <Header />
+      
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Category Header */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8 mb-8">
-          <div className="flex items-center mb-4">
-            <IconComponent className="h-8 w-8 text-[#EC4E20] ml-4" />
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
+          <div className="flex items-center">
+            <Icon className="h-8 w-8 text-[#EC4E20] ml-4" />
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{category.nameAr}</h1>
-              <p className="text-gray-600 dark:text-gray-400 mt-2">{category.description || `أحدث الأخبار في قسم ${category.nameAr}`}</p>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{category?.name}</h1>
+              <p className="text-gray-600 dark:text-gray-400 mt-2">آخر الأخبار والتحديثات</p>
             </div>
           </div>
         </div>
 
-        {/* News Articles */}
+        {/* News Grid */}
         <div className="grid gap-6">
-          {news.length > 0 ? (
-            news.map((article: any) => {
-              // LiveArabia Protocol: Check if this is a translated English article
-              const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
+          {news.map((article: any, index: number) => (
+            <article key={article.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow p-6">
+              <div className="flex justify-between items-start mb-4">
+                <h2 className="text-xl font-semibold text-gray-900 dark:text-white hover:text-[#EC4E20] dark:hover:text-[#FF9505] transition-colors cursor-pointer">
+                  {article.title}
+                  {article.isTranslated && (
+                    <LiveArabiaTooltip
+                      originalTitle={article.originalTitle}
+                      summary={article.osfoorAISummary}
+                      confidence={article.translationConfidence}
+                    />
+                  )}
+                </h2>
+                <span className="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap mr-4">
+                  {new Date(article.publishedAt).toLocaleDateString('ar-SA')}
+                </span>
+              </div>
               
-              return (
-                <article key={article.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-                  <div className="p-6">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex-1">
-                        <a 
-                          href={article.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="block hover:text-[#EC4E20] transition-colors"
-                          onClick={() => trackEvent('article_click', 'category', article.title)}
-                        >
-                          <div className="mb-3 flex items-center gap-3">
-                            <h2 className="text-xl font-semibold text-gray-900 dark:text-white leading-tight flex-1">
-                              {article.title}
-                            </h2>
-                            {isTranslated && (
-                              <span className="bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium text-xs px-1.5 py-0.5 rounded-full whitespace-nowrap" 
-                                    title="مترجم بواسطة OsfoorAI">مترجم</span>
-                            )}
-                          </div>
-                        </a>
-                        
-                        {article.excerpt && (
-                          <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed">
-                            {article.excerpt}
-                          </p>
-                        )}
-                        
-                        <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
-                          <div className="flex items-center space-x-4 space-x-reverse">
-                            <span>{article.source}</span>
-                            {article.author && <span>• {article.author}</span>}
-                          </div>
-                          {article.publishedAt && (
-                            <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
-                          )}
-                        </div>
-                      </div>
-                      
-                      {article.imageUrl && (
-                        <img 
-                          src={article.imageUrl} 
-                          alt={article.title}
-                          className="w-32 h-24 object-cover rounded-lg mr-6 flex-shrink-0"
-                        />
-                      )}
-                    </div>
-                    
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
-                      <a 
-                        href={article.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
-                        onClick={() => trackEvent('article_read_more', 'category', article.title)}
-                      >
-                        <span className="ml-2">قراءة المزيد</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </a>
-                      
-                      {article.views && (
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                          {article.views} مشاهدة
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })
-          ) : (
-            <div className="text-center py-12">
-              <AlertCircle className="h-16 w-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">لا توجد أخبار</h3>
-              <p className="text-gray-600 dark:text-gray-400">لا توجد أخبار متاحة في هذا القسم حالياً</p>
-            </div>
-          )}
+              {article.excerpt && (
+                <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">
+                  {article.excerpt}
+                </p>
+              )}
+              
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-[#EC4E20] font-medium">{article.source}</span>
+                <button 
+                  onClick={() => {
+                    trackEvent('article_click', 'category_page', category?.name);
+                    window.open(article.url, '_blank');
+                  }}
+                  className="text-[#EC4E20] hover:text-[#FF9505] flex items-center text-sm font-medium transition-colors"
+                >
+                  قراءة المزيد
+                  <ArrowRight className="h-4 w-4 mr-1" />
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
       </main>
 
-      <Footer
-        onTermsClick={() => {}}
-        onPrivacyClick={() => {}}
-        onContactClick={() => {}}
-      />
-
-      {showSignIn && (
-        <SignInModal
-          onClose={() => setShowSignIn(false)}
-          onSuccess={handleSignInSuccess}
-        />
-      )}
+      <Footer />
     </div>
   );
 }

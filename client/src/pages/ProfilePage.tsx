@@ -1,6 +1,6 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
-import { SignInModal } from "../components/SignInModal";
+
 import { useState } from "react";
 import { 
   User, 
@@ -37,7 +37,6 @@ interface UserProfile {
 }
 
 export default function ProfilePage() {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState<UserProfile>({
     name: 'أحمد محمد علي',
@@ -83,7 +82,6 @@ export default function ProfilePage() {
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
       
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {/* Profile Header */}
@@ -350,7 +348,6 @@ export default function ProfilePage() {
       </main>
       
       <Footer />
-      <SignInModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
     </div>
   );
 }

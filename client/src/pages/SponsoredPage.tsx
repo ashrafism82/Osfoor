@@ -1,13 +1,12 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
-import { SignInModal } from "../components/SignInModal";
+
 import { useState } from "react";
 import { Star, Tag, Clock, Eye, Share2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 
 export default function SponsoredPage() {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   
   const { data: allNews = [], isLoading } = useQuery({
     queryKey: ['/api/news'],
@@ -27,7 +26,6 @@ export default function SponsoredPage() {
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Title */}
@@ -84,8 +82,6 @@ export default function SponsoredPage() {
 
       <Footer />
       
-      {isAuthModalOpen && (
-        <SignInModal onClose={() => setIsAuthModalOpen(false)} />
       )}
     </div>
   );

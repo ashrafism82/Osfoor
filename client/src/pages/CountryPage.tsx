@@ -1,7 +1,7 @@
 import { Header } from "../components/Header";
 import { CountryColumns } from "../components/CountryColumns";
 import { Footer } from "../components/Footer";
-import { SignInModal } from "../components/SignInModal";
+
 import { useState } from "react";
 
 const countryNames: Record<string, string> = {
@@ -34,12 +34,10 @@ interface CountryPageProps {
 }
 
 export default function CountryPage({ countryId }: CountryPageProps) {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const countryName = countryNames[countryId] || countryId;
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Country Categories Grid */}
@@ -85,12 +83,7 @@ export default function CountryPage({ countryId }: CountryPageProps) {
       
       <Footer />
       
-      {isAuthModalOpen && (
-        <SignInModal 
-          isOpen={isAuthModalOpen} 
-          onClose={() => setIsAuthModalOpen(false)} 
-        />
-      )}
+      {/* Authentication functionality removed */}
     </div>
   );
 }

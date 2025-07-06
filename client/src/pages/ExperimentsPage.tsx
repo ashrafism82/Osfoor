@@ -252,7 +252,7 @@ export default function ExperimentsPage() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900" dir="rtl">
-      <Header onOpenAuth={() => {}} />
+      <Header />
       
       <div className="bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800 py-8">
       <div className="container mx-auto px-4">

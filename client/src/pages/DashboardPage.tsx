@@ -1,6 +1,6 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
-import { SignInModal } from "../components/SignInModal";
+
 import { useState } from "react";
 import { Settings, Plus, X, Save, TrendingUp, Calendar, Globe } from "lucide-react";
 
@@ -13,7 +13,6 @@ interface CategoryPreference {
 }
 
 export default function DashboardPage() {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isEditingPreferences, setIsEditingPreferences] = useState(false);
   const [categories, setCategories] = useState<CategoryPreference[]>([
     { id: 'sports', name: 'رياضة', icon: '⚽', isSelected: true, sources: ['الرياضة السعودية', 'بي إن سبورت', 'العربية'] },
@@ -68,7 +67,6 @@ export default function DashboardPage() {
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Welcome Section */}
@@ -213,7 +211,6 @@ export default function DashboardPage() {
       </main>
       
       <Footer />
-      <SignInModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
     </div>
   );
 }

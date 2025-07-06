@@ -1,6 +1,6 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
-import { SignInModal } from "../components/SignInModal";
+
 import { useState } from "react";
 import { useTheme } from "../contexts/ThemeContext";
 import { 
@@ -51,7 +51,6 @@ interface UserSettings {
 }
 
 export default function UserSettingsPage() {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('profile');
   const { theme, setTheme } = useTheme();
   const [settings, setSettings] = useState<UserSettings>({
@@ -111,7 +110,6 @@ export default function UserSettingsPage() {
 
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
       
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <div className="bg-white rounded-lg shadow-sm">
@@ -475,7 +473,6 @@ export default function UserSettingsPage() {
       </main>
       
       <Footer />
-      <SignInModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
     </div>
   );
 }

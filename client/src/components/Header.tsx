@@ -1,27 +1,22 @@
 import { useState } from "react";
 import { Search, Menu, ChevronDown, ChevronUp, Globe, X, User, Sun, Moon } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
-import { useAuth } from "@/contexts/AuthContext";
+
 import { useTheme } from "@/contexts/ThemeContext";
 
 interface HeaderProps {
-  onOpenAuth: () => void;
+  // No authentication props needed
 }
 
-export function Header({ onOpenAuth }: HeaderProps) {
+export function Header({}: HeaderProps) {
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { isAuthenticated, user, logout } = useAuth();
   const { theme, setTheme, actualTheme } = useTheme();
   const [isGulfCountriesOpen, setIsGulfCountriesOpen] = useState(false);
   const [isLevantCountriesOpen, setIsLevantCountriesOpen] = useState(false);
   const [isAfricanCountriesOpen, setIsAfricanCountriesOpen] = useState(false);
-  
-  // User profile photo from authentication context
-  const userProfilePhoto = user?.profilePhoto;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -267,57 +262,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
               </button>
             </div>
 
-            {/* User Menu */}
-            {isAuthenticated ? (
-              <div className="relative">
-                <button 
-                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center space-x-2 space-x-reverse text-[#EC4E20] hover:text-[#FF9505] transition-colors"
-                >
-                  {userProfilePhoto ? (
-                    <img 
-                      src={userProfilePhoto} 
-                      alt="الصورة الشخصية"
-                      className="w-8 h-8 rounded-full object-cover border-2 border-[#EC4E20]"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 bg-[#EC4E20] rounded-full flex items-center justify-center">
-                      <User className="h-4 w-4 text-white" />
-                    </div>
-                  )}
-                  <ChevronDown className="h-4 w-4" />
-                </button>
-                
-                {isUserMenuOpen && (
-                  <div className="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
-                    <a href="/profile" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">
-                      الملف الشخصي
-                    </a>
-                    <a href="/dashboard" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">
-                      لوحتي الشخصية
-                    </a>
-                    <a href="/settings" className="block px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100">
-                      الإعدادات
-                    </a>
-                    <hr className="my-1" />
-                    <button 
-                      onClick={logout}
-                      className="block w-full text-right px-4 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-100"
-                    >
-                      تسجيل الخروج
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <button 
-                onClick={onOpenAuth}
-                className="flex items-center space-x-2 space-x-reverse text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium transition-colors border border-[#EC4E20] hover:border-[#FF9505]"
-              >
-                <User className="h-4 w-4" />
-                <span>تسجيل الدخول</span>
-              </button>
-            )}
+            {/* Login/signup functionality removed - will be implemented in future update */}
           </div>
         </div>
       </div>
@@ -344,39 +289,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                 </form>
               </div>
 
-              {/* User Profile Section */}
-              {isAuthenticated ? (
-                <div className="flex items-center space-x-3 space-x-reverse mb-6 pb-4 border-b border-gray-200">
-                  {userProfilePhoto ? (
-                    <img 
-                      src={userProfilePhoto} 
-                      alt="الصورة الشخصية"
-                      className="w-12 h-12 rounded-full object-cover border-2 border-[#EC4E20]"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 bg-[#EC4E20] rounded-full flex items-center justify-center">
-                      <User className="h-6 w-6 text-white" />
-                    </div>
-                  )}
-                  <div>
-                    <p className="font-medium text-gray-900">أهلاً بك</p>
-                    <p className="text-sm text-gray-500">user@example.com</p>
-                  </div>
-                </div>
-              ) : (
-                <div className="mb-6 pb-4 border-b border-gray-200">
-                  <button 
-                    onClick={() => {
-                      onOpenAuth();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="w-full flex items-center justify-center space-x-2 space-x-reverse text-white bg-[#EC4E20] hover:bg-[#FF9505] px-4 py-3 rounded-lg font-medium transition-colors"
-                  >
-                    <User className="h-5 w-5" />
-                    <span>تسجيل الدخول</span>
-                  </button>
-                </div>
-              )}
+              {/* User Profile Section - removed */}
 
               {/* Theme Toggle in Mobile */}
               <div className="mb-6 pb-4 border-b border-gray-200">
@@ -658,30 +571,7 @@ export function Header({ onOpenAuth }: HeaderProps) {
                   </div>
                 </div>
 
-                {/* User Menu for authenticated users */}
-                {isAuthenticated && (
-                  <div className="pt-4 border-t border-gray-200 mt-4">
-                    <h3 className="px-4 text-sm font-medium text-gray-500 mb-2">حسابي</h3>
-                    <a href="/profile" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                      الملف الشخصي
-                    </a>
-                    <a href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                      لوحتي الشخصية
-                    </a>
-                    <a href="/settings" onClick={() => setIsMobileMenuOpen(false)} className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                      الإعدادات
-                    </a>
-                    <button 
-                      onClick={() => {
-                        logout();
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className="block w-full text-right px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
-                    >
-                      تسجيل الخروج
-                    </button>
-                  </div>
-                )}
+                {/* User authentication section removed */}
               </nav>
             </div>
           </div>

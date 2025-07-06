@@ -1,14 +1,14 @@
 import { Header } from "./Header";
 import { AdminControlledNewsFixed } from "./AdminControlledNewsFixed";
 import { Footer } from "./Footer";
-import { SignInModal } from "./SignInModal";
+// SignInModal import removed - authentication functionality disabled
 import { useState, useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { pageValidation } from "@/utils/pageValidation";
 import { postUpdateValidation } from "@/utils/postUpdateValidation";
 
 export default function HomePage() {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  // Authentication removed - will be implemented in future update
   const [pageValidated, setPageValidated] = useState(false);
 
   const handleTermsClick = () => {
@@ -87,7 +87,7 @@ export default function HomePage() {
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setIsAuthModalOpen(true)} />
+      <Header />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* News Categories Grid */}
@@ -135,10 +135,7 @@ export default function HomePage() {
 
       <Footer />
       
-      <SignInModal 
-        isOpen={isAuthModalOpen} 
-        onClose={() => setIsAuthModalOpen(false)} 
-      />
+      {/* Authentication modal removed - will be implemented in future update */}
     </div>
   );
 }

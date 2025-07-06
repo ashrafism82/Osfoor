@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { SignInModal } from "@/components/SignInModal";
+
 import { useState } from "react";
 
 interface SimpleCategoryPageProps {
@@ -10,11 +10,9 @@ interface SimpleCategoryPageProps {
 }
 
 export function SimpleCategoryPage({ category }: SimpleCategoryPageProps) {
-  const [showSignIn, setShowSignIn] = useState(false);
 
   return (
     <div className="bg-gray-100 min-h-screen" dir="rtl">
-      <Header onOpenAuth={() => setShowSignIn(true)} />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Breadcrumb */}
@@ -57,7 +55,6 @@ export function SimpleCategoryPage({ category }: SimpleCategoryPageProps) {
       </main>
       
       <Footer />
-      <SignInModal isOpen={showSignIn} onClose={() => setShowSignIn(false)} />
     </div>
   );
 }
