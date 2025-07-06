@@ -51,6 +51,7 @@ import BlogPostPage from "@/pages/BlogPostPage";
 import ArabicBlogPage from "@/pages/ArabicBlogPage";
 import BlogManagementPage from "@/pages/admin/BlogManagementPage";
 import ArabicBlogManagementPage from "@/pages/admin/ArabicBlogManagementPage";
+import { ProductBlogManagementPage } from "@/pages/admin/ProductBlogManagementPage";
 import ExperimentsPage from "@/pages/ExperimentsPage";
 
 function Router() {
@@ -189,6 +190,7 @@ function Router() {
       <Route path="/admin/rss" component={AdminRSSManagement} />
       <Route path="/admin/blog" component={BlogManagementPage} />
       <Route path="/admin/arabic-blog" component={ArabicBlogManagementPage} />
+      <Route path="/admin/product-blog" component={ProductBlogManagementPage} />
       <Route path="/admin/ads" component={AdsManagementPage} />
       <Route path="/admin/settings" component={AdminSettingsPage} />
       <Route path="/category/:category">

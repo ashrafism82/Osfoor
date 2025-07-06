@@ -1036,6 +1036,231 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Product Blog API Routes
+  const { productBlogService } = await import("./productBlogService");
+
+  // Get all blog posts
+  app.get("/api/product-blog/posts", async (req, res) => {
+    try {
+      const status = req.query.status as string;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      
+      const posts = await productBlogService.getPosts(status, limit);
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching blog posts:", error);
+      res.status(500).json({ message: "Failed to fetch blog posts" });
+    }
+  });
+
+  // Get single blog post by slug
+  app.get("/api/product-blog/posts/:slug", async (req, res) => {
+    try {
+      const post = await productBlogService.getPostBySlug(req.params.slug);
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      // Increment view count
+      await productBlogService.incrementViews(post.id);
+      
+      res.json(post);
+    } catch (error) {
+      console.error("Error fetching blog post:", error);
+      res.status(500).json({ message: "Failed to fetch blog post" });
+    }
+  });
+
+  // Create new blog post
+  app.post("/api/product-blog/posts", async (req, res) => {
+    try {
+      const postData = z.object({
+        title: z.string().min(1),
+        content: z.string().min(1),
+        excerpt: z.string().optional(),
+        featuredImage: z.string().url().optional(),
+        status: z.enum(["draft", "published", "archived"]).default("draft"),
+        categoryId: z.number().optional(),
+        tags: z.array(z.string()).default([]),
+        metaTitle: z.string().optional(),
+        metaDescription: z.string().optional(),
+        metaKeywords: z.string().optional(),
+        ogTitle: z.string().optional(),
+        ogDescription: z.string().optional(),
+        ogImage: z.string().url().optional()
+      }).parse(req.body);
+
+      const post = await productBlogService.createPost(postData);
+      res.status(201).json(post);
+    } catch (error) {
+      console.error("Error creating blog post:", error);
+      res.status(500).json({ message: "Failed to create blog post" });
+    }
+  });
+
+  // Update blog post
+  app.put("/api/product-blog/posts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedPost = await productBlogService.updatePost(id, updates);
+      if (!updatedPost) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      res.json(updatedPost);
+    } catch (error) {
+      console.error("Error updating blog post:", error);
+      res.status(500).json({ message: "Failed to update blog post" });
+    }
+  });
+
+  // Delete blog post
+  app.delete("/api/product-blog/posts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await productBlogService.deletePost(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      res.json({ message: "Post deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting blog post:", error);
+      res.status(500).json({ message: "Failed to delete blog post" });
+    }
+  });
+
+  // Get all blog categories
+  app.get("/api/product-blog/categories", async (req, res) => {
+    try {
+      const categories = await productBlogService.getCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching blog categories:", error);
+      res.status(500).json({ message: "Failed to fetch blog categories" });
+    }
+  });
+
+  // Create new blog category
+  app.post("/api/product-blog/categories", async (req, res) => {
+    try {
+      const categoryData = z.object({
+        name: z.string().min(1),
+        description: z.string().optional(),
+        parentId: z.number().optional(),
+        isActive: z.boolean().default(true)
+      }).parse(req.body);
+
+      const category = await productBlogService.createCategory(categoryData);
+      res.status(201).json(category);
+    } catch (error) {
+      console.error("Error creating blog category:", error);
+      res.status(500).json({ message: "Failed to create blog category" });
+    }
+  });
+
+  // Update blog category
+  app.put("/api/product-blog/categories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedCategory = await productBlogService.updateCategory(id, updates);
+      if (!updatedCategory) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      
+      res.json(updatedCategory);
+    } catch (error) {
+      console.error("Error updating blog category:", error);
+      res.status(500).json({ message: "Failed to update blog category" });
+    }
+  });
+
+  // Delete blog category
+  app.delete("/api/product-blog/categories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await productBlogService.deleteCategory(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      
+      res.json({ message: "Category deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting blog category:", error);
+      res.status(500).json({ message: "Failed to delete blog category" });
+    }
+  });
+
+  // Get all blog tags
+  app.get("/api/product-blog/tags", async (req, res) => {
+    try {
+      const tags = await productBlogService.getTags();
+      res.json(tags);
+    } catch (error) {
+      console.error("Error fetching blog tags:", error);
+      res.status(500).json({ message: "Failed to fetch blog tags" });
+    }
+  });
+
+  // Generate RSS feed for blog
+  app.get("/api/product-blog/rss", async (req, res) => {
+    try {
+      const rssContent = await productBlogService.generateRSSFeed();
+      res.set('Content-Type', 'application/rss+xml');
+      res.send(rssContent);
+    } catch (error) {
+      console.error("Error generating RSS feed:", error);
+      res.status(500).json({ message: "Failed to generate RSS feed" });
+    }
+  });
+
+  // Get blog analytics summary
+  app.get("/api/product-blog/analytics", async (req, res) => {
+    try {
+      const posts = await productBlogService.getPosts();
+      const categories = await productBlogService.getCategories();
+      const tags = await productBlogService.getTags();
+      
+      const totalViews = posts.reduce((sum, post) => sum + post.viewCount, 0);
+      const totalImpressions = posts.reduce((sum, post) => sum + post.searchImpressions, 0);
+      const totalClicks = posts.reduce((sum, post) => sum + post.clicks, 0);
+      const avgCTR = totalImpressions > 0 ? (totalClicks / totalImpressions) * 100 : 0;
+      
+      const publishedPosts = posts.filter(p => p.status === 'published');
+      const draftPosts = posts.filter(p => p.status === 'draft');
+      
+      res.json({
+        summary: {
+          totalPosts: posts.length,
+          publishedPosts: publishedPosts.length,
+          draftPosts: draftPosts.length,
+          totalCategories: categories.length,
+          totalTags: tags.length,
+          totalViews,
+          totalImpressions,
+          totalClicks,
+          avgCTR: Math.round(avgCTR * 100) / 100
+        },
+        topPosts: posts
+          .filter(p => p.status === 'published')
+          .sort((a, b) => b.viewCount - a.viewCount)
+          .slice(0, 5),
+        recentPosts: posts
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          .slice(0, 5)
+      });
+    } catch (error) {
+      console.error("Error fetching blog analytics:", error);
+      res.status(500).json({ message: "Failed to fetch blog analytics" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

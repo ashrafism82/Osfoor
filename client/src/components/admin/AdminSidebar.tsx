@@ -12,7 +12,8 @@ import {
   Sliders,
   Menu,
   X,
-  MessageSquare
+  MessageSquare,
+  FileText
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -44,6 +45,11 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       icon: Newspaper,
       label: 'إدارة الأخبار',
       path: '/admin/news'
+    },
+    {
+      icon: FileText,
+      label: 'مدونة المنتج',
+      path: '/admin/product-blog'
     },
 
     {

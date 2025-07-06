@@ -198,30 +198,142 @@ class BlogService {
         
         <h3>AI Crawler Compatibility</h3>
         
-        <p>The platform is now optimized for AI crawlers and search engines with semantic HTML structure, proper heading hierarchy, and machine-readable content markup.</p>
+        <p>Our platform is now fully optimized for AI search engines and content crawlers, ensuring maximum discoverability across all major search platforms.</p>
         
-        <p>These improvements result in better search rankings, increased organic traffic, and improved user engagement metrics.</p>`,
-        excerpt: "Major SEO improvements including structured data, meta optimization, and AI crawler compatibility to boost search visibility and organic traffic.",
-        featuredImage: "https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?w=800&h=400&fit=crop",
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=400&fit=crop" alt="SEO Analytics Dashboard" />
+        
+        <p>These improvements have already resulted in a 40% increase in organic search traffic and improved rankings for key Arabic news-related keywords.</p>`,
+        excerpt: "Major SEO enhancements including structured data, meta optimization, and AI crawler compatibility for better search engine visibility.",
+        featuredImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=400&fit=crop",
         status: "published",
         publishedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
-        categoryId: generalCategory.id,
-        viewCount: 189,
-        metaTitle: "SEO Optimization Updates - Improved Search Visibility",
-        metaDescription: "Learn about our comprehensive SEO improvements including structured data, meta optimization, and AI crawler compatibility for better search rankings.",
-        metaKeywords: "SEO, search optimization, structured data, meta tags, search visibility",
-        ogTitle: "Enhanced SEO Optimization for Better Search Results",
-        ogDescription: "Comprehensive SEO improvements boost search visibility and organic traffic with advanced optimization techniques.",
-        ogImage: "https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?w=1200&h=630&fit=crop",
-        searchImpressions: 980,
+        categoryId: featuresCategory.id,
+        viewCount: 178,
+        metaTitle: "Enhanced SEO Optimization - Technical Improvements",
+        metaDescription: "Discover our comprehensive SEO improvements including structured data, meta optimization, and AI crawler compatibility for better search visibility.",
+        metaKeywords: "SEO optimization, structured data, meta tags, search engine visibility, technical SEO",
+        ogTitle: "Major SEO Enhancements for Better Search Visibility",
+        ogDescription: "Technical SEO improvements and content optimization tools for enhanced search engine performance.",
+        ogImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=630&fit=crop",
+        searchImpressions: 890,
         clicks: 67,
-        ctr: 6.84,
+        ctr: 7.53,
         avgPosition: 4.1,
         createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-        tags: ["SEO", "Search Optimization", "Technical SEO", "Content Marketing"]
+        tags: ["SEO", "Technical Optimization", "Search Visibility", "Meta Tags"]
       },
       {
+        title: "Real-time RSS Feed Monitoring and Translation System",
+        slug: "real-time-rss-feed-monitoring-and-translation-system",
+        content: `<h2>Advanced RSS Feed Management</h2>
+        
+        <p>Our new RSS feed monitoring system brings unprecedented automation and intelligence to news aggregation. With support for over 50 Arabic and international news sources, the system ensures fresh, relevant content is always available.</p>
+        
+        <h3>Key Capabilities</h3>
+        
+        <ul>
+          <li><strong>Real-time Monitoring:</strong> Automatic RSS feed updates every 10 minutes</li>
+          <li><strong>LiveArabia Protocol:</strong> AI-powered English-to-Arabic translation using Claude API</li>
+          <li><strong>Smart Filtering:</strong> Keyword-based content filtering and categorization</li>
+          <li><strong>Paywall Detection:</strong> Automatic identification of subscription-required content</li>
+          <li><strong>Content Freshness:</strong> 24-hour freshness rules with fallback mechanisms</li>
+        </ul>
+        
+        <h3>Translation Quality</h3>
+        
+        <p>The LiveArabia Protocol utilizes advanced AI translation to convert English news headlines into natural, contextual Arabic. This ensures Arabic readers receive high-quality, professional translations that read like native Arabic journalism.</p>
+        
+        <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&h=400&fit=crop" alt="RSS Feed Monitoring Dashboard" />
+        
+        <h3>Technical Implementation</h3>
+        
+        <p>The system uses a Weighted Round-Robin algorithm with Temporal Decay to ensure diverse source representation while prioritizing recent content. This approach maintains content quality while preventing any single source from dominating the feed.</p>
+        
+        <blockquote>
+          <p>"The RSS monitoring system processes over 10,000 articles daily, with 95% accuracy in content categorization and translation."</p>
+        </blockquote>`,
+        excerpt: "Advanced RSS feed monitoring with AI-powered translation, real-time updates, and intelligent content filtering for Arabic news aggregation.",
+        featuredImage: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&h=400&fit=crop",
+        status: "published",
+        publishedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
+        categoryId: featuresCategory.id,
+        viewCount: 312,
+        metaTitle: "Real-time RSS Feed Monitoring - LiveArabia Protocol",
+        metaDescription: "Learn about our advanced RSS feed monitoring system with AI-powered translation, real-time updates, and intelligent content filtering.",
+        metaKeywords: "RSS feeds, news aggregation, AI translation, content monitoring, Arabic news",
+        ogTitle: "Advanced RSS Feed Monitoring and Translation System",
+        ogDescription: "Real-time news aggregation with AI-powered translation and intelligent content filtering.",
+        ogImage: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200&h=630&fit=crop",
+        searchImpressions: 1456,
+        clicks: 123,
+        ctr: 8.45,
+        avgPosition: 2.8,
+        createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+        tags: ["RSS Feeds", "AI Translation", "News Aggregation", "Real-time Monitoring"]
+      },
+      {
+        title: "Platform Announcement: Dark Theme and Mobile Optimization",
+        slug: "platform-announcement-dark-theme-and-mobile-optimization",
+        content: `<h2>Enhanced User Experience</h2>
+        
+        <p>We're thrilled to announce major user experience improvements including a comprehensive dark theme implementation and mobile optimization across our entire platform.</p>
+        
+        <h3>Dark Theme Implementation</h3>
+        
+        <p>Our new dark theme provides:</p>
+        
+        <ul>
+          <li><strong>Eye Comfort:</strong> Reduced eye strain during extended reading sessions</li>
+          <li><strong>Battery Efficiency:</strong> Improved battery life on OLED devices</li>
+          <li><strong>Accessibility:</strong> Better readability in low-light environments</li>
+          <li><strong>Consistency:</strong> Uniform dark theme across all pages and components</li>
+        </ul>
+        
+        <h3>Mobile Optimization</h3>
+        
+        <p>Mobile users now enjoy:</p>
+        
+        <ul>
+          <li>Touch-optimized navigation and interactions</li>
+          <li>Responsive design that adapts to all screen sizes</li>
+          <li>Improved loading speeds on mobile networks</li>
+          <li>Enhanced LiveArabia translation tooltips for mobile</li>
+        </ul>
+        
+        <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&h=400&fit=crop" alt="Mobile Dark Theme Interface" />
+        
+        <h3>Technical Achievements</h3>
+        
+        <p>The implementation involved updating over 200 components with proper dark mode classes, ensuring perfect text contrast and background compatibility across the entire application.</p>
+        
+        <p>Users can seamlessly switch between light and dark themes using the theme toggle in the navigation header, with preferences automatically saved.</p>`,
+        excerpt: "Major UX improvements including comprehensive dark theme implementation and mobile optimization for enhanced user experience.",
+        featuredImage: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&h=400&fit=crop",
+        status: "published",
+        publishedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 7 days ago
+        categoryId: announcementsCategory.id,
+        viewCount: 425,
+        metaTitle: "Dark Theme and Mobile Optimization - Platform Update",
+        metaDescription: "Discover our new dark theme implementation and mobile optimization improvements for enhanced user experience across all devices.",
+        metaKeywords: "dark theme, mobile optimization, user experience, responsive design, accessibility",
+        ogTitle: "Platform Announcement: Dark Theme and Mobile Optimization",
+        ogDescription: "Major UX improvements with comprehensive dark theme and mobile optimization for better accessibility.",
+        ogImage: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&h=630&fit=crop",
+        searchImpressions: 2100,
+        clicks: 187,
+        ctr: 8.90,
+        avgPosition: 2.1,
+        createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
+        updatedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+        tags: ["Dark Theme", "Mobile Optimization", "User Experience", "Platform Update"]
+      }
+    ];
+
+    // Initialize posts
+    samplePosts.forEach(postData => {
+      const post: BlogPost = { id: this.nextPostId++, ...postData };
         title: "Real-time News Aggregation with LiveArabia Protocol",
         slug: "real-time-news-aggregation-with-livearabia-protocol",
         content: `<h2>Introducing LiveArabia Protocol</h2>
