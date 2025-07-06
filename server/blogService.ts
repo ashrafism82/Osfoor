@@ -21,29 +21,6 @@ interface BlogPost {
   readingTime: number;
   language: string;
   
-  // SEO fields
-  metaTitle?: string;
-  metaDescription?: string;
-  metaKeywords?: string;
-  canonicalUrl?: string;
-  ogTitle?: string;
-  ogDescription?: string;
-  ogImage?: string;
-  twitterTitle?: string;
-  twitterDescription?: string;
-  twitterImage?: string;
-  
-  // Advanced SEO
-  focusKeyword?: string;
-  seoScore: number;
-  readabilityScore: number;
-  
-  // Analytics
-  searchImpressions: number;
-  clicks: number;
-  ctr: number;
-  avgPosition: number;
-  
   createdAt: Date;
   updatedAt: Date;
   tags: string[];
@@ -155,23 +132,11 @@ class BlogService {
         publishedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
         categoryId: featuresCategory.id,
         viewCount: 245,
-        metaTitle: "Advanced YouTube Content Management - Product Update",
-        metaDescription: "Learn about our new YouTube content management system with smart filtering, blacklisting, and real-time monitoring capabilities for Arabic video content.",
-        metaKeywords: "YouTube, content management, video filtering, Arabic content, blacklisting",
-        ogTitle: "Revolutionary YouTube Content Management System",
-        ogDescription: "Advanced tools for managing and moderating YouTube video content with comprehensive admin controls.",
-        ogImage: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=1200&h=630&fit=crop",
-        searchImpressions: 1250,
-        clicks: 89,
-        ctr: 7.12,
-        avgPosition: 3.2,
         createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
         tags: ["YouTube", "Content Management", "Video Filtering", "Admin Tools"],
         language: 'ar',
-        readingTime: 3,
-        seoScore: 88,
-        readabilityScore: 76
+        readingTime: 3
       },
       {
         title: "Enhanced SEO Optimization for Better Search Visibility",
@@ -213,23 +178,11 @@ class BlogService {
         publishedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
         categoryId: featuresCategory.id,
         viewCount: 178,
-        metaTitle: "Enhanced SEO Optimization - Technical Improvements",
-        metaDescription: "Discover our comprehensive SEO improvements including structured data, meta optimization, and AI crawler compatibility for better search visibility.",
-        metaKeywords: "SEO optimization, structured data, meta tags, search engine visibility, technical SEO",
-        ogTitle: "Major SEO Enhancements for Better Search Visibility",
-        ogDescription: "Technical SEO improvements and content optimization tools for enhanced search engine performance.",
-        ogImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=630&fit=crop",
-        searchImpressions: 890,
-        clicks: 67,
-        ctr: 7.53,
-        avgPosition: 4.1,
         createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-        tags: ["SEO", "Technical Optimization", "Search Visibility", "Meta Tags"],
+        tags: ["Technical Optimization", "Platform Updates", "Content Management"],
         language: 'ar',
-        readingTime: 4,
-        seoScore: 92,
-        readabilityScore: 82
+        readingTime: 4
       },
       {
         title: "Real-time RSS Feed Monitoring and Translation System",
@@ -267,23 +220,11 @@ class BlogService {
         publishedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
         categoryId: featuresCategory.id,
         viewCount: 312,
-        metaTitle: "Real-time RSS Feed Monitoring - LiveArabia Protocol",
-        metaDescription: "Learn about our advanced RSS feed monitoring system with AI-powered translation, real-time updates, and intelligent content filtering.",
-        metaKeywords: "RSS feeds, news aggregation, AI translation, content monitoring, Arabic news",
-        ogTitle: "Advanced RSS Feed Monitoring and Translation System",
-        ogDescription: "Real-time news aggregation with AI-powered translation and intelligent content filtering.",
-        ogImage: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200&h=630&fit=crop",
-        searchImpressions: 1456,
-        clicks: 123,
-        ctr: 8.45,
-        avgPosition: 2.8,
         createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
         tags: ["RSS Feeds", "AI Translation", "News Aggregation", "Real-time Monitoring"],
         language: 'ar',
-        readingTime: 5,
-        seoScore: 88,
-        readabilityScore: 78
+        readingTime: 5
       },
       {
         title: "Platform Announcement: Dark Theme and Mobile Optimization",
@@ -327,23 +268,11 @@ class BlogService {
         publishedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 7 days ago
         categoryId: announcementsCategory.id,
         viewCount: 425,
-        metaTitle: "Dark Theme and Mobile Optimization - Platform Update",
-        metaDescription: "Discover our new dark theme implementation and mobile optimization improvements for enhanced user experience across all devices.",
-        metaKeywords: "dark theme, mobile optimization, user experience, responsive design, accessibility",
-        ogTitle: "Platform Announcement: Dark Theme and Mobile Optimization",
-        ogDescription: "Major UX improvements with comprehensive dark theme and mobile optimization for better accessibility.",
-        ogImage: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&h=630&fit=crop",
-        searchImpressions: 2100,
-        clicks: 187,
-        ctr: 8.90,
-        avgPosition: 2.1,
         createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
         tags: ["Dark Theme", "Mobile Optimization", "User Experience", "Platform Update"],
         language: 'ar',
-        readingTime: 3,
-        seoScore: 85,
-        readabilityScore: 80
+        readingTime: 3
       }
     ];
 
@@ -353,9 +282,7 @@ class BlogService {
         id: this.nextPostId++, 
         ...postData,
         language: 'ar',
-        readingTime: Math.ceil(postData.content.split(' ').length / 200) || 3,
-        seoScore: 85,
-        readabilityScore: 75
+        readingTime: Math.ceil(postData.content.split(' ').length / 200) || 3
       };
       this.posts.set(post.id, post);
       
@@ -432,23 +359,6 @@ class BlogService {
       viewCount: 0,
       readingTime: Math.ceil((postData.content || '').split(' ').length / 200) || 1,
       language: postData.language || 'ar',
-      metaTitle: postData.metaTitle,
-      metaDescription: postData.metaDescription,
-      metaKeywords: postData.metaKeywords,
-      canonicalUrl: postData.canonicalUrl,
-      ogTitle: postData.ogTitle,
-      ogDescription: postData.ogDescription,
-      ogImage: postData.ogImage,
-      twitterTitle: postData.twitterTitle,
-      twitterDescription: postData.twitterDescription,
-      twitterImage: postData.twitterImage,
-      focusKeyword: postData.focusKeyword,
-      seoScore: this.calculateSeoScore(postData),
-      readabilityScore: this.calculateReadabilityScore(postData.content || ''),
-      searchImpressions: 0,
-      clicks: 0,
-      ctr: 0,
-      avgPosition: 0,
       createdAt: new Date(),
       updatedAt: new Date(),
       tags: postData.tags || [],
@@ -525,50 +435,7 @@ class BlogService {
       .trim();
   }
 
-  private calculateSeoScore(postData: Partial<BlogPost>): number {
-    let score = 0;
-    
-    if (postData.metaTitle) score += 20;
-    if (postData.metaDescription) score += 20;
-    if (postData.metaKeywords) score += 15;
-    if (postData.ogTitle) score += 15;
-    if (postData.ogDescription) score += 15;
-    if (postData.focusKeyword) score += 15;
-    
-    return Math.min(score, 100);
-  }
 
-  private calculateReadabilityScore(content: string): number {
-    // Simple readability calculation based on sentence and word length
-    const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 0);
-    const words = content.split(/\s+/).filter(w => w.length > 0);
-    
-    if (sentences.length === 0 || words.length === 0) return 50;
-    
-    const avgWordsPerSentence = words.length / sentences.length;
-    const avgCharsPerWord = words.reduce((sum, word) => sum + word.length, 0) / words.length;
-    
-    // Flesch Reading Ease formula (simplified)
-    const score = 206.835 - (1.015 * avgWordsPerSentence) - (84.6 * (avgCharsPerWord / 4.7));
-    
-    return Math.max(0, Math.min(100, Math.round(score)));
-  }
-
-  async updateSEOMetrics(postId: number, metrics: {
-    searchImpressions: number;
-    clicks: number;
-    ctr: number;
-    avgPosition: number;
-  }): Promise<void> {
-    const post = this.posts.get(postId);
-    if (post) {
-      post.searchImpressions = metrics.searchImpressions;
-      post.clicks = metrics.clicks;
-      post.ctr = metrics.ctr;
-      post.avgPosition = metrics.avgPosition;
-      this.posts.set(postId, post);
-    }
-  }
 
   async generateRSSFeed(): Promise<string> {
     const publishedPosts = await this.getPosts('published', 20);
