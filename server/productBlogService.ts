@@ -208,6 +208,90 @@ class ProductBlogService {
         createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
         updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
         tags: ["الذكاء الاصطناعي", "التلخيص", "الترجمة", "عصفور AI"]
+      },
+      {
+        title: "نظام التحقق المتقدم من صحة مصادر RSS",
+        slug: "rss-feed-validation-system",
+        content: `<h2>تطوير نظام التحقق الذكي</h2>
+        
+        <p>نحن فخورون بالإعلان عن إطلاق نظام التحقق المتقدم من صحة مصادر RSS، والذي يمثل نقلة نوعية في ضمان جودة المحتوى الإخباري على منصة عصفور.</p>
+        
+        <h3>المميزات الرئيسية</h3>
+        
+        <ul>
+          <li><strong>التحقق الذكي من صيغة الروابط:</strong> فحص تلقائي للروابط التي تحتوي على امتدادات .xml أو .rss أو .feed</li>
+          <li><strong>اختبار المصادر في الوقت الفعلي:</strong> إمكانية اختبار المصادر قبل إضافتها للتأكد من صحتها</li>
+          <li><strong>تطبيع الروابط تلقائياً:</strong> إضافة https:// تلقائياً عند الحاجة</li>
+          <li><strong>رسائل خطأ محسنة باللغة العربية:</strong> توضيحات واضحة للمشاكل المحتملة</li>
+        </ul>
+        
+        <h3>الفوائد للمديرين</h3>
+        
+        <p>يساعد هذا النظام المديرين على:</p>
+        
+        <ul>
+          <li>التأكد من صحة المصادر قبل إضافتها</li>
+          <li>تجنب الأخطاء الشائعة في إدخال الروابط</li>
+          <li>توفير الوقت في إدارة المصادر</li>
+          <li>ضمان استمرارية تدفق الأخبار</li>
+        </ul>
+        
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=400&fit=crop" alt="RSS Feed Validation Interface" />`,
+        excerpt: "نظام متقدم للتحقق من صحة مصادر RSS مع فحص ذكي للروابط واختبار في الوقت الفعلي لضمان جودة المحتوى.",
+        featuredImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=400&fit=crop",
+        status: "published",
+        publishedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        categoryId: featuresCategory.id,
+        viewCount: 287,
+        readingTime: 4,
+        language: "ar",
+        createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        tags: ["RSS", "التحقق", "جودة المحتوى", "تطوير تقني"]
+      },
+      {
+        title: "تقنية الـ LiveArabia: ترجمة ذكية للمحتوى الإنجليزي",
+        slug: "livearabia-protocol-smart-translation",
+        content: `<h2>بروتوكول LiveArabia للترجمة المتقدمة</h2>
+        
+        <p>نقدم بفخر تقنية LiveArabia المبتكرة التي تحول المحتوى الإنجليزي إلى عربي طبيعي وسلس، مما يوفر للقارئ العربي تجربة قراءة محلية أصيلة.</p>
+        
+        <h3>تقنيات الترجمة المتطورة</h3>
+        
+        <ul>
+          <li><strong>ترجمة سياقية ذكية:</strong> فهم السياق وتوليد عناوين طبيعية بالعربية</li>
+          <li><strong>كشف المحتوى المدفوع:</strong> تحديد المقالات التي تتطلب اشتراكاً مع رسائل واضحة</li>
+          <li><strong>تقييم الثقة:</strong> عرض نسبة الثقة في الترجمة للشفافية</li>
+          <li><strong>واجهة محسنة للهواتف:</strong> تجربة سلسة على الأجهزة المحمولة</li>
+        </ul>
+        
+        <h3>جودة الترجمة</h3>
+        
+        <p>يستخدم بروتوكول LiveArabia تقنيات الذكاء الاصطناعي المتقدمة لإنتاج:</p>
+        
+        <ul>
+          <li>عناوين عربية طبيعية تقرأ كأنها كتبت بالعربية أصلاً</li>
+          <li>ملخصات ذكية تحافظ على المعنى الأصلي</li>
+          <li>معلومات إضافية حول المصدر والمحتوى</li>
+          <li>تحذيرات واضحة للمحتوى المدفوع</li>
+        </ul>
+        
+        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&h=400&fit=crop" alt="LiveArabia Protocol Translation" />
+        
+        <blockquote>
+          <p>"بروتوكول LiveArabia يترجم أكثر من 10,000 مقال يومياً بدقة 95% في الفهم والسياق."</p>
+        </blockquote>`,
+        excerpt: "تقنية ترجمة متطورة تحول المحتوى الإنجليزي إلى عربي طبيعي مع الحفاظ على السياق والمعنى الأصلي.",
+        featuredImage: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&h=400&fit=crop",
+        status: "published",
+        publishedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+        categoryId: featuresCategory.id,
+        viewCount: 543,
+        readingTime: 5,
+        language: "ar",
+        createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+        updatedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+        tags: ["LiveArabia", "ترجمة ذكية", "ذكاء اصطناعي", "محتوى متعدد اللغات"]
       }
     ];
 
