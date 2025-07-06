@@ -259,7 +259,6 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header />
-      
       {/* Navigation */}
       <div className="bg-white dark:bg-gray-800 border-b">
         <div className="container mx-auto px-4 py-4">
@@ -271,7 +270,6 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
           </Link>
         </div>
       </div>
-
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           {/* Article Header */}
@@ -327,9 +325,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
                     <span className="text-white font-bold text-sm">O</span>
                   </div>
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      Osfoor Team
-                    </p>
+                    <p className="font-medium text-gray-900 dark:text-white">فريق التطوير</p>
                     <p className="text-sm text-gray-500 dark:text-gray-400">Author</p>
                   </div>
                 </div>
@@ -466,7 +462,6 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
           </section>
         </div>
       </main>
-      
       <Footer />
     </div>
   );
