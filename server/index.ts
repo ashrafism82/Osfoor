@@ -8,6 +8,9 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Serve uploaded images statically
+app.use('/uploaded-images', express.static('client/public/uploaded-images'));
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
