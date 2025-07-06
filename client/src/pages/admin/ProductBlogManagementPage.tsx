@@ -474,7 +474,7 @@ export const ProductBlogManagementPage = () => {
         <TabsContent value="posts" className="space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">مقالات المدونة</h2>
-            <Button onClick={() => openPostDialog()}>
+            <Button onClick={() => openPostDialog()} className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white">
               <Plus className="h-4 w-4 ml-2" />
               مقال جديد
             </Button>
@@ -550,7 +550,7 @@ export const ProductBlogManagementPage = () => {
         <TabsContent value="categories" className="space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">التصنيفات</h2>
-            <Button onClick={() => openCategoryDialog()}>
+            <Button onClick={() => openCategoryDialog()} className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white">
               <Plus className="h-4 w-4 ml-2" />
               تصنيف جديد
             </Button>
@@ -851,6 +851,7 @@ export const ProductBlogManagementPage = () => {
                 <Button 
                   type="submit" 
                   disabled={createPostMutation.isPending || updatePostMutation.isPending}
+                  className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white"
                 >
                   {createPostMutation.isPending || updatePostMutation.isPending ? 'جاري الحفظ...' : 
                    selectedPost ? 'تحديث المقال' : 'إنشاء المقال'}
@@ -935,6 +936,7 @@ export const ProductBlogManagementPage = () => {
                 <Button 
                   type="submit" 
                   disabled={createCategoryMutation.isPending || updateCategoryMutation.isPending}
+                  className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white"
                 >
                   {createCategoryMutation.isPending || updateCategoryMutation.isPending ? 'جاري الحفظ...' : 
                    selectedCategory ? 'تحديث التصنيف' : 'إنشاء التصنيف'}
