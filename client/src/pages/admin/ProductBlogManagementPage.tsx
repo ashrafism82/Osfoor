@@ -716,7 +716,7 @@ export const ProductBlogManagementPage = () => {
                   name="featuredImage"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-900 dark:text-white">رابط الصورة المميزة</FormLabel>
+                      <FormLabel className="text-gray-900 dark:text-white">تحديث الصورة</FormLabel>
                       <FormControl>
                         <Input {...field} placeholder="https://example.com/image.jpg" />
                       </FormControl>
