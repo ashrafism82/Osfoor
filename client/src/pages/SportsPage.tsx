@@ -12,11 +12,10 @@ export default function SportsPage() {
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       <Header />
-      
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Sports Categories Grid */}
         <section className="mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">الأخبار والفئات</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">رياضة</h1>
           <AdminCategoryPage categoryName="sports" categoryNameAr="رياضة" />
         </section>
 
@@ -56,7 +55,6 @@ export default function SportsPage() {
         </section>
 
       </main>
-      
       <Footer />
     </div>
   );
