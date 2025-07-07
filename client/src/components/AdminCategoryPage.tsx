@@ -208,6 +208,21 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
     (!ad.expiresAt || new Date(ad.expiresAt) > new Date())
   );
 
+  // Separate native ads subcategories from regular subcategories
+  const nativeAdsSubcategories = activeSubcategories.filter(sub => 
+    sub.name.toLowerCase().includes('native ads') || 
+    sub.name.toLowerCase().includes('إعلانات أصلية') ||
+    sub.nameAr?.toLowerCase().includes('إعلانات أصلية') ||
+    sub.nameEn?.toLowerCase().includes('native ads')
+  );
+  
+  const regularSubcategories = activeSubcategories.filter(sub => 
+    !sub.name.toLowerCase().includes('native ads') && 
+    !sub.name.toLowerCase().includes('إعلانات أصلية') &&
+    !sub.nameAr?.toLowerCase().includes('إعلانات أصلية') &&
+    !sub.nameEn?.toLowerCase().includes('native ads')
+  );
+
   if (activeSubcategories.length === 0 && categoryNativeAds.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
@@ -224,7 +239,16 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
-      {/* Sponsored Content Subcategory - if there are native ads */}
+      {/* Regular Subcategories First */}
+      {regularSubcategories.map((subcategory) => (
+        <SubcategoryCard 
+          key={subcategory.id} 
+          subcategory={subcategory} 
+          categoryName={currentCategory.name}
+        />
+      ))}
+      
+      {/* Sponsored Content Subcategory - if there are native ads (always last) */}
       {categoryNativeAds.length > 0 && (
         <SponsoredContentCard 
           nativeAds={categoryNativeAds}
@@ -232,8 +256,8 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
         />
       )}
       
-      {/* Regular Subcategories */}
-      {activeSubcategories.map((subcategory) => (
+      {/* Native Ads Subcategories Always Last */}
+      {nativeAdsSubcategories.map((subcategory) => (
         <SubcategoryCard 
           key={subcategory.id} 
           subcategory={subcategory} 

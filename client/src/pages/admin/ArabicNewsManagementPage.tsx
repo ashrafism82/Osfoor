@@ -126,22 +126,7 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
     }
   }
   
-  // Standard Lucide icons - use enhanced library
-  const enhancedAvailableIcons = [
-    // إعلام وأخبار
-    { name: 'Newspaper', icon: Newspaper, label: 'أخبار عامة', category: 'إعلام وأخبار' },
-    { name: 'Tv', icon: Tv, label: 'تلفزيون', category: 'إعلام وأخبار' },
-    { name: 'Radio', icon: Radio, label: 'راديو', category: 'إعلام وأخبار' },
-    { name: 'Megaphone', icon: Megaphone, label: 'إعلانات', category: 'إعلام وأخبار' },
-    { name: 'Mic', icon: Mic, label: 'ميكروفون', category: 'إعلام وأخبار' },
-    { name: 'Video', icon: Video, label: 'فيديو', category: 'إعلام وأخبار' },
-    { name: 'FileText', icon: FileText, label: 'مقالات', category: 'إعلام وأخبار' },
-    { name: 'Calendar', icon: Calendar, label: 'تقويم', category: 'إعلام وأخبار' },
-    { name: 'Clock', icon: Clock, label: 'وقت', category: 'إعلام وأخبار' },
-    // Add a few key icons to avoid repetition
-    { name: 'Rss', icon: Rss, label: 'RSS', category: 'إعلام وأخبار' },
-    { name: 'Globe', icon: Globe, label: 'عالمي', category: 'إعلام وأخبار' }
-  ];
+  // Standard Lucide icons - use the global enhanced library
   
   const iconData = enhancedAvailableIcons.find((icon: any) => icon.name === iconName);
   const IconComponent = iconData ? iconData.icon : Newspaper;
