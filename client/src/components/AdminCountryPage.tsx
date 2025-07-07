@@ -182,23 +182,42 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     );
   }
 
-  // Show simple coming soon message
-  return (
-    <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-      <Globe className="w-16 h-16 text-[#EC4E20] mb-4" />
-      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-        {countryNameAr}
-      </h3>
-      <p className="text-gray-600 dark:text-gray-400 max-w-md">
-        تصنيفات أخبار {countryNameAr} قريباً
-      </p>
-    </div>
+  // Extract subcategories if the country exists
+  const subcategories = currentCountry.subcategories || [];
+  
+  // Filter subcategories by type
+  const regularSubcategories = subcategories.filter((sub: AdminSubcategory) => 
+    !sub.name.includes('إعلانات') && !sub.name.includes('رعاية')
   );
+  
+  const nativeAdsSubcategories = subcategories.filter((sub: AdminSubcategory) => 
+    sub.name.includes('إعلانات') || sub.name.includes('رعاية')
+  );
+
+  // Filter native ads for this country (if any exist)
+  const countryNativeAds = nativeAds.filter((ad: any) => 
+    ad.countryName === currentCountry.name || ad.countryName === countryNameAr
+  );
+
+  // If no subcategories configured yet, show coming soon message
+  if (subcategories.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+        <Globe className="w-16 h-16 text-[#EC4E20] mb-4" />
+        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          {countryNameAr}
+        </h3>
+        <p className="text-gray-600 dark:text-gray-400 max-w-md">
+          تصنيفات أخبار {countryNameAr} قريباً
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
       {/* Regular Subcategories First */}
-      {regularSubcategories.map((subcategory) => (
+      {regularSubcategories.map((subcategory: AdminSubcategory) => (
         <SubcategoryCard 
           key={subcategory.id} 
           subcategory={subcategory} 
@@ -215,7 +234,7 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
       )}
       
       {/* Native Ads Subcategories Always Last */}
-      {nativeAdsSubcategories.map((subcategory) => (
+      {nativeAdsSubcategories.map((subcategory: AdminSubcategory) => (
         <SubcategoryCard 
           key={subcategory.id} 
           subcategory={subcategory} 
