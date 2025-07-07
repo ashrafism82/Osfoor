@@ -1041,6 +1041,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Product Blog API Routes
   const { productBlogService } = await import("./productBlogService");
+  const { kitEmailService } = await import("./kitEmailService");
 
   // Get all blog posts
   app.get("/api/product-blog/posts", async (req, res) => {
@@ -1255,6 +1256,127 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching blog analytics:", error);
       res.status(500).json({ message: "Failed to fetch blog analytics" });
+    }
+  });
+
+  // Kit Email Marketing API Routes
+  app.post("/api/kit/subscribe", async (req, res) => {
+    try {
+      const subscriptionSchema = z.object({
+        email: z.string().email(),
+        firstName: z.string().optional(),
+        lastName: z.string().optional(),
+        language: z.enum(['ar', 'en']).default('ar'),
+        source: z.string().default('blog'),
+        interests: z.array(z.string()).optional()
+      });
+
+      const validatedData = subscriptionSchema.parse(req.body);
+      const success = await kitEmailService.subscribeToNewsletter(validatedData);
+      
+      if (success) {
+        res.json({ success: true, message: "تم الاشتراك في النشرة الإخبارية بنجاح" });
+      } else {
+        res.status(500).json({ success: false, message: "فشل في الاشتراك، يرجى المحاولة مرة أخرى" });
+      }
+    } catch (error) {
+      console.error("Kit subscription error:", error);
+      res.status(400).json({ success: false, message: "بيانات غير صحيحة" });
+    }
+  });
+
+  app.post("/api/kit/unsubscribe", async (req, res) => {
+    try {
+      const { email } = z.object({
+        email: z.string().email()
+      }).parse(req.body);
+
+      const success = await kitEmailService.unsubscribeFromNewsletter(email);
+      
+      if (success) {
+        res.json({ success: true, message: "تم إلغاء الاشتراك بنجاح" });
+      } else {
+        res.status(500).json({ success: false, message: "فشل في إلغاء الاشتراك" });
+      }
+    } catch (error) {
+      console.error("Kit unsubscribe error:", error);
+      res.status(400).json({ success: false, message: "بيانات غير صحيحة" });
+    }
+  });
+
+  app.get("/api/kit/analytics", async (req, res) => {
+    try {
+      if (!kitEmailService.isConfigured()) {
+        return res.json({ 
+          analytics: {
+            totalSubscribers: 0,
+            activeSubscribers: 0,
+            totalCampaigns: 0,
+            averageOpenRate: 0,
+            averageClickRate: 0,
+            configured: false
+          }
+        });
+      }
+
+      const analytics = await kitEmailService.getEmailAnalytics();
+      res.json({ analytics: { ...analytics, configured: true } });
+    } catch (error) {
+      console.error("Kit analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch email analytics" });
+    }
+  });
+
+  app.post("/api/kit/campaign/blog-post", async (req, res) => {
+    try {
+      const campaignSchema = z.object({
+        title: z.string(),
+        excerpt: z.string(),
+        slug: z.string(),
+        featuredImage: z.string().optional(),
+        sendImmediately: z.boolean().default(false)
+      });
+
+      const blogPost = campaignSchema.parse(req.body);
+      const campaignId = await kitEmailService.createBlogPostCampaign(blogPost);
+      
+      if (!campaignId) {
+        return res.status(500).json({ 
+          success: false, 
+          message: "فشل في إنشاء حملة البريد الإلكتروني" 
+        });
+      }
+
+      let sent = false;
+      if (blogPost.sendImmediately) {
+        sent = await kitEmailService.sendBlogPostAnnouncement(campaignId);
+      }
+
+      res.json({ 
+        success: true, 
+        campaignId,
+        sent,
+        message: sent ? "تم إرسال الحملة بنجاح" : "تم إنشاء الحملة، يمكن إرسالها لاحقاً"
+      });
+    } catch (error) {
+      console.error("Kit campaign creation error:", error);
+      res.status(400).json({ success: false, message: "بيانات غير صحيحة" });
+    }
+  });
+
+  app.get("/api/kit/status", async (req, res) => {
+    try {
+      const isConfigured = kitEmailService.isConfigured();
+      const isConnected = isConfigured ? await kitEmailService.testConnection() : false;
+      
+      res.json({
+        configured: isConfigured,
+        connected: isConnected,
+        status: isConnected ? 'connected' : (isConfigured ? 'configured_but_disconnected' : 'not_configured')
+      });
+    } catch (error) {
+      console.error("Kit status check error:", error);
+      res.status(500).json({ error: "Failed to check Kit status" });
     }
   });
 
