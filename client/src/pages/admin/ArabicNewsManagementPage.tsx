@@ -2035,7 +2035,7 @@ export default function ArabicNewsManagementPage() {
                   {Array.isArray(allCategories) && allCategories
                     .filter((item: any) => item.type === 'country')
                     .map((country: any) => (
-                      <SelectItem key={`country-${country.id}`} value={`country-${country.id}`}>
+                      <SelectItem key={`country-${country.originalId}`} value={`country-${country.originalId}`}>
                         {country.nameAr}
                       </SelectItem>
                     ))}
@@ -2185,7 +2185,7 @@ export default function ArabicNewsManagementPage() {
                   {Array.isArray(allCategories) && allCategories
                     .filter((item: any) => item.type === 'country')
                     .map((country: any) => (
-                      <SelectItem key={`country-${country.id}`} value={`country-${country.id}`}>
+                      <SelectItem key={`country-${country.originalId}`} value={`country-${country.originalId}`}>
                         {country.nameAr}
                       </SelectItem>
                     ))}
