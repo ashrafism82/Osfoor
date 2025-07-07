@@ -464,7 +464,6 @@ export default function ArabicNewsManagementPage() {
     categoryId: null as number | null,
     countryId: null as number | null,
     isActive: true,
-    durationDays: 30,
     expiresAt: ''
   });
 
@@ -513,16 +512,7 @@ export default function ArabicNewsManagementPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/native-ads'] });
       setShowAddNativeAd(false);
-      setNativeAdForm({
-        title: '',
-        url: '',
-        subcategoryId: null,
-        categoryId: null,
-        countryId: null,
-        isActive: true,
-        durationDays: 30,
-        expiresAt: ''
-      });
+      resetNativeAdForm();
       toast({
         title: "تم إنشاء المحتوى المدعوم",
         description: "تم إضافة المحتوى المدعوم بنجاح",
@@ -554,6 +544,7 @@ export default function ArabicNewsManagementPage() {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/native-ads'] });
       setShowEditNativeAd(false);
       setEditingNativeAd(null);
+      resetNativeAdForm();
       toast({
         title: "تم تحديث المحتوى المدعوم",
         description: "تم تحديث المحتوى المدعوم بنجاح",
@@ -594,6 +585,19 @@ export default function ArabicNewsManagementPage() {
       });
     }
   });
+
+  // Reset native ad form
+  const resetNativeAdForm = () => {
+    setNativeAdForm({
+      title: '',
+      url: '',
+      subcategoryId: null,
+      categoryId: null,
+      countryId: null,
+      isActive: true,
+      expiresAt: ''
+    });
+  };
 
   const createSubcategoryMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -1845,8 +1849,8 @@ export default function ArabicNewsManagementPage() {
                   <div>
                     <h4 className="font-medium text-blue-800 dark:text-blue-200 mb-2">المحتوى المدعوم</h4>
                     <p className="text-sm text-blue-700 dark:text-blue-300">
-                      يمكنك إضافة روابط مدعومة لكل تصنيف أو دولة. هذه الروابط ستظهر كتصنيف فرعي منفصل
-                      مع تسمية "مدفوع" وستعرض فقط عند إضافة محتوى مدعوم.
+                      يمكنك إضافة روابط مدعومة لكل تصنيف أو دولة. هذه الروابط ستظهر كبطاقة منفصلة
+                      مع تسمية "محتوى مدعوم" في صفحات التصنيفات والدول.
                     </p>
                   </div>
                 </div>
@@ -1895,7 +1899,6 @@ export default function ArabicNewsManagementPage() {
                               categoryId: ad.categoryId,
                               countryId: ad.countryId,
                               isActive: ad.isActive,
-                              durationDays: ad.durationDays || 30,
                               expiresAt: ad.expiresAt ? new Date(ad.expiresAt).toISOString().split('T')[0] : ''
                             });
                             setShowEditNativeAd(true);
@@ -1989,49 +1992,48 @@ export default function ArabicNewsManagementPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label className="text-right block">التصنيف</Label>
-                <Select 
-                  value={nativeAdForm.categoryId?.toString() || ""} 
-                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, categoryId: parseInt(value)})}
-                >
-                  <SelectTrigger className="text-right" dir="rtl">
-                    <SelectValue placeholder="اختر التصنيف" />
-                  </SelectTrigger>
-                  <SelectContent dir="rtl">
-                    {Array.isArray(categories) && categories.map((category: any) => (
-                      <SelectItem key={category.id} value={category.id.toString()}>
-                        {category.nameAr}
+            <div>
+              <Label className="text-right block">التصنيف أو الدولة</Label>
+              <Select 
+                value={
+                  nativeAdForm.categoryId ? `category-${nativeAdForm.categoryId}` : 
+                  nativeAdForm.countryId ? `country-${nativeAdForm.countryId}` : ""
+                } 
+                onValueChange={(value) => {
+                  const [type, id] = value.split('-');
+                  if (type === 'category') {
+                    setNativeAdForm({...nativeAdForm, categoryId: parseInt(id), countryId: undefined});
+                  } else if (type === 'country') {
+                    setNativeAdForm({...nativeAdForm, countryId: parseInt(id), categoryId: undefined});
+                  }
+                }}
+              >
+                <SelectTrigger className="text-right" dir="rtl">
+                  <SelectValue placeholder="اختر التصنيف أو الدولة" />
+                </SelectTrigger>
+                <SelectContent dir="rtl">
+                  {/* Categories Section */}
+                  <div className="p-2 text-xs font-medium text-gray-500 border-b">التصنيفات</div>
+                  {Array.isArray(categories) && categories.map((category: any) => (
+                    <SelectItem key={`category-${category.id}`} value={`category-${category.id}`}>
+                      {category.nameAr}
+                    </SelectItem>
+                  ))}
+                  
+                  {/* Countries Section */}
+                  <div className="p-2 text-xs font-medium text-gray-500 border-b">الدول</div>
+                  {Array.isArray(allCategories) && allCategories
+                    .filter((item: any) => item.type === 'country')
+                    .map((country: any) => (
+                      <SelectItem key={`country-${country.id}`} value={`country-${country.id}`}>
+                        {country.nameAr}
                       </SelectItem>
                     ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label className="text-right block">التصنيف الفرعي</Label>
-                <Select 
-                  value={nativeAdForm.subcategoryId?.toString() || ""} 
-                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, subcategoryId: parseInt(value)})}
-                >
-                  <SelectTrigger className="text-right" dir="rtl">
-                    <SelectValue placeholder="اختر التصنيف الفرعي" />
-                  </SelectTrigger>
-                  <SelectContent dir="rtl">
-                    {Array.isArray(subcategories) && subcategories
-                      .filter((sub: any) => !nativeAdForm.categoryId || sub.categoryId === nativeAdForm.categoryId)
-                      .map((subcategory: any) => (
-                        <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
-                          {subcategory.nameAr}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                </SelectContent>
+              </Select>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label className="text-right block">حالة التفعيل</Label>
                 <Select 
@@ -2046,19 +2048,6 @@ export default function ArabicNewsManagementPage() {
                     <SelectItem value="false">غير نشط</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-
-              <div>
-                <Label htmlFor="durationDays" className="text-right block">المدة (أيام)</Label>
-                <Input
-                  id="durationDays"
-                  type="number"
-                  value={nativeAdForm.durationDays}
-                  onChange={(e) => setNativeAdForm({...nativeAdForm, durationDays: parseInt(e.target.value) || 30})}
-                  placeholder="30"
-                  className="text-right"
-                  dir="rtl"
-                />
               </div>
 
               <div>
@@ -2098,7 +2087,10 @@ export default function ArabicNewsManagementPage() {
                 </>
               )}
             </Button>
-            <Button variant="outline" onClick={() => setShowAddNativeAd(false)}>
+            <Button variant="outline" onClick={() => {
+              setShowAddNativeAd(false);
+              resetNativeAdForm();
+            }}>
               إلغاء
             </Button>
           </DialogFooter>
@@ -2140,49 +2132,48 @@ export default function ArabicNewsManagementPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label className="text-right block">التصنيف</Label>
-                <Select 
-                  value={nativeAdForm.categoryId?.toString() || ""} 
-                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, categoryId: parseInt(value)})}
-                >
-                  <SelectTrigger className="text-right" dir="rtl">
-                    <SelectValue placeholder="اختر التصنيف" />
-                  </SelectTrigger>
-                  <SelectContent dir="rtl">
-                    {Array.isArray(categories) && categories.map((category: any) => (
-                      <SelectItem key={category.id} value={category.id.toString()}>
-                        {category.nameAr}
+            <div>
+              <Label className="text-right block">التصنيف أو الدولة</Label>
+              <Select 
+                value={
+                  nativeAdForm.categoryId ? `category-${nativeAdForm.categoryId}` : 
+                  nativeAdForm.countryId ? `country-${nativeAdForm.countryId}` : ""
+                } 
+                onValueChange={(value) => {
+                  const [type, id] = value.split('-');
+                  if (type === 'category') {
+                    setNativeAdForm({...nativeAdForm, categoryId: parseInt(id), countryId: undefined});
+                  } else if (type === 'country') {
+                    setNativeAdForm({...nativeAdForm, countryId: parseInt(id), categoryId: undefined});
+                  }
+                }}
+              >
+                <SelectTrigger className="text-right" dir="rtl">
+                  <SelectValue placeholder="اختر التصنيف أو الدولة" />
+                </SelectTrigger>
+                <SelectContent dir="rtl">
+                  {/* Categories Section */}
+                  <div className="p-2 text-xs font-medium text-gray-500 border-b">التصنيفات</div>
+                  {Array.isArray(categories) && categories.map((category: any) => (
+                    <SelectItem key={`category-${category.id}`} value={`category-${category.id}`}>
+                      {category.nameAr}
+                    </SelectItem>
+                  ))}
+                  
+                  {/* Countries Section */}
+                  <div className="p-2 text-xs font-medium text-gray-500 border-b">الدول</div>
+                  {Array.isArray(allCategories) && allCategories
+                    .filter((item: any) => item.type === 'country')
+                    .map((country: any) => (
+                      <SelectItem key={`country-${country.id}`} value={`country-${country.id}`}>
+                        {country.nameAr}
                       </SelectItem>
                     ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label className="text-right block">التصنيف الفرعي</Label>
-                <Select 
-                  value={nativeAdForm.subcategoryId?.toString() || ""} 
-                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, subcategoryId: parseInt(value)})}
-                >
-                  <SelectTrigger className="text-right" dir="rtl">
-                    <SelectValue placeholder="اختر التصنيف الفرعي" />
-                  </SelectTrigger>
-                  <SelectContent dir="rtl">
-                    {Array.isArray(subcategories) && subcategories
-                      .filter((sub: any) => !nativeAdForm.categoryId || sub.categoryId === nativeAdForm.categoryId)
-                      .map((subcategory: any) => (
-                        <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
-                          {subcategory.nameAr}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                </SelectContent>
+              </Select>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label className="text-right block">حالة التفعيل</Label>
                 <Select 
@@ -2197,19 +2188,6 @@ export default function ArabicNewsManagementPage() {
                     <SelectItem value="false">غير نشط</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-
-              <div>
-                <Label htmlFor="editDurationDays" className="text-right block">المدة (أيام)</Label>
-                <Input
-                  id="editDurationDays"
-                  type="number"
-                  value={nativeAdForm.durationDays}
-                  onChange={(e) => setNativeAdForm({...nativeAdForm, durationDays: parseInt(e.target.value) || 30})}
-                  placeholder="30"
-                  className="text-right"
-                  dir="rtl"
-                />
               </div>
 
               <div>
