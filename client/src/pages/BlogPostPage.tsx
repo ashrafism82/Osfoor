@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, Eye, Tag, ArrowLeft, Share2, Twitter, Facebook, Linkedin, Clock } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 interface BlogPost {
   id: number;
@@ -58,6 +58,8 @@ interface BlogPostPageProps {
 
 export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {}) {
   const params = useParams<{ slug: string }>();
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [isSubscribing, setIsSubscribing] = useState(false);
   const slug = propSlug || params.slug;
 
   const { data: post, isLoading } = useQuery<BlogPost>({
@@ -190,6 +192,42 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
       document.head.appendChild(script);
     }
   }, [post]);
+
+  const handleNewsletterSubscription = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+
+    setIsSubscribing(true);
+
+    try {
+      const response = await fetch('/api/kit/subscribe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: newsletterEmail.trim(),
+          language: 'ar',
+          source: 'blog-post',
+          interests: ['product-updates', 'tech-news']
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setNewsletterEmail('');
+        alert('تم الاشتراك بنجاح! سنرسل لك آخر التحديثات.');
+      } else {
+        alert(result.message || 'حدث خطأ في الاشتراك. يرجى المحاولة مرة أخرى.');
+      }
+    } catch (error) {
+      console.error('Newsletter subscription error:', error);
+      alert('حدث خطأ في الاشتراك. يرجى المحاولة مرة أخرى.');
+    } finally {
+      setIsSubscribing(false);
+    }
+  };
 
   const calculateReadingTime = (content: string) => {
     const wordsPerMinute = 200;
@@ -452,15 +490,24 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
               اشترك في نشرتنا الإخبارية للحصول على آخر تحديثات المنتج وإعلانات المميزات الجديدة 
               ونظرات تطويرية مباشرة في صندوق بريدك الإلكتروني.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+            <form onSubmit={handleNewsletterSubscription} className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
               <input
                 type="email"
                 placeholder="أدخل عنوان بريدك الإلكتروني"
                 className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent text-right"
                 dir="rtl"
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                required
               />
-              <Button className="bg-[#EC4E20] hover:bg-[#D63D1A] text-white px-8">اشتراك</Button>
-            </div>
+              <Button 
+                type="submit" 
+                className="bg-[#EC4E20] hover:bg-[#D63D1A] text-white px-8"
+                disabled={isSubscribing}
+              >
+                {isSubscribing ? 'جاري الاشتراك...' : 'اشتراك'}
+              </Button>
+            </form>
           </section>
         </div>
       </main>
