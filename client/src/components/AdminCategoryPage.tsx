@@ -344,11 +344,11 @@ function SponsoredContentCard({ nativeAds, categoryName }: { nativeAds: any[], c
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border-l-4 border-yellow-400">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
       <div className="p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-yellow-400 bg-opacity-10 rounded-lg">
-            <Tag className="h-5 w-5 text-yellow-600" />
+          <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
+            <Tag className="h-5 w-5 text-[#EC4E20]" />
           </div>
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
@@ -373,17 +373,11 @@ function SponsoredContentCard({ nativeAds, categoryName }: { nativeAds: any[], c
               <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
                 <div className="flex items-start gap-2">
                   <span className="flex-1">{ad.title}</span>
-                  <span className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded-full whitespace-nowrap flex-shrink-0">
-                    مدفوع
-                  </span>
                   <ExternalLink className="h-3 w-3 text-gray-400 flex-shrink-0 mt-1" />
                 </div>
               </div>
               <div className="text-xs text-gray-600 dark:text-gray-400">
-                {ad.expiresAt && (
-                  <>ينتهي في {formatTimeAgo(ad.expiresAt)} • </>
-                )}
-                المشاهدات: {ad.viewCount} • النقرات: {ad.clickCount}
+                إعلان • منذ {formatTimeAgo(ad.createdAt)}
               </div>
             </a>
           ))}
