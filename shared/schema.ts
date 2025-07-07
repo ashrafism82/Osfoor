@@ -177,6 +177,7 @@ export const insertSubcategorySchema = createInsertSchema(subcategories).pick({
   nameAr: true,
   nameEn: true,
   description: true,
+  icon: true,
   categoryId: true,
   keywords: true,
   isActive: true,
