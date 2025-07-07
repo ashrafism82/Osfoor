@@ -1,5 +1,5 @@
 import { Header } from "../components/Header";
-import { CountryColumns } from "../components/CountryColumns";
+import { AdminCountryPage } from "../components/AdminCountryPage";
 import { Footer } from "../components/Footer";
 
 import { useState } from "react";
@@ -29,12 +29,39 @@ const countryNames: Record<string, string> = {
   'yemen': 'الجمهورية اليمنية'
 };
 
+// Map URL slugs to admin country names
+const countryNameMapping: Record<string, string> = {
+  'saudi-arabia': 'Saudi Arabia',
+  'uae': 'UAE',
+  'egypt': 'Egypt',
+  'qatar': 'Qatar',
+  'kuwait': 'Kuwait',
+  'bahrain': 'Bahrain',
+  'oman': 'Oman',
+  'jordan': 'Jordan',
+  'lebanon': 'Lebanon',
+  'syria': 'Syria',
+  'palestine': 'Palestine',
+  'iraq': 'Iraq',
+  'libya': 'Libya',
+  'tunisia': 'Tunisia',
+  'algeria': 'Algeria',
+  'morocco': 'Morocco',
+  'sudan': 'Sudan',
+  'somalia': 'Somalia',
+  'djibouti': 'Djibouti',
+  'comoros': 'Comoros',
+  'mauritania': 'Mauritania',
+  'yemen': 'Yemen'
+};
+
 interface CountryPageProps {
   countryId: string;
 }
 
 export default function CountryPage({ countryId }: CountryPageProps) {
-  const countryName = countryNames[countryId] || countryId;
+  const countryNameAr = countryNames[countryId] || countryId;
+  const countryNameEn = countryNameMapping[countryId] || countryId;
 
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
@@ -43,8 +70,8 @@ export default function CountryPage({ countryId }: CountryPageProps) {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Country Categories Grid */}
         <section className="mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">{countryName}</h1>
-          <CountryColumns countryId={countryId} />
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">{countryNameAr}</h1>
+          <AdminCountryPage countryName={countryNameEn} countryNameAr={countryNameAr} />
         </section>
 
         {/* Advertisement Banner */}
@@ -59,7 +86,7 @@ export default function CountryPage({ countryId }: CountryPageProps) {
                     مدفوع
                   </span>
                 </div>
-                <h3 className="text-xl font-bold mb-1">أخبار {countryName} أولاً بأول!</h3>
+                <h3 className="text-xl font-bold mb-1">أخبار {countryNameAr} أولاً بأول!</h3>
                 <p className="text-sm opacity-90">
                   تابع آخر التطورات والأخبار المحلية
                 </p>

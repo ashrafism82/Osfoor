@@ -1,0 +1,413 @@
+import { useQuery } from "@tanstack/react-query";
+import { AlertCircle, Eye, Clock, ExternalLink, Newspaper, Globe, Trophy, Briefcase, GraduationCap, Stethoscope, Smartphone, Camera, Music, Film, Car, Plane, Building2, ShoppingBag, Utensils, Home, Users, Map, BookOpen, Heart, Laptop, Gamepad2, Scale, Gavel, Shield } from "lucide-react";
+import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
+
+interface AdminCountryPageProps {
+  countryName: string;
+  countryNameAr: string;
+}
+
+interface AdminCountry {
+  id: number;
+  name: string;
+  nameAr: string;
+  nameEn: string;
+  description: string;
+  code: string;
+  flag: string;
+  isActive: boolean;
+  subcategories: AdminSubcategory[];
+}
+
+interface AdminSubcategory {
+  id: number;
+  name: string;
+  nameAr: string;
+  nameEn: string;
+  description: string;
+  icon: string;
+  countryId: number;
+  isActive: boolean;
+  sortOrder: number;
+  rssFeeds: RSSFeed[];
+}
+
+interface RSSFeed {
+  id: number;
+  name: string;
+  url: string;
+  subcategoryId: number;
+  isActive: boolean;
+}
+
+// Enhanced icon library for countries - same as admin panel
+const availableIcons = [
+  { name: 'Newspaper', icon: Newspaper, label: 'أخبار عامة' },
+  { name: 'Globe', icon: Globe, label: 'عالمي' },
+  { name: 'Trophy', icon: Trophy, label: 'رياضة' },
+  { name: 'Briefcase', icon: Briefcase, label: 'أعمال' },
+  { name: 'GraduationCap', icon: GraduationCap, label: 'تعليم' },
+  { name: 'Stethoscope', icon: Stethoscope, label: 'صحة' },
+  { name: 'Smartphone', icon: Smartphone, label: 'تكنولوجيا' },
+  { name: 'Camera', icon: Camera, label: 'تصوير' },
+  { name: 'Music', icon: Music, label: 'موسيقى' },
+  { name: 'Film', icon: Film, label: 'سينما' },
+  { name: 'Car', icon: Car, label: 'سيارات' },
+  { name: 'Plane', icon: Plane, label: 'طيران' },
+  { name: 'Building2', icon: Building2, label: 'عقارات' },
+  { name: 'ShoppingBag', icon: ShoppingBag, label: 'تسوق' },
+  { name: 'Utensils', icon: Utensils, label: 'طعام' },
+  { name: 'Home', icon: Home, label: 'منزل' },
+  { name: 'Users', icon: Users, label: 'مجتمع' },
+  { name: 'Map', icon: Map, label: 'سفر' },
+  { name: 'BookOpen', icon: BookOpen, label: 'كتب' },
+  { name: 'Heart', icon: Heart, label: 'صحة ولياقة' },
+  { name: 'Laptop', icon: Laptop, label: 'حاسوب' },
+  { name: 'Gamepad2', icon: Gamepad2, label: 'ألعاب' },
+  { name: 'Scale', icon: Scale, label: 'قانون' },
+  { name: 'Gavel', icon: Gavel, label: 'محكمة' },
+  { name: 'Shield', icon: Shield, label: 'أمان' }
+];
+
+const getIconComponent = (iconName: string, rssFeeds?: RSSFeed[]) => {
+  // Standard Lucide icons (most common case)
+  const iconData = availableIcons.find(icon => icon.name === iconName);
+  return iconData ? iconData.icon : Newspaper;
+}
+
+const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
+  // Check if it's a favicon
+  if (iconName && iconName.startsWith('favicon-')) {
+    const feedId = parseInt(iconName.replace('favicon-', ''));
+    const feed = Array.isArray(rssFeeds) ? rssFeeds.find((f: RSSFeed) => f.id === feedId) : null;
+    
+    if (feed) {
+      try {
+        // Map proxy domains to actual website domains for favicon fetching
+        const domainMapping: Record<string, string> = {
+          'feedfry.com': 'aljazeera.net',
+          'feeds.skynewsarabia.com': 'skynewsarabia.com',
+          'www.bbc.co.uk': 'bbc.com'
+        };
+        
+        const originalDomain = new URL(feed.url).hostname;
+        const faviconDomain = domainMapping[originalDomain] || originalDomain;
+        const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=32`;
+        return (
+          <img 
+            src={faviconUrl} 
+            alt={feed.name}
+            className="h-5 w-5 object-contain favicon-orange-theme"
+            onError={(e) => {
+              const img = e.target as HTMLImageElement;
+              img.style.display = 'none';
+              const parent = img.parentElement;
+              if (parent) {
+                const fallbackIcon = document.createElement('div');
+                fallbackIcon.innerHTML = '📡';
+                fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-[#EC4E20]';
+                parent.appendChild(fallbackIcon);
+              }
+            }}
+          />
+        );
+      } catch (error) {
+        console.warn('Invalid RSS feed URL for favicon:', feed.url);
+        // Fall through to default icon handling
+      }
+    } else {
+      console.warn('RSS feed not found for favicon ID:', feedId);
+      // Fall through to default icon handling
+    }
+  }
+  
+  // Standard Lucide icons
+  const IconComponent = getIconComponent(iconName, rssFeeds);
+  return <IconComponent className="h-5 w-5 text-[#EC4E20]" />;
+};
+
+export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPageProps) {
+  // Fetch admin-controlled categories and subcategories (includes both categories and countries)
+  const { data: adminData = [], isLoading: adminDataLoading } = useQuery<any[]>({
+    queryKey: ['/api/admin/all-categories'],
+    staleTime: 30000,
+  });
+
+  // Fetch native ads for this country
+  const { data: nativeAds = [] } = useQuery({
+    queryKey: ['/api/admin/native-ads'],
+    queryFn: () => fetch('/api/admin/native-ads').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  if (adminDataLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 animate-pulse">
+            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
+            <div className="space-y-3">
+              {[...Array(3)].map((_, j) => (
+                <div key={j} className="h-4 bg-gray-200 dark:bg-gray-700 rounded"></div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Filter countries by the specific country name
+  const currentCountry = adminData.find(item => 
+    item.type === 'country' && (
+      item.name.toLowerCase() === countryNameAr.toLowerCase() ||
+      item.nameEn?.toLowerCase() === countryName.toLowerCase()
+    )
+  );
+
+  if (!currentCountry) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+        <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
+        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          دولة {countryNameAr} غير متوفرة
+        </h3>
+        <p className="text-gray-600 dark:text-gray-400 max-w-md mb-4">
+          لم يتم إعداد دولة {countryNameAr} في لوحة الإدارة بعد
+        </p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          يمكن إضافة الدولة وتصنيفاتها الفرعية من قسم إدارة الأخبار العربية
+        </p>
+      </div>
+    );
+  }
+
+  // For now, show a message about upgrading to admin-controlled subcategories
+  return (
+    <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+      <Globe className="w-16 h-16 text-[#EC4E20] mb-4" />
+      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+        {countryNameAr}
+      </h3>
+      <p className="text-gray-600 dark:text-gray-400 max-w-md mb-4">
+        صفحة {countryNameAr} جاهزة للتحديث إلى النظام الجديد
+      </p>
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        يمكنك الآن إضافة تصنيفات فرعية مخصصة لـ{countryNameAr} من لوحة الإدارة
+      </p>
+      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 max-w-md">
+        <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
+          الميزات الجديدة المتاحة:
+        </h4>
+        <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
+          <li>• تصنيفات فرعية قابلة للتخصيص</li>
+          <li>• مصادر RSS منفصلة لكل تصنيف</li>
+          <li>• أيقونات مخصصة ونظام فافيكون</li>
+          <li>• ترتيب الإعلانات الأصلية</li>
+          <li>• إدارة المحتوى المدعوم</li>
+        </ul>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+      {/* Regular Subcategories First */}
+      {regularSubcategories.map((subcategory) => (
+        <SubcategoryCard 
+          key={subcategory.id} 
+          subcategory={subcategory} 
+          countryName={currentCountry.name}
+        />
+      ))}
+      
+      {/* Sponsored Content Subcategory - if there are native ads (always last) */}
+      {countryNativeAds.length > 0 && (
+        <SponsoredContentCard 
+          nativeAds={countryNativeAds}
+          countryName={currentCountry.name}
+        />
+      )}
+      
+      {/* Native Ads Subcategories Always Last */}
+      {nativeAdsSubcategories.map((subcategory) => (
+        <SubcategoryCard 
+          key={subcategory.id} 
+          subcategory={subcategory} 
+          countryName={currentCountry.name}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SubcategoryCard({ 
+  subcategory, 
+  countryName
+}: { 
+  subcategory: AdminSubcategory; 
+  countryName: string;
+}) {
+  const { data: news = [], isLoading } = useQuery({
+    queryKey: ['/api/news/subcategory', subcategory.id],
+    queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=5`).then(res => res.json()),
+    staleTime: 30000,
+    enabled: !!subcategory.id && subcategory.rssFeeds.length > 0,
+  });
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+      <div className="p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
+            {renderIcon(subcategory.icon || 'Newspaper', subcategory.rssFeeds)}
+          </div>
+          <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
+            {subcategory.nameAr}
+          </h3>
+        </div>
+        
+        <div className="space-y-3">
+          {subcategory.rssFeeds.length === 0 ? (
+            <div className="text-xs text-gray-500 dark:text-gray-400 p-2 border border-dashed border-gray-200 rounded">
+              لا توجد أخبار متاحة حالياً
+            </div>
+          ) : isLoading ? (
+            <div className="space-y-2">
+              {[...Array(2)].map((_, i) => (
+                <div key={i} className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+              ))}
+            </div>
+          ) : news.length === 0 ? (
+            <div className="text-xs text-gray-500 dark:text-gray-400 p-2">
+              لا توجد أخبار متاحة حالياً
+            </div>
+          ) : (
+            news.slice(0, 5).map((article: any) => {
+              const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
+              
+              const articleElement = (
+                <a 
+                  key={article.id}
+                  href={article.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0"
+                >
+                  <div className="flex justify-between items-start gap-2 mb-1">
+                    <h4 className="font-medium text-gray-900 dark:text-white leading-tight line-clamp-2 flex-1">
+                      {article.title}
+                      {isTranslated && (
+                        <span className="inline-block mr-2 px-1.5 py-0.5 text-xs bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-md">
+                          مترجم
+                        </span>
+                      )}
+                    </h4>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                    <span>{article.source}</span>
+                    <span>•</span>
+                    <span>{getTimeAgo(article.publishedAt)}</span>
+                    {article.views > 0 && (
+                      <>
+                        <span>•</span>
+                        <div className="flex items-center gap-1">
+                          <Eye className="w-3 h-3" />
+                          <span>{article.views}</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </a>
+              );
+
+              // Show LiveArabia tooltip for translated content
+              if (isTranslated && article.osfoorAISummary) {
+                return (
+                  <LiveArabiaTooltip
+                    key={article.id}
+                    summary={article.osfoorAISummary}
+                    confidence={article.translationConfidence}
+                    originalTitle={article.originalTitle}
+                  >
+                    {articleElement}
+                  </LiveArabiaTooltip>
+                );
+              }
+
+              return articleElement;
+            })
+          )}
+        </div>
+        
+        {news.length > 0 && (
+          <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
+            <a 
+              href={`/subcategory/${subcategory.id}`}
+              className="text-xs text-[#EC4E20] hover:text-[#B8421C] font-medium flex items-center gap-1 transition-colors"
+            >
+              <span>عرض المزيد</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], countryName: string }) {
+  return (
+    <div className="bg-gradient-to-br from-[#EC4E20] to-orange-600 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 text-white">
+      <div className="p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-white bg-opacity-20 rounded-lg">
+            <ExternalLink className="h-5 w-5" />
+          </div>
+          <h3 className="font-semibold text-lg">
+            محتوى مدعوم
+          </h3>
+        </div>
+        
+        <div className="space-y-3">
+          {nativeAds.slice(0, 5).map((ad: any) => (
+            <a 
+              key={ad.id}
+              href={ad.targetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block hover:bg-white hover:bg-opacity-10 p-2 rounded cursor-pointer transition-colors border-b border-white border-opacity-20 last:border-0"
+            >
+              <h4 className="font-medium leading-tight line-clamp-2 mb-1">
+                {ad.title}
+              </h4>
+              <div className="flex items-center gap-2 text-xs opacity-90">
+                <span>{ad.advertiser}</span>
+                <span>•</span>
+                <span>إعلان</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function getTimeAgo(dateString: string): string {
+  const now = new Date();
+  const publishedDate = new Date(dateString);
+  const diffInMinutes = Math.floor((now.getTime() - publishedDate.getTime()) / (1000 * 60));
+  
+  if (diffInMinutes < 60) {
+    return 'منذ دقائق';
+  } else if (diffInMinutes < 24 * 60) {
+    const hours = Math.floor(diffInMinutes / 60);
+    return `منذ ${hours} ساعة`;
+  } else if (diffInMinutes < 24 * 60 * 2) {
+    return 'منذ يوم';
+  } else {
+    const days = Math.floor(diffInMinutes / (24 * 60));
+    return `منذ ${days} أيام`;
+  }
+}
