@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -114,6 +116,31 @@ export const ProductBlogManagementPage = () => {
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // ReactQuill configuration with Arabic-friendly toolbar
+  const quillModules = {
+    toolbar: [
+      [{ 'header': [1, 2, 3, false] }],
+      [{ 'direction': 'rtl' }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ 'color': [] }, { 'background': [] }],
+      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+      [{ 'indent': '-1'}, { 'indent': '+1' }],
+      [{ 'align': [] }],
+      ['link', 'image'],
+      ['blockquote', 'code-block'],
+      ['clean']
+    ],
+  };
+
+  const quillFormats = [
+    'header', 'direction',
+    'bold', 'italic', 'underline', 'strike',
+    'color', 'background',
+    'list', 'bullet', 'indent',
+    'align', 'link', 'image',
+    'blockquote', 'code-block'
+  ];
 
   // Image upload handler
   const handleImageUpload = async (file: File, onChange: (value: string) => void) => {
@@ -728,11 +755,21 @@ export const ProductBlogManagementPage = () => {
                   <FormItem>
                     <FormLabel className="text-gray-900 dark:text-white">المحتوى *</FormLabel>
                     <FormControl>
-                      <Textarea 
-                        {...field} 
-                        placeholder="اكتب محتوى المقال هنا (HTML مدعوم)" 
-                        rows={10}
-                      />
+                      <div className="border rounded-lg overflow-hidden">
+                        <ReactQuill
+                          theme="snow"
+                          value={field.value}
+                          onChange={field.onChange}
+                          modules={quillModules}
+                          formats={quillFormats}
+                          placeholder="اكتب محتوى المقال هنا..."
+                          style={{
+                            minHeight: '300px',
+                            direction: 'rtl'
+                          }}
+                          className="bg-white dark:bg-gray-800"
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>

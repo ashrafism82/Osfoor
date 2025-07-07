@@ -64,3 +64,66 @@
   filter: contrast(1.1) saturate(1.1) !important;
 }
 
+/* ReactQuill Dark Mode and RTL Support */
+.dark .ql-toolbar {
+  border-color: hsl(240 3.7% 15.9%) !important;
+  background: hsl(240 10% 3.9%) !important;
+}
+
+.dark .ql-container {
+  border-color: hsl(240 3.7% 15.9%) !important;
+  background: hsl(240 10% 3.9%) !important;
+  color: hsl(0 0% 98%) !important;
+}
+
+.dark .ql-editor {
+  color: hsl(0 0% 98%) !important;
+}
+
+.dark .ql-toolbar .ql-stroke {
+  stroke: hsl(0 0% 98%) !important;
+}
+
+.dark .ql-toolbar .ql-fill {
+  fill: hsl(0 0% 98%) !important;
+}
+
+.dark .ql-toolbar button:hover {
+  color: hsl(0 0% 98%) !important;
+}
+
+.dark .ql-toolbar button.ql-active {
+  color: hsl(207 90% 54%) !important;
+}
+
+.dark .ql-tooltip {
+  background: hsl(240 10% 3.9%) !important;
+  border: 1px solid hsl(240 3.7% 15.9%) !important;
+  color: hsl(0 0% 98%) !important;
+}
+
+.dark .ql-tooltip input {
+  background: hsl(240 3.7% 15.9%) !important;
+  color: hsl(0 0% 98%) !important;
+  border: 1px solid hsl(240 3.7% 15.9%) !important;
+}
+
+/* RTL Support for Quill */
+.ql-editor[dir="rtl"] {
+  text-align: right;
+}
+
+.ql-editor {
+  min-height: 250px;
+  font-family: 'Noto Sans Arabic', Arial, sans-serif;
+}
+
+/* Custom Orange Theme for Quill Buttons */
+.ql-toolbar button.ql-active {
+  color: #EC4E20 !important;
+}
+
+.ql-toolbar button:hover {
+  color: #EC4E20 !important;
+}
+
