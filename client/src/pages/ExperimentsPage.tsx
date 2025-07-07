@@ -253,7 +253,6 @@ export default function ExperimentsPage() {
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900" dir="rtl">
       <Header />
-      
       <div className="bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-slate-800 py-8">
       <div className="container mx-auto px-4">
         {/* Hero Section */}
@@ -263,9 +262,7 @@ export default function ExperimentsPage() {
               <Lightbulb className="w-12 h-12 text-white" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            مختبر أسفور للتجارب
-          </h1>
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">مختبر عصفور للتجارب</h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-8">
             اكتشف أحدث الميزات التجريبية في مجال الصحافة والأخبار. جرب تقنيات الذكاء الاصطناعي المتطورة وأدوات القراءة المبتكرة قبل إطلاقها رسمياً.
           </p>
@@ -611,7 +608,6 @@ export default function ExperimentsPage() {
         )}
       </div>
       </div>
-      
       <Footer />
     </div>
   );
