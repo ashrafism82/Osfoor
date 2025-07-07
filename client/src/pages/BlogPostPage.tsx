@@ -372,7 +372,23 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
                   alt={post.title}
                   className="w-full h-auto rounded-lg shadow-lg object-cover"
                   style={{ maxHeight: '500px' }}
+                  onError={(e) => {
+                    console.error('Image failed to load:', post.featuredImage);
+                    console.error('Error event:', e);
+                  }}
+                  onLoad={() => {
+                    console.log('Image loaded successfully:', post.featuredImage);
+                  }}
                 />
+              </div>
+            )}
+            
+            {/* Debug info - will remove after fixing */}
+            {process.env.NODE_ENV === 'development' && (
+              <div className="mb-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                  Debug: Featured Image Path = {post.featuredImage || 'No image path'}
+                </p>
               </div>
             )}
 
