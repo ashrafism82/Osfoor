@@ -199,8 +199,8 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     ad.countryId === currentCountry.originalId
   );
 
-  // If no subcategories configured yet, show coming soon message
-  if (subcategories.length === 0) {
+  // If no subcategories and no native ads configured yet, show coming soon message
+  if (subcategories.length === 0 && countryNativeAds.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
         <Globe className="w-16 h-16 text-[#EC4E20] mb-4" />
