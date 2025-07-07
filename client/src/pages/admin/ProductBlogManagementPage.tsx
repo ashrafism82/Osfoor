@@ -135,9 +135,10 @@ export const ProductBlogManagementPage = () => {
       toast({ title: "تم رفع الصورة بنجاح" });
     } catch (error) {
       console.error('Image upload error:', error);
+      const errorMessage = error instanceof Error ? error.message : "حاول مرة أخرى";
       toast({ 
         title: "خطأ في رفع الصورة", 
-        description: "حاول مرة أخرى",
+        description: errorMessage.includes('File too large') ? "الملف كبير جداً. الحد الأقصى 20MB" : errorMessage,
         variant: "destructive" 
       });
     }
@@ -778,7 +779,7 @@ export const ProductBlogManagementPage = () => {
                                 <span>اسحب وأفلت هنا</span>
                               </div>
                               <p className="text-xs text-gray-500 dark:text-gray-400">
-                                PNG, JPG, GIF حتى 10MB
+                                PNG, JPG, GIF حتى 20MB
                               </p>
                             </div>
                           </div>
