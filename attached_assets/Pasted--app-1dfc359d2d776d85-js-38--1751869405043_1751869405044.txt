@@ -1,0 +1,165 @@
+_app-1dfc359d2d776d85.js:38 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+_app-1dfc359d2d776d85.js:38 [LaunchDarkly] LaunchDarkly client initialized
+aaSfwr:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'battery'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-c2be319115910dbc.js:1
+framework-c2be319115910dbc.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-c2be319115910dbc.js:1
+analytics.google.com/g/collect?v=2&tid=G-MPJY3F1YEL&gtm=45je5710v9135634466za200&_p=1751794240291&gcd=13l3l3l3l2l1&npa=0&dma=0&tag_exp=101509157~103116026~103200004~103233427~103351869~103351871~104684208~104684211~104718208~104839054~104839056~104885889~104885891~104908321~104908323&ul=en-gb&sr=1512x982&cid=2032708415.1742855270&ecid=1399805873&ir=1&uaa=arm&uab=64&uafvl=Not)A%253BBrand%3B8.0.0.0%7CChromium%3B138.0.7204.92%7CGoogle%2520Chrome%3B138.0.7204.92&uamb=0&uam=&uap=macOS&uapv=15.5.0&uaw=0&are=1&frm=0&pscdl=&_eu=EBAIAAQ&_s=20&dl=https%3A%2F%2Freplit.com%2F%40AshrafMansour2%2FaaSfwr&dp=%2F%40AshrafMansour2%2FaaSfwr&dt=replEnvironmentDesktop&sid=1751794240&sct=184&seg=1&_tu=wAQ&en=File%20reconnected%20status%20two&_ee=1&ep.event_category=All&ep.value=0&tfd=1707998:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+sp.replit.com/v1/t:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+analytics.google.com/g/collect?v=2&tid=G-MPJY3F1YEL&gtm=45je5710v9135634466za200&_p=1751794240291&_gaz=1&gcd=13l3l3l3l2l1&npa=0&dma=0&tag_exp=101509157~103116026~103200004~103233427~103351869~103351871~104684208~104684211~104718208~104839054~104839056~104885889~104885891~104908321~104908323&ul=en-gb&sr=1512x982&cid=2032708415.1742855270&ecid=1399805873&ir=1&uaa=arm&uab=64&uafvl=Not)A%253BBrand%3B8.0.0.0%7CChromium%3B138.0.7204.92%7CGoogle%2520Chrome%3B138.0.7204.92&uamb=0&uam=&uap=macOS&uapv=15.5.0&uaw=0&are=1&frm=0&pscdl=&_eu=EBAIAAQ&_s=21&dl=https%3A%2F%2Freplit.com%2F%40AshrafMansour2%2FaaSfwr&dp=%2F%40AshrafMansour2%2FaaSfwr&dt=replEnvironmentDesktop&sid=1751794240&sct=184&seg=1&_tu=wAQ&en=File%20reconnected%20status%20two&_ee=1&ep.event_category=All&ep.value=0&tfd=1713068:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+2656-f7e4eec2adc6dc70.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSXNZU3B3d1lTQmdqUW9LbkRCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...FlRWGh2Ymt4UlpUbFhXVmhNTlRNM05rZFZTVTFFYVRVbE1rSk1jMlZKVVNVeVJrNUVha1poVlRKMEpUSkdOMUpOZFdKMVlVOUtZV3RNT1NVeVJrNVFORWxPTUZwSFIzRnFhV3N3ZFRRMFIxUlViM1ZFY1c1aldqRWxNa0pXTUVORFVWRnhNa1JoVkhWNlJVcGhSbU5oVkRZeGMwbEpaelExWWpCM2FDVXlSazlMUWxZeGMzRlVWa3czVjFCYWNIbEJUa0pXUjJOdVNYY3hSalpwVkZCaVpuZDRka2RpU1ZodUpUSkNkMmhRVlVsb2JuUkNOazU1Um1KcU1ESnBiMlJvTm1wcVVuRmhabWhWV1RGWk9VMHdhR2NsTTBRbE0wUT1Tw_u_gE0cXrAoKmzOeFc52GjKvPCVpTK6VxkmPZwGej1FdGK4YCk_Fo1qY-jo3GlpcLAPB3H-UZL9JL-7FwoD.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+connect @ 2656-f7e4eec2adc6dc70.js:1
+3920-d9b057285f81ef58.js:1 WebSocket is already in CLOSING or CLOSED state.
+send @ 3920-d9b057285f81ef58.js:1
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+analytics.google.com/g/collect?v=2&tid=G-MPJY3F1YEL&gtm=45je5710v9135634466za200&_p=1751794240291&gcd=13l3l3l3l2l1&npa=0&dma=0&tag_exp=101509157~103116026~103200004~103233427~103351869~103351871~104684208~104684211~104718208~104839054~104839056~104885889~104885891~104908321~104908323&ul=en-gb&sr=1512x982&cid=2032708415.1742855270&ecid=1399805873&ir=1&uaa=arm&uab=64&uafvl=Not)A%253BBrand%3B8.0.0.0%7CChromium%3B138.0.7204.92%7CGoogle%2520Chrome%3B138.0.7204.92&uamb=0&uam=&uap=macOS&uapv=15.5.0&uaw=0&are=1&frm=0&pscdl=&_eu=EBAIAAQ&_s=23&dl=https%3A%2F%2Freplit.com%2F%40AshrafMansour2%2FaaSfwr&dp=%2F%40AshrafMansour2%2FaaSfwr&dt=replEnvironmentDesktop&sid=1751794240&sct=184&seg=1&_tu=wAQ&en=File%20reconnected%20status%20two&_ee=1&ep.event_category=All&ep.value=0&_et=956&tfd=1725994:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+2656-f7e4eec2adc6dc70.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSXNZU3B3d1lTQmdqUW9LbkRCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...FlRWGh2Ymt4UlpUbFhXVmhNTlRNM05rZFZTVTFFYVRVbE1rSk1jMlZKVVNVeVJrNUVha1poVlRKMEpUSkdOMUpOZFdKMVlVOUtZV3RNT1NVeVJrNVFORWxPTUZwSFIzRnFhV3N3ZFRRMFIxUlViM1ZFY1c1aldqRWxNa0pXTUVORFVWRnhNa1JoVkhWNlJVcGhSbU5oVkRZeGMwbEpaelExWWpCM2FDVXlSazlMUWxZeGMzRlVWa3czVjFCYWNIbEJUa0pXUjJOdVNYY3hSalpwVkZCaVpuZDRka2RpU1ZodUpUSkNkMmhRVlVsb2JuUkNOazU1Um1KcU1ESnBiMlJvTm1wcVVuRmhabWhWV1RGWk9VMHdhR2NsTTBRbE0wUT1Tw_u_gE0cXrAoKmzOeFc52GjKvPCVpTK6VxkmPZwGej1FdGK4YCk_Fo1qY-jo3GlpcLAPB3H-UZL9JL-7FwoD.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+connect @ 2656-f7e4eec2adc6dc70.js:1
+stats.g.doubleclick.net/j/collect?t=dc&aip=1&_r=3&v=1&_v=j101&tid=UA-25629695-1&cid=2032708415.1742855270&jid=2025192355&gjid=439112572&_gid=2037313911.1751758310&_u=SCCAgEAjQAAAAGgCIAD~&z=2014129814:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+/data/repls/74fea6c3-3767-4100-8cae-a45a5d28414e/get_connection_metadata:1  Failed to load resource: net::ERR_NAME_NOT_RESOLVED
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+api.sorryapp.com/v1/pages/27c7b5fc:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+api.sorryapp.com/v1/pages/27c7b5fc:1  Failed to load resource: net::ERR_NAME_NOT_RESOLVED
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+5701-67b969d3648d2aa6.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSWplV3F3d1lTQmdpc2dhdkRCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...RFQwdG1UQ1V5UmtoaFkyODJkRzF1TTJwV1IyWnhkblZzTm1NeVZVMWFTRlp3VGxaVmFXY3pUSFpLU0RsMGNYbFVTVXBEUzJobFUwMDNURTVJY2psUVZYZHVNMWhHVG01MGIyNDRWMnhpZERnbE1rSklKVEpDVlVnMFExTlhaM0ZSZWpjNGRWWXlkMGxvUXpkeFpHWkdkMnR3UW1kQ2NrWlJNR3RvV0dFNFNXcFFVWEJDZG5VeGFURnpiM05tYm1aNU5HcHRhMndsTWtKdlQzTlZXVTlLU2tnMVRHOTNlRFJ1YkZOeGJtSklVM1JRYXpaYU9GTmhXVTlUU1c1bFVsQmhhR3BMYjA5SGFHRmpVMUJNZFdsSWR5VXpSQ1V6UkE9Perz7acdEPVPuYm5dYSJg7EVv2iD-0-Nn3UDxdO9I_jyrZwIHw6b2b4rV7d7ob94HC2-KgENIF7fIJX7LFZkAQw.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 5701-67b969d3648d2aa6.js:1
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+/graphql:1  Failed to load resource: net::ERR_NAME_NOT_RESOLVED
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+5701-67b969d3648d2aa6.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSXFMMnJ3d1lTQmdqSDJhdkRCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...k5hV3RzWVZGVk1VdEVhWE53T0haNGFrWnBiMXBqVUZSaGRVRnRTV0pEZUd4alpFZFRKVEpDZFhOcFQwUnZUVVJtVFZVMk1GTlJjQ1V5UmxCMWEyc3phWEl3VUdSSldDVXlRbEpZY1dRbE1rSWxNa1o0V1Zwd2RUbDROR2xSVldONmRIbDZkVlJrTWpWTGFUWnBiRU5xVlVrNVNsRm1hVk1sTWtKV2RIWm9lazh4WkRsMk9GcDBiRTEwZVRKNk1pVXlRbGRPTW1ZeldqbFROelpUZDJoSGRrVk9UWFp1Um05Vk5HSkdVVm93TldocmJ6bGxiakl3UVZwdWJTVXlSazV3VlRsaE5XSkVkMFJNY25wdVZrNW5lV2NsTTBRbE0wUT0loOeM0jROE6QVZsNM9dsheQl8UlnKhE4o4nh4LTWwri2s0TR2t-8yFyBOTyFmtU4PX1nTNhIXG2dUV6SpL5UF.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonymous) @ 5701-67b969d3648d2aa6.js:1
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+/data/repls/74fea6c3-3767-4100-8cae-a45a5d28414e/get_connection_metadata:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+/graphql:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+/graphql:1  Failed to load resource: net::ERR_NAME_NOT_RESOLVED
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGED
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+_app-1dfc359d2d776d85.js:25 WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonymous) @ _app-1dfc359d2d776d85.js:25
+aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.html:32 Unrecognized feature: 'battery'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+Console.js:61 Image failed to load: /uploaded-images/paywall-detection-custom.jpg
+Mt.forEach.n.<computed> @ Console.js:61
+Console.js:61 Error event: SyntheticBaseEvent
+Mt.forEach.n.<computed> @ Console.js:61
+Grammarly-check.js:1 [Violation] Permissions policy violation: unload is not allowed in this document.
+(anonymous) @ Grammarly-check.js:1

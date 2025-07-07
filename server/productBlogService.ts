@@ -128,7 +128,7 @@ class ProductBlogService {
             <p>"🔒 المحتوى الكامل قد يتطلب اشتراكاً مدفوعاً في الموقع الأصلي - نظام عصفور للكشف المتقدم"</p>
           </blockquote>`,
           excerpt: "نظام متطور بتقنيات الذكاء الاصطناعي لكشف المحتوى المدفوع وحماية تجربة المستخدم مع شفافية كاملة.",
-          featuredImage: "/uploaded-images/paywall-detection-custom.jpg",
+          featuredImage: "/uploaded-images/paywall-detection.svg",
           status: "published" as const,
           publishedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
           categoryId: featuresCategory.id,
@@ -177,7 +177,7 @@ class ProductBlogService {
             <li>معايير الوصولية الدولية WCAG 2.2</li>
           </ul>`,
           excerpt: "تطوير متقدم للوضع المظلم بمعايير علمية وتقنيات حديثة لتجربة قراءة مثالية وحماية صحة العينين.",
-          featuredImage: "/uploaded-images/dark-theme-custom.jpg",
+          featuredImage: "/uploaded-images/dark-theme.svg",
           status: "published" as const,
           publishedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
           categoryId: featuresCategory.id,
@@ -230,7 +230,7 @@ class ProductBlogService {
             <p>"عصفور AI لا يترجم فقط، بل يفهم ويتكيف مع الثقافة العربية لتقديم محتوى طبيعي وأصيل."</p>
           </blockquote>`,
           excerpt: "الجيل الجديد من تقنيات الذكاء الاصطناعي للتلخيص والترجمة مع فهم سياقي عميق ودقة عالية.",
-          featuredImage: "/uploaded-images/ai-technology-custom.jpg",
+          featuredImage: "/uploaded-images/ai-technology.svg",
           status: "published" as const,
           publishedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
           categoryId: featuresCategory.id,
@@ -294,7 +294,7 @@ class ProductBlogService {
             <p>"نظام التحقق من RSS يضمن أن كل مصدر إخباري على منصة عصفور موثوق ومتاح دائماً."</p>
           </blockquote>`,
           excerpt: "نظام متطور للتحقق من صحة مصادر RSS يضمن جودة وموثوقية جميع المصادر الإخبارية مع مراقبة مستمرة.",
-          featuredImage: "/uploaded-images/rss-validation-custom.jpg",
+          featuredImage: "/uploaded-images/rss-validation.svg",
           status: "published" as const,
           publishedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
           categoryId: featuresCategory.id,
