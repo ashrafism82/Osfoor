@@ -2002,9 +2002,19 @@ export default function ArabicNewsManagementPage() {
                 onValueChange={(value) => {
                   const [type, id] = value.split('-');
                   if (type === 'category') {
-                    setNativeAdForm({...nativeAdForm, categoryId: parseInt(id), countryId: undefined});
+                    setNativeAdForm({
+                      ...nativeAdForm, 
+                      categoryId: parseInt(id), 
+                      countryId: null,
+                      subcategoryId: null
+                    });
                   } else if (type === 'country') {
-                    setNativeAdForm({...nativeAdForm, countryId: parseInt(id), categoryId: undefined});
+                    setNativeAdForm({
+                      ...nativeAdForm, 
+                      countryId: parseInt(id), 
+                      categoryId: null,
+                      subcategoryId: null
+                    });
                   }
                 }}
               >
@@ -2142,9 +2152,19 @@ export default function ArabicNewsManagementPage() {
                 onValueChange={(value) => {
                   const [type, id] = value.split('-');
                   if (type === 'category') {
-                    setNativeAdForm({...nativeAdForm, categoryId: parseInt(id), countryId: undefined});
+                    setNativeAdForm({
+                      ...nativeAdForm, 
+                      categoryId: parseInt(id), 
+                      countryId: null,
+                      subcategoryId: null
+                    });
                   } else if (type === 'country') {
-                    setNativeAdForm({...nativeAdForm, countryId: parseInt(id), categoryId: undefined});
+                    setNativeAdForm({
+                      ...nativeAdForm, 
+                      countryId: parseInt(id), 
+                      categoryId: null,
+                      subcategoryId: null
+                    });
                   }
                 }}
               >
