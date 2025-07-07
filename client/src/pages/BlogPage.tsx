@@ -163,7 +163,7 @@ export default function BlogPage() {
                           <div className="flex items-center space-x-4">
                             <span className="flex items-center">
                               <Calendar className="h-4 w-4 mr-1" />
-                              {new Date(post.publishedAt).toLocaleDateString()}
+                              {new Date(post.publishedAt).toLocaleDateString('ar-AE')}
                             </span>
                             <span className="flex items-center">
                               <Eye className="h-4 w-4 mr-1" />
@@ -265,7 +265,7 @@ export default function BlogPage() {
                             {post.title}
                           </h4>
                           <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {new Date(post.publishedAt).toLocaleDateString()}
+                            {new Date(post.publishedAt).toLocaleDateString('ar-AE')}
                           </p>
                         </Link>
                       </li>

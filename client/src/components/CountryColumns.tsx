@@ -221,7 +221,7 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
                     </LiveArabiaTooltip>
                     <div className="flex items-center justify-between text-xs text-gray-500">
                       <span>{article.source}</span>
-                      <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
+                      <span>{new Date(article.publishedAt).toLocaleDateString('ar-AE')}</span>
                     </div>
                     {article.excerpt && (
                       <p className="text-gray-600 text-xs mt-1 line-clamp-2">{article.excerpt}</p>

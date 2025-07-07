@@ -113,7 +113,7 @@ export default function AdminMainPage() {
           <h1 className="text-2xl font-bold text-gray-900">نظرة عامة</h1>
           <div className="flex items-center text-sm text-gray-500">
             <Calendar className="h-4 w-4 ml-1" />
-            {new Date().toLocaleDateString('en-GB')}
+            {new Date().toLocaleDateString('ar-AE')}
           </div>
         </div>
 

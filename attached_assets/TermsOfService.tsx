@@ -68,7 +68,7 @@ export const TermsOfService = () => {
           الشروط والأحكام
         </h1>
         <p className="text-gray-600">
-          آخر تحديث: {new Date().toLocaleDateString('en-SA')}
+          آخر تحديث: {new Date().toLocaleDateString('ar-AE')}
         </p>
       </div>
       {/* Quick Navigation */}

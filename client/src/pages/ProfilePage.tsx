@@ -108,7 +108,7 @@ export default function ProfilePage() {
                 </p>
                 <p className="text-gray-500 flex items-center justify-center md:justify-start mt-1">
                   <Calendar className="h-4 w-4 ml-1" />
-                  عضو منذ {new Date(profile.joinDate).toLocaleDateString('ar-SA')}
+                  عضو منذ {new Date(profile.joinDate).toLocaleDateString('ar-AE')}
                 </p>
               </div>
             </div>

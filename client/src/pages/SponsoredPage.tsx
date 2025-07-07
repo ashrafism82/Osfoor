@@ -66,7 +66,7 @@ export default function SponsoredPage() {
                     <p className="text-sm text-gray-600 mb-3 line-clamp-2">{article.excerpt}</p>
                     <div className="flex items-center justify-between text-sm text-gray-500">
                       <span>{article.source}</span>
-                      <span>{new Date(article.publishedAt).toLocaleDateString('ar-SA')}</span>
+                      <span>{new Date(article.publishedAt).toLocaleDateString('ar-AE')}</span>
                     </div>
                   </div>
                 </div>

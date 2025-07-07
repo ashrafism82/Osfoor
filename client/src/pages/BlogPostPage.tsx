@@ -285,7 +285,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
                 <span className="flex items-center">
                   <Calendar className="h-4 w-4 mr-1" />
                   <time itemProp="datePublished" dateTime={post.publishedAt}>
-                    {new Date(post.publishedAt).toLocaleDateString('en-US', {
+                    {new Date(post.publishedAt).toLocaleDateString('ar-AE', {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric'
@@ -433,7 +433,7 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
                         {relatedPost.excerpt}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {new Date(relatedPost.publishedAt).toLocaleDateString()}
+                        {new Date(relatedPost.publishedAt).toLocaleDateString('ar-AE')}
                       </p>
                     </CardContent>
                   </Card>

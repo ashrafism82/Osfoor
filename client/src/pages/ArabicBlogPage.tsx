@@ -255,7 +255,7 @@ export default function ArabicBlogPage() {
                     <CardHeader>
                       <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                         <Calendar className="w-4 h-4" />
-                        <span>{new Date(post.publishedAt).toLocaleDateString('en-GB')}</span>
+                        <span>{new Date(post.publishedAt).toLocaleDateString('ar-AE')}</span>
                         <Clock className="w-4 h-4 mr-2" />
                         <span>{post.readingTime} دقائق قراءة</span>
                       </div>

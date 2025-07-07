@@ -99,7 +99,7 @@ export default function CategoryPage({ categoryId }: CategoryPageProps) {
                   )}
                 </h2>
                 <span className="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap mr-4">
-                  {new Date(article.publishedAt).toLocaleDateString('ar-SA')}
+                  {new Date(article.publishedAt).toLocaleDateString('ar-AE')}
                 </span>
               </div>
               

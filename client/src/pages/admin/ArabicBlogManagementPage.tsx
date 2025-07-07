@@ -521,7 +521,7 @@ export default function ArabicBlogManagementPage() {
                       <div>
                         <p className="font-medium">{subscriber.email}</p>
                         <p className="text-sm text-gray-500">
-                          اشترك في: {new Date(subscriber.subscribedAt).toLocaleDateString('en-GB')}
+                          اشترك في: {new Date(subscriber.subscribedAt).toLocaleDateString('ar-AE')}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
