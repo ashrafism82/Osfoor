@@ -128,10 +128,23 @@ export default function ArabicBlogPage() {
             
             {/* Email Subscription */}
             <div className="max-w-md mx-auto">
-              <EmailSubscription 
-                source="blog-main"
-                interests={['product-updates', 'tech-news']}
-              />
+              <form onSubmit={handleEmailSubscription} className="flex gap-2">
+                <Input
+                  type="email"
+                  placeholder="اشترك في النشرة الإخبارية"
+                  value={emailSubscription}
+                  onChange={(e) => setEmailSubscription(e.target.value)}
+                  className="flex-1"
+                  required
+                />
+                <Button type="submit" className="bg-[#EC4E20] hover:bg-[#D63D1A] text-white">
+                  <Mail className="w-4 h-4 ml-2" />
+                  اشتراك
+                </Button>
+              </form>
+              <p className="text-sm text-gray-500 mt-2">
+                احصل على آخر التحديثات والمقالات مباشرة في بريدك الإلكتروني
+              </p>
             </div>
           </div>
         </div>

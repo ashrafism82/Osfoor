@@ -444,11 +444,24 @@ export default function BlogPostPage({ slug: propSlug }: BlogPostPageProps = {})
           )}
 
           {/* Newsletter Signup */}
-          <EmailSubscription 
-            source="blog-post"
-            interests={[post.category?.name || 'product-blog']}
-            className="mt-12"
-          />
+          <section className="mt-12 bg-orange-50 dark:bg-orange-900/20 rounded-lg p-8 text-center">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+              ابق على اطلاع بأخبار المنتج
+            </h2>
+            <p className="text-gray-600 dark:text-gray-300 mb-6 max-w-2xl mx-auto">
+              اشترك في نشرتنا الإخبارية للحصول على آخر تحديثات المنتج وإعلانات المميزات الجديدة 
+              ونظرات تطويرية مباشرة في صندوق بريدك الإلكتروني.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+              <input
+                type="email"
+                placeholder="أدخل عنوان بريدك الإلكتروني"
+                className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent text-right"
+                dir="rtl"
+              />
+              <Button className="bg-[#EC4E20] hover:bg-[#D63D1A] text-white px-8">اشتراك</Button>
+            </div>
+          </section>
         </div>
       </main>
       <Footer />
