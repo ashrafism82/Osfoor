@@ -668,6 +668,10 @@ export default function ArabicNewsManagementPage() {
     queryKey: ['/api/admin/all-categories'],
   });
 
+  const { data: categories } = useQuery({
+    queryKey: ['/api/categories'],
+  });
+
   const { data: subcategories } = useQuery({
     queryKey: ['/api/subcategories'],
   });

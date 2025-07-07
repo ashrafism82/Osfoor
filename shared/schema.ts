@@ -598,6 +598,10 @@ export const insertNativeAdSchema = createInsertSchema(nativeAds).pick({
   isActive: true,
   expiresAt: true,
   durationDays: true,
+}).extend({
+  categoryId: z.number().optional().nullable(),
+  subcategoryId: z.number().optional().nullable(),
+  countryId: z.number().optional().nullable(),
 });
 
 export const insertBlogCategorySchema = createInsertSchema(blogCategories).pick({

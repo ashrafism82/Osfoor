@@ -882,7 +882,7 @@ class DatabaseStorage implements IStorage {
 
   async createNativeAd(nativeAd: InsertNativeAd): Promise<NativeAd> {
     // Calculate expiration date if duration is provided
-    let expiresAt = nativeAd.expiresAt;
+    let expiresAt = nativeAd.expiresAt ? new Date(nativeAd.expiresAt) : null;
     if (nativeAd.durationDays && !expiresAt) {
       const now = new Date();
       expiresAt = new Date(now.getTime() + (nativeAd.durationDays * 24 * 60 * 60 * 1000));
@@ -890,7 +890,13 @@ class DatabaseStorage implements IStorage {
 
     const [created] = await db.insert(nativeAds)
       .values({
-        ...nativeAd,
+        title: nativeAd.title,
+        url: nativeAd.url,
+        categoryId: nativeAd.categoryId,
+        subcategoryId: nativeAd.subcategoryId,
+        countryId: nativeAd.countryId,
+        isActive: nativeAd.isActive,
+        durationDays: nativeAd.durationDays,
         expiresAt
       })
       .returning();
@@ -898,9 +904,21 @@ class DatabaseStorage implements IStorage {
   }
 
   async updateNativeAd(id: number, updates: Partial<InsertNativeAd>): Promise<NativeAd | undefined> {
-    // Recalculate expiration date if duration is updated
-    let updateData = { ...updates };
-    if (updates.durationDays) {
+    // Prepare update data with proper type conversion
+    const updateData: any = {};
+    
+    if (updates.title !== undefined) updateData.title = updates.title;
+    if (updates.url !== undefined) updateData.url = updates.url;
+    if (updates.categoryId !== undefined) updateData.categoryId = updates.categoryId;
+    if (updates.subcategoryId !== undefined) updateData.subcategoryId = updates.subcategoryId;
+    if (updates.countryId !== undefined) updateData.countryId = updates.countryId;
+    if (updates.isActive !== undefined) updateData.isActive = updates.isActive;
+    if (updates.durationDays !== undefined) updateData.durationDays = updates.durationDays;
+    
+    // Handle expiresAt properly
+    if (updates.expiresAt !== undefined) {
+      updateData.expiresAt = updates.expiresAt ? new Date(updates.expiresAt) : null;
+    } else if (updates.durationDays) {
       const now = new Date();
       updateData.expiresAt = new Date(now.getTime() + (updates.durationDays * 24 * 60 * 60 * 1000));
     }
