@@ -46,7 +46,7 @@ interface NewsletterSubscription {
 
 class KitEmailService {
   private apiKey: string;
-  private baseUrl = 'https://api.kit.com/v4';
+  private baseUrl = 'https://api.convertkit.com/v4';
   private defaultFormId = process.env.KIT_FORM_ID || '';
 
   constructor() {
@@ -67,6 +67,7 @@ class KitEmailService {
     }
 
     try {
+      // Use Kit V4 API format with Bearer token
       const response = await fetch(`${this.baseUrl}/subscribers`, {
         method: 'POST',
         headers: {
@@ -87,14 +88,16 @@ class KitEmailService {
         }),
       });
 
-      const result = await response.json() as KitSubscriptionResponse;
+      const result = await response.json() as any;
       
       if (!response.ok) {
         console.error('Kit API subscription error:', result);
+        console.error('Response status:', response.status, response.statusText);
         return false;
       }
 
       console.log(`Successfully subscribed ${subscription.email} to Kit newsletter`);
+    console.log('Kit API response:', result);
       return true;
 
     } catch (error) {
@@ -150,6 +153,7 @@ class KitEmailService {
       const response = await fetch(`${this.baseUrl}/subscribers?email=${encodeURIComponent(email)}`, {
         headers: {
           'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json',
         },
       });
 
@@ -400,6 +404,7 @@ class KitEmailService {
       const response = await fetch(`${this.baseUrl}/account`, {
         headers: {
           'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json',
         },
       });
 

@@ -73,23 +73,27 @@ export default function ArabicBlogPage() {
     if (!emailSubscription.trim()) return;
 
     try {
-      const response = await fetch("/api/blog/subscribe", {
+      const response = await fetch("/api/kit/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          email: emailSubscription,
-          subscriptionType: "newsletter",
-          preferences: { language: "ar", topics: ["product-updates", "news"] }
+        body: JSON.stringify({
+          email: emailSubscription.trim(),
+          language: 'ar',
+          source: 'blog-main',
+          interests: ['product-updates', 'tech-news']
         }),
       });
 
-      if (response.ok) {
+      const result = await response.json();
+
+      if (result.success) {
         setEmailSubscription("");
         alert("تم الاشتراك بنجاح! سنرسل لك آخر التحديثات.");
       } else {
-        alert("حدث خطأ في الاشتراك. يرجى المحاولة مرة أخرى.");
+        alert(result.message || "حدث خطأ في الاشتراك. يرجى المحاولة مرة أخرى.");
       }
     } catch (error) {
+      console.error('Subscription error:', error);
       alert("حدث خطأ في الاشتراك. يرجى المحاولة مرة أخرى.");
     }
   };
