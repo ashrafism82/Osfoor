@@ -182,31 +182,16 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     );
   }
 
-  // For now, show a message about upgrading to admin-controlled subcategories
+  // Show simple coming soon message
   return (
     <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
       <Globe className="w-16 h-16 text-[#EC4E20] mb-4" />
       <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
         {countryNameAr}
       </h3>
-      <p className="text-gray-600 dark:text-gray-400 max-w-md mb-4">
-        صفحة {countryNameAr} جاهزة للتحديث إلى النظام الجديد
+      <p className="text-gray-600 dark:text-gray-400 max-w-md">
+        تصنيفات أخبار {countryNameAr} قريباً
       </p>
-      <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-        يمكنك الآن إضافة تصنيفات فرعية مخصصة لـ{countryNameAr} من لوحة الإدارة
-      </p>
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 max-w-md">
-        <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
-          الميزات الجديدة المتاحة:
-        </h4>
-        <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
-          <li>• تصنيفات فرعية قابلة للتخصيص</li>
-          <li>• مصادر RSS منفصلة لكل تصنيف</li>
-          <li>• أيقونات مخصصة ونظام فافيكون</li>
-          <li>• ترتيب الإعلانات الأصلية</li>
-          <li>• إدارة المحتوى المدعوم</li>
-        </ul>
-      </div>
     </div>
   );
 
