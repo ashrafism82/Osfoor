@@ -88,17 +88,11 @@ function Router() {
       <Route path="/category/ثقافة" component={CulturePage} />
       <Route path="/countries" component={CountriesPage} />
       
-      {/* All 22 Arab Countries - both /countries/ and /country/ paths supported */}
+      {/* All 22 Arab Countries */}
       <Route path="/countries/saudi-arabia">
         {() => <CountryPage countryId="saudi-arabia" />}
       </Route>
-      <Route path="/country/saudi-arabia">
-        {() => <CountryPage countryId="saudi-arabia" />}
-      </Route>
       <Route path="/countries/uae">
-        {() => <CountryPage countryId="uae" />}
-      </Route>
-      <Route path="/country/uae">
         {() => <CountryPage countryId="uae" />}
       </Route>
       <Route path="/countries/egypt">

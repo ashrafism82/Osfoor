@@ -470,22 +470,22 @@ export function Header({}: HeaderProps) {
                     </button>
                     {isGulfCountriesOpen && (
                       <div className="mt-1 space-y-1">
-                        <a href="/country/saudi-arabia" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'saudi-arabia'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/saudi-arabia" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'saudi-arabia'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇸🇦</span> السعودية
                         </a>
-                        <a href="/country/uae" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'uae'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/uae" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'uae'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇦🇪</span> الإمارات
                         </a>
-                        <a href="/country/qatar" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'qatar'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/qatar" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'qatar'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇶🇦</span> قطر
                         </a>
-                        <a href="/country/kuwait" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'kuwait'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/kuwait" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'kuwait'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇰🇼</span> الكويت
                         </a>
-                        <a href="/country/bahrain" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'bahrain'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/bahrain" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'bahrain'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇧🇭</span> البحرين
                         </a>
-                        <a href="/country/oman" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'oman'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/oman" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'oman'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇴🇲</span> عُمان
                         </a>
                       </div>
@@ -503,22 +503,22 @@ export function Header({}: HeaderProps) {
                     </button>
                     {isLevantCountriesOpen && (
                       <div className="mt-1 space-y-1">
-                        <a href="/country/syria" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'syria'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/syria" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'syria'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇸🇾</span> سوريا
                         </a>
-                        <a href="/country/lebanon" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'lebanon'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/lebanon" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'lebanon'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇱🇧</span> لبنان
                         </a>
-                        <a href="/country/jordan" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'jordan'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/jordan" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'jordan'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇯🇴</span> الأردن
                         </a>
-                        <a href="/country/palestine" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'palestine'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/palestine" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'palestine'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇵🇸</span> فلسطين
                         </a>
-                        <a href="/country/iraq" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'iraq'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/iraq" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'iraq'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇮🇶</span> العراق
                         </a>
-                        <a href="/country/yemen" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'yemen'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/yemen" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'yemen'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇾🇪</span> اليمن
                         </a>
                       </div>
@@ -536,34 +536,34 @@ export function Header({}: HeaderProps) {
                     </button>
                     {isAfricanCountriesOpen && (
                       <div className="mt-1 space-y-1">
-                        <a href="/country/egypt" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'egypt'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/egypt" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'egypt'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇪🇬</span> مصر
                         </a>
-                        <a href="/country/libya" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'libya'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/libya" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'libya'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇱🇾</span> ليبيا
                         </a>
-                        <a href="/country/tunisia" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'tunisia'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/tunisia" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'tunisia'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇹🇳</span> تونس
                         </a>
-                        <a href="/country/algeria" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'algeria'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/algeria" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'algeria'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇩🇿</span> الجزائر
                         </a>
-                        <a href="/country/morocco" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'morocco'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/morocco" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'morocco'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇲🇦</span> المغرب
                         </a>
-                        <a href="/country/sudan" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'sudan'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/sudan" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'sudan'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇸🇩</span> السودان
                         </a>
-                        <a href="/country/somalia" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'somalia'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/somalia" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'somalia'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇸🇴</span> الصومال
                         </a>
-                        <a href="/country/djibouti" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'djibouti'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/djibouti" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'djibouti'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇩🇯</span> جيبوتي
                         </a>
-                        <a href="/country/mauritania" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'mauritania'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/mauritania" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'mauritania'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇲🇷</span> موريتانيا
                         </a>
-                        <a href="/country/comoros" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'comoros'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                        <a href="/countries/comoros" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'comoros'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇰🇲</span> جزر القمر
                         </a>
                       </div>
