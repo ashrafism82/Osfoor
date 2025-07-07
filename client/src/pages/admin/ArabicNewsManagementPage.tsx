@@ -16,13 +16,13 @@ import {
   Briefcase, GraduationCap, Users, Map, Camera, Music, Film,
   ShoppingBag, Utensils, Home, Smartphone, Laptop, Gamepad2,
   Stethoscope, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette,
-  GripVertical, Search, ChevronDown,
+  GripVertical, Search, ChevronDown, DollarSign,
   // News & Media
   Tv, Radio, Megaphone, Mic, Video, FileText, Calendar, Clock,
   // Politics & Government
   Building, Vote, Landmark, Crown, Scroll,
   // Business & Finance
-  TrendingUp, TrendingDown, DollarSign, Euro, PoundSterling, Bitcoin,
+  TrendingUp, TrendingDown, Euro, PoundSterling, Bitcoin,
   CreditCard, Wallet, PiggyBank, Calculator, BarChart3, LineChart,
   // Sports & Activities
   Bike, Medal, Award, Target, Dumbbell,
@@ -643,6 +643,21 @@ export default function ArabicNewsManagementPage() {
   const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
   const [iconSearchQuery, setIconSearchQuery] = useState('');
 
+  // Native Ads state
+  const [showAddNativeAd, setShowAddNativeAd] = useState(false);
+  const [showEditNativeAd, setShowEditNativeAd] = useState(false);
+  const [editingNativeAd, setEditingNativeAd] = useState<any>(null);
+  const [nativeAdForm, setNativeAdForm] = useState({
+    title: '',
+    url: '',
+    subcategoryId: null as number | null,
+    categoryId: null as number | null,
+    countryId: null as number | null,
+    isActive: true,
+    durationDays: 30,
+    expiresAt: ''
+  });
+
   // Available icons for subcategories (use enhanced library)
   const availableIcons = enhancedAvailableIcons;
 
@@ -662,7 +677,110 @@ export default function ArabicNewsManagementPage() {
     staleTime: 5000, // Refresh more frequently to show status updates
   });
 
+  const { data: nativeAds, refetch: refetchNativeAds } = useQuery({
+    queryKey: ['/api/admin/native-ads'],
+  });
+
   // Mutations
+  // Native Ads mutations
+  const createNativeAdMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await fetch('/api/admin/native-ads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to create native ad');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/native-ads'] });
+      setShowAddNativeAd(false);
+      setNativeAdForm({
+        title: '',
+        url: '',
+        subcategoryId: null,
+        categoryId: null,
+        countryId: null,
+        isActive: true,
+        durationDays: 30,
+        expiresAt: ''
+      });
+      toast({
+        title: "تم إنشاء المحتوى المدعوم",
+        description: "تم إضافة المحتوى المدعوم بنجاح",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "خطأ في إنشاء المحتوى المدعوم",
+        description: error.message || "حدث خطأ أثناء إنشاء المحتوى المدعوم",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const updateNativeAdMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number, data: any }) => {
+      const response = await fetch(`/api/admin/native-ads/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to update native ad');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/native-ads'] });
+      setShowEditNativeAd(false);
+      setEditingNativeAd(null);
+      toast({
+        title: "تم تحديث المحتوى المدعوم",
+        description: "تم تحديث المحتوى المدعوم بنجاح",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "خطأ في تحديث المحتوى المدعوم",
+        description: error.message || "حدث خطأ أثناء تحديث المحتوى المدعوم",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const deleteNativeAdMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/admin/native-ads/${id}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to delete native ad');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/native-ads'] });
+      toast({
+        title: "تم حذف المحتوى المدعوم",
+        description: "تم حذف المحتوى المدعوم بنجاح",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "خطأ في حذف المحتوى المدعوم",
+        description: error.message || "حدث خطأ أثناء حذف المحتوى المدعوم",
+        variant: "destructive",
+      });
+    }
+  });
+
   const createSubcategoryMutation = useMutation({
     mutationFn: async (data: any) => {
       const response = await fetch('/api/admin/subcategories', {
@@ -1897,6 +2015,101 @@ export default function ArabicNewsManagementPage() {
           </DialogContent>
         </Dialog>
 
+        {/* Native Ads Management Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <DollarSign className="h-5 w-5" />
+              إدارة المحتوى المدعوم
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <DollarSign className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-medium text-blue-800 dark:text-blue-200 mb-2">المحتوى المدعوم</h4>
+                    <p className="text-sm text-blue-700 dark:text-blue-300">
+                      يمكنك إضافة روابط مدعومة لكل تصنيف أو دولة. هذه الروابط ستظهر كتصنيف فرعي منفصل
+                      مع تسمية "مدفوع" وستعرض فقط عند إضافة محتوى مدعوم.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex gap-2">
+                <Button 
+                  onClick={() => setShowAddNativeAd(true)}
+                  className="flex-1 bg-[#EC4E20] hover:bg-[#FF9505] text-white"
+                >
+                  <Plus className="h-4 w-4 ml-2" />
+                  إضافة محتوى مدعوم جديد
+                </Button>
+              </div>
+
+              {/* Native Ads List */}
+              {Array.isArray(nativeAds) && nativeAds.length > 0 && (
+                <div className="space-y-2 mt-4">
+                  <h5 className="font-medium text-gray-900 dark:text-white">المحتوى المدعوم الحالي</h5>
+                  {nativeAds.map((ad: any) => (
+                    <div key={ad.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                      <div className="flex-1">
+                        <h6 className="font-medium text-gray-900 dark:text-white">{ad.title}</h6>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 truncate">{ad.url}</p>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Badge variant={ad.isActive ? "default" : "secondary"}>
+                            {ad.isActive ? "نشط" : "غير نشط"}
+                          </Badge>
+                          {ad.expiresAt && (
+                            <span className="text-xs text-gray-500">
+                              ينتهي: {new Date(ad.expiresAt).toLocaleDateString('ar-AE')}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setEditingNativeAd(ad);
+                            setNativeAdForm({
+                              title: ad.title,
+                              url: ad.url,
+                              subcategoryId: ad.subcategoryId,
+                              categoryId: ad.categoryId,
+                              countryId: ad.countryId,
+                              isActive: ad.isActive,
+                              durationDays: ad.durationDays || 30,
+                              expiresAt: ad.expiresAt ? new Date(ad.expiresAt).toISOString().split('T')[0] : ''
+                            });
+                            setShowEditNativeAd(true);
+                          }}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            if (confirm('هل تريد حذف هذا المحتوى المدعوم؟')) {
+                              // Delete native ad
+                              deleteNativeAdMutation.mutate(ad.id);
+                            }
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
         {/* System Status Card */}
         <Card>
           <CardHeader>
@@ -1926,6 +2139,310 @@ export default function ArabicNewsManagementPage() {
           </CardContent>
         </Card>
       </div> 
+
+      {/* Add Native Ad Dialog */}
+      <Dialog open={showAddNativeAd} onOpenChange={setShowAddNativeAd}>
+        <DialogContent className="max-w-2xl" dir="rtl">
+          <DialogHeader>
+            <DialogTitle className="text-right">إضافة محتوى مدعوم جديد</DialogTitle>
+            <DialogDescription className="text-right">
+              أضف محتوى مدعوم جديد (المحتوى المدعوم) لعرضه في الموقع
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="nativeAdTitle" className="text-right block">العنوان</Label>
+              <Input
+                id="nativeAdTitle"
+                value={nativeAdForm.title}
+                onChange={(e) => setNativeAdForm({...nativeAdForm, title: e.target.value})}
+                placeholder="عنوان المحتوى المدعوم"
+                className="text-right"
+                dir="rtl"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="nativeAdUrl" className="text-right block">الرابط</Label>
+              <Input
+                id="nativeAdUrl"
+                value={nativeAdForm.url}
+                onChange={(e) => setNativeAdForm({...nativeAdForm, url: e.target.value})}
+                placeholder="https://example.com"
+                className="text-left"
+                dir="ltr"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label className="text-right block">التصنيف</Label>
+                <Select 
+                  value={nativeAdForm.categoryId?.toString() || ""} 
+                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, categoryId: parseInt(value)})}
+                >
+                  <SelectTrigger className="text-right" dir="rtl">
+                    <SelectValue placeholder="اختر التصنيف" />
+                  </SelectTrigger>
+                  <SelectContent dir="rtl">
+                    {Array.isArray(categories) && categories.map((category: any) => (
+                      <SelectItem key={category.id} value={category.id.toString()}>
+                        {category.nameAr}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-right block">التصنيف الفرعي</Label>
+                <Select 
+                  value={nativeAdForm.subcategoryId?.toString() || ""} 
+                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, subcategoryId: parseInt(value)})}
+                >
+                  <SelectTrigger className="text-right" dir="rtl">
+                    <SelectValue placeholder="اختر التصنيف الفرعي" />
+                  </SelectTrigger>
+                  <SelectContent dir="rtl">
+                    {Array.isArray(subcategories) && subcategories
+                      .filter((sub: any) => !nativeAdForm.categoryId || sub.categoryId === nativeAdForm.categoryId)
+                      .map((subcategory: any) => (
+                        <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
+                          {subcategory.nameAr}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label className="text-right block">حالة التفعيل</Label>
+                <Select 
+                  value={nativeAdForm.isActive ? "true" : "false"} 
+                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, isActive: value === "true"})}
+                >
+                  <SelectTrigger className="text-right" dir="rtl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent dir="rtl">
+                    <SelectItem value="true">نشط</SelectItem>
+                    <SelectItem value="false">غير نشط</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="durationDays" className="text-right block">المدة (أيام)</Label>
+                <Input
+                  id="durationDays"
+                  type="number"
+                  value={nativeAdForm.durationDays}
+                  onChange={(e) => setNativeAdForm({...nativeAdForm, durationDays: parseInt(e.target.value) || 30})}
+                  placeholder="30"
+                  className="text-right"
+                  dir="rtl"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="expiresAt" className="text-right block">تاريخ الانتهاء</Label>
+                <Input
+                  id="expiresAt"
+                  type="date"
+                  value={nativeAdForm.expiresAt}
+                  onChange={(e) => setNativeAdForm({...nativeAdForm, expiresAt: e.target.value})}
+                  className="text-right"
+                />
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="flex-row-reverse gap-2">
+            <Button 
+              onClick={() => {
+                const adData = {
+                  ...nativeAdForm,
+                  expiresAt: nativeAdForm.expiresAt ? new Date(nativeAdForm.expiresAt).toISOString() : null
+                };
+                createNativeAdMutation.mutate(adData);
+              }}
+              disabled={createNativeAdMutation.isPending || !nativeAdForm.title || !nativeAdForm.url}
+              className="bg-[#EC4E20] hover:bg-[#FF9505] text-white"
+            >
+              {createNativeAdMutation.isPending ? (
+                <>
+                  <RefreshCw className="h-4 w-4 ml-2 animate-spin" />
+                  جاري الإنشاء...
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4 ml-2" />
+                  إنشاء المحتوى المدعوم
+                </>
+              )}
+            </Button>
+            <Button variant="outline" onClick={() => setShowAddNativeAd(false)}>
+              إلغاء
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Native Ad Dialog */}
+      <Dialog open={showEditNativeAd} onOpenChange={setShowEditNativeAd}>
+        <DialogContent className="max-w-2xl" dir="rtl">
+          <DialogHeader>
+            <DialogTitle className="text-right">تعديل المحتوى المدعوم</DialogTitle>
+            <DialogDescription className="text-right">
+              تعديل بيانات المحتوى المدعوم
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="editNativeAdTitle" className="text-right block">العنوان</Label>
+              <Input
+                id="editNativeAdTitle"
+                value={nativeAdForm.title}
+                onChange={(e) => setNativeAdForm({...nativeAdForm, title: e.target.value})}
+                placeholder="عنوان المحتوى المدعوم"
+                className="text-right"
+                dir="rtl"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="editNativeAdUrl" className="text-right block">الرابط</Label>
+              <Input
+                id="editNativeAdUrl"
+                value={nativeAdForm.url}
+                onChange={(e) => setNativeAdForm({...nativeAdForm, url: e.target.value})}
+                placeholder="https://example.com"
+                className="text-left"
+                dir="ltr"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label className="text-right block">التصنيف</Label>
+                <Select 
+                  value={nativeAdForm.categoryId?.toString() || ""} 
+                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, categoryId: parseInt(value)})}
+                >
+                  <SelectTrigger className="text-right" dir="rtl">
+                    <SelectValue placeholder="اختر التصنيف" />
+                  </SelectTrigger>
+                  <SelectContent dir="rtl">
+                    {Array.isArray(categories) && categories.map((category: any) => (
+                      <SelectItem key={category.id} value={category.id.toString()}>
+                        {category.nameAr}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-right block">التصنيف الفرعي</Label>
+                <Select 
+                  value={nativeAdForm.subcategoryId?.toString() || ""} 
+                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, subcategoryId: parseInt(value)})}
+                >
+                  <SelectTrigger className="text-right" dir="rtl">
+                    <SelectValue placeholder="اختر التصنيف الفرعي" />
+                  </SelectTrigger>
+                  <SelectContent dir="rtl">
+                    {Array.isArray(subcategories) && subcategories
+                      .filter((sub: any) => !nativeAdForm.categoryId || sub.categoryId === nativeAdForm.categoryId)
+                      .map((subcategory: any) => (
+                        <SelectItem key={subcategory.id} value={subcategory.id.toString()}>
+                          {subcategory.nameAr}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label className="text-right block">حالة التفعيل</Label>
+                <Select 
+                  value={nativeAdForm.isActive ? "true" : "false"} 
+                  onValueChange={(value) => setNativeAdForm({...nativeAdForm, isActive: value === "true"})}
+                >
+                  <SelectTrigger className="text-right" dir="rtl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent dir="rtl">
+                    <SelectItem value="true">نشط</SelectItem>
+                    <SelectItem value="false">غير نشط</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="editDurationDays" className="text-right block">المدة (أيام)</Label>
+                <Input
+                  id="editDurationDays"
+                  type="number"
+                  value={nativeAdForm.durationDays}
+                  onChange={(e) => setNativeAdForm({...nativeAdForm, durationDays: parseInt(e.target.value) || 30})}
+                  placeholder="30"
+                  className="text-right"
+                  dir="rtl"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="editExpiresAt" className="text-right block">تاريخ الانتهاء</Label>
+                <Input
+                  id="editExpiresAt"
+                  type="date"
+                  value={nativeAdForm.expiresAt}
+                  onChange={(e) => setNativeAdForm({...nativeAdForm, expiresAt: e.target.value})}
+                  className="text-right"
+                />
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="flex-row-reverse gap-2">
+            <Button 
+              onClick={() => {
+                if (editingNativeAd) {
+                  const adData = {
+                    ...nativeAdForm,
+                    expiresAt: nativeAdForm.expiresAt ? new Date(nativeAdForm.expiresAt).toISOString() : null
+                  };
+                  updateNativeAdMutation.mutate({ id: editingNativeAd.id, data: adData });
+                }
+              }}
+              disabled={updateNativeAdMutation.isPending || !nativeAdForm.title || !nativeAdForm.url}
+              className="bg-[#EC4E20] hover:bg-[#FF9505] text-white"
+            >
+              {updateNativeAdMutation.isPending ? (
+                <>
+                  <RefreshCw className="h-4 w-4 ml-2 animate-spin" />
+                  جاري التحديث...
+                </>
+              ) : (
+                <>
+                  <Edit className="h-4 w-4 ml-2" />
+                  تحديث المحتوى المدعوم
+                </>
+              )}
+            </Button>
+            <Button variant="outline" onClick={() => setShowEditNativeAd(false)}>
+              إلغاء
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminDashboard>
   );
 }

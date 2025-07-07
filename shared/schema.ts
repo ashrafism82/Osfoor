@@ -451,6 +451,21 @@ export const emailSubscriptions = pgTable("email_subscriptions", {
   preferences: jsonb("preferences"),
 });
 
+export const nativeAds = pgTable("native_ads", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 500 }).notNull(),
+  url: text("url").notNull(),
+  subcategoryId: integer("subcategory_id").references(() => subcategories.id, { onDelete: 'cascade' }),
+  categoryId: integer("category_id").references(() => categories.id, { onDelete: 'cascade' }),
+  countryId: integer("country_id").references(() => countries.id, { onDelete: 'cascade' }),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at"),
+  durationDays: integer("duration_days"),
+  viewCount: integer("view_count").default(0),
+  clickCount: integer("click_count").default(0),
+});
+
 // Blog tables for Arabic content
 export const blogPosts = pgTable("blog_posts", {
   id: serial("id").primaryKey(),
@@ -574,6 +589,17 @@ export const insertEmailSubscriptionSchema = createInsertSchema(emailSubscriptio
   preferences: true,
 });
 
+export const insertNativeAdSchema = createInsertSchema(nativeAds).pick({
+  title: true,
+  url: true,
+  subcategoryId: true,
+  categoryId: true,
+  countryId: true,
+  isActive: true,
+  expiresAt: true,
+  durationDays: true,
+});
+
 export const insertBlogCategorySchema = createInsertSchema(blogCategories).pick({
   name: true,
   nameEn: true,
@@ -601,6 +627,8 @@ export const insertBlogPostTagSchema = createInsertSchema(blogPostTags).pick({
 // Type definitions
 export type EmailSubscription = typeof emailSubscriptions.$inferSelect;
 export type InsertEmailSubscription = z.infer<typeof insertEmailSubscriptionSchema>;
+export type NativeAd = typeof nativeAds.$inferSelect;
+export type InsertNativeAd = z.infer<typeof insertNativeAdSchema>;
 export type BlogCategory = typeof blogCategories.$inferSelect;
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type BlogTag = typeof blogTags.$inferSelect;

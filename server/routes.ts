@@ -730,6 +730,220 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Native Ads Management API Routes
+  app.get("/api/admin/native-ads", async (req, res) => {
+    try {
+      const nativeAds = await storage.getNativeAds();
+      res.json(nativeAds);
+    } catch (error) {
+      console.error("Error fetching native ads:", error);
+      res.status(500).json({ message: "Failed to fetch native ads" });
+    }
+  });
+
+  app.get("/api/admin/native-ads/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const nativeAd = await storage.getNativeAdById(id);
+      
+      if (!nativeAd) {
+        return res.status(404).json({ message: "Native ad not found" });
+      }
+      
+      res.json(nativeAd);
+    } catch (error) {
+      console.error("Error fetching native ad:", error);
+      res.status(500).json({ message: "Failed to fetch native ad" });
+    }
+  });
+
+  app.post("/api/admin/native-ads", async (req, res) => {
+    try {
+      const schema = z.object({
+        title: z.string().min(1).max(500),
+        url: z.string().url(),
+        subcategoryId: z.number().optional(),
+        categoryId: z.number().optional(),
+        countryId: z.number().optional(),
+        isActive: z.boolean().default(true),
+        expiresAt: z.string().optional().transform(str => str ? new Date(str) : undefined),
+        durationDays: z.number().min(1).max(365).optional(),
+      });
+
+      const parsed = schema.parse(req.body);
+      
+      // Validate that at least one target is specified
+      if (!parsed.subcategoryId && !parsed.categoryId && !parsed.countryId) {
+        return res.status(400).json({ 
+          message: "Must specify at least one target: subcategory, category, or country" 
+        });
+      }
+
+      const nativeAd = await storage.createNativeAd(parsed);
+      res.status(201).json(nativeAd);
+    } catch (error) {
+      console.error("Error creating native ad:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error",
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to create native ad" });
+    }
+  });
+
+  app.put("/api/admin/native-ads/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const schema = z.object({
+        title: z.string().min(1).max(500).optional(),
+        url: z.string().url().optional(),
+        subcategoryId: z.number().optional(),
+        categoryId: z.number().optional(),
+        countryId: z.number().optional(),
+        isActive: z.boolean().optional(),
+        expiresAt: z.string().optional().transform(str => str ? new Date(str) : undefined),
+        durationDays: z.number().min(1).max(365).optional(),
+      });
+
+      const parsed = schema.parse(req.body);
+      const updated = await storage.updateNativeAd(id, parsed);
+      
+      if (!updated) {
+        return res.status(404).json({ message: "Native ad not found" });
+      }
+      
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating native ad:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error",
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to update native ad" });
+    }
+  });
+
+  app.delete("/api/admin/native-ads/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteNativeAd(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Native ad not found" });
+      }
+      
+      res.json({ message: "Native ad deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting native ad:", error);
+      res.status(500).json({ message: "Failed to delete native ad" });
+    }
+  });
+
+  // Get native ads by subcategory (for frontend display)
+  app.get("/api/native-ads/subcategory/:id", async (req, res) => {
+    try {
+      const subcategoryId = parseInt(req.params.id);
+      const nativeAds = await storage.getNativeAdsBySubcategory(subcategoryId);
+      
+      // Transform data for frontend display with "paid" label format
+      const formattedAds = nativeAds.map(ad => ({
+        id: ad.id,
+        title: ad.title,
+        url: ad.url,
+        source: "المحتوى المدعوم",
+        metadata: "مدفوع",
+        publishedAt: ad.createdAt,
+        isPaid: true,
+        viewCount: ad.viewCount,
+        clickCount: ad.clickCount
+      }));
+      
+      res.json(formattedAds);
+    } catch (error) {
+      console.error("Error fetching native ads for subcategory:", error);
+      res.status(500).json({ message: "Failed to fetch native ads" });
+    }
+  });
+
+  // Get native ads by category (for frontend display)
+  app.get("/api/native-ads/category/:id", async (req, res) => {
+    try {
+      const categoryId = parseInt(req.params.id);
+      const nativeAds = await storage.getNativeAdsByCategory(categoryId);
+      
+      // Transform data for frontend display with "paid" label format
+      const formattedAds = nativeAds.map(ad => ({
+        id: ad.id,
+        title: ad.title,
+        url: ad.url,
+        source: "المحتوى المدعوم",
+        metadata: "مدفوع",
+        publishedAt: ad.createdAt,
+        isPaid: true,
+        viewCount: ad.viewCount,
+        clickCount: ad.clickCount
+      }));
+      
+      res.json(formattedAds);
+    } catch (error) {
+      console.error("Error fetching native ads for category:", error);
+      res.status(500).json({ message: "Failed to fetch native ads" });
+    }
+  });
+
+  // Get native ads by country (for frontend display)
+  app.get("/api/native-ads/country/:id", async (req, res) => {
+    try {
+      const countryId = parseInt(req.params.id);
+      const nativeAds = await storage.getNativeAdsByCountry(countryId);
+      
+      // Transform data for frontend display with "paid" label format
+      const formattedAds = nativeAds.map(ad => ({
+        id: ad.id,
+        title: ad.title,
+        url: ad.url,
+        source: "المحتوى المدعوم",
+        metadata: "مدفوع",
+        publishedAt: ad.createdAt,
+        isPaid: true,
+        viewCount: ad.viewCount,
+        clickCount: ad.clickCount
+      }));
+      
+      res.json(formattedAds);
+    } catch (error) {
+      console.error("Error fetching native ads for country:", error);
+      res.status(500).json({ message: "Failed to fetch native ads" });
+    }
+  });
+
+  // Track native ad views and clicks
+  app.post("/api/native-ads/:id/view", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.incrementNativeAdViews(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking native ad view:", error);
+      res.status(500).json({ message: "Failed to track view" });
+    }
+  });
+
+  app.post("/api/native-ads/:id/click", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.incrementNativeAdClicks(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking native ad click:", error);
+      res.status(500).json({ message: "Failed to track click" });
+    }
+  });
+
   // Feed aggregator management endpoints
   app.get("/api/feeds", async (req, res) => {
     try {
