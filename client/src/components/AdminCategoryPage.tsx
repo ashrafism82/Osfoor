@@ -3,7 +3,8 @@ import {
   AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star,
   Newspaper, Globe, GraduationCap, Stethoscope, Smartphone, Camera, Music, 
   Car, Plane, Building2, ShoppingBag, Utensils, Home, Users, Map, BookOpen, 
-  Heart, Gamepad2, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette
+  Heart, Gamepad2, Scale, Gavel, Shield, Flag, Zap, Lightbulb, Palette,
+  ExternalLink, Tag
 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
@@ -155,6 +156,13 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
     staleTime: 30000,
   });
 
+  // Fetch native ads for this category
+  const { data: nativeAds = [] } = useQuery({
+    queryKey: ['/api/admin/native-ads'],
+    queryFn: () => fetch('/api/admin/native-ads').then(res => res.json()),
+    staleTime: 30000,
+  });
+
   if (adminCategoriesLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
@@ -194,7 +202,13 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
   // Filter only active subcategories
   const activeSubcategories = currentCategory.subcategories.filter(sub => sub.isActive);
 
-  if (activeSubcategories.length === 0) {
+  // Filter native ads for this category
+  const categoryNativeAds = nativeAds.filter((ad: any) => 
+    ad.categoryId === currentCategory.id && ad.isActive && 
+    (!ad.expiresAt || new Date(ad.expiresAt) > new Date())
+  );
+
+  if (activeSubcategories.length === 0 && categoryNativeAds.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
         <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
@@ -210,6 +224,15 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+      {/* Sponsored Content Subcategory - if there are native ads */}
+      {categoryNativeAds.length > 0 && (
+        <SponsoredContentCard 
+          nativeAds={categoryNativeAds}
+          categoryName={currentCategory.name}
+        />
+      )}
+      
+      {/* Regular Subcategories */}
       {activeSubcategories.map((subcategory) => (
         <SubcategoryCard 
           key={subcategory.id} 
@@ -304,6 +327,67 @@ function SubcategoryCard({
         </div>
 
 
+      </div>
+    </div>
+  );
+}
+
+function SponsoredContentCard({ nativeAds, categoryName }: { nativeAds: any[], categoryName: string }) {
+  // Function to handle native ad click tracking
+  const handleNativeAdClick = async (ad: any) => {
+    try {
+      await fetch(`/api/admin/native-ads/${ad.id}/click`, { method: 'POST' });
+      trackEvent('native_ad_click', categoryName, ad.title);
+    } catch (error) {
+      console.error('Failed to track native ad click:', error);
+    }
+  };
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border-l-4 border-yellow-400">
+      <div className="p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-yellow-400 bg-opacity-10 rounded-lg">
+            <Tag className="h-5 w-5 text-yellow-600" />
+          </div>
+          <div className="flex items-center gap-2">
+            <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
+              المحتوى المدعوم
+            </h3>
+            <span className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded-full font-medium">
+              مدفوع
+            </span>
+          </div>
+        </div>
+        
+        <div className="space-y-3">
+          {nativeAds.slice(0, 5).map((ad) => (
+            <a 
+              key={ad.id}
+              href={ad.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
+              onClick={() => handleNativeAdClick(ad)}
+            >
+              <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
+                <div className="flex items-start gap-2">
+                  <span className="flex-1">{ad.title}</span>
+                  <span className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded-full whitespace-nowrap flex-shrink-0">
+                    مدفوع
+                  </span>
+                  <ExternalLink className="h-3 w-3 text-gray-400 flex-shrink-0 mt-1" />
+                </div>
+              </div>
+              <div className="text-xs text-gray-600 dark:text-gray-400">
+                {ad.expiresAt && (
+                  <>ينتهي في {formatTimeAgo(ad.expiresAt)} • </>
+                )}
+                المشاهدات: {ad.viewCount} • النقرات: {ad.clickCount}
+              </div>
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   );

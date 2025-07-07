@@ -843,6 +843,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Track native ad click (increment clicks and views)
+  app.post("/api/admin/native-ads/:id/click", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.incrementNativeAdClicks(id);
+      res.json({ message: "Click tracked successfully" });
+    } catch (error) {
+      console.error("Error tracking native ad click:", error);
+      res.status(500).json({ message: "Failed to track click" });
+    }
+  });
+
+  // Track native ad view
+  app.post("/api/admin/native-ads/:id/view", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.incrementNativeAdViews(id);
+      res.json({ message: "View tracked successfully" });
+    } catch (error) {
+      console.error("Error tracking native ad view:", error);
+      res.status(500).json({ message: "Failed to track view" });
+    }
+  });
+
   // Get native ads by subcategory (for frontend display)
   app.get("/api/native-ads/subcategory/:id", async (req, res) => {
     try {
