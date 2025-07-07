@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Eye, Clock, ExternalLink, Newspaper, Globe, Trophy, Briefcase, GraduationCap, Stethoscope, Smartphone, Camera, Music, Film, Car, Plane, Building2, ShoppingBag, Utensils, Home, Users, Map, BookOpen, Heart, Laptop, Gamepad2, Scale, Gavel, Shield } from "lucide-react";
+import { AlertCircle, Eye, Clock, ExternalLink, Newspaper, Globe, Trophy, Briefcase, GraduationCap, Stethoscope, Smartphone, Camera, Music, Film, Car, Plane, Building2, ShoppingBag, Utensils, Home, Users, Map, BookOpen, Heart, Laptop, Gamepad2, Scale, Gavel, Shield, Tag } from "lucide-react";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 
 interface AdminCountryPageProps {
@@ -361,34 +361,69 @@ function SubcategoryCard({
 }
 
 function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], countryName: string }) {
+  // Function to handle native ad click tracking
+  const handleNativeAdClick = async (ad: any) => {
+    try {
+      await fetch(`/api/admin/native-ads/${ad.id}/click`, { method: 'POST' });
+    } catch (error) {
+      console.error('Failed to track native ad click:', error);
+    }
+  };
+
+  // Function to format time ago for native ads
+  const formatTimeAgo = (dateString: string): string => {
+    const now = new Date();
+    const publishedDate = new Date(dateString);
+    const diffInMinutes = Math.floor((now.getTime() - publishedDate.getTime()) / (1000 * 60));
+    
+    if (diffInMinutes < 60) {
+      return 'دقائق';
+    } else if (diffInMinutes < 24 * 60) {
+      const hours = Math.floor(diffInMinutes / 60);
+      return `${hours} ساعة`;
+    } else if (diffInMinutes < 24 * 60 * 2) {
+      return 'يوم';
+    } else {
+      const days = Math.floor(diffInMinutes / (24 * 60));
+      return `${days} أيام`;
+    }
+  };
+
   return (
-    <div className="bg-gradient-to-br from-[#EC4E20] to-orange-600 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 text-white">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
       <div className="p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-white bg-opacity-20 rounded-lg">
-            <ExternalLink className="h-5 w-5" />
+          <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
+            <Tag className="h-5 w-5 text-[#EC4E20]" />
           </div>
-          <h3 className="font-semibold text-lg">
-            محتوى مدعوم
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
+              المحتوى المدعوم
+            </h3>
+            <span className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded-full font-medium">
+              مدفوع
+            </span>
+          </div>
         </div>
         
         <div className="space-y-3">
-          {nativeAds.slice(0, 5).map((ad: any) => (
+          {nativeAds.slice(0, 5).map((ad) => (
             <a 
               key={ad.id}
-              href={ad.targetUrl}
+              href={ad.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="block hover:bg-white hover:bg-opacity-10 p-2 rounded cursor-pointer transition-colors border-b border-white border-opacity-20 last:border-0"
+              className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0"
+              onClick={() => handleNativeAdClick(ad)}
             >
-              <h4 className="font-medium leading-tight line-clamp-2 mb-1">
-                {ad.title}
-              </h4>
-              <div className="flex items-center gap-2 text-xs opacity-90">
-                <span>{ad.advertiser}</span>
-                <span>•</span>
-                <span>إعلان</span>
+              <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
+                <div className="flex items-start gap-2">
+                  <span className="flex-1">{ad.title}</span>
+                  <ExternalLink className="h-3 w-3 text-gray-400 flex-shrink-0 mt-1" />
+                </div>
+              </div>
+              <div className="text-xs text-gray-600 dark:text-gray-400">
+                إعلان • منذ {formatTimeAgo(ad.createdAt)}
               </div>
             </a>
           ))}
