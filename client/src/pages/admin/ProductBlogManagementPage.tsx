@@ -85,7 +85,7 @@ const postFormSchema = z.object({
   title: z.string().min(1, "Title is required"),
   content: z.string().min(1, "Content is required"),
   excerpt: z.string().optional(),
-  featuredImage: z.string().url().optional().or(z.literal("")),
+  featuredImage: z.string().optional().or(z.literal("")),
   status: z.enum(["draft", "published", "archived"]),
   categoryId: z.number().optional(),
   tags: z.string().optional(),
