@@ -196,7 +196,7 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
 
   // Filter native ads for this country (if any exist)
   const countryNativeAds = nativeAds.filter((ad: any) => 
-    ad.countryName === currentCountry.name || ad.countryName === countryNameAr
+    ad.countryId === currentCountry.originalId
   );
 
   // If no subcategories configured yet, show coming soon message
