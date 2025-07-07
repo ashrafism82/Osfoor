@@ -46,7 +46,7 @@ interface NewsletterSubscription {
 
 class KitEmailService {
   private apiKey: string;
-  private baseUrl = 'https://api.convertkit.com/v4';
+  private baseUrl = 'https://api.kit.com/v4';
   private defaultFormId = process.env.KIT_FORM_ID || '';
 
   constructor() {
@@ -54,6 +54,9 @@ class KitEmailService {
     
     if (!this.apiKey) {
       console.warn('Kit API key not configured. Email marketing features will be disabled.');
+    } else {
+      console.log('Kit API Key configured, length:', this.apiKey.length);
+      console.log('Kit API Key prefix:', this.apiKey.substring(0, 15) + '...');
     }
   }
 
@@ -67,24 +70,21 @@ class KitEmailService {
     }
 
     try {
-      // Use Kit V4 API format with Bearer token
-      const response = await fetch(`${this.baseUrl}/subscribers`, {
+      // Use Kit V4 Forms API - add subscriber by email to default form
+      // If no form ID is configured, we'll use the global subscribers endpoint
+      const formId = this.defaultFormId;
+      const endpoint = formId ? `${this.baseUrl}/forms/${formId}/subscribers` : `${this.baseUrl}/subscribers`;
+      
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
+          'X-Kit-Api-Key': this.apiKey,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: subscription.email,
+          email_address: subscription.email,
           first_name: subscription.firstName || '',
-          last_name: subscription.lastName || '',
-          tags: this.buildTags(subscription),
-          custom_fields: {
-            language: subscription.language || 'ar',
-            source: subscription.source || 'blog',
-            subscribed_at: new Date().toISOString(),
-            interests: subscription.interests?.join(',') || ''
-          }
+          referrer: subscription.source ? `blog-${subscription.source}` : 'osfoor-blog'
         }),
       });
 
@@ -126,7 +126,7 @@ class KitEmailService {
       const response = await fetch(`${this.baseUrl}/subscribers/${subscriber.id}/unsubscribe`, {
         method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
+          'X-Kit-Api-Key': this.apiKey,
           'Content-Type': 'application/json',
         },
       });
@@ -150,9 +150,9 @@ class KitEmailService {
    */
   private async findSubscriberByEmail(email: string): Promise<KitSubscriber | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/subscribers?email=${encodeURIComponent(email)}`, {
+      const response = await fetch(`${this.baseUrl}/subscribers?email_address=${encodeURIComponent(email)}`, {
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
+          'X-Kit-Api-Key': this.apiKey,
           'Content-Type': 'application/json',
         },
       });
@@ -403,7 +403,7 @@ class KitEmailService {
     try {
       const response = await fetch(`${this.baseUrl}/account`, {
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
+          'X-Kit-Api-Key': this.apiKey,
           'Content-Type': 'application/json',
         },
       });
