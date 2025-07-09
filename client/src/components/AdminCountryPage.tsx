@@ -8,14 +8,13 @@ interface AdminCountryPageProps {
 }
 
 interface AdminCountry {
-  id: number;
+  id: string;
+  type: string;
   name: string;
   nameAr: string;
   nameEn: string;
-  description: string;
-  code: string;
   flag: string;
-  isActive: boolean;
+  originalId: number;
   subcategories: AdminSubcategory[];
 }
 
@@ -26,7 +25,8 @@ interface AdminSubcategory {
   nameEn: string;
   description: string;
   icon: string;
-  countryId: number;
+  countryId: number | null;
+  categoryId: number | null;
   isActive: boolean;
   sortOrder: number;
   rssFeeds: RSSFeed[];
@@ -127,8 +127,8 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
 };
 
 export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPageProps) {
-  // Fetch admin-controlled categories and subcategories (includes both categories and countries)
-  const { data: adminData = [], isLoading: adminDataLoading } = useQuery<any[]>({
+  // Fetch admin-controlled categories and subcategories 
+  const { data: adminCountries = [], isLoading: adminCountriesLoading } = useQuery<AdminCountry[]>({
     queryKey: ['/api/admin/all-categories'],
     staleTime: 30000,
   });
@@ -140,7 +140,7 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     staleTime: 30000,
   });
 
-  if (adminDataLoading) {
+  if (adminCountriesLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
         {[...Array(4)].map((_, i) => (
@@ -157,50 +157,20 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     );
   }
 
-  // Filter countries by the specific country name
-  const currentCountry = adminData.find(item => 
-    item.type === 'country' && (
-      item.name.toLowerCase() === countryNameAr.toLowerCase() ||
-      item.nameEn?.toLowerCase() === countryName.toLowerCase()
-    )
-  );
-
-  if (!currentCountry) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-        <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
-        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-          دولة {countryNameAr} غير متوفرة
-        </h3>
-        <p className="text-gray-600 dark:text-gray-400 max-w-md mb-4">
-          لم يتم إعداد دولة {countryNameAr} في لوحة الإدارة بعد
-        </p>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          يمكن إضافة الدولة وتصنيفاتها الفرعية من قسم إدارة الأخبار العربية
-        </p>
-      </div>
-    );
-  }
-
-  // Extract subcategories if the country exists
-  const subcategories = currentCountry.subcategories || [];
+  // Filter to get only countries from the unified API response
+  const countries = adminCountries.filter(item => item.type === 'country');
   
-  // Filter subcategories by type
-  const regularSubcategories = subcategories.filter((sub: AdminSubcategory) => 
-    !sub.name.includes('إعلانات') && !sub.name.includes('رعاية')
-  );
-  
-  const nativeAdsSubcategories = subcategories.filter((sub: AdminSubcategory) => 
-    sub.name.includes('إعلانات') || sub.name.includes('رعاية')
+  // Find the specific country we're displaying
+  const currentCountry = countries.find(item => 
+    item.name.toLowerCase() === countryNameAr.toLowerCase() ||
+    item.nameEn?.toLowerCase() === countryName.toLowerCase()
   );
 
-  // Filter native ads for this country (if any exist)
-  const countryNativeAds = nativeAds.filter((ad: any) => 
-    ad.countryId === currentCountry.originalId
-  );
+  // Filter only active subcategories that belong to this country
+  const activeSubcategories = currentCountry?.subcategories?.filter((sub: any) => sub.isActive) || [];
 
-  // If no subcategories and no native ads configured yet, show coming soon message
-  if (subcategories.length === 0 && countryNativeAds.length === 0) {
+  // If no country configuration or subcategories found, show empty state
+  if (!currentCountry || activeSubcategories.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
         <Globe className="w-16 h-16 text-[#EC4E20] mb-4" />
@@ -208,7 +178,10 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
           {countryNameAr}
         </h3>
         <p className="text-gray-600 dark:text-gray-400 max-w-md">
-          تصنيفات أخبار {countryNameAr} قريباً
+          لا توجد تصنيفات فرعية تم إنشاؤها لـ {countryNameAr} بعد
+        </p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+          يمكن إضافة تصنيفات فرعية من لوحة الإدارة
         </p>
       </div>
     );
@@ -216,25 +189,7 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
-      {/* Regular Subcategories First */}
-      {regularSubcategories.map((subcategory: AdminSubcategory) => (
-        <SubcategoryCard 
-          key={subcategory.id} 
-          subcategory={subcategory} 
-          countryName={currentCountry.name}
-        />
-      ))}
-      
-      {/* Sponsored Content Subcategory - if there are native ads (always last) */}
-      {countryNativeAds.length > 0 && (
-        <SponsoredContentCard 
-          nativeAds={countryNativeAds}
-          countryName={currentCountry.name}
-        />
-      )}
-      
-      {/* Native Ads Subcategories Always Last */}
-      {nativeAdsSubcategories.map((subcategory: AdminSubcategory) => (
+      {activeSubcategories.map((subcategory: any) => (
         <SubcategoryCard 
           key={subcategory.id} 
           subcategory={subcategory} 

@@ -111,54 +111,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Transform countries to unified format with subcategories
-      // Since countries are temporarily mapped to categories, we need to find 
-      // subcategories that logically belong to each country
+      // Countries are completely independent - only show subcategories with countryId
       const countryItems = countries.map((country: any) => {
-        let countrySubcategories: any[] = [];
-        
-        // Map each country to its corresponding category during database transition
-        const countryToCategoryMapping: Record<number, number> = {
-          1: 1,   // Egypt -> Politics
-          2: 2,   // Saudi Arabia -> Sports  
-          3: 3,   // UAE -> Technology
-          4: 4,   // Qatar -> Business
-          5: 5,   // Kuwait -> Entertainment
-          6: 6,   // Bahrain -> Health
-          7: 7,   // Oman -> Science
-          8: 8,   // Jordan -> Culture
-          9: 9,   // Lebanon -> Religion
-          10: 1,  // Syria -> Politics (fallback)
-          11: 1,  // Iraq -> Politics (fallback)
-          12: 1,  // Palestine -> Politics (fallback)
-          13: 1,  // Morocco -> Politics (fallback)
-          14: 1,  // Algeria -> Politics (fallback)
-          15: 1,  // Tunisia -> Politics (fallback)
-          16: 1,  // Libya -> Politics (fallback)
-          17: 1,  // Sudan -> Politics (fallback)
-          18: 1,  // Somalia -> Politics (fallback)
-          19: 1,  // Djibouti -> Politics (fallback)
-          20: 1,  // Comoros -> Politics (fallback)
-          21: 1,  // Mauritania -> Politics (fallback)
-          22: 1   // Yemen -> Politics (fallback)
-        };
-        
-        const mappedCategoryId = countryToCategoryMapping[country.id] || 1;
-        
-        // First check for proper countryId matches (future-proof)
-        countrySubcategories = subcategories.filter((sub: any) => sub.countryId === country.id);
-        
-        // If no proper countryId matches, use temporary categoryId mapping
-        if (countrySubcategories.length === 0) {
-          if (country.id === 1) { // Egypt - use name-based filtering for precision
-            countrySubcategories = subcategories.filter((sub: any) => 
-              sub.categoryId === mappedCategoryId && 
-              (sub.nameAr.includes('المصري') || sub.nameEn.includes('Egypt') || sub.nameEn.includes('Masry'))
-            );
-          } else {
-            // For other countries, get all subcategories in their mapped category
-            countrySubcategories = subcategories.filter((sub: any) => sub.categoryId === mappedCategoryId);
-          }
-        }
+        // Only get subcategories that have this specific countryId (no fallback to categories)
+        const countrySubcategories = subcategories.filter((sub: any) => sub.countryId === country.id);
         
         const subcategoriesWithFeeds = countrySubcategories.map((sub: any) => ({
           ...sub,
