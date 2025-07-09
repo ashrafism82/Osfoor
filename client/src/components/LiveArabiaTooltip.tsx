@@ -4,14 +4,14 @@ import { Target, Sparkles, DollarSign, ChevronDown, ChevronUp, Info } from "luci
 
 interface LiveArabiaTooltipProps {
   children: React.ReactNode;
-  article: {
+  article?: {
     title: string;
     source: string;
     osfoorAISummary?: string;
     isTranslated?: boolean;
     translationConfidence?: number;
     originalLanguage?: string;
-  };
+  } | null;
 }
 
 export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps) {
@@ -28,6 +28,11 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
     window.addEventListener('resize', checkIsMobile);
     return () => window.removeEventListener('resize', checkIsMobile);
   }, []);
+
+  // Add null check for article
+  if (!article) {
+    return <>{children}</>;
+  }
 
   // Only show LiveArabia features for translated English content
   if (!article.isTranslated || article.originalLanguage !== 'en') {
