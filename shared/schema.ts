@@ -180,6 +180,7 @@ export const insertSubcategorySchema = createInsertSchema(subcategories).pick({
   description: true,
   icon: true,
   categoryId: true,
+  countryId: true,
   keywords: true,
   isActive: true,
   sortOrder: true,
