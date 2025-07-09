@@ -344,17 +344,7 @@ function SubcategoryCard({
           )}
         </div>
         
-        {news.length > 0 && (
-          <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
-            <a 
-              href={`/subcategory/${subcategory.id}`}
-              className="text-xs text-[#EC4E20] hover:text-[#B8421C] font-medium flex items-center gap-1 transition-colors"
-            >
-              <span>عرض المزيد</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
-        )}
+
       </div>
     </div>
   );
