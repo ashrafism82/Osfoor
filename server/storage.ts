@@ -47,6 +47,7 @@ export interface IStorage {
   // Subcategory operations - Admin panel controls these
   getSubcategories(): Promise<Subcategory[]>;
   getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]>;
+  getSubcategoriesByCountry(countryId: number): Promise<Subcategory[]>;
   getSubcategoryById(id: number): Promise<Subcategory | undefined>;
   createSubcategory(subcategory: InsertSubcategory): Promise<Subcategory>;
   updateSubcategory(id: number, updates: Partial<InsertSubcategory>): Promise<Subcategory | undefined>;
@@ -230,7 +231,19 @@ class DatabaseStorage implements IStorage {
 
   async getSubcategoriesByCategory(categoryId: number): Promise<Subcategory[]> {
     return await db.select().from(subcategories)
-      .where(eq(subcategories.categoryId, categoryId))
+      .where(and(
+        eq(subcategories.categoryId, categoryId),
+        isNull(subcategories.countryId)
+      ))
+      .orderBy(asc(subcategories.sortOrder));
+  }
+
+  async getSubcategoriesByCountry(countryId: number): Promise<Subcategory[]> {
+    return await db.select().from(subcategories)
+      .where(and(
+        eq(subcategories.countryId, countryId),
+        isNull(subcategories.categoryId)
+      ))
       .orderBy(asc(subcategories.sortOrder));
   }
 
@@ -246,7 +259,8 @@ class DatabaseStorage implements IStorage {
       nameAr: subcategory.nameAr,
       nameEn: subcategory.nameEn,
       description: subcategory.description,
-      categoryId: subcategory.categoryId,
+      categoryId: subcategory.categoryId || null,
+      countryId: subcategory.countryId || null,
       isActive: subcategory.isActive ?? true,
       sortOrder: subcategory.sortOrder ?? 0,
       keywords: []

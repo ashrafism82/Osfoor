@@ -221,6 +221,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/subcategories/country/:countryId", async (req, res) => {
+    try {
+      const countryId = parseInt(req.params.countryId);
+      const subcategories = await storage.getSubcategoriesByCountry(countryId);
+      res.json(subcategories);
+    } catch (error) {
+      console.error("Error fetching subcategories by country:", error);
+      res.status(500).json({ message: "Failed to fetch subcategories" });
+    }
+  });
+
   app.post("/api/admin/subcategories", async (req, res) => {
     try {
       const subcategorySchema = z.object({
@@ -236,21 +247,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const validatedData = subcategorySchema.parse(req.body);
       
-      // Ensure either categoryId or countryId is provided
+      // Ensure either categoryId or countryId is provided, but not both
       if (!validatedData.categoryId && !validatedData.countryId) {
         return res.status(400).json({ message: "Either categoryId or countryId must be provided" });
       }
       
-      // Create the final data object with required fields
-      // For now, map countries to categories until database migration is complete
-      let finalCategoryId = validatedData.categoryId;
-      if (!finalCategoryId && validatedData.countryId) {
-        // Map country IDs to existing category IDs temporarily
-        // Countries 1-9 map to categories 1-9, others default to category 1
-        finalCategoryId = validatedData.countryId <= 9 ? validatedData.countryId : 1;
-      }
-      if (!finalCategoryId) {
-        finalCategoryId = 1; // Default fallback
+      if (validatedData.categoryId && validatedData.countryId) {
+        return res.status(400).json({ message: "Cannot specify both categoryId and countryId" });
       }
 
       const finalData = {
@@ -261,7 +264,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         keywords: validatedData.keywords || [],
         isActive: validatedData.isActive ?? true,
         sortOrder: validatedData.sortOrder ?? 0,
-        categoryId: finalCategoryId,
+        categoryId: validatedData.categoryId || null,
+        countryId: validatedData.countryId || null,
       };
       
       const subcategory = await storage.createSubcategory(finalData);
@@ -810,13 +814,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Known RSS feeds for websites that block autodiscovery
       const knownRssFeeds: Record<string, Array<{url: string, title: string}>> = {
         'almasryalyoum.com': [
-          { url: 'https://www.almasryalyoum.com/rss/rssfeed', title: 'المصري اليوم - آخر الأخبار' },
-          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/1', title: 'المصري اليوم - سياسة' },
-          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/2', title: 'المصري اليوم - اقتصاد' },
-          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/3', title: 'المصري اليوم - رياضة' },
-          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/4', title: 'المصري اليوم - ثقافة' },
-          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/5', title: 'المصري اليوم - حوادث وقضايا' },
-          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/6', title: 'المصري اليوم - منوعات' }
+          { url: 'https://www.almasryalyoum.com/rss/rssfeed', title: 'المصري اليوم - آخر الأخبار' }
         ],
         'youm7.com': [
           { url: 'https://www.youm7.com/rss/SectionRss?SectionID=294', title: 'اليوم السابع - آخر الأخبار' },
