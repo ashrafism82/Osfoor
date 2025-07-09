@@ -7,6 +7,7 @@ import { liveArabiaProtocol } from "./liveArabiaProtocol";
 import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
+import * as cheerio from 'cheerio';
 
 // Helper function for real-time translation
 function generateProperArabicSummary(article: any, arabicTitle?: string): string {
@@ -699,6 +700,202 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // RSS autodiscovery endpoint
+  app.post("/api/admin/discover-rss", async (req, res) => {
+    try {
+      const { url } = req.body;
+      
+      if (!url) {
+        return res.status(400).json({ message: "URL is required" });
+      }
+      
+      // Normalize URL
+      let normalizedUrl = url.trim();
+      if (normalizedUrl.startsWith('www.')) {
+        normalizedUrl = 'https://' + normalizedUrl;
+      } else if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+        normalizedUrl = 'https://' + normalizedUrl;
+      }
+      
+      // Validate URL format
+      try {
+        new URL(normalizedUrl);
+      } catch {
+        return res.status(400).json({ 
+          message: "صيغة URL غير صحيحة", 
+          feeds: [] 
+        });
+      }
+      
+      const discoveredFeeds: Array<{url: string, title: string, type: string}> = [];
+      
+      try {
+        // Step 1: Check if the URL itself is an RSS feed
+        const directFeedCheck = await testRSSUrl(normalizedUrl);
+        if (directFeedCheck.isValid) {
+          discoveredFeeds.push({
+            url: normalizedUrl,
+            title: 'RSS Feed مباشر',
+            type: 'direct'
+          });
+        }
+        
+        // Step 2: Try RSS autodiscovery by parsing HTML
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 10000);
+          
+          const response = await fetch(normalizedUrl, {
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (compatible; Osfoor News Aggregator)',
+              'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            },
+            signal: controller.signal
+          });
+          
+          clearTimeout(timeoutId);
+          
+          if (response.ok) {
+            const html = await response.text();
+            const $ = cheerio.load(html);
+            
+            // Look for RSS autodiscovery links
+            $('link[rel="alternate"]').each((_, element) => {
+              const type = $(element).attr('type');
+              const href = $(element).attr('href');
+              const title = $(element).attr('title');
+              
+              if (type && href && (
+                type.includes('application/rss+xml') || 
+                type.includes('application/atom+xml') ||
+                type.includes('application/xml')
+              )) {
+                // Convert relative URLs to absolute
+                let feedUrl = href;
+                if (href.startsWith('/')) {
+                  const baseUrl = new URL(normalizedUrl);
+                  feedUrl = `${baseUrl.protocol}//${baseUrl.host}${href}`;
+                } else if (href.startsWith('./')) {
+                  feedUrl = new URL(href, normalizedUrl).href;
+                } else if (!href.startsWith('http')) {
+                  feedUrl = new URL(href, normalizedUrl).href;
+                }
+                
+                if (!discoveredFeeds.some(feed => feed.url === feedUrl)) {
+                  discoveredFeeds.push({
+                    url: feedUrl,
+                    title: title || 'RSS Feed مكتشف',
+                    type: 'autodiscovery'
+                  });
+                }
+              }
+            });
+          }
+        } catch (htmlError) {
+          console.log('HTML parsing failed, continuing with pattern testing');
+        }
+        
+        // Step 3: Try common RSS patterns
+        const baseUrl = new URL(normalizedUrl);
+        const commonPatterns = [
+          `${baseUrl.origin}/feed`,
+          `${baseUrl.origin}/feeds`,
+          `${baseUrl.origin}/rss`,
+          `${baseUrl.origin}/feed.xml`,
+          `${baseUrl.origin}/rss.xml`,
+          `${baseUrl.origin}/feeds/all.atom.xml`,
+          `${baseUrl.origin}/feeds/posts/default`,
+          `${baseUrl.origin}/feeds/posts/default?alt=rss`,
+          `${baseUrl.origin}/atom.xml`,
+          `${baseUrl.origin}/index.xml`
+        ];
+        
+        // WordPress-specific patterns if it looks like WordPress
+        if (normalizedUrl.includes('wp-') || normalizedUrl.includes('wordpress')) {
+          commonPatterns.push(
+            `${baseUrl.origin}/wp-rss.php`,
+            `${baseUrl.origin}/wp-rss2.php`,
+            `${baseUrl.origin}/?feed=rss`,
+            `${baseUrl.origin}/?feed=rss2`,
+            `${baseUrl.origin}/?feed=atom`
+          );
+        }
+        
+        // Test each pattern
+        for (const pattern of commonPatterns) {
+          try {
+            const patternCheck = await testRSSUrl(pattern);
+            if (patternCheck.isValid && !discoveredFeeds.some(feed => feed.url === pattern)) {
+              discoveredFeeds.push({
+                url: pattern,
+                title: 'RSS Feed نمط شائع',
+                type: 'pattern'
+              });
+            }
+          } catch (patternError) {
+            // Continue with next pattern
+          }
+        }
+        
+        res.json({
+          message: discoveredFeeds.length > 0 
+            ? `تم اكتشاف ${discoveredFeeds.length} RSS feed`
+            : 'لم يتم العثور على RSS feeds',
+          feeds: discoveredFeeds,
+          originalUrl: normalizedUrl
+        });
+        
+      } catch (error: any) {
+        console.error("RSS discovery error:", error);
+        res.status(500).json({ 
+          message: "خطأ في اكتشاف RSS feeds", 
+          feeds: [] 
+        });
+      }
+      
+    } catch (error: any) {
+      console.error("RSS discovery endpoint error:", error);
+      res.status(500).json({ 
+        message: "خطأ في الخادم", 
+        feeds: [] 
+      });
+    }
+  });
+
+  // Helper function to test if a URL is a valid RSS feed
+  async function testRSSUrl(url: string): Promise<{isValid: boolean, error?: string}> {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; Osfoor News Aggregator)',
+          'Accept': 'application/rss+xml, application/xml, text/xml'
+        },
+        signal: controller.signal
+      });
+      
+      clearTimeout(timeoutId);
+      
+      if (!response.ok) {
+        return { isValid: false, error: `HTTP ${response.status}` };
+      }
+      
+      const content = await response.text();
+      
+      // Basic XML validation
+      if (!content.includes('<rss') && !content.includes('<feed') && !content.includes('<?xml')) {
+        return { isValid: false, error: 'Not XML/RSS content' };
+      }
+      
+      return { isValid: true };
+      
+    } catch (error: any) {
+      return { isValid: false, error: error.message };
+    }
+  }
 
   app.delete("/api/rss-feeds/:id", async (req, res) => {
     try {

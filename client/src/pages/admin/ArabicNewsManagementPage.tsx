@@ -453,6 +453,12 @@ export default function ArabicNewsManagementPage() {
   const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
   const [iconSearchQuery, setIconSearchQuery] = useState('');
 
+  // RSS Discovery state
+  const [showRssDiscovery, setShowRssDiscovery] = useState(false);
+  const [discoveryUrl, setDiscoveryUrl] = useState('');
+  const [discoveredFeeds, setDiscoveredFeeds] = useState<Array<{url: string, title: string, type: string}>>([]);
+  const [isDiscovering, setIsDiscovering] = useState(false);
+
   // Native Ads state
   const [showAddNativeAd, setShowAddNativeAd] = useState(false);
   const [showEditNativeAd, setShowEditNativeAd] = useState(false);
@@ -931,6 +937,65 @@ export default function ArabicNewsManagementPage() {
     });
   };
 
+  // RSS Discovery function
+  const handleDiscoverRss = async () => {
+    if (!discoveryUrl.trim()) {
+      toast({
+        title: "خطأ",
+        description: "يرجى إدخال رابط الموقع",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsDiscovering(true);
+    try {
+      const response = await fetch('/api/admin/discover-rss', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: discoveryUrl })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to discover RSS feeds');
+      }
+
+      const result = await response.json();
+      setDiscoveredFeeds(result.feeds || []);
+      
+      toast({
+        title: result.feeds?.length > 0 ? "نجح الاكتشاف" : "لم يتم العثور على RSS",
+        description: result.message,
+        variant: result.feeds?.length > 0 ? "default" : "destructive",
+      });
+    } catch (error: any) {
+      toast({
+        title: "خطأ في اكتشاف RSS",
+        description: error.message || "حدث خطأ أثناء اكتشاف RSS feeds",
+        variant: "destructive",
+      });
+      setDiscoveredFeeds([]);
+    } finally {
+      setIsDiscovering(false);
+    }
+  };
+
+  const handleSelectDiscoveredFeed = (feed: {url: string, title: string, type: string}) => {
+    setFeedForm(prev => ({
+      ...prev,
+      url: feed.url,
+      name: feed.title
+    }));
+    setShowRssDiscovery(false);
+    setShowAddFeed(true);
+    
+    toast({
+      title: "تم تحديد RSS Feed",
+      description: `تم تحديد ${feed.title} - يمكنك الآن إضافة التفاصيل المتبقية`,
+    });
+  };
+
   // Handle drag end for subcategories reordering
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -1339,17 +1404,92 @@ export default function ArabicNewsManagementPage() {
                   </SelectContent>
                 </Select>
 
-                <Dialog open={showAddFeed} onOpenChange={setShowAddFeed}>
-                  <DialogTrigger asChild>
-                    <Button 
-                      size="sm" 
-                      disabled={!selectedSubcategoryId}
-                      className="w-full"
-                    >
-                      <Plus className="h-4 w-4 ml-2" />
-                      إضافة مصدر RSS
-                    </Button>
-                  </DialogTrigger>
+                <div className="flex gap-2">
+                  <Dialog open={showRssDiscovery} onOpenChange={setShowRssDiscovery}>
+                    <DialogTrigger asChild>
+                      <Button 
+                        size="sm" 
+                        disabled={!selectedSubcategoryId}
+                        variant="outline"
+                        className="flex-1"
+                      >
+                        <Search className="h-4 w-4 ml-2" />
+                        اكتشاف RSS
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>اكتشاف RSS Feeds</DialogTitle>
+                        <DialogDescription>
+                          أدخل رابط الموقع لاكتشاف RSS feeds المتاحة تلقائياً
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        <div>
+                          <Label htmlFor="discoveryUrl">رابط الموقع</Label>
+                          <Input
+                            id="discoveryUrl"
+                            value={discoveryUrl}
+                            onChange={(e) => setDiscoveryUrl(e.target.value)}
+                            placeholder="https://example.com"
+                          />
+                        </div>
+                        <Button
+                          onClick={handleDiscoverRss}
+                          disabled={isDiscovering || !discoveryUrl.trim()}
+                          className="w-full"
+                        >
+                          {isDiscovering ? (
+                            <>
+                              <RefreshCw className="h-4 w-4 animate-spin ml-2" />
+                              جاري الاكتشاف...
+                            </>
+                          ) : (
+                            <>
+                              <Search className="h-4 w-4 ml-2" />
+                              اكتشاف RSS Feeds
+                            </>
+                          )}
+                        </Button>
+                        
+                        {discoveredFeeds.length > 0 && (
+                          <div className="space-y-2">
+                            <h4 className="font-medium">RSS Feeds المكتشفة:</h4>
+                            {discoveredFeeds.map((feed, index) => (
+                              <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                                <div className="flex-1">
+                                  <div className="font-medium">{feed.title}</div>
+                                  <div className="text-sm text-gray-500 truncate">{feed.url}</div>
+                                  <Badge variant="outline" className="text-xs mt-1">
+                                    {feed.type === 'direct' ? 'RSS مباشر' : 
+                                     feed.type === 'autodiscovery' ? 'اكتشاف تلقائي' : 'نمط شائع'}
+                                  </Badge>
+                                </div>
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleSelectDiscoveredFeed(feed)}
+                                >
+                                  اختيار
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  <Dialog open={showAddFeed} onOpenChange={setShowAddFeed}>
+                    <DialogTrigger asChild>
+                      <Button 
+                        size="sm" 
+                        disabled={!selectedSubcategoryId}
+                        className="flex-1"
+                      >
+                        <Plus className="h-4 w-4 ml-2" />
+                        إضافة مصدر RSS
+                      </Button>
+                    </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>إضافة مصدر RSS جديد</DialogTitle>
@@ -1424,6 +1564,7 @@ export default function ArabicNewsManagementPage() {
                     </DialogFooter>
                   </DialogContent>
                 </Dialog>
+                </div>
 
                 <div className="space-y-2">
                   {getFilteredFeeds().slice(0, 5).map((feed: any) => (
