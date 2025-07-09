@@ -84,31 +84,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get combined categories and countries for dropdown (31 total items)
   app.get("/api/admin/all-categories", async (req, res) => {
     try {
-      const [categories, countries] = await Promise.all([
+      const [categories, countries, subcategories, rssFeeds] = await Promise.all([
         storage.getCategories(),
-        storage.getCountries()
+        storage.getCountries(),
+        storage.getSubcategories(),
+        storage.getRssFeeds()
       ]);
       
-      // Transform categories to unified format
-      const categoryItems = categories.map((cat: any) => ({
-        id: `category-${cat.id}`,
-        type: 'category',
-        name: cat.nameAr || cat.name,
-        nameEn: cat.name,
-        nameAr: cat.nameAr,
-        originalId: cat.id
-      }));
+      // Transform categories to unified format with subcategories
+      const categoryItems = categories.map((cat: any) => {
+        const categorySubcategories = subcategories.filter((sub: any) => sub.categoryId === cat.id);
+        const subcategoriesWithFeeds = categorySubcategories.map((sub: any) => ({
+          ...sub,
+          rssFeeds: rssFeeds.filter((feed: any) => feed.subcategoryId === sub.id)
+        }));
+        
+        return {
+          id: `category-${cat.id}`,
+          type: 'category',
+          name: cat.nameAr || cat.name,
+          nameEn: cat.name,
+          nameAr: cat.nameAr,
+          originalId: cat.id,
+          subcategories: subcategoriesWithFeeds
+        };
+      });
 
-      // Transform countries to unified format  
-      const countryItems = countries.map((country: any) => ({
-        id: `country-${country.id}`,
-        type: 'country',
-        name: country.nameAr || country.name,
-        nameEn: country.name,
-        nameAr: country.nameAr,
-        flag: country.flag,
-        originalId: country.id
-      }));
+      // Transform countries to unified format with subcategories
+      // Since countries are temporarily mapped to categories, we need to find 
+      // subcategories that logically belong to each country
+      const countryItems = countries.map((country: any) => {
+        // For Egypt (countryId: 1), find subcategories in Politics category (categoryId: 1)
+        // that are meant for Egypt specifically
+        let countrySubcategories: any[] = [];
+        
+        if (country.id === 1) { // Egypt
+          // Find subcategories in Politics category that are Egyptian news sources
+          countrySubcategories = subcategories.filter((sub: any) => 
+            sub.categoryId === 1 && 
+            (sub.nameAr.includes('المصري') || sub.nameEn.includes('Egypt') || sub.nameEn.includes('Masry'))
+          );
+        }
+        // Add mapping for other countries as needed
+        
+        const subcategoriesWithFeeds = countrySubcategories.map((sub: any) => ({
+          ...sub,
+          rssFeeds: rssFeeds.filter((feed: any) => feed.subcategoryId === sub.id)
+        }));
+        
+        return {
+          id: `country-${country.id}`,
+          type: 'country',
+          name: country.nameAr || country.name,
+          nameEn: country.name,
+          nameAr: country.nameAr,
+          flag: country.flag,
+          originalId: country.id,
+          subcategories: subcategoriesWithFeeds
+        };
+      });
 
       // Combine and sort
       const allItems = [...categoryItems, ...countryItems].sort((a, b) => 
