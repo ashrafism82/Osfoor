@@ -716,10 +716,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         clearTimeout(timeoutId);
         
         if (!response.ok) {
+          let errorMessage = `خطأ HTTP ${response.status}: ${response.statusText}`;
+          if (response.status === 403) {
+            errorMessage = "تم حظر الوصول إلى RSS feed (403 Forbidden) - قد يكون الموقع يمنع الوصول الآلي. يمكنك إضافة الرابط يدوياً إذا كنت متأكداً من صحته.";
+          } else if (response.status === 404) {
+            errorMessage = "RSS feed غير موجود (404 Not Found) - تحقق من صحة الرابط";
+          } else if (response.status === 429) {
+            errorMessage = "تم تجاوز حد الطلبات (429 Too Many Requests) - الموقع يحد من عدد الطلبات";
+          }
+          
           return res.status(400).json({ 
-            message: `خطأ HTTP ${response.status}: ${response.statusText}`, 
+            message: errorMessage, 
             isValid: false,
-            httpStatus: response.status
+            httpStatus: response.status,
+            canAddManually: response.status === 403
           });
         }
         
@@ -797,6 +807,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const discoveredFeeds: Array<{url: string, title: string, type: string}> = [];
       
+      // Known RSS feeds for websites that block autodiscovery
+      const knownRssFeeds: Record<string, Array<{url: string, title: string}>> = {
+        'almasryalyoum.com': [
+          { url: 'https://www.almasryalyoum.com/rss/rssfeed', title: 'المصري اليوم - آخر الأخبار' },
+          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/1', title: 'المصري اليوم - سياسة' },
+          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/2', title: 'المصري اليوم - اقتصاد' },
+          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/3', title: 'المصري اليوم - رياضة' },
+          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/4', title: 'المصري اليوم - ثقافة' },
+          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/5', title: 'المصري اليوم - حوادث وقضايا' },
+          { url: 'https://www.almasryalyoum.com/rss/categoriesrssfeed/6', title: 'المصري اليوم - منوعات' }
+        ],
+        'youm7.com': [
+          { url: 'https://www.youm7.com/rss/SectionRss?SectionID=294', title: 'اليوم السابع - آخر الأخبار' },
+          { url: 'https://www.youm7.com/rss/SectionRss?SectionID=295', title: 'اليوم السابع - سياسة' },
+          { url: 'https://www.youm7.com/rss/SectionRss?SectionID=296', title: 'اليوم السابع - اقتصاد' },
+          { url: 'https://www.youm7.com/rss/SectionRss?SectionID=297', title: 'اليوم السابع - رياضة' }
+        ],
+        'albawabhnews.com': [
+          { url: 'https://www.albawabhnews.com/rss', title: 'البوابة نيوز - آخر الأخبار' }
+        ],
+        'dostor.org': [
+          { url: 'https://www.dostor.org/rss', title: 'الدستور - آخر الأخبار' },
+          { url: 'https://www.dostor.org/rss/politics', title: 'الدستور - سياسة' },
+          { url: 'https://www.dostor.org/rss/economy', title: 'الدستور - اقتصاد' }
+        ],
+        'elwatan.com': [
+          { url: 'https://www.elwatan.com/rss', title: 'الوطن - آخر الأخبار' }
+        ],
+        'vetogate.com': [
+          { url: 'https://www.vetogate.com/rss', title: 'فيتو - آخر الأخبار' }
+        ],
+        'elbalad.news': [
+          { url: 'https://www.elbalad.news/rss', title: 'البلد - آخر الأخبار' }
+        ]
+      };
+      
       try {
         // Step 1: Check if the URL itself is an RSS feed
         const directFeedCheck = await testRSSUrl(normalizedUrl);
@@ -805,6 +851,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
             url: normalizedUrl,
             title: 'RSS Feed مباشر',
             type: 'direct'
+          });
+        }
+        
+        // Step 1.5: Check if we have known RSS feeds for this domain
+        const domain = new URL(normalizedUrl).hostname.replace('www.', '');
+        if (knownRssFeeds[domain]) {
+          knownRssFeeds[domain].forEach(feed => {
+            if (!discoveredFeeds.some(existing => existing.url === feed.url)) {
+              discoveredFeeds.push({
+                url: feed.url,
+                title: feed.title,
+                type: 'known'
+              });
+            }
           });
         }
         
