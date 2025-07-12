@@ -489,12 +489,14 @@ export default function ArabicNewsManagementPage() {
     url: '',
     language: 'ar' as 'ar' | 'en',
     keywords: [] as string[],
+    excludeKeywords: [] as string[],
     isActive: true,
     updateFrequency: 60,
     feedWeight: 1.0
   });
 
   const [feedKeywordInput, setFeedKeywordInput] = useState('');
+  const [feedExcludeKeywordInput, setFeedExcludeKeywordInput] = useState('');
   const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
   const [iconSearchQuery, setIconSearchQuery] = useState('');
 
@@ -738,10 +740,13 @@ export default function ArabicNewsManagementPage() {
         url: '',
         language: 'ar',
         keywords: [],
+        excludeKeywords: [],
         isActive: true,
         updateFrequency: 60,
         feedWeight: 1.0
       });
+      setFeedKeywordInput('');
+      setFeedExcludeKeywordInput('');
       toast({
         title: "تم إنشاء مصدر RSS",
         description: "تم إضافة مصدر RSS بنجاح",
@@ -878,6 +883,23 @@ export default function ArabicNewsManagementPage() {
     }));
   };
 
+  const addFeedExcludeKeyword = () => {
+    if (feedExcludeKeywordInput.trim() && !feedForm.excludeKeywords.includes(feedExcludeKeywordInput.trim())) {
+      setFeedForm(prev => ({
+        ...prev,
+        excludeKeywords: [...prev.excludeKeywords, feedExcludeKeywordInput.trim()]
+      }));
+      setFeedExcludeKeywordInput('');
+    }
+  };
+
+  const removeFeedExcludeKeyword = (keyword: string) => {
+    setFeedForm(prev => ({
+      ...prev,
+      excludeKeywords: prev.excludeKeywords.filter(k => k !== keyword)
+    }));
+  };
+
   const handleEditSubcategory = (subcategory: any) => {
     setEditingSubcategory(subcategory);
     setSubcategoryForm({
@@ -897,6 +919,7 @@ export default function ArabicNewsManagementPage() {
       url: feed.url,
       language: feed.language || 'ar',
       keywords: feed.keywords || [],
+      excludeKeywords: feed.excludeKeywords || [],
       isActive: feed.isActive,
       updateFrequency: feed.updateFrequency || 60,
       feedWeight: feed.feedWeight || 1.0
@@ -1616,12 +1639,12 @@ export default function ArabicNewsManagementPage() {
                         </Select>
                       </div>
                       <div>
-                        <Label>الكلمات المفتاحية للتصفية</Label>
+                        <Label>الكلمات المفتاحية للتضمين (Include Keywords)</Label>
                         <div className="flex gap-2 mb-2">
                           <Input
                             value={feedKeywordInput}
                             onChange={(e) => setFeedKeywordInput(e.target.value)}
-                            placeholder="أضف كلمة مفتاحية للتصفية"
+                            placeholder="أضف كلمة مفتاحية للتضمين"
                             onKeyPress={(e) => e.key === 'Enter' && addFeedKeyword()}
                           />
                           <Button type="button" onClick={addFeedKeyword} size="sm">
@@ -1630,14 +1653,40 @@ export default function ArabicNewsManagementPage() {
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {feedForm.keywords.map((keyword, index) => (
-                            <Badge key={index} variant="secondary" className="cursor-pointer"
+                            <Badge key={index} variant="secondary" className="cursor-pointer bg-green-100 text-green-800"
                               onClick={() => removeFeedKeyword(keyword)}>
-                              {keyword} ×
+                              ✓ {keyword} ×
                             </Badge>
                           ))}
                         </div>
                         <p className="text-xs text-gray-500 mt-2">
                           ستعرض الأخبار التي تحتوي على هذه الكلمات المفتاحية فقط
+                        </p>
+                      </div>
+
+                      <div>
+                        <Label>الكلمات المفتاحية للاستبعاد (Exclude Keywords)</Label>
+                        <div className="flex gap-2 mb-2">
+                          <Input
+                            value={feedExcludeKeywordInput}
+                            onChange={(e) => setFeedExcludeKeywordInput(e.target.value)}
+                            placeholder="أضف كلمة مفتاحية للاستبعاد"
+                            onKeyPress={(e) => e.key === 'Enter' && addFeedExcludeKeyword()}
+                          />
+                          <Button type="button" onClick={addFeedExcludeKeyword} size="sm">
+                            إضافة
+                          </Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {feedForm.excludeKeywords.map((keyword, index) => (
+                            <Badge key={index} variant="secondary" className="cursor-pointer bg-red-100 text-red-800"
+                              onClick={() => removeFeedExcludeKeyword(keyword)}>
+                              🚫 {keyword} ×
+                            </Badge>
+                          ))}
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          سيتم استبعاد الأخبار التي تحتوي على هذه الكلمات المفتاحية
                         </p>
                       </div>
                     </div>
@@ -1689,10 +1738,20 @@ export default function ArabicNewsManagementPage() {
                         )}
                         {feed.keywords && feed.keywords.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-2">
-                            <span className="text-xs text-gray-600">الكلمات المفتاحية:</span>
+                            <span className="text-xs text-gray-600">تضمين:</span>
                             {feed.keywords.map((keyword: string, index: number) => (
-                              <Badge key={index} variant="outline" className="text-xs">
-                                {keyword}
+                              <Badge key={index} variant="outline" className="text-xs bg-green-50 text-green-800 border-green-300">
+                                ✓ {keyword}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                        {feed.excludeKeywords && feed.excludeKeywords.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            <span className="text-xs text-gray-600">استبعاد:</span>
+                            {feed.excludeKeywords.map((keyword: string, index: number) => (
+                              <Badge key={index} variant="outline" className="text-xs bg-red-50 text-red-800 border-red-300">
+                                🚫 {keyword}
                               </Badge>
                             ))}
                           </div>
@@ -2018,12 +2077,12 @@ export default function ArabicNewsManagementPage() {
                 />
               </div>
               <div>
-                <Label>الكلمات المفتاحية للتصفية</Label>
+                <Label>الكلمات المفتاحية للتضمين (Include Keywords)</Label>
                 <div className="flex gap-2 mb-2">
                   <Input
                     value={feedKeywordInput}
                     onChange={(e) => setFeedKeywordInput(e.target.value)}
-                    placeholder="أضف كلمة مفتاحية للتصفية"
+                    placeholder="أضف كلمة مفتاحية للتضمين"
                     onKeyPress={(e) => e.key === 'Enter' && addFeedKeyword()}
                   />
                   <Button type="button" onClick={addFeedKeyword} size="sm">
@@ -2032,14 +2091,40 @@ export default function ArabicNewsManagementPage() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {feedForm.keywords.map((keyword, index) => (
-                    <Badge key={index} variant="secondary" className="cursor-pointer"
+                    <Badge key={index} variant="secondary" className="cursor-pointer bg-green-100 text-green-800"
                       onClick={() => removeFeedKeyword(keyword)}>
-                      {keyword} ×
+                      ✓ {keyword} ×
                     </Badge>
                   ))}
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
                   ستعرض الأخبار التي تحتوي على هذه الكلمات المفتاحية فقط
+                </p>
+              </div>
+
+              <div>
+                <Label>الكلمات المفتاحية للاستبعاد (Exclude Keywords)</Label>
+                <div className="flex gap-2 mb-2">
+                  <Input
+                    value={feedExcludeKeywordInput}
+                    onChange={(e) => setFeedExcludeKeywordInput(e.target.value)}
+                    placeholder="أضف كلمة مفتاحية للاستبعاد"
+                    onKeyPress={(e) => e.key === 'Enter' && addFeedExcludeKeyword()}
+                  />
+                  <Button type="button" onClick={addFeedExcludeKeyword} size="sm">
+                    إضافة
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {feedForm.excludeKeywords.map((keyword, index) => (
+                    <Badge key={index} variant="secondary" className="cursor-pointer bg-red-100 text-red-800"
+                      onClick={() => removeFeedExcludeKeyword(keyword)}>
+                      🚫 {keyword} ×
+                    </Badge>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  سيتم استبعاد الأخبار التي تحتوي على هذه الكلمات المفتاحية
                 </p>
               </div>
               <div className="flex items-center space-x-2">

@@ -197,6 +197,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         categoryId: z.number().nullable().optional(),
         countryId: z.number().nullable().optional(),
         keywords: z.array(z.string()).default([]),
+        excludeKeywords: z.array(z.string()).default([]),
         isActive: z.boolean().default(true),
         sortOrder: z.number().default(0),
       });
@@ -420,6 +421,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         countryId: z.number().optional(),
         language: z.string().default("ar"),
         keywords: z.array(z.string()).default([]),
+        excludeKeywords: z.array(z.string()).default([]),
         isActive: z.boolean().default(true),
         updateFrequency: z.coerce.number().default(30),
         feedWeight: z.coerce.number().default(1.0),
