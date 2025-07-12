@@ -63,7 +63,8 @@ export const rssFeeds = pgTable("rss_feeds", {
   subcategoryId: integer("subcategory_id").references(() => subcategories.id).notNull(),
   countryId: integer("country_id").references(() => countries.id),
   language: varchar("language", { length: 5 }).default("ar"),
-  keywords: json("keywords").$type<string[]>().default([]), // Keywords for filtering articles
+  keywords: json("keywords").$type<string[]>().default([]), // Include keywords: articles must contain these
+  excludeKeywords: json("exclude_keywords").$type<string[]>().default([]), // Exclude keywords: articles must NOT contain these
   isActive: boolean("is_active").default(true),
   lastUpdated: timestamp("last_updated"),
   updateFrequency: integer("update_frequency").default(30), // minutes
@@ -195,6 +196,7 @@ export const insertRssFeedSchema = createInsertSchema(rssFeeds).pick({
   isActive: true,
   updateFrequency: true,
   keywords: true,
+  excludeKeywords: true,
 });
 
 export const insertNewsItemSchema = createInsertSchema(newsItems).pick({

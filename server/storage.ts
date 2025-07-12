@@ -355,11 +355,15 @@ class DatabaseStorage implements IStorage {
   }
 
   async createRssFeed(feed: InsertRssFeed): Promise<RssFeed> {
-    // Ensure keywords is a proper string array for JSON storage
+    // Ensure keywords and excludeKeywords are proper string arrays for JSON storage
     const insertData: any = { ...feed };
     if (feed.keywords) {
       // Convert array-like object to actual string array
       insertData.keywords = Object.values(feed.keywords).filter(k => typeof k === 'string') as string[];
+    }
+    if (feed.excludeKeywords) {
+      // Convert array-like object to actual string array
+      insertData.excludeKeywords = Object.values(feed.excludeKeywords).filter(k => typeof k === 'string') as string[];
     }
     
     try {
@@ -382,10 +386,13 @@ class DatabaseStorage implements IStorage {
   }
 
   async updateRssFeed(id: number, updates: Partial<InsertRssFeed>): Promise<RssFeed | undefined> {
-    // Handle keywords array properly
+    // Handle keywords and excludeKeywords arrays properly
     const updateData: any = { ...updates, updatedAt: new Date() };
     if (updates.keywords && Array.isArray(updates.keywords)) {
       updateData.keywords = updates.keywords;
+    }
+    if (updates.excludeKeywords && Array.isArray(updates.excludeKeywords)) {
+      updateData.excludeKeywords = updates.excludeKeywords;
     }
     
     const [updated] = await db.update(rssFeeds)

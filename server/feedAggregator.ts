@@ -12,6 +12,7 @@ interface FeedConfig {
   subcategoryId?: number;
   countryId?: number;
   keywords?: string[];
+  excludeKeywords?: string[];
   isActive: boolean;
   language: 'ar' | 'en';
 }
@@ -71,6 +72,7 @@ class FeedAggregator {
             subcategoryId: feed.subcategoryId || undefined,
             countryId: feed.countryId || undefined,
             keywords: feed.keywords || [],
+            excludeKeywords: feed.excludeKeywords || [],
             isActive: feed.isActive || true,
             language: (feed.language || 'ar') as 'ar' | 'en'
           };
@@ -131,9 +133,14 @@ class FeedAggregator {
       const dbFeed = dbFeeds.find(f => f.url === feed.url);
       const feedDbId = dbFeed?.id;
       
-      // Update feed config with keywords from database
-      if (dbFeed && dbFeed.keywords) {
-        feed.keywords = dbFeed.keywords;
+      // Update feed config with keywords and exclude keywords from database
+      if (dbFeed) {
+        if (dbFeed.keywords) {
+          feed.keywords = dbFeed.keywords;
+        }
+        if (dbFeed.excludeKeywords) {
+          feed.excludeKeywords = dbFeed.excludeKeywords;
+        }
       }
       
       console.log(`Parsing RSS URL: ${feed.url}`);
@@ -161,7 +168,7 @@ class FeedAggregator {
       }
       
       this.lastUpdateTime.set(feed.id, new Date());
-      console.log(`Successfully updated ${feed.name}: ${articles.length} articles (filtered by keywords: ${feed.keywords?.join(', ') || 'none'})`);
+      console.log(`Successfully updated ${feed.name}: ${articles.length} articles (include: ${feed.keywords?.join(', ') || 'none'}, exclude: ${feed.excludeKeywords?.join(', ') || 'none'})`);
       
     } catch (error: any) {
       console.error(`Error updating feed ${feed.name}:`, error.message);
@@ -236,14 +243,28 @@ class FeedAggregator {
           countryId: feedConfig.countryId
         };
         
-        // Apply keyword filtering if keywords are specified for this feed
+        // Apply Enhanced Dual Keyword Filtering
         let includeArticle = true;
+        const articleText = `${article.title} ${article.content || ''} ${article.excerpt || ''}`.toLowerCase();
+        
+        // Step 1: Include Keywords Filter (must contain at least one if specified)
         if (feedConfig.keywords && feedConfig.keywords.length > 0) {
-          const articleText = `${article.title} ${article.content || ''} ${article.excerpt || ''}`.toLowerCase();
           const hasKeywordMatch = feedConfig.keywords.some(keyword => 
             articleText.includes(keyword.toLowerCase())
           );
           includeArticle = hasKeywordMatch;
+        }
+        
+        // Step 2: Exclude Keywords Filter (must NOT contain any if specified)
+        if (includeArticle && feedConfig.excludeKeywords && feedConfig.excludeKeywords.length > 0) {
+          const hasExcludedKeyword = feedConfig.excludeKeywords.some(keyword => 
+            articleText.includes(keyword.toLowerCase())
+          );
+          includeArticle = !hasExcludedKeyword;
+          
+          if (hasExcludedKeyword) {
+            console.log(`🚫 Excluding article "${article.title.substring(0, 50)}..." - contains excluded keyword`);
+          }
         }
         
         if (includeArticle) {
