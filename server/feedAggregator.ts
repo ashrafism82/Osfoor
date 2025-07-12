@@ -243,37 +243,113 @@ class FeedAggregator {
           countryId: feedConfig.countryId
         };
         
-        // Apply Enhanced Dual Keyword Filtering
+        // Enhanced Dual Keyword System Phase 2 - Advanced Content Filtering
         let includeArticle = true;
-        const articleText = `${article.title} ${article.content || ''} ${article.excerpt || ''}`.toLowerCase();
+        const articleTitle = article.title.toLowerCase();
+        const articleContent = `${article.content || ''} ${article.excerpt || ''}`.toLowerCase();
+        const articleText = `${articleTitle} ${articleContent}`;
         
-        // Step 1: Include Keywords Filter (must contain at least one if specified)
+        // Phase 2 Enhancement: Relevance scoring with weighted keywords
+        let relevanceScore = 0;
+        let politicsRelevance = 0;
+        
+        // Step 1: Enhanced Include Keywords Filter with scoring
         if (feedConfig.keywords && feedConfig.keywords.length > 0) {
-          const hasKeywordMatch = feedConfig.keywords.some(keyword => 
-            articleText.includes(keyword.toLowerCase())
-          );
+          let hasKeywordMatch = false;
+          
+          for (const keyword of feedConfig.keywords) {
+            const keywordLower = keyword.toLowerCase();
+            
+            // Count matches in title (higher weight) and content
+            const titleMatches = (articleTitle.match(new RegExp(keywordLower, 'g')) || []).length;
+            const contentMatches = (articleContent.match(new RegExp(keywordLower, 'g')) || []).length;
+            
+            if (titleMatches > 0 || contentMatches > 0) {
+              hasKeywordMatch = true;
+              
+              // Weight title matches 3x more than content matches
+              relevanceScore += (titleMatches * 3) + (contentMatches * 1);
+              
+              // Special scoring for politics keywords
+              if (['سياسة', 'حكومة', 'وزراء', 'رئيس', 'برلمان'].includes(keywordLower)) {
+                politicsRelevance += titleMatches * 2 + contentMatches;
+              }
+            }
+          }
+          
           includeArticle = hasKeywordMatch;
         }
         
-        // Step 2: Exclude Keywords Filter (must NOT contain any if specified)
+        // Step 2: Enhanced Exclude Keywords Filter with detailed logging
         if (includeArticle && feedConfig.excludeKeywords && feedConfig.excludeKeywords.length > 0) {
-          const hasExcludedKeyword = feedConfig.excludeKeywords.some(keyword => 
-            articleText.includes(keyword.toLowerCase())
-          );
-          includeArticle = !hasExcludedKeyword;
+          let excludedKeywords: string[] = [];
           
-          if (hasExcludedKeyword) {
-            console.log(`🚫 Excluding article "${article.title.substring(0, 50)}..." - contains excluded keyword`);
+          for (const keyword of feedConfig.excludeKeywords) {
+            const keywordLower = keyword.toLowerCase();
+            
+            if (articleText.includes(keywordLower)) {
+              excludedKeywords.push(keyword);
+              includeArticle = false;
+            }
+          }
+          
+          if (excludedKeywords.length > 0) {
+            console.log(`🚫 Excluding "${article.title.substring(0, 50)}..." - contains: ${excludedKeywords.join(', ')}`);
+          }
+        }
+        
+        // Phase 2: Advanced relevance analysis for politics feeds
+        if (includeArticle && feedConfig.name.includes('سياسة')) {
+          // Political context indicators
+          const politicalIndicators = [
+            'انتخابات', 'مؤتمر', 'قمة', 'دبلوماسية', 'معاهدة', 'اتفاقية',
+            'مجلس الأمن', 'الأمم المتحدة', 'وزير الخارجية', 'سفير', 'قنصل'
+          ];
+          
+          let contextScore = 0;
+          for (const indicator of politicalIndicators) {
+            if (articleText.includes(indicator)) {
+              contextScore += 1;
+            }
+          }
+          
+          const totalRelevance = relevanceScore + contextScore;
+          
+          if (totalRelevance < 2) {
+            console.log(`⚖️ Low relevance (${totalRelevance}) for politics: "${article.title.substring(0, 50)}..."`);
+            includeArticle = false;
+          } else {
+            console.log(`✅ High relevance (${totalRelevance}) politics article: "${article.title.substring(0, 50)}..."`);
+          }
+        }
+        
+        // Phase 2: Enhanced quality filtering - avoid very short or low-quality content
+        if (includeArticle) {
+          if (article.title.length < 20) {
+            console.log(`⚠️ Title too short: "${article.title}"`);
+            includeArticle = false;
+          } else if (!article.excerpt || article.excerpt.length < 30) {
+            console.log(`⚠️ Insufficient content: "${article.title.substring(0, 50)}..."`);
+            includeArticle = false;
           }
         }
         
         if (includeArticle) {
+          // Phase 2: Add article priority metadata for better ranking
+          const enhancedArticle = {
+            ...article,
+            relevanceScore: relevanceScore || 1,
+            politicsRelevance: politicsRelevance || 0,
+            isFresh,
+            priority: isFresh ? 'high' : 'low'
+          };
+          
           if (isFresh) {
             // Add to fresh articles (priority)
-            articles.push(article);
+            articles.push(enhancedArticle);
           } else {
             // Add to fallback articles (in case no fresh content available)
-            fallbackArticles.push(article);
+            fallbackArticles.push(enhancedArticle);
           }
         }
         
@@ -282,9 +358,37 @@ class FeedAggregator {
       }
     }
     
+    // Phase 2: Advanced duplicate detection and relevance-based sorting
+    const removeDuplicates = (articlesList: any[]) => {
+      const seen = new Set();
+      return articlesList.filter(article => {
+        const normalizedTitle = article.title.toLowerCase().replace(/[^\w\s]/g, '').trim();
+        if (seen.has(normalizedTitle)) {
+          console.log(`🔄 Duplicate detected: "${article.title.substring(0, 50)}..."`);
+          return false;
+        }
+        seen.add(normalizedTitle);
+        return true;
+      });
+    };
+    
+    // Sort articles by relevance score for better quality
+    let sortedArticles: any[] = [];
+    try {
+      sortedArticles = removeDuplicates(articles).sort((a, b) => {
+        if (a.relevanceScore !== b.relevanceScore) {
+          return (b.relevanceScore || 1) - (a.relevanceScore || 1);
+        }
+        return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+      });
+    } catch (error) {
+      console.log(`⚠️ Error in sorting articles for ${feedConfig.name}, using original order`);
+      sortedArticles = articles;
+    }
+    
     // RSS Feed Fallback Rule: Never leave active feeds empty
     // If no fresh articles (24h rule), use latest 5 articles regardless of age and keyword restrictions
-    if (articles.length === 0) {
+    if (sortedArticles.length === 0) {
       console.log(`⚠️ No fresh articles for ${feedConfig.name}, applying fallback rule...`);
       
       // For fallback, collect articles regardless of keyword filtering to ensure content availability
@@ -330,7 +434,7 @@ class FeedAggregator {
       }
     }
     
-    return articles;
+    return sortedArticles.length > 0 ? sortedArticles : fallbackArticles;
   }
 
   private async saveArticle(article: ParsedArticle, feedId?: number): Promise<void> {
