@@ -17,6 +17,60 @@ interface FeedConfig {
   language: 'ar' | 'en';
 }
 
+// Enhanced Dual Keyword System - Default filtering for all categories
+const DEFAULT_CATEGORY_KEYWORDS = {
+  // Politics (سياسة) - Category ID 1
+  1: {
+    include: ['سياسة', 'حكومة', 'وزراء', 'رئيس', 'برلمان', 'انتخابات', 'دبلوماسية', 'معاهدة', 'مؤتمر', 'قمة', 'مجلس الأمن', 'الأمم المتحدة', 'وزير الخارجية', 'سفير', 'قنصل', 'مفاوضات', 'اتفاقية', 'تحالف', 'عقوبات', 'دولة'],
+    exclude: ['رياضة', 'كرة', 'فوتبول', 'كأس', 'دوري', 'طعام', 'مطبخ', 'وصفة', 'طبخ', 'أفلام', 'سينما', 'موسيقى', 'فن', 'ترفيه', 'مهرجان', 'تكنولوجيا', 'هاتف', 'تطبيق', 'آيفون', 'سامسونغ', 'صحة', 'طب', 'علاج', 'مرض', 'فيروس', 'اقتصاد', 'بورصة', 'أسهم', 'شركة', 'استثمار', 'مال', 'عملة']
+  },
+  // Sports (رياضة) - Category ID 2  
+  2: {
+    include: ['رياضة', 'كرة', 'فوتبول', 'كأس', 'دوري', 'مباراة', 'فريق', 'لاعب', 'هدف', 'تدريب', 'مدرب', 'بطولة', 'ملعب', 'أولمبياد', 'جري', 'سباحة', 'تنس', 'كرة السلة', 'كرة اليد', 'الكرة الطائرة'],
+    exclude: ['سياسة', 'حكومة', 'وزراء', 'انتخابات', 'دبلوماسية', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'هاتف', 'تطبيق', 'صحة', 'طب', 'علاج', 'اقتصاد', 'بورصة', 'أسهم', 'شركة']
+  },
+  // Technology (تكنولوجيا) - Category ID 3
+  3: {
+    include: ['تكنولوجيا', 'هاتف', 'تطبيق', 'آيفون', 'سامسونغ', 'كمبيوتر', 'انترنت', 'ذكي', 'رقمي', 'برمجة', 'ذكاء اصطناعي', 'روبوت', 'إلكتروني', 'شبكة', 'بيانات', 'أمان', 'حاسوب', 'لابتوب', 'جهاز', 'نظام'],
+    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'وزراء', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'صحة', 'طب', 'علاج', 'اقتصاد', 'بورصة']
+  },
+  // Business (أعمال) - Category ID 4
+  4: {
+    include: ['اقتصاد', 'بورصة', 'أسهم', 'شركة', 'استثمار', 'مال', 'عملة', 'تجارة', 'أعمال', 'صناعة', 'مصرف', 'بنك', 'تمويل', 'ربح', 'خسارة', 'مشروع', 'رأس المال', 'سوق', 'صرف', 'دولار'],
+    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'هاتف', 'صحة', 'طب', 'علاج']
+  },
+  // Health (صحة) - Category ID 6
+  6: {
+    include: ['صحة', 'طب', 'علاج', 'مرض', 'فيروس', 'طبيب', 'مستشفى', 'دواء', 'عقار', 'جراحة', 'تطعيم', 'لقاح', 'وباء', 'عدوى', 'تشخيص', 'أعراض', 'مريض', 'عيادة', 'صيدلية', 'غذاء صحي'],
+    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'هاتف', 'اقتصاد', 'بورصة']
+  },
+  // Culture (ثقافة) - Category ID 7
+  7: {
+    include: ['ثقافة', 'فن', 'أدب', 'كتاب', 'رواية', 'شعر', 'مسرح', 'معرض', 'متحف', 'تراث', 'حضارة', 'تاريخ', 'لغة', 'ترجمة', 'مؤلف', 'كاتب', 'شاعر', 'فنان', 'لوحة', 'نحت'],
+    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'تكنولوجيا', 'هاتف', 'تطبيق', 'اقتصاد', 'بورصة', 'صحة', 'طب']
+  },
+  // Science (علوم) - Category ID 8
+  8: {
+    include: ['علوم', 'علمي', 'بحث', 'دراسة', 'جامعة', 'باحث', 'اكتشاف', 'تجربة', 'مختبر', 'فيزياء', 'كيمياء', 'أحياء', 'رياضيات', 'فضاء', 'فلك', 'جغرافيا', 'علم النفس', 'طبيعة', 'بيئة', 'مناخ'],
+    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'اقتصاد', 'بورصة']
+  },
+  // Religion (دين) - Category ID 9
+  9: {
+    include: ['دين', 'إسلام', 'مسيحية', 'يهودية', 'قرآن', 'إنجيل', 'توراة', 'مسجد', 'كنيسة', 'معبد', 'صلاة', 'عبادة', 'حج', 'رمضان', 'عيد', 'روحاني', 'إيمان', 'فقه', 'شريعة', 'رجل دين'],
+    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'اقتصاد', 'بورصة', 'صحة', 'طب']
+  },
+  // Entertainment (ترفيه) - Category ID 10
+  10: {
+    include: ['ترفيه', 'أفلام', 'سينما', 'موسيقى', 'مهرجان', 'حفل', 'نجم', 'ممثل', 'مخرج', 'مسلسل', 'برنامج', 'تلفزيون', 'إذاعة', 'غناء', 'رقص', 'كوميديا', 'دراما', 'مسرحية', 'عرض', 'جائزة'],
+    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'تكنولوجيا', 'هاتف', 'تطبيق', 'اقتصاد', 'بورصة', 'صحة', 'طب', 'علاج']
+  },
+  // General News (أخبار عامة) - For feeds without specific category assignment
+  'general': {
+    include: ['أخبار', 'جديد', 'عاجل', 'حدث', 'تطور', 'إعلان', 'بيان', 'قرار', 'مشروع', 'برنامج', 'خطة', 'اجتماع', 'زيارة', 'حكومة', 'وزير', 'رئيس', 'مؤتمر'],
+    exclude: ['إعلان تجاري', 'رقص شرقي', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'عاري', 'مسيء', 'شتم', 'سب', 'ازدراء', 'تحريض', 'كراهية', 'عنصرية', 'تطرف', 'إرهاب مزعوم', 'شائعة', 'كذب']
+  }
+};
+
 interface ParsedArticle {
   title: string;
   content?: string;
@@ -133,13 +187,38 @@ class FeedAggregator {
       const dbFeed = dbFeeds.find(f => f.url === feed.url);
       const feedDbId = dbFeed?.id;
       
-      // Update feed config with keywords and exclude keywords from database
+      // Enhanced Dual Keyword System: Apply keywords (admin-configured or category defaults)
       if (dbFeed) {
-        if (dbFeed.keywords) {
-          feed.keywords = dbFeed.keywords;
+        // Get the subcategory's category ID for proper filtering
+        let targetCategoryId = feed.categoryId;
+        if (dbFeed.subcategoryId) {
+          const subcategories = await storage.getSubcategories();
+          const subcategory = subcategories.find(s => s.id === dbFeed.subcategoryId);
+          if (subcategory?.categoryId) {
+            targetCategoryId = subcategory.categoryId;
+          }
         }
-        if (dbFeed.excludeKeywords) {
-          feed.excludeKeywords = dbFeed.excludeKeywords;
+        
+        // Use admin-configured keywords if available, otherwise use category defaults or general news defaults
+        const categoryDefaults = DEFAULT_CATEGORY_KEYWORDS[targetCategoryId] || DEFAULT_CATEGORY_KEYWORDS['general'];
+        
+        feed.keywords = dbFeed.keywords && dbFeed.keywords.length > 0 
+          ? dbFeed.keywords 
+          : categoryDefaults?.include || [];
+          
+        feed.excludeKeywords = dbFeed.excludeKeywords && dbFeed.excludeKeywords.length > 0
+          ? dbFeed.excludeKeywords
+          : categoryDefaults?.exclude || [];
+          
+        const categoryType = targetCategoryId ? `Category ${targetCategoryId}` : 'General News';
+        console.log(`🎯 Enhanced filtering for ${feed.name} (${categoryType}): Include [${feed.keywords.slice(0, 5).join(', ')}${feed.keywords.length > 5 ? '...' : ''}], Exclude [${feed.excludeKeywords.slice(0, 3).join(', ')}${feed.excludeKeywords.length > 3 ? '...' : ''}]`);
+      } else {
+        // Apply category defaults for feeds without database configuration
+        const categoryDefaults = DEFAULT_CATEGORY_KEYWORDS[feed.categoryId];
+        if (categoryDefaults) {
+          feed.keywords = categoryDefaults.include;
+          feed.excludeKeywords = categoryDefaults.exclude;
+          console.log(`🎯 Default filtering for ${feed.name}: Category ${feed.categoryId} keywords applied`);
         }
       }
       
