@@ -125,7 +125,11 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
               'العربية': 'alarabiya.net',
               'Al Arabiya': 'alarabiya.net',
               'الشرق الأوسط': 'aawsat.com',
-              'Asharq Al-Awsat': 'aawsat.com'
+              'Asharq Al-Awsat': 'aawsat.com',
+              'CNN بالعربية': 'cnn.com',
+              'CNN Arabic': 'cnn.com',
+              'France 24': 'france24.com',
+              'فرانس 24': 'france24.com'
             };
             
             // Check feed name against known mappings
@@ -153,7 +157,10 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
             'www.bbc.co.uk': 'bbc.com',
             'feeds.bbci.co.uk': 'bbc.com',
             'rss.cnn.com': 'cnn.com',
-            'feeds.reuters.com': 'reuters.com'
+            'feeds.reuters.com': 'reuters.com',
+            'arabic.cnn.com': 'cnn.com',
+            'www.france24.com': 'france24.com',
+            'france24.com': 'france24.com'
           };
           
           return directDomainMapping[hostname] || hostname;

@@ -109,7 +109,11 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
               'الشرق الأوسط': 'aawsat.com',
               'Asharq Al-Awsat': 'aawsat.com',
               'روسيا اليوم': 'rt.com',
-              'Russia Today': 'rt.com'
+              'Russia Today': 'rt.com',
+              'CNN بالعربية': 'cnn.com',
+              'CNN Arabic': 'cnn.com',
+              'France 24': 'france24.com',
+              'فرانس 24': 'france24.com'
             };
             
             // Check feed name against known mappings
@@ -138,7 +142,10 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
             'www.bbc.co.uk': 'bbc.com',
             'feeds.bbci.co.uk': 'bbc.com',
             'rss.cnn.com': 'cnn.com',
-            'feeds.reuters.com': 'reuters.com'
+            'feeds.reuters.com': 'reuters.com',
+            'arabic.cnn.com': 'cnn.com',
+            'www.france24.com': 'france24.com',
+            'france24.com': 'france24.com'
           };
           
           return directDomainMapping[hostname] || hostname;
@@ -1730,7 +1737,73 @@ export default function ArabicNewsManagementPage() {
                                   </h4>
                                   <div className="grid grid-cols-6 gap-2">
                                     {filteredFeeds.map((feed: any) => {
-                                      const faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(feed.url).hostname}&sz=32`;
+                                      // Enhanced domain mapping for favicon
+                                      const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
+                                        const urlObj = new URL(feedUrl);
+                                        const hostname = urlObj.hostname;
+                                        
+                                        // RSS.app generated feeds - extract original website from feed name
+                                        if (hostname === 'rss.app') {
+                                          const nameToFaviconDomain: Record<string, string> = {
+                                            'المصري اليوم': 'almasryalyoum.com',
+                                            'Al Masry Al Youm': 'almasryalyoum.com',
+                                            'الجزيرة': 'aljazeera.net',
+                                            'Al Jazeera': 'aljazeera.net',
+                                            'سكاي نيوز عربي': 'skynewsarabia.com',
+                                            'Sky News Arabia': 'skynewsarabia.com',
+                                            'بي بي سي عربي': 'bbc.com',
+                                            'BBC Arabic': 'bbc.com',
+                                            'العربية': 'alarabiya.net',
+                                            'Al Arabiya': 'alarabiya.net',
+                                            'الشرق الأوسط': 'aawsat.com',
+                                            'Asharq Al-Awsat': 'aawsat.com',
+                                            'روسيا اليوم': 'rt.com',
+                                            'Russia Today': 'rt.com',
+                                            'CNN بالعربية': 'cnn.com',
+                                            'CNN Arabic': 'cnn.com',
+                                            'France 24': 'france24.com',
+                                            'فرانس 24': 'france24.com'
+                                          };
+                                          
+                                          // Check feed name against known mappings
+                                          for (const [name, domain] of Object.entries(nameToFaviconDomain)) {
+                                            if (feedName.includes(name)) {
+                                              return domain;
+                                            }
+                                          }
+                                          
+                                          // If no specific mapping found, try to extract from feed name
+                                          // For feeds like "Site Name RSS" or similar patterns
+                                          const cleanName = feedName.toLowerCase().replace(/rss|feed|xml|news|أخبار/g, '').trim();
+                                          if (cleanName.includes('masry') || cleanName.includes('مصري')) return 'almasryalyoum.com';
+                                          if (cleanName.includes('jazeera') || cleanName.includes('جزيرة')) return 'aljazeera.net';
+                                          if (cleanName.includes('sky') || cleanName.includes('سكاي')) return 'skynewsarabia.com';
+                                          if (cleanName.includes('russia') || cleanName.includes('روسيا') || cleanName.includes('rt')) return 'rt.com';
+                                          if (cleanName.includes('cnn') || cleanName.includes('سي إن إن')) return 'cnn.com';
+                                          if (cleanName.includes('france24') || cleanName.includes('فرانس')) return 'france24.com';
+                                          
+                                          // Fallback for RSS.app feeds
+                                          return 'rss.app';
+                                        }
+                                        
+                                        // Direct domain mappings for feed proxies
+                                        const directDomainMapping: Record<string, string> = {
+                                          'feedfry.com': 'aljazeera.net',
+                                          'feeds.skynewsarabia.com': 'skynewsarabia.com',
+                                          'www.bbc.co.uk': 'bbc.com',
+                                          'feeds.bbci.co.uk': 'bbc.com',
+                                          'rss.cnn.com': 'cnn.com',
+                                          'feeds.reuters.com': 'reuters.com',
+                                          'arabic.cnn.com': 'cnn.com',
+                                          'www.france24.com': 'france24.com',
+                                          'france24.com': 'france24.com'
+                                        };
+                                        
+                                        return directDomainMapping[hostname] || hostname;
+                                      };
+                                      
+                                      const faviconDomain = getDomainForFavicon(feed.url, feed.name);
+                                      const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=32`;
                                       const faviconKey = `favicon-${feed.id}`;
                                       
                                       return (
