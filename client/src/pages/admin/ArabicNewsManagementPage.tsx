@@ -80,7 +80,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 
 // Global icon component function - accessible to all components
-const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
+const getGlobalIconComponent = (iconName: string, feeds?: any[], subcategory?: any) => {
   // Check if it's a favicon
   if (iconName && iconName.startsWith('favicon-')) {
     const feedId = parseInt(iconName.replace('favicon-', ''));
@@ -90,6 +90,11 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
       try {
         // Enhanced domain mapping for RSS proxy services and direct feeds
         const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
+          // If subcategory has custom favicon domain, use it
+          if (subcategory?.faviconDomain) {
+            return subcategory.faviconDomain;
+          }
+          
           const urlObj = new URL(feedUrl);
           const hostname = urlObj.hostname;
           
@@ -231,7 +236,7 @@ function SortableSubcategoryItem({ subcategory, feeds, onEdit, onDelete, onToggl
           <GripVertical className="h-4 w-4" />
         </button>
         <div className="p-2 bg-blue-50 rounded-lg">
-          {getGlobalIconComponent(subcategory.icon || 'Newspaper', feeds)}
+          {getGlobalIconComponent(subcategory.icon || 'Newspaper', feeds, subcategory)}
         </div>
         <div>
           <div className="font-medium">{subcategory.nameAr || subcategory.name}</div>
@@ -495,6 +500,7 @@ export default function ArabicNewsManagementPage() {
     nameAr: '',
     nameEn: '',
     icon: 'Newspaper',
+    faviconDomain: '',
     isActive: true,
     sortOrder: 0
   });
@@ -679,6 +685,7 @@ export default function ArabicNewsManagementPage() {
         nameAr: '',
         nameEn: '',
         icon: 'Newspaper',
+        faviconDomain: '',
         isActive: true,
         sortOrder: 0
       });
@@ -878,6 +885,7 @@ export default function ArabicNewsManagementPage() {
       nameAr: subcategory.nameAr || subcategory.name,
       nameEn: subcategory.nameEn || '',
       icon: subcategory.icon || 'Newspaper',
+      faviconDomain: subcategory.faviconDomain || '',
       isActive: subcategory.isActive,
       sortOrder: subcategory.sortOrder || 0
     });
@@ -1384,6 +1392,18 @@ export default function ArabicNewsManagementPage() {
                                 />
                               </div>
                               <div>
+                                <Label htmlFor="faviconDomain">نطاق أيقونة المصدر (اختياري)</Label>
+                                <Input
+                                  id="faviconDomain"
+                                  value={subcategoryForm.faviconDomain}
+                                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, faviconDomain: e.target.value }))}
+                                  placeholder="مثال: trt.net.tr"
+                                />
+                                <p className="text-sm text-gray-500 mt-1">
+                                  يُستخدم لحل مشاكل الأيقونات مع RSS.app - اتركه فارغًا للاستخدام التلقائي
+                                </p>
+                              </div>
+                              <div>
                                 <Label>الأيقونة</Label>
                                 <div className="grid grid-cols-5 gap-2 mt-2 p-3 border rounded-lg max-h-32 overflow-y-auto">
                                   {availableIcons.map((iconOption) => {
@@ -1679,6 +1699,18 @@ export default function ArabicNewsManagementPage() {
                 />
               </div>
               <div>
+                <Label htmlFor="editFaviconDomain">نطاق أيقونة المصدر (اختياري)</Label>
+                <Input
+                  id="editFaviconDomain"
+                  value={subcategoryForm.faviconDomain}
+                  onChange={(e) => setSubcategoryForm(prev => ({ ...prev, faviconDomain: e.target.value }))}
+                  placeholder="مثال: trt.net.tr"
+                />
+                <p className="text-sm text-gray-500 mt-1">
+                  يُستخدم لحل مشاكل الأيقونات مع RSS.app - اتركه فارغًا للاستخدام التلقائي
+                </p>
+              </div>
+              <div>
                 <Label>الأيقونة</Label>
                 <div className="relative">
                   <Button
@@ -1688,7 +1720,7 @@ export default function ArabicNewsManagementPage() {
                     onClick={() => setIconSelectorOpen(!iconSelectorOpen)}
                   >
                     <div className="flex items-center gap-2">
-                      {subcategoryForm.icon && getGlobalIconComponent(subcategoryForm.icon, feeds)}
+                      {subcategoryForm.icon && getGlobalIconComponent(subcategoryForm.icon, feeds, editingSubcategory)}
                       <span>{subcategoryForm.icon || "اختر أيقونة"}</span>
                     </div>
                     <ChevronDown className="h-4 w-4" />

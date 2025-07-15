@@ -198,6 +198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         countryId: z.number().nullable().optional(),
         keywords: z.array(z.string()).default([]),
         excludeKeywords: z.array(z.string()).default([]),
+        faviconDomain: z.string().optional(),
         isActive: z.boolean().default(true),
         sortOrder: z.number().default(0),
       });
@@ -219,6 +220,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nameEn: validatedData.nameEn,
         description: validatedData.description,
         keywords: validatedData.keywords || [],
+        faviconDomain: validatedData.faviconDomain || null,
         isActive: validatedData.isActive ?? true,
         sortOrder: validatedData.sortOrder ?? 0,
         categoryId: validatedData.categoryId || null,
@@ -244,6 +246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         icon: z.string().optional(),
         categoryId: z.coerce.number().optional(),
         keywords: z.array(z.string()).optional(),
+        faviconDomain: z.string().optional(),
         isActive: z.boolean().optional(),
         sortOrder: z.coerce.number().optional(),
       });
@@ -273,6 +276,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         icon: z.string().optional(),
         categoryId: z.coerce.number().optional(),
         keywords: z.array(z.string()).optional(),
+        faviconDomain: z.string().optional(),
         isActive: z.boolean().optional(),
         sortOrder: z.coerce.number().optional(),
       });

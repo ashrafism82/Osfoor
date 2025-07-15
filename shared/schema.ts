@@ -50,6 +50,7 @@ export const subcategories = pgTable("subcategories", {
   categoryId: integer("category_id").references(() => categories.id),
   countryId: integer("country_id").references(() => countries.id),
   keywords: json("keywords").$type<string[]>().default([]),
+  faviconDomain: varchar("favicon_domain", { length: 255 }),
   isActive: boolean("is_active").default(true),
   sortOrder: integer("sort_order").default(0),
   createdAt: timestamp("created_at").defaultNow(),
@@ -183,6 +184,7 @@ export const insertSubcategorySchema = createInsertSchema(subcategories).pick({
   categoryId: true,
   countryId: true,
   keywords: true,
+  faviconDomain: true,
   isActive: true,
   sortOrder: true,
 });

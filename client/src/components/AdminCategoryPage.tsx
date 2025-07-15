@@ -45,6 +45,7 @@ interface AdminSubcategory {
   nameEn: string;
   description: string;
   icon: string;
+  faviconDomain?: string;
   categoryId: number;
   isActive: boolean;
   sortOrder: number;
@@ -98,7 +99,7 @@ const getIconComponent = (iconName: string, rssFeeds?: RSSFeed[]) => {
   return iconData ? iconData.icon : Newspaper;
 };
 
-const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
+const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminSubcategory) => {
   // Check if it's a favicon
   if (iconName && iconName.startsWith('favicon-')) {
     const feedId = parseInt(iconName.replace('favicon-', ''));
@@ -108,6 +109,11 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
       try {
         // Enhanced domain mapping for RSS proxy services and direct feeds
         const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
+          // If subcategory has custom favicon domain, use it
+          if (subcategory?.faviconDomain) {
+            return subcategory.faviconDomain;
+          }
+          
           const urlObj = new URL(feedUrl);
           const hostname = urlObj.hostname;
           
@@ -351,7 +357,7 @@ function SubcategoryCard({
       <div className="p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
-            {renderIcon(subcategory.icon || 'Newspaper', subcategory.rssFeeds)}
+            {renderIcon(subcategory.icon || 'Newspaper', subcategory.rssFeeds, subcategory)}
           </div>
           <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
             {subcategory.nameAr}
