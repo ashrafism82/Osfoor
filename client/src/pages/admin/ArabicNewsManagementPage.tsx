@@ -92,7 +92,14 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[], subcategory?: a
         const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
           // If subcategory has custom favicon domain, use it
           if (subcategory?.faviconDomain) {
-            return subcategory.faviconDomain;
+            // Handle both full URL and domain formats
+            try {
+              const customUrl = new URL(subcategory.faviconDomain);
+              return customUrl.hostname;
+            } catch {
+              // If it's not a valid URL, treat it as a domain
+              return subcategory.faviconDomain;
+            }
           }
           
           const urlObj = new URL(feedUrl);
