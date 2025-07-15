@@ -1517,6 +1517,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Apply default keywords to all existing RSS feeds
+  app.post("/api/admin/apply-default-keywords", async (req, res) => {
+    try {
+      const updated = await storage.applyDefaultKeywordsToAllFeeds();
+      res.json({ success: true, updated });
+    } catch (error) {
+      console.error("Error applying default keywords:", error);
+      res.status(500).json({ error: "Failed to apply default keywords" });
+    }
+  });
+
   // YouTube API routes
   app.get("/api/youtube/trending-videos", async (req, res) => {
     try {

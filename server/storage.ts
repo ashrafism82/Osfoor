@@ -70,6 +70,7 @@ export interface IStorage {
     lastSuccessfulFetch?: Date;
     articlesCount?: number;
   }): Promise<void>;
+  applyDefaultKeywordsToAllFeeds(): Promise<number>;
   
   // Combined operations for admin panel
   getCategoriesWithSubcategories(): Promise<Array<Category & { subcategories: Array<Subcategory & { rssFeeds: RssFeed[] }> }>>;
@@ -966,6 +967,76 @@ class DatabaseStorage implements IStorage {
     await db.update(nativeAds)
       .set({ clickCount: sql`${nativeAds.clickCount} + 1` })
       .where(eq(nativeAds.id, id));
+  }
+
+  async applyDefaultKeywordsToAllFeeds(): Promise<number> {
+    // Default keyword mapping from feedAggregator.ts
+    const DEFAULT_CATEGORY_KEYWORDS: Record<number | string, { include: string[], exclude: string[] }> = {
+      // Politics (سياسة) - Category ID 1
+      1: {
+        include: ['سياسة', 'حكومة', 'وزراء', 'رئيس', 'برلمان', 'انتخابات', 'دبلوماسية', 'معاهدة', 'مؤتمر', 'قمة', 'مجلس الأمن', 'الأمم المتحدة', 'وزير الخارجية', 'سفير', 'قنصل', 'مفاوضات', 'اتفاقية', 'تحالف', 'عقوبات', 'دولة'],
+        exclude: ['رياضة', 'كرة', 'فوتبول', 'كأس', 'دوري', 'طعام', 'مطبخ', 'وصفة', 'طبخ', 'أفلام', 'سينما', 'موسيقى', 'فن', 'ترفيه', 'مهرجان', 'تكنولوجيا', 'هاتف', 'تطبيق', 'آيفون', 'سامسونغ', 'صحة', 'طب', 'علاج', 'مرض', 'فيروس', 'اقتصاد', 'بورصة', 'أسهم', 'شركة', 'استثمار', 'مال', 'عملة']
+      },
+      // General News (أخبار عامة) - For feeds without specific category assignment
+      'general': {
+        include: ['أخبار', 'جديد', 'عاجل', 'حدث', 'تطور', 'إعلان', 'بيان', 'قرار', 'مشروع', 'برنامج', 'خطة', 'اجتماع', 'زيارة', 'حكومة', 'وزير', 'رئيس', 'مؤتمر'],
+        exclude: ['إعلان تجاري', 'رقص شرقي', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'عاري', 'مسيء', 'شتم', 'سب', 'ازدراء', 'تحريض', 'كراهية', 'عنصرية', 'تطرف', 'إرهاب مزعوم', 'شائعة', 'كذب']
+      }
+    };
+
+    // Get all RSS feeds and their subcategories
+    const feedsWithoutKeywords = await db.select({
+      id: rssFeeds.id,
+      name: rssFeeds.name,
+      subcategoryId: rssFeeds.subcategoryId,
+      keywords: rssFeeds.keywords,
+      excludeKeywords: rssFeeds.excludeKeywords
+    })
+    .from(rssFeeds)
+    .where(
+      or(
+        eq(rssFeeds.keywords, []),
+        eq(sql`array_length(${rssFeeds.keywords}, 1)`, null)
+      )
+    );
+
+    // Get subcategories to map categories
+    const subcategoriesMap = await db.select({
+      id: subcategories.id,
+      categoryId: subcategories.categoryId
+    })
+    .from(subcategories);
+
+    // Create a map for quick subcategory lookup
+    const subcategoryToCategory = new Map();
+    subcategoriesMap.forEach(sub => {
+      subcategoryToCategory.set(sub.id, sub.categoryId);
+    });
+
+    let updatedCount = 0;
+
+    for (const feed of feedsWithoutKeywords) {
+      // Determine target category ID from subcategory mapping
+      const targetCategoryId = subcategoryToCategory.get(feed.subcategoryId);
+      
+      // Use category defaults or general news defaults
+      const categoryDefaults = DEFAULT_CATEGORY_KEYWORDS[targetCategoryId] || DEFAULT_CATEGORY_KEYWORDS['general'];
+      
+      if (categoryDefaults) {
+        // Update the feed with default keywords
+        await db.update(rssFeeds)
+          .set({
+            keywords: categoryDefaults.include,
+            excludeKeywords: categoryDefaults.exclude
+          })
+          .where(eq(rssFeeds.id, feed.id));
+        
+        updatedCount++;
+        console.log(`🎯 Applied default keywords to ${feed.name} (Category ${targetCategoryId || 'General'})`);
+      }
+    }
+
+    return updatedCount;
   }
 }
 
