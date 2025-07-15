@@ -107,7 +107,9 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
               'العربية': 'alarabiya.net',
               'Al Arabiya': 'alarabiya.net',
               'الشرق الأوسط': 'aawsat.com',
-              'Asharq Al-Awsat': 'aawsat.com'
+              'Asharq Al-Awsat': 'aawsat.com',
+              'روسيا اليوم': 'rt.com',
+              'Russia Today': 'rt.com'
             };
             
             // Check feed name against known mappings
@@ -123,6 +125,7 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
             if (cleanName.includes('masry') || cleanName.includes('مصري')) return 'almasryalyoum.com';
             if (cleanName.includes('jazeera') || cleanName.includes('جزيرة')) return 'aljazeera.net';
             if (cleanName.includes('sky') || cleanName.includes('سكاي')) return 'skynewsarabia.com';
+            if (cleanName.includes('russia') || cleanName.includes('روسيا') || cleanName.includes('rt')) return 'rt.com';
             
             // Fallback for RSS.app feeds
             return 'rss.app';
