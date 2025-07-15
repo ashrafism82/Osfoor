@@ -244,8 +244,10 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
     );
   }
 
-  // Filter only active subcategories
-  const activeSubcategories = currentCategory.subcategories.filter(sub => sub.isActive);
+  // Filter only active subcategories and sort by sortOrder
+  const activeSubcategories = currentCategory.subcategories
+    .filter(sub => sub.isActive)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 
   // Filter native ads for this category
   const categoryNativeAds = nativeAds.filter((ad: any) => 

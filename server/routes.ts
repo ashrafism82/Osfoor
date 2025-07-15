@@ -1285,6 +1285,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update single RSS feed immediately
+  app.post("/api/feeds/update-single/:id", async (req, res) => {
+    try {
+      const feedId = parseInt(req.params.id);
+      if (isNaN(feedId)) {
+        return res.status(400).json({ message: "Invalid feed ID" });
+      }
+      
+      console.log(`Immediate update triggered for feed ID: ${feedId}`);
+      await feedAggregator.updateSingleFeed(feedId);
+      res.json({ message: "Feed updated successfully", success: true });
+    } catch (error) {
+      console.error("Error updating single feed:", error);
+      res.status(500).json({ message: "Failed to update feed" });
+    }
+  });
+
   app.patch("/api/feeds/:id/status", async (req, res) => {
     try {
       const feedId = req.params.id;

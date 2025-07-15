@@ -726,7 +726,26 @@ export default function ArabicNewsManagementPage() {
       }
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: async (result) => {
+      // Trigger immediate feed update after creation
+      try {
+        await fetch(`/api/feeds/update-single/${result.id}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        
+        toast({
+          title: "تم إنشاء مصدر RSS",
+          description: "تم إضافة مصدر RSS بنجاح وجاري تحديث المحتوى",
+        });
+      } catch (error) {
+        console.error('Error triggering immediate update:', error);
+        toast({
+          title: "تم إنشاء مصدر RSS",
+          description: "تم إضافة مصدر RSS بنجاح - سيتم تحديث المحتوى خلال دقائق",
+        });
+      }
+      
       queryClient.invalidateQueries({ queryKey: ['/api/rss-feeds'] });
       setShowAddFeed(false);
       setFeedForm({
@@ -736,10 +755,6 @@ export default function ArabicNewsManagementPage() {
         isActive: true,
         updateFrequency: 60,
         feedWeight: 1.0
-      });
-      toast({
-        title: "تم إنشاء مصدر RSS",
-        description: "تم إضافة مصدر RSS بنجاح",
       });
     }
   });
