@@ -70,6 +70,99 @@ const availableIcons = [
 ];
 
 const getIconComponent = (iconName: string, rssFeeds?: RSSFeed[]) => {
+  // Check if it's a favicon
+  if (iconName && iconName.startsWith('favicon-')) {
+    const feedId = parseInt(iconName.replace('favicon-', ''));
+    const feed = Array.isArray(rssFeeds) ? rssFeeds.find((f: any) => f.id === feedId) : null;
+    
+    if (feed) {
+      try {
+        // Enhanced domain mapping for RSS proxy services and direct feeds
+        const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
+          const urlObj = new URL(feedUrl);
+          const hostname = urlObj.hostname;
+          
+          // RSS.app generated feeds - extract original website from feed name
+          if (hostname === 'rss.app') {
+            const nameToFaviconDomain: Record<string, string> = {
+              'المصري اليوم': 'almasryalyoum.com',
+              'Al Masry Al Youm': 'almasryalyoum.com',
+              'الجزيرة': 'aljazeera.net',
+              'Al Jazeera': 'aljazeera.net',
+              'سكاي نيوز عربي': 'skynewsarabia.com',
+              'Sky News Arabia': 'skynewsarabia.com',
+              'بي بي سي عربي': 'bbc.com',
+              'BBC Arabic': 'bbc.com',
+              'العربية': 'alarabiya.net',
+              'Al Arabiya': 'alarabiya.net',
+              'الشرق الأوسط': 'aawsat.com',
+              'Asharq Al-Awsat': 'aawsat.com',
+              'روسيا اليوم': 'rt.com',
+              'Russia Today': 'rt.com'
+            };
+            
+            // Check feed name against known mappings
+            for (const [name, domain] of Object.entries(nameToFaviconDomain)) {
+              if (feedName.includes(name)) {
+                return domain;
+              }
+            }
+            
+            // If no specific mapping found, try to extract from feed name
+            // For feeds like "Site Name RSS" or similar patterns
+            const cleanName = feedName.toLowerCase().replace(/rss|feed|xml|news|أخبار/g, '').trim();
+            if (cleanName.includes('masry') || cleanName.includes('مصري')) return 'almasryalyoum.com';
+            if (cleanName.includes('jazeera') || cleanName.includes('جزيرة')) return 'aljazeera.net';
+            if (cleanName.includes('sky') || cleanName.includes('سكاي')) return 'skynewsarabia.com';
+            if (cleanName.includes('russia') || cleanName.includes('روسيا') || cleanName.includes('rt')) return 'rt.com';
+            
+            // Fallback for RSS.app feeds
+            return 'rss.app';
+          }
+          
+          // Direct domain mappings for feed proxies
+          const directDomainMapping: Record<string, string> = {
+            'feedfry.com': 'aljazeera.net',
+            'feeds.skynewsarabia.com': 'skynewsarabia.com',
+            'www.bbc.co.uk': 'bbc.com',
+            'feeds.bbci.co.uk': 'bbc.com',
+            'rss.cnn.com': 'cnn.com',
+            'feeds.reuters.com': 'reuters.com'
+          };
+          
+          return directDomainMapping[hostname] || hostname;
+        };
+        
+        const faviconDomain = getDomainForFavicon(feed.url, feed.name);
+        const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=32`;
+        return () => (
+          <img 
+            src={faviconUrl} 
+            alt={feed.name}
+            className="h-5 w-5 object-contain"
+            onError={(e) => {
+              const img = e.target as HTMLImageElement;
+              img.style.display = 'none';
+              const parent = img.parentElement;
+              if (parent) {
+                const fallbackIcon = document.createElement('div');
+                fallbackIcon.innerHTML = '📡';
+                fallbackIcon.className = 'h-5 w-5 flex items-center justify-center text-[#EC4E20]';
+                parent.appendChild(fallbackIcon);
+              }
+            }}
+          />
+        );
+      } catch (error) {
+        console.warn('Invalid RSS feed URL for favicon:', feed.url);
+        // Fall through to default icon handling
+      }
+    } else {
+      console.warn('RSS feed not found for favicon ID:', feedId);
+      // Fall through to default icon handling
+    }
+  }
+  
   // Standard Lucide icons (most common case)
   const iconData = availableIcons.find(icon => icon.name === iconName);
   return iconData ? iconData.icon : Newspaper;

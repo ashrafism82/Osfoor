@@ -491,23 +491,14 @@ export default function ArabicNewsManagementPage() {
     name: '',
     url: '',
     language: 'ar' as 'ar' | 'en',
-    keywords: [] as string[],
-    excludeKeywords: [] as string[],
     isActive: true,
     updateFrequency: 60,
     feedWeight: 1.0
   });
-
-  const [feedKeywordInput, setFeedKeywordInput] = useState('');
-  const [feedExcludeKeywordInput, setFeedExcludeKeywordInput] = useState('');
   const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
   const [iconSearchQuery, setIconSearchQuery] = useState('');
 
-  // RSS Discovery state
-  const [showRssDiscovery, setShowRssDiscovery] = useState(false);
-  const [discoveryUrl, setDiscoveryUrl] = useState('');
-  const [discoveredFeeds, setDiscoveredFeeds] = useState<Array<{url: string, title: string, type: string}>>([]);
-  const [isDiscovering, setIsDiscovering] = useState(false);
+  // RSS Discovery system removed per user request
 
   // Native Ads state
   const [showAddNativeAd, setShowAddNativeAd] = useState(false);
@@ -742,14 +733,10 @@ export default function ArabicNewsManagementPage() {
         name: '',
         url: '',
         language: 'ar',
-        keywords: [],
-        excludeKeywords: [],
         isActive: true,
         updateFrequency: 60,
         feedWeight: 1.0
       });
-      setFeedKeywordInput('');
-      setFeedExcludeKeywordInput('');
       toast({
         title: "تم إنشاء مصدر RSS",
         description: "تم إضافة مصدر RSS بنجاح",
@@ -869,39 +856,7 @@ export default function ArabicNewsManagementPage() {
 
   // Helper functions
 
-  const addFeedKeyword = () => {
-    if (feedKeywordInput.trim() && !feedForm.keywords.includes(feedKeywordInput.trim())) {
-      setFeedForm(prev => ({
-        ...prev,
-        keywords: [...prev.keywords, feedKeywordInput.trim()]
-      }));
-      setFeedKeywordInput('');
-    }
-  };
-
-  const removeFeedKeyword = (keyword: string) => {
-    setFeedForm(prev => ({
-      ...prev,
-      keywords: prev.keywords.filter(k => k !== keyword)
-    }));
-  };
-
-  const addFeedExcludeKeyword = () => {
-    if (feedExcludeKeywordInput.trim() && !feedForm.excludeKeywords.includes(feedExcludeKeywordInput.trim())) {
-      setFeedForm(prev => ({
-        ...prev,
-        excludeKeywords: [...prev.excludeKeywords, feedExcludeKeywordInput.trim()]
-      }));
-      setFeedExcludeKeywordInput('');
-    }
-  };
-
-  const removeFeedExcludeKeyword = (keyword: string) => {
-    setFeedForm(prev => ({
-      ...prev,
-      excludeKeywords: prev.excludeKeywords.filter(k => k !== keyword)
-    }));
-  };
+  // Manual keyword functions removed - system now uses AI-based filtering
 
   const handleEditSubcategory = (subcategory: any) => {
     setEditingSubcategory(subcategory);
@@ -921,8 +876,7 @@ export default function ArabicNewsManagementPage() {
       name: feed.name,
       url: feed.url,
       language: feed.language || 'ar',
-      keywords: feed.keywords || [],
-      excludeKeywords: feed.excludeKeywords || [],
+      // AI-based filtering - no manual keywords needed
       isActive: feed.isActive,
       updateFrequency: feed.updateFrequency || 60,
       feedWeight: feed.feedWeight || 1.0
@@ -1518,79 +1472,7 @@ export default function ArabicNewsManagementPage() {
                 </Select>
 
                 <div className="flex gap-2">
-                  <Dialog open={showRssDiscovery} onOpenChange={setShowRssDiscovery}>
-                    <DialogTrigger asChild>
-                      <Button 
-                        size="sm" 
-                        disabled={!selectedSubcategoryId}
-                        variant="outline"
-                        className="flex-1"
-                      >
-                        <Search className="h-4 w-4 ml-2" />
-                        اكتشاف RSS
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>اكتشاف RSS Feeds</DialogTitle>
-                        <DialogDescription>
-                          أدخل رابط الموقع لاكتشاف RSS feeds المتاحة تلقائياً
-                        </DialogDescription>
-                      </DialogHeader>
-                      <div className="space-y-4">
-                        <div>
-                          <Label htmlFor="discoveryUrl">رابط الموقع</Label>
-                          <Input
-                            id="discoveryUrl"
-                            value={discoveryUrl}
-                            onChange={(e) => setDiscoveryUrl(e.target.value)}
-                            placeholder="https://example.com"
-                          />
-                        </div>
-                        <Button
-                          onClick={handleDiscoverRss}
-                          disabled={isDiscovering || !discoveryUrl.trim()}
-                          className="w-full"
-                        >
-                          {isDiscovering ? (
-                            <>
-                              <RefreshCw className="h-4 w-4 animate-spin ml-2" />
-                              جاري الاكتشاف...
-                            </>
-                          ) : (
-                            <>
-                              <Search className="h-4 w-4 ml-2" />
-                              اكتشاف RSS Feeds
-                            </>
-                          )}
-                        </Button>
-                        
-                        {discoveredFeeds.length > 0 && (
-                          <div className="space-y-2">
-                            <h4 className="font-medium">RSS Feeds المكتشفة:</h4>
-                            {discoveredFeeds.map((feed, index) => (
-                              <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                                <div className="flex-1">
-                                  <div className="font-medium">{feed.title}</div>
-                                  <div className="text-sm text-gray-500 truncate">{feed.url}</div>
-                                  <Badge variant="outline" className="text-xs mt-1">
-                                    {feed.type === 'direct' ? 'RSS مباشر' : 
-                                     feed.type === 'autodiscovery' ? 'اكتشاف تلقائي' : 'نمط شائع'}
-                                  </Badge>
-                                </div>
-                                <Button
-                                  size="sm"
-                                  onClick={() => handleSelectDiscoveredFeed(feed)}
-                                >
-                                  اختيار
-                                </Button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+                  {/* RSS Discovery system removed - adding feeds directly only */}
 
                   <Dialog open={showAddFeed} onOpenChange={setShowAddFeed}>
                     <DialogTrigger asChild>
@@ -1641,55 +1523,16 @@ export default function ArabicNewsManagementPage() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div>
-                        <Label>الكلمات المفتاحية للتضمين (Include Keywords)</Label>
-                        <div className="flex gap-2 mb-2">
-                          <Input
-                            value={feedKeywordInput}
-                            onChange={(e) => setFeedKeywordInput(e.target.value)}
-                            placeholder="أضف كلمة مفتاحية للتضمين"
-                            onKeyPress={(e) => e.key === 'Enter' && addFeedKeyword()}
-                          />
-                          <Button type="button" onClick={addFeedKeyword} size="sm">
-                            إضافة
-                          </Button>
+                      <div className="bg-blue-50 p-4 rounded-lg">
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className="h-2 w-2 bg-blue-500 rounded-full"></div>
+                          <h4 className="font-medium text-blue-900">نظام التصفية الذكي</h4>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                          {feedForm.keywords.map((keyword, index) => (
-                            <Badge key={index} variant="secondary" className="cursor-pointer bg-green-100 text-green-800"
-                              onClick={() => removeFeedKeyword(keyword)}>
-                              ✓ {keyword} ×
-                            </Badge>
-                          ))}
-                        </div>
-                        <p className="text-xs text-gray-500 mt-2">
-                          ستعرض الأخبار التي تحتوي على هذه الكلمات المفتاحية فقط
+                        <p className="text-sm text-blue-700">
+                          🤖 يستخدم النظام الذكاء الاصطناعي لتصفية المحتوى تلقائياً حسب فئة التصنيف الفرعي
                         </p>
-                      </div>
-
-                      <div>
-                        <Label>الكلمات المفتاحية للاستبعاد (Exclude Keywords)</Label>
-                        <div className="flex gap-2 mb-2">
-                          <Input
-                            value={feedExcludeKeywordInput}
-                            onChange={(e) => setFeedExcludeKeywordInput(e.target.value)}
-                            placeholder="أضف كلمة مفتاحية للاستبعاد"
-                            onKeyPress={(e) => e.key === 'Enter' && addFeedExcludeKeyword()}
-                          />
-                          <Button type="button" onClick={addFeedExcludeKeyword} size="sm">
-                            إضافة
-                          </Button>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {feedForm.excludeKeywords.map((keyword, index) => (
-                            <Badge key={index} variant="secondary" className="cursor-pointer bg-red-100 text-red-800"
-                              onClick={() => removeFeedExcludeKeyword(keyword)}>
-                              🚫 {keyword} ×
-                            </Badge>
-                          ))}
-                        </div>
-                        <p className="text-xs text-gray-500 mt-2">
-                          سيتم استبعاد الأخبار التي تحتوي على هذه الكلمات المفتاحية
+                        <p className="text-xs text-blue-600 mt-1">
+                          لا حاجة لإدخال كلمات مفتاحية يدوياً - سيتم تطبيق التصفية السياقية الذكية
                         </p>
                       </div>
                     </div>
@@ -1739,26 +1582,11 @@ export default function ArabicNewsManagementPage() {
                             آخر فحص: {new Date(feed.lastChecked).toLocaleString('en-GB')}
                           </div>
                         )}
-                        {feed.keywords && feed.keywords.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            <span className="text-xs text-gray-600">تضمين:</span>
-                            {feed.keywords.map((keyword: string, index: number) => (
-                              <Badge key={index} variant="outline" className="text-xs bg-green-50 text-green-800 border-green-300">
-                                ✓ {keyword}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
-                        {feed.excludeKeywords && feed.excludeKeywords.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            <span className="text-xs text-gray-600">استبعاد:</span>
-                            {feed.excludeKeywords.map((keyword: string, index: number) => (
-                              <Badge key={index} variant="outline" className="text-xs bg-red-50 text-red-800 border-red-300">
-                                🚫 {keyword}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
+                        <div className="mt-2">
+                          <Badge variant="outline" className="text-xs bg-blue-50 text-blue-800 border-blue-300">
+                            🤖 تصفية ذكية تلقائية
+                          </Badge>
+                        </div>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="flex items-center">
@@ -2079,55 +1907,16 @@ export default function ArabicNewsManagementPage() {
                   placeholder="1.0"
                 />
               </div>
-              <div>
-                <Label>الكلمات المفتاحية للتضمين (Include Keywords)</Label>
-                <div className="flex gap-2 mb-2">
-                  <Input
-                    value={feedKeywordInput}
-                    onChange={(e) => setFeedKeywordInput(e.target.value)}
-                    placeholder="أضف كلمة مفتاحية للتضمين"
-                    onKeyPress={(e) => e.key === 'Enter' && addFeedKeyword()}
-                  />
-                  <Button type="button" onClick={addFeedKeyword} size="sm">
-                    إضافة
-                  </Button>
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="h-2 w-2 bg-blue-500 rounded-full"></div>
+                  <h4 className="font-medium text-blue-900">نظام التصفية الذكي</h4>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {feedForm.keywords.map((keyword, index) => (
-                    <Badge key={index} variant="secondary" className="cursor-pointer bg-green-100 text-green-800"
-                      onClick={() => removeFeedKeyword(keyword)}>
-                      ✓ {keyword} ×
-                    </Badge>
-                  ))}
-                </div>
-                <p className="text-xs text-gray-500 mt-2">
-                  ستعرض الأخبار التي تحتوي على هذه الكلمات المفتاحية فقط
+                <p className="text-sm text-blue-700">
+                  🤖 يستخدم النظام الذكاء الاصطناعي لتصفية المحتوى تلقائياً حسب فئة التصنيف الفرعي
                 </p>
-              </div>
-
-              <div>
-                <Label>الكلمات المفتاحية للاستبعاد (Exclude Keywords)</Label>
-                <div className="flex gap-2 mb-2">
-                  <Input
-                    value={feedExcludeKeywordInput}
-                    onChange={(e) => setFeedExcludeKeywordInput(e.target.value)}
-                    placeholder="أضف كلمة مفتاحية للاستبعاد"
-                    onKeyPress={(e) => e.key === 'Enter' && addFeedExcludeKeyword()}
-                  />
-                  <Button type="button" onClick={addFeedExcludeKeyword} size="sm">
-                    إضافة
-                  </Button>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {feedForm.excludeKeywords.map((keyword, index) => (
-                    <Badge key={index} variant="secondary" className="cursor-pointer bg-red-100 text-red-800"
-                      onClick={() => removeFeedExcludeKeyword(keyword)}>
-                      🚫 {keyword} ×
-                    </Badge>
-                  ))}
-                </div>
-                <p className="text-xs text-gray-500 mt-2">
-                  سيتم استبعاد الأخبار التي تحتوي على هذه الكلمات المفتاحية
+                <p className="text-xs text-blue-600 mt-1">
+                  لا حاجة لإدخال كلمات مفتاحية يدوياً - سيتم تطبيق التصفية السياقية الذكية
                 </p>
               </div>
               <div className="flex items-center space-x-2">

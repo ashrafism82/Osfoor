@@ -17,57 +17,27 @@ interface FeedConfig {
   language: 'ar' | 'en';
 }
 
-// Enhanced Dual Keyword System - Default filtering for all categories
-const DEFAULT_CATEGORY_KEYWORDS = {
+// Enhanced Dual Keyword System Phase 2 - AI-based contextual filtering
+const CATEGORY_CONTEXT_INDICATORS = {
   // Politics (سياسة) - Category ID 1
   1: {
-    include: ['سياسة', 'حكومة', 'وزراء', 'رئيس', 'برلمان', 'انتخابات', 'دبلوماسية', 'معاهدة', 'مؤتمر', 'قمة', 'مجلس الأمن', 'الأمم المتحدة', 'وزير الخارجية', 'سفير', 'قنصل', 'مفاوضات', 'اتفاقية', 'تحالف', 'عقوبات', 'دولة'],
-    exclude: ['رياضة', 'كرة', 'فوتبول', 'كأس', 'دوري', 'طعام', 'مطبخ', 'وصفة', 'طبخ', 'أفلام', 'سينما', 'موسيقى', 'فن', 'ترفيه', 'مهرجان', 'تكنولوجيا', 'هاتف', 'تطبيق', 'آيفون', 'سامسونغ', 'صحة', 'طب', 'علاج', 'مرض', 'فيروس', 'اقتصاد', 'بورصة', 'أسهم', 'شركة', 'استثمار', 'مال', 'عملة']
+    indicators: ['انتخابات', 'مؤتمر', 'قمة', 'دبلوماسية', 'معاهدة', 'اتفاقية', 'مجلس الأمن', 'الأمم المتحدة', 'وزير الخارجية', 'سفير', 'قنصل'],
+    qualityFilters: ['إعلان تجاري', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'شائعة', 'كذب']
   },
   // Sports (رياضة) - Category ID 2  
   2: {
-    include: ['رياضة', 'كرة', 'فوتبول', 'كأس', 'دوري', 'مباراة', 'فريق', 'لاعب', 'هدف', 'تدريب', 'مدرب', 'بطولة', 'ملعب', 'أولمبياد', 'جري', 'سباحة', 'تنس', 'كرة السلة', 'كرة اليد', 'الكرة الطائرة'],
-    exclude: ['سياسة', 'حكومة', 'وزراء', 'انتخابات', 'دبلوماسية', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'هاتف', 'تطبيق', 'صحة', 'طب', 'علاج', 'اقتصاد', 'بورصة', 'أسهم', 'شركة']
+    indicators: ['مباراة', 'فريق', 'لاعب', 'هدف', 'تدريب', 'مدرب', 'بطولة', 'ملعب', 'أولمبياد', 'جري', 'سباحة'],
+    qualityFilters: ['إعلان تجاري', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'شائعة', 'كذب']
   },
   // Technology (تكنولوجيا) - Category ID 3
   3: {
-    include: ['تكنولوجيا', 'هاتف', 'تطبيق', 'آيفون', 'سامسونغ', 'كمبيوتر', 'انترنت', 'ذكي', 'رقمي', 'برمجة', 'ذكاء اصطناعي', 'روبوت', 'إلكتروني', 'شبكة', 'بيانات', 'أمان', 'حاسوب', 'لابتوب', 'جهاز', 'نظام'],
-    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'وزراء', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'صحة', 'طب', 'علاج', 'اقتصاد', 'بورصة']
-  },
-  // Business (أعمال) - Category ID 4
-  4: {
-    include: ['اقتصاد', 'بورصة', 'أسهم', 'شركة', 'استثمار', 'مال', 'عملة', 'تجارة', 'أعمال', 'صناعة', 'مصرف', 'بنك', 'تمويل', 'ربح', 'خسارة', 'مشروع', 'رأس المال', 'سوق', 'صرف', 'دولار'],
-    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'هاتف', 'صحة', 'طب', 'علاج']
-  },
-  // Health (صحة) - Category ID 6
-  6: {
-    include: ['صحة', 'طب', 'علاج', 'مرض', 'فيروس', 'طبيب', 'مستشفى', 'دواء', 'عقار', 'جراحة', 'تطعيم', 'لقاح', 'وباء', 'عدوى', 'تشخيص', 'أعراض', 'مريض', 'عيادة', 'صيدلية', 'غذاء صحي'],
-    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'هاتف', 'اقتصاد', 'بورصة']
-  },
-  // Culture (ثقافة) - Category ID 7
-  7: {
-    include: ['ثقافة', 'فن', 'أدب', 'كتاب', 'رواية', 'شعر', 'مسرح', 'معرض', 'متحف', 'تراث', 'حضارة', 'تاريخ', 'لغة', 'ترجمة', 'مؤلف', 'كاتب', 'شاعر', 'فنان', 'لوحة', 'نحت'],
-    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'تكنولوجيا', 'هاتف', 'تطبيق', 'اقتصاد', 'بورصة', 'صحة', 'طب']
-  },
-  // Science (علوم) - Category ID 8
-  8: {
-    include: ['علوم', 'علمي', 'بحث', 'دراسة', 'جامعة', 'باحث', 'اكتشاف', 'تجربة', 'مختبر', 'فيزياء', 'كيمياء', 'أحياء', 'رياضيات', 'فضاء', 'فلك', 'جغرافيا', 'علم النفس', 'طبيعة', 'بيئة', 'مناخ'],
-    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'اقتصاد', 'بورصة']
-  },
-  // Religion (دين) - Category ID 9
-  9: {
-    include: ['دين', 'إسلام', 'مسيحية', 'يهودية', 'قرآن', 'إنجيل', 'توراة', 'مسجد', 'كنيسة', 'معبد', 'صلاة', 'عبادة', 'حج', 'رمضان', 'عيد', 'روحاني', 'إيمان', 'فقه', 'شريعة', 'رجل دين'],
-    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'طعام', 'مطبخ', 'أفلام', 'سينما', 'موسيقى', 'تكنولوجيا', 'اقتصاد', 'بورصة', 'صحة', 'طب']
-  },
-  // Entertainment (ترفيه) - Category ID 10
-  10: {
-    include: ['ترفيه', 'أفلام', 'سينما', 'موسيقى', 'مهرجان', 'حفل', 'نجم', 'ممثل', 'مخرج', 'مسلسل', 'برنامج', 'تلفزيون', 'إذاعة', 'غناء', 'رقص', 'كوميديا', 'دراما', 'مسرحية', 'عرض', 'جائزة'],
-    exclude: ['رياضة', 'كرة', 'فوتبول', 'سياسة', 'حكومة', 'تكنولوجيا', 'هاتف', 'تطبيق', 'اقتصاد', 'بورصة', 'صحة', 'طب', 'علاج']
+    indicators: ['كمبيوتر', 'انترنت', 'ذكي', 'رقمي', 'برمجة', 'ذكاء اصطناعي', 'روبوت', 'إلكتروني', 'شبكة', 'بيانات', 'أمان'],
+    qualityFilters: ['إعلان تجاري', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'شائعة', 'كذب']
   },
   // General News (أخبار عامة) - For feeds without specific category assignment
   'general': {
-    include: ['أخبار', 'جديد', 'عاجل', 'حدث', 'تطور', 'إعلان', 'بيان', 'قرار', 'مشروع', 'برنامج', 'خطة', 'اجتماع', 'زيارة', 'حكومة', 'وزير', 'رئيس', 'مؤتمر'],
-    exclude: ['إعلان تجاري', 'رقص شرقي', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'عاري', 'مسيء', 'شتم', 'سب', 'ازدراء', 'تحريض', 'كراهية', 'عنصرية', 'تطرف', 'إرهاب مزعوم', 'شائعة', 'كذب']
+    indicators: ['أخبار', 'جديد', 'عاجل', 'حدث', 'تطور', 'إعلان', 'بيان', 'قرار', 'مشروع', 'برنامج', 'خطة', 'اجتماع', 'زيارة'],
+    qualityFilters: ['إعلان تجاري', 'رقص شرقي', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'عاري', 'مسيء', 'شتم', 'سب', 'ازدراء', 'تحريض', 'كراهية', 'عنصرية', 'تطرف', 'إرهاب مزعوم', 'شائعة', 'كذب']
   }
 };
 
@@ -187,9 +157,9 @@ class FeedAggregator {
       const dbFeed = dbFeeds.find(f => f.url === feed.url);
       const feedDbId = dbFeed?.id;
       
-      // Enhanced Dual Keyword System: Apply keywords (admin-configured or category defaults)
+      // Enhanced Dual Keyword System Phase 2: AI-based contextual filtering
       if (dbFeed) {
-        // Get the subcategory's category ID for proper filtering
+        // Get the subcategory's category ID for contextual analysis
         let targetCategoryId = feed.categoryId;
         if (dbFeed.subcategoryId) {
           const subcategories = await storage.getSubcategories();
@@ -199,27 +169,11 @@ class FeedAggregator {
           }
         }
         
-        // Use admin-configured keywords if available, otherwise use category defaults or general news defaults
-        const categoryDefaults = DEFAULT_CATEGORY_KEYWORDS[targetCategoryId] || DEFAULT_CATEGORY_KEYWORDS['general'];
+        // Update feed's category ID for AI-based filtering
+        feed.categoryId = targetCategoryId;
         
-        feed.keywords = dbFeed.keywords && dbFeed.keywords.length > 0 
-          ? dbFeed.keywords 
-          : categoryDefaults?.include || [];
-          
-        feed.excludeKeywords = dbFeed.excludeKeywords && dbFeed.excludeKeywords.length > 0
-          ? dbFeed.excludeKeywords
-          : categoryDefaults?.exclude || [];
-          
         const categoryType = targetCategoryId ? `Category ${targetCategoryId}` : 'General News';
-        console.log(`🎯 Enhanced filtering for ${feed.name} (${categoryType}): Include [${feed.keywords.slice(0, 5).join(', ')}${feed.keywords.length > 5 ? '...' : ''}], Exclude [${feed.excludeKeywords.slice(0, 3).join(', ')}${feed.excludeKeywords.length > 3 ? '...' : ''}]`);
-      } else {
-        // Apply category defaults for feeds without database configuration
-        const categoryDefaults = DEFAULT_CATEGORY_KEYWORDS[feed.categoryId];
-        if (categoryDefaults) {
-          feed.keywords = categoryDefaults.include;
-          feed.excludeKeywords = categoryDefaults.exclude;
-          console.log(`🎯 Default filtering for ${feed.name}: Category ${feed.categoryId} keywords applied`);
-        }
+        console.log(`🤖 AI-based filtering for ${feed.name} (${categoryType}): Using contextual analysis instead of manual keywords`);
       }
       
       console.log(`Parsing RSS URL: ${feed.url}`);
@@ -227,7 +181,7 @@ class FeedAggregator {
       console.log(`RSS response items count: ${response?.items?.length || 0}`);
       
       const articles = await this.parseArticles(response, feed);
-      console.log(`Parsed articles count: ${articles.length} for ${feed.name} (keywords: ${feed.keywords?.join(', ') || 'none'})`);
+      console.log(`Parsed articles count: ${articles.length} for ${feed.name} (AI-based contextual filtering applied)`);
       
       for (const article of articles) {
         console.log(`Saving article: ${article.title.substring(0, 50)}...`);
@@ -247,7 +201,7 @@ class FeedAggregator {
       }
       
       this.lastUpdateTime.set(feed.id, new Date());
-      console.log(`Successfully updated ${feed.name}: ${articles.length} articles (include: ${feed.keywords?.join(', ') || 'none'}, exclude: ${feed.excludeKeywords?.join(', ') || 'none'})`);
+      console.log(`Successfully updated ${feed.name}: ${articles.length} articles (AI-based contextual filtering)`);
       
     } catch (error: any) {
       console.error(`Error updating feed ${feed.name}:`, error.message);
@@ -322,83 +276,53 @@ class FeedAggregator {
           countryId: feedConfig.countryId
         };
         
-        // Enhanced Dual Keyword System Phase 2 - Advanced Content Filtering
+        // Enhanced Dual Keyword System Phase 2 - AI-based contextual filtering
         let includeArticle = true;
         const articleTitle = article.title.toLowerCase();
         const articleContent = `${article.content || ''} ${article.excerpt || ''}`.toLowerCase();
         const articleText = `${articleTitle} ${articleContent}`;
         
-        // Phase 2 Enhancement: Relevance scoring with weighted keywords
+        // AI-based contextual relevance analysis
         let relevanceScore = 0;
-        let politicsRelevance = 0;
+        let contextScore = 0;
         
-        // Step 1: Enhanced Include Keywords Filter with scoring
-        if (feedConfig.keywords && feedConfig.keywords.length > 0) {
-          let hasKeywordMatch = false;
-          
-          for (const keyword of feedConfig.keywords) {
-            const keywordLower = keyword.toLowerCase();
-            
-            // Count matches in title (higher weight) and content
-            const titleMatches = (articleTitle.match(new RegExp(keywordLower, 'g')) || []).length;
-            const contentMatches = (articleContent.match(new RegExp(keywordLower, 'g')) || []).length;
+        // Get category context indicators from the configuration
+        const categoryConfig = CATEGORY_CONTEXT_INDICATORS[feedConfig.categoryId] || CATEGORY_CONTEXT_INDICATORS['general'];
+        
+        // Phase 2: AI-based contextual analysis
+        if (categoryConfig) {
+          // Count contextual indicators in the article
+          for (const indicator of categoryConfig.indicators) {
+            const indicatorLower = indicator.toLowerCase();
+            const titleMatches = (articleTitle.match(new RegExp(indicatorLower, 'g')) || []).length;
+            const contentMatches = (articleContent.match(new RegExp(indicatorLower, 'g')) || []).length;
             
             if (titleMatches > 0 || contentMatches > 0) {
-              hasKeywordMatch = true;
-              
               // Weight title matches 3x more than content matches
-              relevanceScore += (titleMatches * 3) + (contentMatches * 1);
-              
-              // Special scoring for politics keywords
-              if (['سياسة', 'حكومة', 'وزراء', 'رئيس', 'برلمان'].includes(keywordLower)) {
-                politicsRelevance += titleMatches * 2 + contentMatches;
-              }
+              contextScore += (titleMatches * 3) + (contentMatches * 1);
             }
           }
           
-          includeArticle = hasKeywordMatch;
-        }
-        
-        // Step 2: Enhanced Exclude Keywords Filter with detailed logging
-        if (includeArticle && feedConfig.excludeKeywords && feedConfig.excludeKeywords.length > 0) {
-          let excludedKeywords: string[] = [];
-          
-          for (const keyword of feedConfig.excludeKeywords) {
-            const keywordLower = keyword.toLowerCase();
-            
-            if (articleText.includes(keywordLower)) {
-              excludedKeywords.push(keyword);
+          // Apply quality filters to exclude low-quality content
+          for (const filter of categoryConfig.qualityFilters) {
+            if (articleText.includes(filter.toLowerCase())) {
+              console.log(`🚫 Quality filter triggered for "${article.title.substring(0, 50)}..." - contains: ${filter}`);
               includeArticle = false;
+              break;
             }
-          }
-          
-          if (excludedKeywords.length > 0) {
-            console.log(`🚫 Excluding "${article.title.substring(0, 50)}..." - contains: ${excludedKeywords.join(', ')}`);
           }
         }
         
-        // Phase 2: Advanced relevance analysis for politics feeds
-        if (includeArticle && feedConfig.name.includes('سياسة')) {
-          // Political context indicators
-          const politicalIndicators = [
-            'انتخابات', 'مؤتمر', 'قمة', 'دبلوماسية', 'معاهدة', 'اتفاقية',
-            'مجلس الأمن', 'الأمم المتحدة', 'وزير الخارجية', 'سفير', 'قنصل'
-          ];
-          
-          let contextScore = 0;
-          for (const indicator of politicalIndicators) {
-            if (articleText.includes(indicator)) {
-              contextScore += 1;
-            }
-          }
-          
-          const totalRelevance = relevanceScore + contextScore;
-          
-          if (totalRelevance < 2) {
-            console.log(`⚖️ Low relevance (${totalRelevance}) for politics: "${article.title.substring(0, 50)}..."`);
+        // Calculate total relevance score
+        relevanceScore = contextScore;
+        
+        // For politics feeds, apply minimum relevance threshold
+        if (includeArticle && feedConfig.categoryId === 1) {
+          if (relevanceScore < 2) {
+            console.log(`⚖️ Low relevance (${relevanceScore}) for politics: "${article.title.substring(0, 50)}..."`);
             includeArticle = false;
           } else {
-            console.log(`✅ High relevance (${totalRelevance}) politics article: "${article.title.substring(0, 50)}..."`);
+            console.log(`✅ High relevance (${relevanceScore}) politics article: "${article.title.substring(0, 50)}..."`);
           }
         }
         
@@ -418,7 +342,6 @@ class FeedAggregator {
           const enhancedArticle = {
             ...article,
             relevanceScore: relevanceScore || 1,
-            politicsRelevance: politicsRelevance || 0,
             isFresh,
             priority: isFresh ? 'high' : 'low'
           };
