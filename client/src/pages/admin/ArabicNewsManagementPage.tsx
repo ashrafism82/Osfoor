@@ -116,7 +116,12 @@ const getGlobalIconComponent = (iconName: string, feeds?: any[]) => {
               'فرانس 24': 'france24.com'
             };
             
-            // Check feed name against known mappings
+            // Check feed name against known mappings (exact match first, then partial)
+            if (nameToFaviconDomain[feedName]) {
+              return nameToFaviconDomain[feedName];
+            }
+            
+            // If no exact match, check partial matches
             for (const [name, domain] of Object.entries(nameToFaviconDomain)) {
               if (feedName.includes(name)) {
                 return domain;
@@ -1765,7 +1770,12 @@ export default function ArabicNewsManagementPage() {
                                             'فرانس 24': 'france24.com'
                                           };
                                           
-                                          // Check feed name against known mappings
+                                          // Check feed name against known mappings (exact match first, then partial)
+                                          if (nameToFaviconDomain[feedName]) {
+                                            return nameToFaviconDomain[feedName];
+                                          }
+                                          
+                                          // If no exact match, check partial matches
                                           for (const [name, domain] of Object.entries(nameToFaviconDomain)) {
                                             if (feedName.includes(name)) {
                                               return domain;
