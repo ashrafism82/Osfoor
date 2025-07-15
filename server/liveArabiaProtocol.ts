@@ -635,8 +635,10 @@ Arabic summary:`
     if (englishSources.some(es => source.toLowerCase().includes(es.toLowerCase()))) {
       // Exception: CNN بالعربية is Arabic content, not English
       if (source.includes('CNN بالعربية') || source.includes('CNN Arabic')) {
+        console.log(`LiveArabia: Skipping translation for Arabic CNN source: ${source}`);
         return false;
       }
+      console.log(`LiveArabia: Detected English source: ${source}`);
       return true;
     }
     
@@ -657,6 +659,12 @@ Arabic summary:`
     ];
     
     // Check title for English patterns (title is most reliable indicator)
+    // BUT first check if it's from an Arabic source that shouldn't be translated
+    if (source.includes('CNN بالعربية') || source.includes('CNN Arabic') || source.includes('بالعربية')) {
+      console.log(`LiveArabia: Skipping English pattern check for Arabic source: ${source}`);
+      return false;
+    }
+    
     const titleHasEnglish = englishPatterns.some(pattern => pattern.test(title));
     
     // If title is clearly English, mark for translation
