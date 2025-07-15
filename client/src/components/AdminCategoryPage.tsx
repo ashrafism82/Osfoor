@@ -129,7 +129,9 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
               'CNN بالعربية': 'cnn.com',
               'CNN Arabic': 'cnn.com',
               'France 24': 'france24.com',
-              'فرانس 24': 'france24.com'
+              'فرانس 24': 'france24.com',
+              'روسيا اليوم': 'rt.com',
+              'Russia Today': 'rt.com'
             };
             
             // Check feed name against known mappings
@@ -145,6 +147,9 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
             if (cleanName.includes('masry') || cleanName.includes('مصري')) return 'almasryalyoum.com';
             if (cleanName.includes('jazeera') || cleanName.includes('جزيرة')) return 'aljazeera.net';
             if (cleanName.includes('sky') || cleanName.includes('سكاي')) return 'skynewsarabia.com';
+            if (cleanName.includes('russia') || cleanName.includes('روسيا') || cleanName.includes('rt')) return 'rt.com';
+            if (cleanName.includes('cnn') || cleanName.includes('سي إن إن')) return 'cnn.com';
+            if (cleanName.includes('france24') || cleanName.includes('فرانس')) return 'france24.com';
             
             // Fallback for RSS.app feeds
             return 'rss.app';

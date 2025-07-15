@@ -631,7 +631,12 @@ Arabic summary:`
     ];
     
     // Check if source is known English source
+    // BUT exclude CNN بالعربية which is Arabic content
     if (englishSources.some(es => source.toLowerCase().includes(es.toLowerCase()))) {
+      // Exception: CNN بالعربية is Arabic content, not English
+      if (source.includes('CNN بالعربية') || source.includes('CNN Arabic')) {
+        return false;
+      }
       return true;
     }
     
