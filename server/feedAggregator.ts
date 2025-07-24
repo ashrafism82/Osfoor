@@ -80,7 +80,7 @@ class FeedAggregator {
     this.startScheduledUpdates();
   }
 
-  private async initializeFeeds() {
+  async initializeFeeds() {
     try {
       console.log('Loading RSS feeds from admin panel configuration...');
       
@@ -637,4 +637,67 @@ class FeedAggregator {
   }
 }
 
-export const feedAggregator = new FeedAggregator();
+// Export function to create feedAggregator instance on demand
+let feedAggregatorInstance: FeedAggregator | null = null;
+
+export const feedAggregator = {
+  getInstance: async (): Promise<FeedAggregator> => {
+    if (!feedAggregatorInstance) {
+      try {
+        console.log('Initializing FeedAggregator instance...');
+        feedAggregatorInstance = new FeedAggregator();
+        console.log('FeedAggregator initialized successfully');
+      } catch (error) {
+        console.error('Failed to initialize FeedAggregator:', error);
+        throw error;
+      }
+    }
+    return feedAggregatorInstance;
+  },
+  
+  // Expose methods for backward compatibility
+  get feeds() { return feedAggregatorInstance?.getFeeds() || []; },
+  
+  async initializeFeeds() {
+    const instance = await this.getInstance();
+    return instance.initializeFeeds();
+  },
+  
+  async updateAllFeeds() {
+    const instance = await this.getInstance();
+    return instance.updateAllFeeds();
+  },
+  
+  async addFeed(feedConfig: Omit<FeedConfig, 'id'>) {
+    const instance = await this.getInstance();
+    return instance.addFeed(feedConfig);
+  },
+  
+  async removeFeed(feedId: string) {
+    const instance = await this.getInstance();
+    return instance.removeFeed(feedId);
+  },
+  
+  async updateFeedStatus(feedId: string, isActive: boolean) {
+    const instance = await this.getInstance();
+    return instance.updateFeedStatus(feedId, isActive);
+  },
+  
+  getFeeds() {
+    return feedAggregatorInstance?.getFeeds() || [];
+  },
+  
+  getFeedStats() {
+    return feedAggregatorInstance?.getFeedStats() || { totalFeeds: 0, activeFeeds: 0, inactiveFeeds: 0, lastUpdate: null, categoryCoverage: {} };
+  },
+  
+  async refreshFeeds() {
+    const instance = await this.getInstance();
+    return instance.refreshFeeds();
+  },
+  
+  async updateSingleFeed(feedId: number) {
+    const instance = await this.getInstance();
+    return instance.updateSingleFeed(feedId);
+  }
+};

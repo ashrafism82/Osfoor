@@ -133,4 +133,31 @@ class LiveArabiaService {
   }
 }
 
-export const liveArabiaService = new LiveArabiaService();
+// Export function to create liveArabiaService instance on demand
+let liveArabiaServiceInstance: LiveArabiaService | null = null;
+
+export const liveArabiaService = {
+  getInstance: async (): Promise<LiveArabiaService> => {
+    if (!liveArabiaServiceInstance) {
+      try {
+        console.log('Initializing LiveArabiaService instance...');
+        liveArabiaServiceInstance = new LiveArabiaService();
+        console.log('LiveArabiaService initialized successfully');
+      } catch (error) {
+        console.error('Failed to initialize LiveArabiaService:', error);
+        throw error;
+      }
+    }
+    return liveArabiaServiceInstance;
+  },
+  
+  async translateArticle(articleId: number) {
+    const instance = await this.getInstance();
+    return instance.translateArticle(articleId);
+  },
+  
+  async getTranslationStats() {
+    const instance = await this.getInstance();
+    return instance.getTranslationStats();
+  }
+};
