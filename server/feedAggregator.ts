@@ -55,6 +55,7 @@ interface ParsedArticle {
   countryId?: number;
   language?: string;
   isTranslated?: boolean;
+  originalTitle?: string;
   originalLanguage?: string;
   translationConfidence?: number;
   osfoorAISummary?: string;
@@ -287,7 +288,7 @@ class FeedAggregator {
         let contextScore = 0;
         
         // Get category context indicators from the configuration
-        const categoryConfig = CATEGORY_CONTEXT_INDICATORS[feedConfig.categoryId] || CATEGORY_CONTEXT_INDICATORS['general'];
+        const categoryConfig = CATEGORY_CONTEXT_INDICATORS[feedConfig.categoryId as keyof typeof CATEGORY_CONTEXT_INDICATORS] || CATEGORY_CONTEXT_INDICATORS['general'];
         
         // Phase 2: AI-based contextual analysis
         if (categoryConfig) {
