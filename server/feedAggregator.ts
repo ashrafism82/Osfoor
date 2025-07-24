@@ -444,10 +444,13 @@ class FeedAggregator {
       let processedArticle = article;
 
       // LiveArabia Protocol: Auto-translate English news sources
-      // IMPORTANT: Skip translation if RSS feed language is set to Arabic
-      const shouldSkipTranslation = feedConfig?.language === 'ar';
+      // IMPORTANT: Skip translation completely if RSS feed language is set to Arabic
+      const isArabicFeed = feedConfig?.language === 'ar';
       
-      if (!shouldSkipTranslation && liveArabiaProtocol.isEnglishNews(article)) {
+      if (isArabicFeed) {
+        console.log(`LiveArabia: Skipping translation for ${article.source} - RSS feed marked as Arabic language`);
+        // No translation processing at all for Arabic feeds
+      } else if (liveArabiaProtocol.isEnglishNews(article)) {
         try {
           const liveArabiaResult = await liveArabiaProtocol.processEnglishNews(article);
           processedArticle = liveArabiaResult; // Direct response, not wrapped
@@ -457,8 +460,6 @@ class FeedAggregator {
           console.warn('LiveArabia processing failed, using original:', liveArabiaError?.message || 'Unknown error');
           // Continue with original article if translation fails
         }
-      } else if (shouldSkipTranslation && liveArabiaProtocol.isEnglishNews(article)) {
-        console.log(`LiveArabia: Skipping translation for ${article.source} - RSS feed marked as Arabic language`);
       }
 
       const articleData = {

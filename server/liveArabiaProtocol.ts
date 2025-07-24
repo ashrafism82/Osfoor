@@ -665,23 +665,8 @@ Arabic summary:`
     
     // Check title for English patterns (title is most reliable indicator)
     // BUT first check if it's from an Arabic source that shouldn't be translated
-    const arabicSourceExceptions = [
-      'CNN بالعربية', 'CNN Arabic', 'يورونيوز نكست', 'Euronews نكست',
-      'بالعربية', 'عربي', 'العربية', 'نكست'
-    ];
-    
-    if (arabicSourceExceptions.some(exception => source.includes(exception))) {
+    if (source.includes('CNN بالعربية') || source.includes('CNN Arabic') || source.includes('بالعربية')) {
       console.log(`LiveArabia: Skipping English pattern check for Arabic source: ${source}`);
-      return false;
-    }
-    
-    // Also check if title is predominantly Arabic (contains Arabic characters)
-    const arabicCharacters = title.match(/[\u0600-\u06FF]/g);
-    const totalCharacters = title.replace(/\s+/g, '').length;
-    const arabicRatio = arabicCharacters ? arabicCharacters.length / totalCharacters : 0;
-    
-    if (arabicRatio > 0.3) { // If more than 30% Arabic characters, likely Arabic content
-      console.log(`LiveArabia: Skipping translation - title appears to be Arabic: ${title.substring(0, 50)}...`);
       return false;
     }
     
