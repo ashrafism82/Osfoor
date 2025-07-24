@@ -185,7 +185,7 @@ class FeedAggregator {
       
       for (const article of articles) {
         console.log(`Saving article: ${article.title.substring(0, 50)}...`);
-        await this.saveArticle(article, feedDbId);
+        await this.saveArticle(article, feedDbId, dbFeed);
       }
       
       // Update feed status as successful
@@ -439,12 +439,15 @@ class FeedAggregator {
     return sortedArticles.length > 0 ? sortedArticles : fallbackArticles;
   }
 
-  private async saveArticle(article: ParsedArticle, feedId?: number): Promise<void> {
+  private async saveArticle(article: ParsedArticle, feedId?: number, feedConfig?: any): Promise<void> {
     try {
       let processedArticle = article;
 
       // LiveArabia Protocol: Auto-translate English news sources
-      if (liveArabiaProtocol.isEnglishNews(article)) {
+      // IMPORTANT: Skip translation if RSS feed language is set to Arabic
+      const shouldSkipTranslation = feedConfig?.language === 'ar';
+      
+      if (!shouldSkipTranslation && liveArabiaProtocol.isEnglishNews(article)) {
         try {
           const liveArabiaResult = await liveArabiaProtocol.processEnglishNews(article);
           processedArticle = liveArabiaResult; // Direct response, not wrapped
@@ -454,6 +457,8 @@ class FeedAggregator {
           console.warn('LiveArabia processing failed, using original:', liveArabiaError?.message || 'Unknown error');
           // Continue with original article if translation fails
         }
+      } else if (shouldSkipTranslation && liveArabiaProtocol.isEnglishNews(article)) {
+        console.log(`LiveArabia: Skipping translation for ${article.source} - RSS feed marked as Arabic language`);
       }
 
       const articleData = {
