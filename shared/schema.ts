@@ -884,10 +884,16 @@ export const adBanners = pgTable("ad_banners", {
   gradientStart: varchar("gradient_start", { length: 7 }).default("#EC4E20"),
   gradientEnd: varchar("gradient_end", { length: 7 }).default("#FF9505"),
   
+  // File specifications for upload requirements
+  fileType: varchar("file_type", { length: 10 }).default("image"), // image, video
+  fileSize: integer("file_size"), // in bytes
+  fileDimensions: json("file_dimensions").default({}), // {width: number, height: number}
+  
   // Scheduling and management
   isActive: boolean("is_active").default(true),
   isPaused: boolean("is_paused").default(false),
   priority: integer("priority").default(0), // Higher numbers = higher priority
+  sortOrder: integer("sort_order").default(0), // For drag-and-drop ordering of ad cards
   startDate: timestamp("start_date"),
   endDate: timestamp("end_date"),
   
@@ -950,9 +956,13 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   buttonColor: true,
   gradientStart: true,
   gradientEnd: true,
+  fileType: true,
+  fileSize: true,
+  fileDimensions: true,
   isActive: true,
   isPaused: true,
   priority: true,
+  sortOrder: true,
   startDate: true,
   endDate: true,
   adminNotes: true,

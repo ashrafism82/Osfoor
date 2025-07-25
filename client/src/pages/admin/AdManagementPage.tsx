@@ -118,6 +118,21 @@ export default function AdManagementPage() {
     }
   });
 
+  // File dimensions helper
+  const getFileDimensions = (adType: string) => {
+    switch (adType) {
+      case 'top':
+      case 'bottom':
+        return { width: 1200, height: 300, mobile: { width: 375, height: 150 } };
+      case 'card':
+        return { width: 400, height: 300, mobile: { width: 350, height: 280 } };
+      case 'background':
+        return { width: 1920, height: 1080, mobile: { width: 375, height: 812 } };
+      default:
+        return { width: 1200, height: 300 };
+    }
+  };
+
   // Form setup
   const form = useForm<InsertAdBanner>({
     resolver: zodResolver(insertAdBannerSchema),
@@ -134,18 +149,28 @@ export default function AdManagementPage() {
       buttonColor: "#FFFFFF",
       gradientStart: "#EC4E20",
       gradientEnd: "#FF9505",
+      fileType: "image",
+      fileDimensions: {},
       isActive: true,
       isPaused: false,
       priority: 0,
+      sortOrder: 0,
       targetPages: []
     }
   });
 
   const onSubmit = (data: InsertAdBanner) => {
+    // Enhance data with file specifications
+    const enhancedData = {
+      ...data,
+      fileType: data.imageUrl?.includes('.mp4') || data.imageUrl?.includes('.webm') ? 'video' : 'image',
+      fileDimensions: getFileDimensions(data.adType),
+    };
+
     if (editingAd) {
-      updateAdMutation.mutate({ id: editingAd.id, data });
+      updateAdMutation.mutate({ id: editingAd.id, data: enhancedData });
     } else {
-      createAdMutation.mutate(data);
+      createAdMutation.mutate(enhancedData);
     }
   };
 
@@ -189,15 +214,51 @@ export default function AdManagementPage() {
   };
 
   const getStatusBadge = (ad: AdBanner) => {
-    if (!ad.isActive) return <Badge variant="secondary">غير نشط</Badge>;
-    if (ad.isPaused) return <Badge variant="outline">متوقف</Badge>;
-    return <Badge className="bg-green-500">نشط</Badge>;
+    const now = new Date();
+    const isScheduled = ad.startDate && new Date(ad.startDate) > now;
+    const isExpired = ad.endDate && new Date(ad.endDate) < now;
+    
+    if (!ad.isActive) {
+      return <span className="px-2 py-1 text-xs bg-gray-100 text-gray-800 rounded-full">غير نشط</span>;
+    }
+    if (ad.isPaused) {
+      return <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-full">متوقف</span>;
+    }
+    if (isExpired) {
+      return <span className="px-2 py-1 text-xs bg-red-100 text-red-800 rounded-full">منتهي</span>;
+    }
+    if (isScheduled) {
+      return <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">مجدول</span>;
+    }
+    return <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">نشط</span>;
   };
 
   // Calculate total stats
   const totalImpressions = ads.reduce((sum: number, ad: AdBanner) => sum + (ad.impressions || 0), 0);
   const totalClicks = ads.reduce((sum: number, ad: AdBanner) => sum + (ad.clicks || 0), 0);
   const averageCTR = totalImpressions > 0 ? ((totalClicks / totalImpressions) * 100).toFixed(2) : "0.00";
+
+  // Helper functions
+  const getScheduleStatus = (ad: AdBanner) => {
+    const now = new Date();
+    const startDate = ad.startDate ? new Date(ad.startDate) : null;
+    const endDate = ad.endDate ? new Date(ad.endDate) : null;
+
+    if (startDate && endDate) {
+      if (now < startDate) return `مجدول: ${startDate.toLocaleDateString('ar-AE')}`;
+      if (now > endDate) return `منتهي: ${endDate.toLocaleDateString('ar-AE')}`;
+      return `نشط حتى: ${endDate.toLocaleDateString('ar-AE')}`;
+    } else if (startDate) {
+      if (now < startDate) return `مجدول: ${startDate.toLocaleDateString('ar-AE')}`;
+      return `نشط منذ: ${startDate.toLocaleDateString('ar-AE')}`;
+    } else if (endDate) {
+      if (now > endDate) return `منتهي: ${endDate.toLocaleDateString('ar-AE')}`;
+      return `ينتهي: ${endDate.toLocaleDateString('ar-AE')}`;
+    }
+    return `تم الإنشاء: ${new Date(ad.createdAt).toLocaleDateString('ar-AE')}`;
+  };
+
+
 
   return (
     <AdminDashboard>
@@ -424,6 +485,76 @@ export default function AdManagementPage() {
                     />
                   </div>
 
+                  {/* Scheduling Section */}
+                  <div className="space-y-4 p-4 border rounded-lg">
+                    <h3 className="text-lg font-semibold text-right">جدولة الإعلان</h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="startDate"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>تاريخ البداية</FormLabel>
+                            <FormControl>
+                              <Input 
+                                {...field} 
+                                type="datetime-local" 
+                                value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ''}
+                                onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : null)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="endDate"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>تاريخ النهاية</FormLabel>
+                            <FormControl>
+                              <Input 
+                                {...field} 
+                                type="datetime-local" 
+                                value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ''}
+                                onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : null)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+
+                  {/* File Specifications */}
+                  <div className="space-y-4 p-4 border rounded-lg">
+                    <h3 className="text-lg font-semibold text-right">مواصفات الملف</h3>
+                    <div className="text-sm text-gray-600 dark:text-gray-400 text-right">
+                      {form.watch('adType') === 'top' || form.watch('adType') === 'bottom' ? (
+                        <div>
+                          <p>• الحجم المطلوب: 1200×300 بكسل (سطح المكتب)</p>
+                          <p>• الجوال: 375×150 بكسل</p>
+                          <p>• الصيغ المدعومة: JPG, PNG, GIF, MP4, WEBM</p>
+                        </div>
+                      ) : form.watch('adType') === 'card' ? (
+                        <div>
+                          <p>• الحجم المطلوب: 400×300 بكسل (سطح المكتب)</p>
+                          <p>• الجوال: 350×280 بكسل</p>
+                          <p>• الصيغ المدعومة: JPG, PNG, GIF</p>
+                        </div>
+                      ) : (
+                        <div>
+                          <p>• الحجم المطلوب: 1920×1080 بكسل (سطح المكتب)</p>
+                          <p>• الجوال: 375×812 بكسل</p>
+                          <p>• الصيغ المدعومة: JPG, PNG</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
                   <FormField
                     control={form.control}
                     name="adminNotes"
@@ -534,7 +665,7 @@ export default function AdManagementPage() {
                         <div>
                           <h3 className="font-semibold text-gray-900 dark:text-white">{ad.title}</h3>
                           <p className="text-sm text-gray-600 dark:text-gray-300">
-                            {getAdTypeLabel(ad.adType)} • الأولوية: {ad.priority} • تم الإنشاء: {new Date(ad.createdAt).toLocaleDateString('ar-AE')}
+                            {getAdTypeLabel(ad.adType)} • الأولوية: {ad.priority} • {getScheduleStatus(ad)}
                           </p>
                         </div>
                       </div>
