@@ -232,8 +232,8 @@ function SubcategoryCard({ subcategory, countryName }: { subcategory: any; count
                 return (
                   <LiveArabiaTooltip
                     key={article.id}
-                    summary={article.osfoorAISummary}
-                    confidence={article.translationConfidence}
+                    osfoorAISummary={article.osfoorAISummary}
+                    translationConfidence={article.translationConfidence}
                     originalTitle={article.originalTitle}
                   >
                     {articleElement}
@@ -263,6 +263,7 @@ export function SortableSubcategoryGrid({ countryName, countryNameAr, countryId 
   // Fetch admin-controlled categories and subcategories 
   const { data: adminCountries = [], isLoading: adminCountriesLoading } = useQuery({
     queryKey: ['/api/admin/all-categories'],
+    queryFn: () => fetch('/api/admin/all-categories').then(res => res.json()),
     staleTime: 30000,
   });
 
@@ -282,7 +283,7 @@ export function SortableSubcategoryGrid({ countryName, countryNameAr, countryId 
     if (adminCountriesLoading || adCardsLoading) return;
 
     // Filter to get only countries from the unified API response
-    const countries = adminCountries.filter((item: any) => item.type === 'country');
+    const countries = (adminCountries as any[]).filter((item: any) => item.type === 'country');
     
     // Find the specific country we're displaying
     const currentCountry = countries.find((item: any) => 

@@ -211,6 +211,7 @@ function Router() {
       <Route path="/admin/arabic-blog" component={ArabicBlogManagementPage} />
       <Route path="/admin/product-blog" component={ProductBlogManagementPage} />
       <Route path="/admin/ads" component={AdManagementPage} />
+      <Route path="/admin/ads-new" component={AdManagementPageNew} />
       <Route path="/admin/settings" component={AdminSettingsPage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}

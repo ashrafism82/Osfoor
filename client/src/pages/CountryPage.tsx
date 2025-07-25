@@ -1,5 +1,5 @@
 import { Header } from "../components/Header";
-import { SortableSubcategoryGrid } from "../components/SortableSubcategoryGrid";
+import { SortableSubcategoryGrid } from "../components/SortableSubcategoryGridFixed";
 import { Footer } from "../components/Footer";
 import { AdBannerComponent } from "../components/AdBanner";
 

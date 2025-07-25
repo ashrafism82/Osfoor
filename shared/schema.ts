@@ -881,9 +881,8 @@ export const adBanners = pgTable("ad_banners", {
   gradientEnd: varchar("gradient_end", { length: 7 }).default("#FF9505"),
   
   // Google AdSense integration
-  googleAdSense: boolean("google_adsense").default(false),
-  adSenseCode: text("adsense_code"), // Google AdSense HTML code
-  adSenseSlot: varchar("adsense_slot", { length: 100 }), // AdSense slot ID
+  googleAdsense: boolean("google_adsense").default(false),
+  adsenseCode: text("adsense_code"), // Google AdSense HTML code
   
   // File specifications for upload requirements
   fileType: varchar("file_type", { length: 10 }).default("image"), // image, video
@@ -952,9 +951,8 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   textColor: true,
   gradientStart: true,
   gradientEnd: true,
-  googleAdSense: true,
-  adSenseCode: true,
-  adSenseSlot: true,
+  googleAdsense: true,
+  adsenseCode: true,
   fileType: true,
   fileSize: true,
   fileDimensions: true,

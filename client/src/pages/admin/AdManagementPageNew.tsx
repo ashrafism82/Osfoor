@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { AdminDashboard } from "../../components/AdminDashboard";
+import { AdminDashboard } from "../../components/admin/AdminDashboard";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
@@ -10,7 +10,7 @@ import { Input } from "../../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 import { Switch } from "../../components/ui/switch";
 import { Textarea } from "../../components/ui/textarea";
-import { FileUpload } from "../../components/FileUpload";
+import { FileUpload } from "../../components/FileUploadFixed";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -28,8 +28,8 @@ const adFormSchema = z.object({
   endDate: z.string().optional(),
   priority: z.coerce.number().min(0).max(100).default(50),
   isActive: z.boolean().default(true),
-  googleAdSense: z.boolean().default(false),
-  adSenseCode: z.string().optional(),
+  googleAdsense: z.boolean().default(false),
+  adsenseCode: z.string().optional(),
 });
 
 type AdFormData = z.infer<typeof adFormSchema>;
@@ -46,7 +46,7 @@ export default function AdManagementPageNew() {
       adType: 'card',
       priority: 50,
       isActive: true,
-      googleAdSense: false,
+      googleAdsense: false,
     },
   });
 
