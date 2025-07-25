@@ -139,10 +139,10 @@ export default function AdManagementPageNew() {
       countryId: ad.countryId || undefined,
       startDate: ad.startDate ? new Date(ad.startDate).toISOString().split('T')[0] : '',
       endDate: ad.endDate ? new Date(ad.endDate).toISOString().split('T')[0] : '',
-      priority: ad.priority,
-      isActive: ad.isActive,
-      googleAdSense: ad.googleAdSense || false,
-      adSenseCode: ad.adSenseCode || '',
+      priority: ad.priority || 50,
+      isActive: ad.isActive || false,
+      googleAdsense: ad.googleAdsense || false,
+      adsenseCode: ad.adsenseCode || '',
     });
   };
 
@@ -251,7 +251,7 @@ export default function AdManagementPageNew() {
                   {/* Google AdSense Toggle */}
                   <FormField
                     control={form.control}
-                    name="googleAdSense"
+                    name="googleAdsense"
                     render={({ field }) => (
                       <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                         <div className="space-y-0.5">
@@ -271,10 +271,10 @@ export default function AdManagementPageNew() {
                   />
 
                   {/* AdSense Code or Image Upload */}
-                  {form.watch('googleAdSense') ? (
+                  {form.watch('googleAdsense') ? (
                     <FormField
                       control={form.control}
-                      name="adSenseCode"
+                      name="adsenseCode"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>كود Google AdSense</FormLabel>
@@ -493,7 +493,7 @@ export default function AdManagementPageNew() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-green-600">
-                {ads.filter(ad => ad.isActive).length}
+                {ads.filter((ad: AdBanner) => ad.isActive).length}
               </div>
             </CardContent>
           </Card>
@@ -505,7 +505,7 @@ export default function AdManagementPageNew() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {ads.reduce((sum, ad) => sum + (ad.impressions || 0), 0).toLocaleString()}
+                {ads.reduce((sum: number, ad: AdBanner) => sum + (ad.impressions || 0), 0).toLocaleString()}
               </div>
             </CardContent>
           </Card>
@@ -518,7 +518,7 @@ export default function AdManagementPageNew() {
             <CardContent>
               <div className="text-2xl font-bold">
                 {ads.length > 0 
-                  ? (ads.reduce((sum, ad) => sum + (ad.ctr || 0), 0) / ads.length * 100).toFixed(2) + '%'
+                  ? (ads.reduce((sum: number, ad: AdBanner) => sum + (ad.ctr || 0), 0) / ads.length * 100).toFixed(2) + '%'
                   : '0%'}
               </div>
             </CardContent>
@@ -535,13 +535,51 @@ export default function AdManagementPageNew() {
               {ads.map((ad: AdBanner) => (
                 <div key={ad.id} className="flex items-center justify-between p-4 border rounded-lg">
                   <div className="flex items-center gap-4">
-                    {ad.imageUrl && (
-                      <img 
-                        src={ad.imageUrl} 
-                        alt="Ad preview" 
-                        className="w-16 h-16 object-cover rounded"
-                      />
-                    )}
+                    <div className="w-20 h-16 flex-shrink-0">
+                      {ad.googleAdsense && ad.adsenseCode ? (
+                        <div className="w-full h-full bg-blue-100 rounded flex items-center justify-center border-2 border-blue-200">
+                          <div className="text-center">
+                            <div className="text-xs font-bold text-blue-700">AdSense</div>
+                            <div className="text-xs text-blue-600">Google</div>
+                          </div>
+                        </div>
+                      ) : ad.imageUrl ? (
+                        <img 
+                          src={ad.imageUrl} 
+                          alt="Ad preview" 
+                          className="w-full h-full object-cover rounded border"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                            const fallback = target.nextElementSibling as HTMLElement;
+                            if (fallback) fallback.style.display = 'flex';
+                          }}
+                        />
+                      ) : null}
+                      {!ad.googleAdsense && !ad.imageUrl && (
+                        <div 
+                          className="w-full h-full rounded flex items-center justify-center text-white text-xs font-medium border"
+                          style={{
+                            background: ad.gradientStart && ad.gradientEnd 
+                              ? `linear-gradient(135deg, ${ad.gradientStart}, ${ad.gradientEnd})`
+                              : ad.backgroundColor || '#EC4E20'
+                          }}
+                        >
+                          {getAdTypeLabel(ad.adType)}
+                        </div>
+                      )}
+                      {/* Fallback for broken images */}
+                      <div 
+                        className="w-full h-full rounded flex items-center justify-center text-white text-xs font-medium border hidden"
+                        style={{
+                          background: ad.gradientStart && ad.gradientEnd 
+                            ? `linear-gradient(135deg, ${ad.gradientStart}, ${ad.gradientEnd})`
+                            : ad.backgroundColor || '#EC4E20'
+                        }}
+                      >
+                        {getAdTypeLabel(ad.adType)}
+                      </div>
+                    </div>
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="font-medium">{getAdTypeLabel(ad.adType)}</h3>
@@ -601,7 +639,7 @@ export default function AdManagementPageNew() {
       <Dialog open={!!previewAd} onOpenChange={() => setPreviewAd(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>معاينة الإعلان</DialogTitle>
+            <DialogTitle>معاينة مفصلة للإعلان</DialogTitle>
           </DialogHeader>
           {previewAd && (
             <div className="py-4">
