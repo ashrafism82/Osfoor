@@ -331,14 +331,14 @@ export default function AdManagementPageNew() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>استهداف فئة (اختياري)</FormLabel>
-                          <Select onValueChange={(value) => field.onChange(value ? parseInt(value) : undefined)} value={field.value?.toString()}>
+                          <Select onValueChange={(value) => field.onChange(value === 'all' ? undefined : parseInt(value))} value={field.value?.toString() || 'all'}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="اختر فئة" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="">جميع الفئات</SelectItem>
+                              <SelectItem value="all">جميع الفئات</SelectItem>
                               {categories.map((category: any) => (
                                 <SelectItem key={category.id} value={category.id.toString()}>
                                   {category.nameAr}
@@ -357,14 +357,14 @@ export default function AdManagementPageNew() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>استهداف دولة (اختياري)</FormLabel>
-                          <Select onValueChange={(value) => field.onChange(value ? parseInt(value) : undefined)} value={field.value?.toString()}>
+                          <Select onValueChange={(value) => field.onChange(value === 'all' ? undefined : parseInt(value))} value={field.value?.toString() || 'all'}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="اختر دولة" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="">جميع الدول</SelectItem>
+                              <SelectItem value="all">جميع الدول</SelectItem>
                               {countries.map((country: any) => (
                                 <SelectItem key={country.id} value={country.id.toString()}>
                                   {country.name}
