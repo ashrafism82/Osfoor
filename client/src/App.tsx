@@ -11,6 +11,7 @@ import { useAnalytics } from "./hooks/use-analytics";
 import HomePage from "@/components/HomePage";
 import NotFound from "@/pages/not-found";
 import SimpleCategoryPage from "@/pages/SimpleCategoryPage";
+import AdminControlledCategoryPage from "@/pages/AdminControlledCategoryPage";
 import SportsPage from "@/pages/SportsPage";
 import TechnologyPage from "@/pages/TechnologyPage";
 import EntertainmentPage from "@/pages/EntertainmentPage";
@@ -68,10 +69,18 @@ function Router() {
       <Route path="/sports" component={SportsPage} />
       <Route path="/technology" component={TechnologyPage} />
       <Route path="/entertainment" component={EntertainmentPage} />
-      <Route path="/science" component={SciencePage} />
-      <Route path="/health" component={HealthPage} />
-      <Route path="/culture" component={CulturePage} />
-      <Route path="/religion" component={ReligionPage} />
+      <Route path="/science">
+        {() => <AdminControlledCategoryPage category="science" />}
+      </Route>
+      <Route path="/health">
+        {() => <AdminControlledCategoryPage category="health" />}
+      </Route>
+      <Route path="/culture">
+        {() => <AdminControlledCategoryPage category="culture" />}
+      </Route>
+      <Route path="/religion">
+        {() => <AdminControlledCategoryPage category="religion" />}
+      </Route>
       <Route path="/youtube" component={YouTubePage} />
       <Route path="/twitter" component={TwitterPage} />
       
@@ -82,10 +91,18 @@ function Router() {
       <Route path="/category/أعمال" component={BusinessPage} />
       <Route path="/category/يوتيوب" component={YouTubePage} />
       <Route path="/category/تويتر" component={TwitterPage} />
-      <Route path="/category/دين" component={ReligionPage} />
-      <Route path="/category/علوم" component={SciencePage} />
-      <Route path="/category/صحة" component={HealthPage} />
-      <Route path="/category/ثقافة" component={CulturePage} />
+      <Route path="/category/دين">
+        {() => <AdminControlledCategoryPage category="religion" />}
+      </Route>
+      <Route path="/category/علوم">
+        {() => <AdminControlledCategoryPage category="science" />}
+      </Route>
+      <Route path="/category/صحة">
+        {() => <AdminControlledCategoryPage category="health" />}
+      </Route>
+      <Route path="/category/ثقافة">
+        {() => <AdminControlledCategoryPage category="culture" />}
+      </Route>
       <Route path="/countries" component={CountriesPage} />
       
       {/* All 22 Arab Countries */}
