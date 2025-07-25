@@ -17,6 +17,7 @@ import { z } from "zod";
 import { Plus, Edit, Trash2, Eye, BarChart3, Calendar, Target } from "lucide-react";
 import { useToast } from "../../hooks/use-toast";
 import type { AdBanner } from "@shared/schema";
+import { AdPreview } from "../../components/AdPreview";
 
 const adFormSchema = z.object({
   adType: z.enum(['top', 'bottom', 'card', 'background']),
@@ -37,6 +38,7 @@ type AdFormData = z.infer<typeof adFormSchema>;
 export default function AdManagementPageNew() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingAd, setEditingAd] = useState<AdBanner | null>(null);
+  const [previewAd, setPreviewAd] = useState<AdBanner | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -563,6 +565,13 @@ export default function AdManagementPageNew() {
                     <Button
                       variant="outline"
                       size="sm"
+                      onClick={() => setPreviewAd(ad)}
+                    >
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleEdit(ad)}
                     >
                       <Edit className="w-4 h-4" />
@@ -587,6 +596,24 @@ export default function AdManagementPageNew() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Ad Preview Dialog */}
+      <Dialog open={!!previewAd} onOpenChange={() => setPreviewAd(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>معاينة الإعلان</DialogTitle>
+          </DialogHeader>
+          {previewAd && (
+            <div className="py-4">
+              <AdPreview 
+                ad={previewAd} 
+                categories={categories}
+                countries={countries}
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </AdminDashboard>
   );
 }
