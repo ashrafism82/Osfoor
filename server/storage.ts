@@ -26,6 +26,12 @@ import {
   type InsertContactMessage,
   type NativeAd,
   type InsertNativeAd,
+  adBanners,
+  adCampaigns,
+  type AdBanner,
+  type InsertAdBanner,
+  type AdCampaign,
+  type InsertAdCampaign,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, sql, like, and, or } from "drizzle-orm";
@@ -118,6 +124,29 @@ export interface IStorage {
   deleteNativeAd(id: number): Promise<boolean>;
   incrementNativeAdViews(id: number): Promise<void>;
   incrementNativeAdClicks(id: number): Promise<void>;
+
+  // Ad Management operations
+  getAdBanners(): Promise<AdBanner[]>;
+  getAdBannersByType(adType: string): Promise<AdBanner[]>;
+  getAdBannersByCategory(categoryId: number): Promise<AdBanner[]>;
+  getAdBannersByCountry(countryId: number): Promise<AdBanner[]>;
+  getActiveAdBanners(adType?: string): Promise<AdBanner[]>;
+  getAdBannerById(id: number): Promise<AdBanner | undefined>;
+  createAdBanner(adBanner: InsertAdBanner): Promise<AdBanner>;
+  updateAdBanner(id: number, updates: Partial<InsertAdBanner>): Promise<AdBanner | undefined>;
+  deleteAdBanner(id: number): Promise<boolean>;
+  pauseAdBanner(id: number): Promise<AdBanner | undefined>;
+  resumeAdBanner(id: number): Promise<AdBanner | undefined>;
+  incrementAdImpressions(id: number): Promise<void>;
+  incrementAdClicks(id: number): Promise<void>;
+
+  // Ad Campaigns operations
+  getAdCampaigns(): Promise<AdCampaign[]>;
+  getActiveAdCampaigns(): Promise<AdCampaign[]>;
+  getAdCampaignById(id: number): Promise<AdCampaign | undefined>;
+  createAdCampaign(campaign: InsertAdCampaign): Promise<AdCampaign>;
+  updateAdCampaign(id: number, updates: Partial<InsertAdCampaign>): Promise<AdCampaign | undefined>;
+  deleteAdCampaign(id: number): Promise<boolean>;
 }
 
 // Database storage implementation - Admin panel as single source of truth
@@ -1037,6 +1066,133 @@ class DatabaseStorage implements IStorage {
     }
 
     return updatedCount;
+  }
+
+  // Ad Management implementations
+  async getAdBanners(): Promise<AdBanner[]> {
+    return await db.select().from(adBanners).orderBy(desc(adBanners.priority), desc(adBanners.createdAt));
+  }
+
+  async getAdBannersByType(adType: string): Promise<AdBanner[]> {
+    return await db.select().from(adBanners)
+      .where(and(eq(adBanners.adType, adType), eq(adBanners.isActive, true)))
+      .orderBy(desc(adBanners.priority));
+  }
+
+  async getAdBannersByCategory(categoryId: number): Promise<AdBanner[]> {
+    return await db.select().from(adBanners)
+      .where(and(eq(adBanners.categoryId, categoryId), eq(adBanners.isActive, true)))
+      .orderBy(desc(adBanners.priority));
+  }
+
+  async getAdBannersByCountry(countryId: number): Promise<AdBanner[]> {
+    return await db.select().from(adBanners)
+      .where(and(eq(adBanners.countryId, countryId), eq(adBanners.isActive, true)))
+      .orderBy(desc(adBanners.priority));
+  }
+
+  async getActiveAdBanners(adType?: string): Promise<AdBanner[]> {
+    const conditions = [eq(adBanners.isActive, true), eq(adBanners.isPaused, false)];
+    if (adType) {
+      conditions.push(eq(adBanners.adType, adType));
+    }
+    
+    return await db.select().from(adBanners)
+      .where(and(...conditions))
+      .orderBy(desc(adBanners.priority));
+  }
+
+  async getAdBannerById(id: number): Promise<AdBanner | undefined> {
+    const result = await db.select().from(adBanners).where(eq(adBanners.id, id));
+    return result[0] || undefined;
+  }
+
+  async createAdBanner(adBanner: InsertAdBanner): Promise<AdBanner> {
+    const [created] = await db.insert(adBanners).values(adBanner).returning();
+    return created;
+  }
+
+  async updateAdBanner(id: number, updates: Partial<InsertAdBanner>): Promise<AdBanner | undefined> {
+    const updateData = { ...updates, updatedAt: new Date() };
+    const [updated] = await db.update(adBanners)
+      .set(updateData)
+      .where(eq(adBanners.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteAdBanner(id: number): Promise<boolean> {
+    const result = await db.delete(adBanners).where(eq(adBanners.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async pauseAdBanner(id: number): Promise<AdBanner | undefined> {
+    const [updated] = await db.update(adBanners)
+      .set({ isPaused: true, updatedAt: new Date() })
+      .where(eq(adBanners.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async resumeAdBanner(id: number): Promise<AdBanner | undefined> {
+    const [updated] = await db.update(adBanners)
+      .set({ isPaused: false, updatedAt: new Date() })
+      .where(eq(adBanners.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async incrementAdImpressions(id: number): Promise<void> {
+    await db.update(adBanners)
+      .set({ 
+        impressions: sql`${adBanners.impressions} + 1`,
+        ctr: sql`CASE WHEN ${adBanners.impressions} + 1 > 0 THEN ${adBanners.clicks}::numeric / (${adBanners.impressions} + 1) ELSE 0 END`
+      })
+      .where(eq(adBanners.id, id));
+  }
+
+  async incrementAdClicks(id: number): Promise<void> {
+    await db.update(adBanners)
+      .set({ 
+        clicks: sql`${adBanners.clicks} + 1`,
+        ctr: sql`CASE WHEN ${adBanners.impressions} > 0 THEN (${adBanners.clicks} + 1)::numeric / ${adBanners.impressions} ELSE 0 END`
+      })
+      .where(eq(adBanners.id, id));
+  }
+
+  // Ad Campaigns implementations
+  async getAdCampaigns(): Promise<AdCampaign[]> {
+    return await db.select().from(adCampaigns).orderBy(desc(adCampaigns.createdAt));
+  }
+
+  async getActiveAdCampaigns(): Promise<AdCampaign[]> {
+    return await db.select().from(adCampaigns)
+      .where(and(eq(adCampaigns.isActive, true), eq(adCampaigns.status, 'active')))
+      .orderBy(desc(adCampaigns.createdAt));
+  }
+
+  async getAdCampaignById(id: number): Promise<AdCampaign | undefined> {
+    const result = await db.select().from(adCampaigns).where(eq(adCampaigns.id, id));
+    return result[0] || undefined;
+  }
+
+  async createAdCampaign(campaign: InsertAdCampaign): Promise<AdCampaign> {
+    const [created] = await db.insert(adCampaigns).values(campaign).returning();
+    return created;
+  }
+
+  async updateAdCampaign(id: number, updates: Partial<InsertAdCampaign>): Promise<AdCampaign | undefined> {
+    const updateData = { ...updates, updatedAt: new Date() };
+    const [updated] = await db.update(adCampaigns)
+      .set(updateData)
+      .where(eq(adCampaigns.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteAdCampaign(id: number): Promise<boolean> {
+    const result = await db.delete(adCampaigns).where(eq(adCampaigns.id, id));
+    return (result.rowCount || 0) > 0;
   }
 }
 

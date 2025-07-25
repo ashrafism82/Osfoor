@@ -859,3 +859,121 @@ export type InsertCountry = z.infer<typeof insertCountrySchema>;
 export type InsertNewsItem = z.infer<typeof insertNewsItemSchema>;
 export type InsertPageSettings = z.infer<typeof insertPageSettingsSchema>;
 export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
+
+// Ad Management Tables
+export const adBanners = pgTable("ad_banners", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  imageUrl: text("image_url").notNull(),
+  linkUrl: text("link_url"),
+  adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "card", "background"
+  position: varchar("position", { length: 20 }).default("top"), // For banners: "top" or "bottom"
+  
+  // Targeting options
+  categoryId: integer("category_id").references(() => categories.id),
+  countryId: integer("country_id").references(() => countries.id),
+  subcategoryId: integer("subcategory_id").references(() => subcategories.id),
+  targetPages: text("target_pages").array().default([]), // Specific pages to show on
+  
+  // Ad content and styling
+  backgroundColor: varchar("background_color", { length: 7 }).default("#EC4E20"),
+  textColor: varchar("text_color", { length: 7 }).default("#FFFFFF"),
+  buttonText: varchar("button_text", { length: 100 }).default("تعرف على المزيد"),
+  buttonColor: varchar("button_color", { length: 7 }).default("#FFFFFF"),
+  gradientStart: varchar("gradient_start", { length: 7 }).default("#EC4E20"),
+  gradientEnd: varchar("gradient_end", { length: 7 }).default("#FF9505"),
+  
+  // Scheduling and management
+  isActive: boolean("is_active").default(true),
+  isPaused: boolean("is_paused").default(false),
+  priority: integer("priority").default(0), // Higher numbers = higher priority
+  startDate: timestamp("start_date"),
+  endDate: timestamp("end_date"),
+  
+  // Analytics
+  impressions: integer("impressions").default(0),
+  clicks: integer("clicks").default(0),
+  ctr: numeric("ctr", { precision: 5, scale: 4 }).default("0"),
+  
+  // Metadata
+  createdBy: varchar("created_by", { length: 100 }).default("admin"),
+  adminNotes: text("admin_notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const adCampaigns = pgTable("ad_campaigns", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date"),
+  budget: numeric("budget", { precision: 10, scale: 2 }),
+  status: varchar("status", { length: 20 }).default("draft"), // draft, active, paused, completed
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Relations for ad management
+export const adBannersRelations = relations(adBanners, ({ one }) => ({
+  category: one(categories, {
+    fields: [adBanners.categoryId],
+    references: [categories.id],
+  }),
+  country: one(countries, {
+    fields: [adBanners.countryId],
+    references: [countries.id],
+  }),
+  subcategory: one(subcategories, {
+    fields: [adBanners.subcategoryId],
+    references: [subcategories.id],
+  }),
+}));
+
+// Ad Management Schemas
+export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
+  title: true,
+  description: true,
+  imageUrl: true,
+  linkUrl: true,
+  adType: true,
+  position: true,
+  categoryId: true,
+  countryId: true,
+  subcategoryId: true,
+  targetPages: true,
+  backgroundColor: true,
+  textColor: true,
+  buttonText: true,
+  buttonColor: true,
+  gradientStart: true,
+  gradientEnd: true,
+  isActive: true,
+  isPaused: true,
+  priority: true,
+  startDate: true,
+  endDate: true,
+  adminNotes: true,
+}).extend({
+  categoryId: z.number().optional().nullable(),
+  countryId: z.number().optional().nullable(),
+  subcategoryId: z.number().optional().nullable(),
+});
+
+export const insertAdCampaignSchema = createInsertSchema(adCampaigns).pick({
+  name: true,
+  description: true,
+  startDate: true,
+  endDate: true,
+  budget: true,
+  status: true,
+  isActive: true,
+});
+
+// Ad Management Types
+export type AdBanner = typeof adBanners.$inferSelect;
+export type InsertAdBanner = z.infer<typeof insertAdBannerSchema>;
+export type AdCampaign = typeof adCampaigns.$inferSelect;
+export type InsertAdCampaign = z.infer<typeof insertAdCampaignSchema>;

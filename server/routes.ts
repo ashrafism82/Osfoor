@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
+import { insertAdBannerSchema, insertAdCampaignSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
@@ -1988,6 +1989,196 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error uploading image:", error);
       res.status(500).json({ message: "Failed to upload image" });
+    }
+  });
+
+  // Ad Management API Routes
+  
+  // Get all ad banners
+  app.get("/api/admin/ads", async (req, res) => {
+    try {
+      const ads = await storage.getAdBanners();
+      res.json(ads);
+    } catch (error) {
+      console.error("Error fetching ads:", error);
+      res.status(500).json({ message: "Failed to fetch ads" });
+    }
+  });
+
+  // Get active ads by type
+  app.get("/api/ads/active/:type", async (req, res) => {
+    try {
+      const { type } = req.params;
+      const ads = await storage.getActiveAdBanners(type);
+      res.json(ads);
+    } catch (error) {
+      console.error("Error fetching active ads:", error);
+      res.status(500).json({ message: "Failed to fetch active ads" });
+    }
+  });
+
+  // Get ad by ID
+  app.get("/api/admin/ads/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const ad = await storage.getAdBannerById(id);
+      
+      if (!ad) {
+        return res.status(404).json({ message: "Ad not found" });
+      }
+      
+      res.json(ad);
+    } catch (error) {
+      console.error("Error fetching ad:", error);
+      res.status(500).json({ message: "Failed to fetch ad" });
+    }
+  });
+
+  // Create new ad banner
+  app.post("/api/admin/ads", async (req, res) => {
+    try {
+      const validatedData = insertAdBannerSchema.parse(req.body);
+      const ad = await storage.createAdBanner(validatedData);
+      res.status(201).json(ad);
+    } catch (error) {
+      console.error("Error creating ad:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to create ad" });
+    }
+  });
+
+  // Update ad banner
+  app.put("/api/admin/ads/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertAdBannerSchema.partial().parse(req.body);
+      const ad = await storage.updateAdBanner(id, validatedData);
+      
+      if (!ad) {
+        return res.status(404).json({ message: "Ad not found" });
+      }
+      
+      res.json(ad);
+    } catch (error) {
+      console.error("Error updating ad:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to update ad" });
+    }
+  });
+
+  // Delete ad banner
+  app.delete("/api/admin/ads/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteAdBanner(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Ad not found" });
+      }
+      
+      res.json({ message: "Ad deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting ad:", error);
+      res.status(500).json({ message: "Failed to delete ad" });
+    }
+  });
+
+  // Pause ad banner
+  app.post("/api/admin/ads/:id/pause", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const ad = await storage.pauseAdBanner(id);
+      
+      if (!ad) {
+        return res.status(404).json({ message: "Ad not found" });
+      }
+      
+      res.json(ad);
+    } catch (error) {
+      console.error("Error pausing ad:", error);
+      res.status(500).json({ message: "Failed to pause ad" });
+    }
+  });
+
+  // Resume ad banner
+  app.post("/api/admin/ads/:id/resume", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const ad = await storage.resumeAdBanner(id);
+      
+      if (!ad) {
+        return res.status(404).json({ message: "Ad not found" });
+      }
+      
+      res.json(ad);
+    } catch (error) {
+      console.error("Error resuming ad:", error);
+      res.status(500).json({ message: "Failed to resume ad" });
+    }
+  });
+
+  // Track ad impression
+  app.post("/api/ads/:id/impression", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.incrementAdImpressions(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking impression:", error);
+      res.status(500).json({ message: "Failed to track impression" });
+    }
+  });
+
+  // Track ad click
+  app.post("/api/ads/:id/click", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.incrementAdClicks(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking click:", error);
+      res.status(500).json({ message: "Failed to track click" });
+    }
+  });
+
+  // Ad Campaigns Routes
+  
+  // Get all campaigns
+  app.get("/api/admin/campaigns", async (req, res) => {
+    try {
+      const campaigns = await storage.getAdCampaigns();
+      res.json(campaigns);
+    } catch (error) {
+      console.error("Error fetching campaigns:", error);
+      res.status(500).json({ message: "Failed to fetch campaigns" });
+    }
+  });
+
+  // Create new campaign
+  app.post("/api/admin/campaigns", async (req, res) => {
+    try {
+      const validatedData = insertAdCampaignSchema.parse(req.body);
+      const campaign = await storage.createAdCampaign(validatedData);
+      res.status(201).json(campaign);
+    } catch (error) {
+      console.error("Error creating campaign:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to create campaign" });
     }
   });
 
