@@ -1992,6 +1992,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // File upload endpoint for Ad images
+  app.post("/api/admin/upload-ad-image", upload.single('image'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const imageUrl = `/uploaded-images/${req.file.filename}`;
+      res.json({ 
+        success: true,
+        imageUrl: imageUrl,
+        originalName: req.file.originalname,
+        size: req.file.size
+      });
+    } catch (error) {
+      console.error("Error uploading ad image:", error);
+      res.status(500).json({ message: "Failed to upload ad image" });
+    }
+  });
+
   // Ad Management API Routes
   
   // Get all ad banners
@@ -2093,37 +2113,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Pause ad banner
-  app.post("/api/admin/ads/:id/pause", async (req, res) => {
+  // Update ad sort orders (for drag-and-drop)
+  app.put("/api/admin/ads/sort-order", async (req, res) => {
     try {
-      const id = parseInt(req.params.id);
-      const ad = await storage.pauseAdBanner(id);
+      const { updates } = req.body;
       
-      if (!ad) {
-        return res.status(404).json({ message: "Ad not found" });
+      for (const update of updates) {
+        await storage.updateAdBanner(update.id, { sortOrder: update.sortOrder });
       }
       
-      res.json(ad);
+      res.json({ success: true });
     } catch (error) {
-      console.error("Error pausing ad:", error);
-      res.status(500).json({ message: "Failed to pause ad" });
-    }
-  });
-
-  // Resume ad banner
-  app.post("/api/admin/ads/:id/resume", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const ad = await storage.resumeAdBanner(id);
-      
-      if (!ad) {
-        return res.status(404).json({ message: "Ad not found" });
-      }
-      
-      res.json(ad);
-    } catch (error) {
-      console.error("Error resuming ad:", error);
-      res.status(500).json({ message: "Failed to resume ad" });
+      console.error("Error updating ad sort orders:", error);
+      res.status(500).json({ message: "Failed to update sort orders" });
     }
   });
 
@@ -2140,6 +2142,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Track ad click
+  app.post("/api/admin/ads/:id/click", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.incrementAdClicks(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error tracking click:", error);
+      res.status(500).json({ message: "Failed to track click" });
+    }
+  });
+
+  // Track ad click (public endpoint)
   app.post("/api/ads/:id/click", async (req, res) => {
     try {
       const id = parseInt(req.params.id);

@@ -71,7 +71,7 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
     {
       icon: MonitorSpeaker,
       label: 'إدارة الإعلانات',
-      path: '/admin/ads'
+      path: '/admin/ads-new'
     },
     {
       icon: BarChart3,

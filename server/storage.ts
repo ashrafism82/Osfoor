@@ -135,8 +135,7 @@ export interface IStorage {
   createAdBanner(adBanner: InsertAdBanner): Promise<AdBanner>;
   updateAdBanner(id: number, updates: Partial<InsertAdBanner>): Promise<AdBanner | undefined>;
   deleteAdBanner(id: number): Promise<boolean>;
-  pauseAdBanner(id: number): Promise<AdBanner | undefined>;
-  resumeAdBanner(id: number): Promise<AdBanner | undefined>;
+  toggleAdBanner(id: number, isActive: boolean): Promise<AdBanner | undefined>;
   incrementAdImpressions(id: number): Promise<void>;
   incrementAdClicks(id: number): Promise<void>;
 
@@ -1092,7 +1091,7 @@ class DatabaseStorage implements IStorage {
   }
 
   async getActiveAdBanners(adType?: string): Promise<AdBanner[]> {
-    const conditions = [eq(adBanners.isActive, true), eq(adBanners.isPaused, false)];
+    const conditions = [eq(adBanners.isActive, true)];
     if (adType) {
       conditions.push(eq(adBanners.adType, adType));
     }
@@ -1126,21 +1125,15 @@ class DatabaseStorage implements IStorage {
     return (result.rowCount || 0) > 0;
   }
 
-  async pauseAdBanner(id: number): Promise<AdBanner | undefined> {
+  async toggleAdBanner(id: number, isActive: boolean): Promise<AdBanner | undefined> {
     const [updated] = await db.update(adBanners)
-      .set({ isPaused: true, updatedAt: new Date() })
+      .set({ isActive: isActive, updatedAt: new Date() })
       .where(eq(adBanners.id, id))
       .returning();
     return updated || undefined;
   }
 
-  async resumeAdBanner(id: number): Promise<AdBanner | undefined> {
-    const [updated] = await db.update(adBanners)
-      .set({ isPaused: false, updatedAt: new Date() })
-      .where(eq(adBanners.id, id))
-      .returning();
-    return updated || undefined;
-  }
+
 
   async incrementAdImpressions(id: number): Promise<void> {
     await db.update(adBanners)

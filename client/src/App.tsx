@@ -41,6 +41,7 @@ import CategoriesManagementPage from "@/pages/admin/CategoriesManagementPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdsManagementPage from "@/pages/admin/AdsManagementPage";
 import AdManagementPage from "@/pages/admin/AdManagementPage";
+import AdManagementPageNew from "@/pages/admin/AdManagementPageNew";
 import CountriesManagementPage from "@/pages/admin/CountriesManagementPage";
 import ContactMessagesPage from "@/pages/admin/ContactMessagesPage";
 import FeedManagementPage from "@/pages/admin/FeedManagementPage";

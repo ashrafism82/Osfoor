@@ -1,5 +1,5 @@
 import { Header } from "../components/Header";
-import { AdminCountryPage } from "../components/AdminCountryPage";
+import { SortableSubcategoryGrid } from "../components/SortableSubcategoryGrid";
 import { Footer } from "../components/Footer";
 import { AdBannerComponent } from "../components/AdBanner";
 
@@ -69,10 +69,10 @@ export default function CountryPage({ countryId }: CountryPageProps) {
       <Header />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {/* Country Categories Grid */}
+        {/* Country Categories Grid with Drag-and-Drop Ad Cards */}
         <section className="mb-12">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">{countryNameAr}</h1>
-          <AdminCountryPage countryName={countryNameEn} countryNameAr={countryNameAr} />
+          <SortableSubcategoryGrid countryName={countryNameEn} countryNameAr={countryNameAr} />
         </section>
 
         {/* Country-specific Ad Cards */}

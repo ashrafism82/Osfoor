@@ -19,11 +19,11 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
   });
 
   // Filter ads by category/country if provided
-  const filteredAds = ads.filter((ad: AdBanner) => {
+  const filteredAds = Array.isArray(ads) ? ads.filter((ad: AdBanner) => {
     if (categoryId && ad.categoryId && ad.categoryId !== categoryId) return false;
     if (countryId && ad.countryId && ad.countryId !== countryId) return false;
     return true;
-  });
+  }) : [];
 
   // Select random ad from filtered results
   const selectedAd = filteredAds.length > 0 ? filteredAds[Math.floor(Math.random() * filteredAds.length)] : null;

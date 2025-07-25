@@ -11,10 +11,11 @@ import { Badge } from "../../components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 import { Switch } from "../../components/ui/switch";
-import { Edit, Trash2, Plus, Play, Pause, Eye, MousePointer, BarChart3, Image, Monitor, CreditCard, Layers } from "lucide-react";
+import { Edit, Trash2, Plus, Eye, MousePointer, BarChart3, Monitor, CreditCard, Layers, GripVertical } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../../components/ui/form";
+import { FileUpload } from "../../components/FileUpload";
 import { insertAdBannerSchema, type AdBanner, type InsertAdBanner } from "@shared/schema";
 import { z } from "zod";
 
@@ -25,9 +26,31 @@ const adTypeOptions = [
   { value: "background", label: "خلفية إعلانية", icon: Layers }
 ];
 
-export default function AdManagementPage() {
+// Simplified form schema
+const adFormSchema = z.object({
+  adType: z.string().min(1, "نوع الإعلان مطلوب"),
+  categoryId: z.number().optional().nullable(),
+  countryId: z.number().optional().nullable(),
+  linkUrl: z.string().optional(),
+  backgroundColor: z.string().default("#EC4E20"),
+  textColor: z.string().default("#FFFFFF"),
+  gradientStart: z.string().default("#EC4E20"),
+  gradientEnd: z.string().default("#FF9505"),
+  isActive: z.boolean().default(true),
+  googleAdSense: z.boolean().default(false),
+  adSenseCode: z.string().optional(),
+  adSenseSlot: z.string().optional(),
+  startDate: z.date().optional(),
+  endDate: z.date().optional(),
+  adminNotes: z.string().optional(),
+});
+
+type AdFormData = z.infer<typeof adFormSchema>;
+
+export default function AdManagementPageNew() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingAd, setEditingAd] = useState<AdBanner | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const queryClient = useQueryClient();
 
   // Fetch ads
@@ -36,19 +59,46 @@ export default function AdManagementPage() {
     queryFn: () => fetch("/api/admin/ads").then(res => res.json())
   });
 
-  // Fetch categories and countries for targeting
+  // Fetch categories and countries
   const { data: categoriesAndCountries = [] } = useQuery({
     queryKey: ["/api/admin/all-categories"],
     queryFn: () => fetch("/api/admin/all-categories").then(res => res.json())
   });
 
+  // Form setup
+  const form = useForm<AdFormData>({
+    resolver: zodResolver(adFormSchema),
+    defaultValues: {
+      adType: "",
+      isActive: true,
+      backgroundColor: "#EC4E20",
+      textColor: "#FFFFFF",
+      gradientStart: "#EC4E20",
+      gradientEnd: "#FF9505",
+      googleAdSense: false,
+    }
+  });
+
   // Create ad mutation
   const createAdMutation = useMutation({
-    mutationFn: async (data: InsertAdBanner) => {
+    mutationFn: async (data: AdFormData) => {
+      const formData = new FormData();
+      
+      // Add form fields
+      Object.entries(data).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          formData.append(key, typeof value === 'boolean' ? String(value) : String(value));
+        }
+      });
+      
+      // Add file if selected
+      if (selectedFile) {
+        formData.append('file', selectedFile);
+      }
+
       const response = await fetch("/api/admin/ads", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        body: formData
       });
       if (!response.ok) throw new Error("Failed to create ad");
       return response.json();
@@ -56,13 +106,14 @@ export default function AdManagementPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/ads"] });
       setIsCreateDialogOpen(false);
+      setSelectedFile(null);
       form.reset();
     }
   });
 
   // Update ad mutation
   const updateAdMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number, data: Partial<InsertAdBanner> }) => {
+    mutationFn: async ({ id, data }: { id: number, data: Partial<AdFormData> }) => {
       const response = await fetch(`/api/admin/ads/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -91,13 +142,15 @@ export default function AdManagementPage() {
     }
   });
 
-  // Pause/Resume mutations
-  const pauseAdMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const response = await fetch(`/api/admin/ads/${id}/pause`, {
-        method: "POST"
+  // Toggle active state
+  const toggleActiveMutation = useMutation({
+    mutationFn: async ({ id, isActive }: { id: number, isActive: boolean }) => {
+      const response = await fetch(`/api/admin/ads/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive })
       });
-      if (!response.ok) throw new Error("Failed to pause ad");
+      if (!response.ok) throw new Error("Failed to toggle ad");
       return response.json();
     },
     onSuccess: () => {
@@ -105,402 +158,148 @@ export default function AdManagementPage() {
     }
   });
 
-  const resumeAdMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const response = await fetch(`/api/admin/ads/${id}/resume`, {
-        method: "POST"
-      });
-      if (!response.ok) throw new Error("Failed to resume ad");
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/ads"] });
-    }
-  });
-
-  // File dimensions helper
-  const getFileDimensions = (adType: string) => {
-    switch (adType) {
-      case 'top':
-      case 'bottom':
-        return { width: 1200, height: 300, mobile: { width: 375, height: 150 } };
-      case 'card':
-        return { width: 400, height: 300, mobile: { width: 350, height: 280 } };
-      case 'background':
-        return { width: 1920, height: 1080, mobile: { width: 375, height: 812 } };
-      default:
-        return { width: 1200, height: 300 };
-    }
-  };
-
-  // Form setup
-  const form = useForm<InsertAdBanner>({
-    resolver: zodResolver(insertAdBannerSchema),
-    defaultValues: {
-      title: "",
-      description: "",
-      imageUrl: "",
-      linkUrl: "",
-      adType: "top",
-      position: "top",
-      backgroundColor: "#EC4E20",
-      textColor: "#FFFFFF",
-      buttonText: "تعرف على المزيد",
-      buttonColor: "#FFFFFF",
-      gradientStart: "#EC4E20",
-      gradientEnd: "#FF9505",
-      fileType: "image",
-      fileDimensions: {},
-      isActive: true,
-      isPaused: false,
-      priority: 0,
-      sortOrder: 0,
-      targetPages: []
-    }
-  });
-
-  const onSubmit = (data: InsertAdBanner) => {
-    // Enhance data with file specifications
-    const enhancedData = {
-      ...data,
-      fileType: data.imageUrl?.includes('.mp4') || data.imageUrl?.includes('.webm') ? 'video' : 'image',
-      fileDimensions: getFileDimensions(data.adType),
-    };
-
+  const handleSubmit = (data: AdFormData) => {
     if (editingAd) {
-      updateAdMutation.mutate({ id: editingAd.id, data: enhancedData });
+      updateAdMutation.mutate({ id: editingAd.id, data });
     } else {
-      createAdMutation.mutate(enhancedData);
+      createAdMutation.mutate(data);
     }
   };
 
-  const handleEdit = (ad: AdBanner) => {
+  const openEditDialog = (ad: AdBanner) => {
     setEditingAd(ad);
     form.reset({
-      title: ad.title,
-      description: ad.description || "",
-      imageUrl: ad.imageUrl,
-      linkUrl: ad.linkUrl || "",
       adType: ad.adType,
-      position: ad.position || "top",
       categoryId: ad.categoryId,
       countryId: ad.countryId,
-      subcategoryId: ad.subcategoryId,
-      targetPages: ad.targetPages || [],
+      linkUrl: ad.linkUrl || "",
       backgroundColor: ad.backgroundColor || "#EC4E20",
       textColor: ad.textColor || "#FFFFFF",
-      buttonText: ad.buttonText || "تعرف على المزيد",
-      buttonColor: ad.buttonColor || "#FFFFFF",
       gradientStart: ad.gradientStart || "#EC4E20",
       gradientEnd: ad.gradientEnd || "#FF9505",
-      isActive: ad.isActive,
-      isPaused: ad.isPaused,
-      priority: ad.priority || 0,
-      adminNotes: ad.adminNotes || ""
+      isActive: ad.isActive || false,
+      googleAdSense: ad.googleAdSense || false,
+      adSenseCode: ad.adSenseCode || "",
+      adSenseSlot: ad.adSenseSlot || "",
+      startDate: ad.startDate ? new Date(ad.startDate) : undefined,
+      endDate: ad.endDate ? new Date(ad.endDate) : undefined,
+      adminNotes: ad.adminNotes || "",
     });
   };
 
-  const getAdTypeIcon = (type: string) => {
-    const option = adTypeOptions.find(opt => opt.value === type);
-    if (option) {
-      const Icon = option.icon;
-      return <Icon className="h-4 w-4" />;
-    }
-    return <Image className="h-4 w-4" />;
-  };
-
-  const getAdTypeLabel = (type: string) => {
-    return adTypeOptions.find(opt => opt.value === type)?.label || type;
+  const formatDate = (date: string | Date | null) => {
+    if (!date) return "غير محدد";
+    return new Date(date).toLocaleDateString('ar-AE');
   };
 
   const getStatusBadge = (ad: AdBanner) => {
-    const now = new Date();
-    const isScheduled = ad.startDate && new Date(ad.startDate) > now;
-    const isExpired = ad.endDate && new Date(ad.endDate) < now;
-    
     if (!ad.isActive) {
-      return <span className="px-2 py-1 text-xs bg-gray-100 text-gray-800 rounded-full">غير نشط</span>;
+      return <Badge variant="secondary">متوقف</Badge>;
     }
-    if (ad.isPaused) {
-      return <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-full">متوقف</span>;
+    
+    const now = new Date();
+    if (ad.startDate && new Date(ad.startDate) > now) {
+      return <Badge variant="outline">مجدول</Badge>;
     }
-    if (isExpired) {
-      return <span className="px-2 py-1 text-xs bg-red-100 text-red-800 rounded-full">منتهي</span>;
+    if (ad.endDate && new Date(ad.endDate) < now) {
+      return <Badge variant="destructive">منتهي</Badge>;
     }
-    if (isScheduled) {
-      return <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">مجدول</span>;
-    }
-    return <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">نشط</span>;
+    
+    return <Badge variant="default" className="bg-green-600">نشط</Badge>;
   };
 
-  // Calculate total stats
+  // Calculate analytics
   const totalImpressions = ads.reduce((sum: number, ad: AdBanner) => sum + (ad.impressions || 0), 0);
   const totalClicks = ads.reduce((sum: number, ad: AdBanner) => sum + (ad.clicks || 0), 0);
-  const averageCTR = totalImpressions > 0 ? ((totalClicks / totalImpressions) * 100).toFixed(2) : "0.00";
-
-  // Helper functions
-  const getScheduleStatus = (ad: AdBanner) => {
-    const now = new Date();
-    const startDate = ad.startDate ? new Date(ad.startDate) : null;
-    const endDate = ad.endDate ? new Date(ad.endDate) : null;
-
-    if (startDate && endDate) {
-      if (now < startDate) return `مجدول: ${startDate.toLocaleDateString('ar-AE')}`;
-      if (now > endDate) return `منتهي: ${endDate.toLocaleDateString('ar-AE')}`;
-      return `نشط حتى: ${endDate.toLocaleDateString('ar-AE')}`;
-    } else if (startDate) {
-      if (now < startDate) return `مجدول: ${startDate.toLocaleDateString('ar-AE')}`;
-      return `نشط منذ: ${startDate.toLocaleDateString('ar-AE')}`;
-    } else if (endDate) {
-      if (now > endDate) return `منتهي: ${endDate.toLocaleDateString('ar-AE')}`;
-      return `ينتهي: ${endDate.toLocaleDateString('ar-AE')}`;
-    }
-    return `تم الإنشاء: ${new Date(ad.createdAt).toLocaleDateString('ar-AE')}`;
-  };
-
-
+  const avgCTR = totalImpressions > 0 ? ((totalClicks / totalImpressions) * 100).toFixed(2) : "0.00";
 
   return (
     <AdminDashboard>
       <div className="space-y-6" dir="rtl">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">إدارة الإعلانات</h1>
-            <p className="text-gray-600 dark:text-gray-300 mt-2">إدارة جميع أنواع الإعلانات في الموقع</p>
-          </div>
-          <Dialog open={isCreateDialogOpen || !!editingAd} onOpenChange={(open) => {
-            if (!open) {
-              setIsCreateDialogOpen(false);
-              setEditingAd(null);
-              form.reset();
-            }
-          }}>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">إدارة الإعلانات</h1>
+          
+          <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => setIsCreateDialogOpen(true)} className="bg-[#EC4E20] hover:bg-[#FF9505]">
+              <Button className="bg-[#EC4E20] hover:bg-[#d63b15]">
                 <Plus className="h-4 w-4 ml-2" />
-                إضافة إعلان جديد
+                إعلان جديد
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" dir="rtl">
+            <DialogContent className="max-w-2xl" dir="rtl">
               <DialogHeader>
-                <DialogTitle>{editingAd ? "تعديل الإعلان" : "إضافة إعلان جديد"}</DialogTitle>
+                <DialogTitle>
+                  {editingAd ? "تعديل الإعلان" : "إنشاء إعلان جديد"}
+                </DialogTitle>
               </DialogHeader>
               
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="title"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>عنوان الإعلان</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="عنوان جذاب للإعلان" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="adType"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>نوع الإعلان</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="اختر نوع الإعلان" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {adTypeOptions.map((option) => (
-                                <SelectItem key={option.value} value={option.value}>
-                                  <div className="flex items-center space-x-2 space-x-reverse">
-                                    <option.icon className="h-4 w-4" />
-                                    <span>{option.label}</span>
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
+                <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                  {/* Ad Type */}
                   <FormField
                     control={form.control}
-                    name="description"
+                    name="adType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>وصف الإعلان</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} placeholder="وصف مفصل عن الإعلان" rows={3} />
-                        </FormControl>
+                        <FormLabel>نوع الإعلان</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="اختر نوع الإعلان" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {adTypeOptions.map((option) => (
+                              <SelectItem key={option.value} value={option.value}>
+                                <div className="flex items-center space-x-2 space-x-reverse">
+                                  <option.icon className="h-4 w-4" />
+                                  <span>{option.label}</span>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="imageUrl"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>رابط الصورة</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="https://example.com/image.jpg" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="linkUrl"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>رابط الإعلان</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="https://example.com" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  {/* File Upload or Google AdSense Toggle */}
+                  <FormField
+                    control={form.control}
+                    name="googleAdSense"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">Google AdSense</FormLabel>
+                          <div className="text-sm text-muted-foreground">
+                            استخدام إعلانات جوجل بدلاً من رفع صورة
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
 
-                  <div className="grid grid-cols-3 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="backgroundColor"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>لون الخلفية</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="color" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="textColor"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>لون النص</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="color" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="priority"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>الأولوية</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="number" min="0" max="100" 
-                              onChange={(e) => field.onChange(parseInt(e.target.value) || 0)} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="buttonText"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>نص الزر</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="تعرف على المزيد" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="buttonColor"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>لون الزر</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="color" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <div className="flex items-center space-x-4 space-x-reverse">
-                    <FormField
-                      control={form.control}
-                      name="isActive"
-                      render={({ field }) => (
-                        <FormItem className="flex items-center space-x-2 space-x-reverse">
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                          <FormLabel>نشط</FormLabel>
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="isPaused"
-                      render={({ field }) => (
-                        <FormItem className="flex items-center space-x-2 space-x-reverse">
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                          <FormLabel>متوقف</FormLabel>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* Scheduling Section */}
-                  <div className="space-y-4 p-4 border rounded-lg">
-                    <h3 className="text-lg font-semibold text-right">جدولة الإعلان</h3>
-                    <div className="grid grid-cols-2 gap-4">
+                  {/* Google AdSense Fields */}
+                  {form.watch("googleAdSense") ? (
+                    <div className="space-y-4">
                       <FormField
                         control={form.control}
-                        name="startDate"
+                        name="adSenseCode"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>تاريخ البداية</FormLabel>
+                            <FormLabel>كود Google AdSense</FormLabel>
                             <FormControl>
-                              <Input 
-                                {...field} 
-                                type="datetime-local" 
-                                value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ''}
-                                onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : null)}
+                              <Textarea
+                                placeholder="ألصق كود Google AdSense HTML هنا..."
+                                className="min-h-24"
+                                {...field}
                               />
                             </FormControl>
                             <FormMessage />
@@ -510,69 +309,249 @@ export default function AdManagementPage() {
                       
                       <FormField
                         control={form.control}
-                        name="endDate"
+                        name="adSenseSlot"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>تاريخ النهاية</FormLabel>
+                            <FormLabel>معرف Slot</FormLabel>
                             <FormControl>
-                              <Input 
-                                {...field} 
-                                type="datetime-local" 
-                                value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ''}
-                                onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : null)}
-                              />
+                              <Input placeholder="ca-pub-xxxxxxxxxx/yyyyyyyyyy" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
                     </div>
-                  </div>
+                  ) : (
+                    <FileUpload
+                      onFileSelect={setSelectedFile}
+                      currentImageUrl={editingAd?.imageUrl || undefined}
+                    />
+                  )}
 
-                  {/* File Specifications */}
-                  <div className="space-y-4 p-4 border rounded-lg">
-                    <h3 className="text-lg font-semibold text-right">مواصفات الملف</h3>
-                    <div className="text-sm text-gray-600 dark:text-gray-400 text-right">
-                      {form.watch('adType') === 'top' || form.watch('adType') === 'bottom' ? (
-                        <div>
-                          <p>• الحجم المطلوب: 1200×300 بكسل (سطح المكتب)</p>
-                          <p>• الجوال: 375×150 بكسل</p>
-                          <p>• الصيغ المدعومة: JPG, PNG, GIF, MP4, WEBM</p>
-                        </div>
-                      ) : form.watch('adType') === 'card' ? (
-                        <div>
-                          <p>• الحجم المطلوب: 400×300 بكسل (سطح المكتب)</p>
-                          <p>• الجوال: 350×280 بكسل</p>
-                          <p>• الصيغ المدعومة: JPG, PNG, GIF</p>
-                        </div>
-                      ) : (
-                        <div>
-                          <p>• الحجم المطلوب: 1920×1080 بكسل (سطح المكتب)</p>
-                          <p>• الجوال: 375×812 بكسل</p>
-                          <p>• الصيغ المدعومة: JPG, PNG</p>
-                        </div>
+                  {/* Targeting */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="categoryId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>الفئة المستهدفة</FormLabel>
+                          <Select 
+                            onValueChange={(value) => field.onChange(value ? parseInt(value) : null)}
+                            value={field.value ? String(field.value) : ""}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="اختر فئة" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="">جميع الفئات</SelectItem>
+                              {categoriesAndCountries
+                                .filter((item: any) => item.type === 'category')
+                                .map((category: any) => (
+                                  <SelectItem key={category.id} value={category.id.toString()}>
+                                    {category.nameAr}
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
                       )}
-                    </div>
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="countryId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>الدولة المستهدفة</FormLabel>
+                          <Select 
+                            onValueChange={(value) => field.onChange(value ? parseInt(value) : null)}
+                            value={field.value ? String(field.value) : ""}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="اختر دولة" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="">جميع الدول</SelectItem>
+                              {categoriesAndCountries
+                                .filter((item: any) => item.type === 'country')
+                                .map((country: any) => (
+                                  <SelectItem key={country.id} value={country.id.toString()}>
+                                    {country.nameAr}
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
 
+                  {/* Link URL */}
                   <FormField
                     control={form.control}
-                    name="adminNotes"
+                    name="linkUrl"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>ملاحظات إدارية</FormLabel>
+                        <FormLabel>رابط الإعلان (اختياري)</FormLabel>
                         <FormControl>
-                          <Textarea {...field} placeholder="ملاحظات للاستخدام الداخلي" rows={2} />
+                          <Input placeholder="https://example.com" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <div className="flex justify-end space-x-2 space-x-reverse pt-4">
-                    <Button
-                      type="button"
-                      variant="outline"
+                  {/* Colors */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="backgroundColor"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>لون الخلفية</FormLabel>
+                          <FormControl>
+                            <Input type="color" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="textColor"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>لون النص</FormLabel>
+                          <FormControl>
+                            <Input type="color" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  {/* Gradient Colors */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="gradientStart"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>بداية التدرج</FormLabel>
+                          <FormControl>
+                            <Input type="color" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="gradientEnd"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>نهاية التدرج</FormLabel>
+                          <FormControl>
+                            <Input type="color" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  {/* Scheduling */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="startDate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>تاريخ البداية (اختياري)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="date"
+                              {...field}
+                              value={field.value ? field.value.toISOString().split('T')[0] : ''}
+                              onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="endDate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>تاريخ النهاية (اختياري)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="date"
+                              {...field}
+                              value={field.value ? field.value.toISOString().split('T')[0] : ''}
+                              onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  {/* Admin Notes */}
+                  <FormField
+                    control={form.control}
+                    name="adminNotes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ملاحظات إدارية (اختياري)</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="ملاحظات خاصة بهذا الإعلان..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* Active Toggle */}
+                  <FormField
+                    control={form.control}
+                    name="isActive"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">حالة الإعلان</FormLabel>
+                          <div className="text-sm text-muted-foreground">
+                            {field.value ? "الإعلان نشط" : "الإعلان متوقف"}
+                          </div>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="flex justify-end space-x-2 space-x-reverse">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
                       onClick={() => {
                         setIsCreateDialogOpen(false);
                         setEditingAd(null);
@@ -581,10 +560,10 @@ export default function AdManagementPage() {
                     >
                       إلغاء
                     </Button>
-                    <Button
-                      type="submit"
+                    <Button 
+                      type="submit" 
+                      className="bg-[#EC4E20] hover:bg-[#d63b15]"
                       disabled={createAdMutation.isPending || updateAdMutation.isPending}
-                      className="bg-[#EC4E20] hover:bg-[#FF9505]"
                     >
                       {editingAd ? "تحديث الإعلان" : "إنشاء الإعلان"}
                     </Button>
@@ -595,149 +574,176 @@ export default function AdManagementPage() {
           </Dialog>
         </div>
 
-        {/* Analytics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">إجمالي الإعلانات</CardTitle>
-              <BarChart3 className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{ads.length}</div>
-              <p className="text-xs text-muted-foreground">
-                {ads.filter((ad: AdBanner) => ad.isActive && !ad.isPaused).length} نشط
-              </p>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">إجمالي المشاهدات</CardTitle>
-              <Eye className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{totalImpressions.toLocaleString()}</div>
-              <p className="text-xs text-muted-foreground">منذ بداية العام</p>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">إجمالي النقرات</CardTitle>
-              <MousePointer className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{totalClicks.toLocaleString()}</div>
-              <p className="text-xs text-muted-foreground">جميع الإعلانات</p>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">معدل النقرات</CardTitle>
-              <BarChart3 className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{averageCTR}%</div>
-              <p className="text-xs text-muted-foreground">CTR متوسط</p>
-            </CardContent>
-          </Card>
-        </div>
+        <Tabs defaultValue="overview" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="overview">نظرة عامة</TabsTrigger>
+            <TabsTrigger value="ads">الإعلانات</TabsTrigger>
+            <TabsTrigger value="analytics">التحليلات</TabsTrigger>
+          </TabsList>
 
-        {/* Ads Table */}
-        <Card>
-          <CardHeader>
-            <CardTitle>جميع الإعلانات</CardTitle>
-            <CardDescription>إدارة وتتبع جميع الإعلانات في الموقع</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="text-center py-8">جاري التحميل...</div>
-            ) : ads.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">لا توجد إعلانات بعد</div>
-            ) : (
-              <div className="space-y-4">
+          <TabsContent value="overview">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">إجمالي الإعلانات</CardTitle>
+                  <Monitor className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{ads.length}</div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">الإعلانات النشطة</CardTitle>
+                  <Eye className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {ads.filter((ad: AdBanner) => ad.isActive).length}
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">إجمالي المشاهدات</CardTitle>
+                  <Eye className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{totalImpressions.toLocaleString()}</div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">معدل النقر</CardTitle>
+                  <MousePointer className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{avgCTR}%</div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="ads">
+            <div className="space-y-4">
+              <div className="grid gap-4">
                 {ads.map((ad: AdBanner) => (
-                  <div key={ad.id} className="border rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4 space-x-reverse">
-                        {getAdTypeIcon(ad.adType)}
-                        <div>
-                          <h3 className="font-semibold text-gray-900 dark:text-white">{ad.title}</h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-300">
-                            {getAdTypeLabel(ad.adType)} • الأولوية: {ad.priority} • {getScheduleStatus(ad)}
-                          </p>
+                  <Card key={ad.id}>
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4 space-x-reverse">
+                          <div className="flex items-center space-x-2 space-x-reverse">
+                            <GripVertical className="h-4 w-4 text-gray-400" />
+                            {ad.adType === 'top' && <Monitor className="h-8 w-8 text-blue-500" />}
+                            {ad.adType === 'bottom' && <Monitor className="h-8 w-8 text-green-500" />}
+                            {ad.adType === 'card' && <CreditCard className="h-8 w-8 text-orange-500" />}
+                            {ad.adType === 'background' && <Layers className="h-8 w-8 text-purple-500" />}
+                          </div>
+                          
+                          <div>
+                            <h3 className="font-semibold">
+                              {adTypeOptions.find(opt => opt.value === ad.adType)?.label}
+                            </h3>
+                            <p className="text-sm text-gray-500">
+                              معرف الإعلان: {ad.id}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      
-                      <div className="flex items-center space-x-2 space-x-reverse">
-                        {getStatusBadge(ad)}
-                        
-                        <div className="flex items-center space-x-1 text-sm text-gray-500">
-                          <Eye className="h-4 w-4" />
-                          <span>{ad.impressions || 0}</span>
-                        </div>
-                        
-                        <div className="flex items-center space-x-1 text-sm text-gray-500">
-                          <MousePointer className="h-4 w-4" />
-                          <span>{ad.clicks || 0}</span>
-                        </div>
-                        
-                        <div className="flex items-center space-x-1 space-x-reverse">
-                          {ad.isPaused ? (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => resumeAdMutation.mutate(ad.id)}
-                              disabled={resumeAdMutation.isPending}
-                            >
-                              <Play className="h-4 w-4" />
-                            </Button>
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => pauseAdMutation.mutate(ad.id)}
-                              disabled={pauseAdMutation.isPending}
-                            >
-                              <Pause className="h-4 w-4" />
-                            </Button>
-                          )}
+
+                        <div className="flex items-center space-x-2 space-x-reverse">
+                          {getStatusBadge(ad)}
+                          
+                          <Switch
+                            checked={ad.isActive || false}
+                            onCheckedChange={(checked) => 
+                              toggleActiveMutation.mutate({ id: ad.id, isActive: checked })
+                            }
+                          />
                           
                           <Button
-                            size="sm"
                             variant="outline"
-                            onClick={() => handleEdit(ad)}
+                            size="sm"
+                            onClick={() => openEditDialog(ad)}
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
                           
                           <Button
-                            size="sm"
                             variant="outline"
-                            onClick={() => {
-                              if (window.confirm("هل تريد حذف هذا الإعلان؟")) {
-                                deleteAdMutation.mutate(ad.id);
-                              }
-                            }}
-                            disabled={deleteAdMutation.isPending}
-                            className="text-red-600 hover:text-red-700"
+                            size="sm"
+                            onClick={() => deleteAdMutation.mutate(ad.id)}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
-                    </div>
-                    
-                    {ad.description && (
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">{ad.description}</p>
-                    )}
-                  </div>
+
+                      <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <span className="font-medium">المشاهدات:</span>
+                          <span className="mr-1">{ad.impressions || 0}</span>
+                        </div>
+                        <div>
+                          <span className="font-medium">النقرات:</span>
+                          <span className="mr-1">{ad.clicks || 0}</span>
+                        </div>
+                        <div>
+                          <span className="font-medium">معدل النقر:</span>
+                          <span className="mr-1">
+                            {ad.impressions && ad.impressions > 0 
+                              ? ((ad.clicks || 0) / ad.impressions * 100).toFixed(2) 
+                              : "0.00"}%
+                          </span>
+                        </div>
+                        <div>
+                          <span className="font-medium">تم الإنشاء:</span>
+                          <span className="mr-1">{formatDate(ad.createdAt)}</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="analytics">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {ads.map((ad: AdBanner) => (
+                <Card key={ad.id}>
+                  <CardHeader>
+                    <CardTitle className="text-base">
+                      {adTypeOptions.find(opt => opt.value === ad.adType)?.label} - #{ad.id}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span>المشاهدات:</span>
+                        <span className="font-bold">{ad.impressions || 0}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>النقرات:</span>
+                        <span className="font-bold">{ad.clicks || 0}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>معدل النقر:</span>
+                        <span className="font-bold">
+                          {ad.impressions && ad.impressions > 0 
+                            ? ((ad.clicks || 0) / ad.impressions * 100).toFixed(2) 
+                            : "0.00"}%
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </AdminDashboard>
   );

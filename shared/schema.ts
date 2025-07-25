@@ -863,9 +863,7 @@ export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
 // Ad Management Tables
 export const adBanners = pgTable("ad_banners", {
   id: serial("id").primaryKey(),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  imageUrl: text("image_url").notNull(),
+  imageUrl: text("image_url"), // Optional for Google AdSense
   linkUrl: text("link_url"),
   adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "card", "background"
   position: varchar("position", { length: 20 }).default("top"), // For banners: "top" or "bottom"
@@ -879,19 +877,21 @@ export const adBanners = pgTable("ad_banners", {
   // Ad content and styling
   backgroundColor: varchar("background_color", { length: 7 }).default("#EC4E20"),
   textColor: varchar("text_color", { length: 7 }).default("#FFFFFF"),
-  buttonText: varchar("button_text", { length: 100 }).default("تعرف على المزيد"),
-  buttonColor: varchar("button_color", { length: 7 }).default("#FFFFFF"),
   gradientStart: varchar("gradient_start", { length: 7 }).default("#EC4E20"),
   gradientEnd: varchar("gradient_end", { length: 7 }).default("#FF9505"),
+  
+  // Google AdSense integration
+  googleAdSense: boolean("google_adsense").default(false),
+  adSenseCode: text("adsense_code"), // Google AdSense HTML code
+  adSenseSlot: varchar("adsense_slot", { length: 100 }), // AdSense slot ID
   
   // File specifications for upload requirements
   fileType: varchar("file_type", { length: 10 }).default("image"), // image, video
   fileSize: integer("file_size"), // in bytes
   fileDimensions: json("file_dimensions").default({}), // {width: number, height: number}
   
-  // Scheduling and management
-  isActive: boolean("is_active").default(true),
-  isPaused: boolean("is_paused").default(false),
+  // Scheduling and management - single active toggle
+  isActive: boolean("is_active").default(true), // true = active, false = paused
   priority: integer("priority").default(0), // Higher numbers = higher priority
   sortOrder: integer("sort_order").default(0), // For drag-and-drop ordering of ad cards
   startDate: timestamp("start_date"),
@@ -940,8 +940,6 @@ export const adBannersRelations = relations(adBanners, ({ one }) => ({
 
 // Ad Management Schemas
 export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
-  title: true,
-  description: true,
   imageUrl: true,
   linkUrl: true,
   adType: true,
@@ -952,15 +950,15 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   targetPages: true,
   backgroundColor: true,
   textColor: true,
-  buttonText: true,
-  buttonColor: true,
   gradientStart: true,
   gradientEnd: true,
+  googleAdSense: true,
+  adSenseCode: true,
+  adSenseSlot: true,
   fileType: true,
   fileSize: true,
   fileDimensions: true,
   isActive: true,
-  isPaused: true,
   priority: true,
   sortOrder: true,
   startDate: true,
