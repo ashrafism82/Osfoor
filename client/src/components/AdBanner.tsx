@@ -11,19 +11,21 @@ interface AdBannerProps {
 }
 
 export function AdBannerComponent({ adType, categoryId, countryId, className = "" }: AdBannerProps) {
-  // Fetch active ads by type
+  // Build query parameters for filtering
+  const queryParams = new URLSearchParams();
+  if (categoryId) queryParams.append('categoryId', categoryId.toString());
+  if (countryId) queryParams.append('countryId', countryId.toString());
+  const queryString = queryParams.toString() ? `?${queryParams.toString()}` : '';
+  
+  // Fetch active ads by type with filtering
   const { data: ads = [], isLoading } = useQuery({
     queryKey: ["/api/ads/active", adType, categoryId, countryId],
-    queryFn: () => fetch(`/api/ads/active/${adType}`).then(res => res.json()),
+    queryFn: () => fetch(`/api/ads/active/${adType}${queryString}`).then(res => res.json()),
     refetchInterval: 5 * 60 * 1000 // Refetch every 5 minutes
   });
 
-  // Filter ads by category/country if provided
-  const filteredAds = Array.isArray(ads) ? ads.filter((ad: AdBanner) => {
-    if (categoryId && ad.categoryId && ad.categoryId !== categoryId) return false;
-    if (countryId && ad.countryId && ad.countryId !== countryId) return false;
-    return true;
-  }) : [];
+  // Since we're filtering on the server side, use ads directly
+  const filteredAds = Array.isArray(ads) ? ads : [];
 
   // Select random ad from filtered results
   const selectedAd = filteredAds.length > 0 ? filteredAds[Math.floor(Math.random() * filteredAds.length)] : null;
@@ -108,28 +110,24 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                   className="text-lg md:text-xl font-bold mb-2 transition-all duration-300 group-hover:scale-105"
                   style={{ color: selectedAd.textColor || '#FFFFFF' }}
                 >
-                  {selectedAd.title}
+                  إعلان مميز
                 </h3>
-                {selectedAd.description && (
-                  <p 
-                    className="text-sm md:text-base opacity-90 mb-3"
-                    style={{ color: selectedAd.textColor || '#FFFFFF' }}
-                  >
-                    {selectedAd.description}
-                  </p>
-                )}
-                {selectedAd.buttonText && (
-                  <button 
-                    className="inline-flex items-center px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-300 hover:shadow-md hover:scale-105"
-                    style={{ 
-                      backgroundColor: selectedAd.buttonColor || '#FFFFFF',
-                      color: selectedAd.backgroundColor || '#EC4E20'
-                    }}
-                  >
-                    {selectedAd.buttonText}
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                  </button>
-                )}
+                <p 
+                  className="text-sm md:text-base opacity-90 mb-3"
+                  style={{ color: selectedAd.textColor || '#FFFFFF' }}
+                >
+                  انقر للمزيد من التفاصيل
+                </p>
+                <button 
+                  className="inline-flex items-center px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-300 hover:shadow-md hover:scale-105"
+                  style={{ 
+                    backgroundColor: '#FFFFFF',
+                    color: selectedAd.backgroundColor || '#EC4E20'
+                  }}
+                >
+                  زيارة الموقع
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                </button>
               </div>
               {selectedAd.imageUrl && (
                 <div className="flex-shrink-0 ml-4">
