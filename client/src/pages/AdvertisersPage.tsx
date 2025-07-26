@@ -220,8 +220,7 @@ export default function AdvertisersPage() {
                   {[...Array(8)].map((_, i) => (
                     <div 
                       key={i} 
-                      className="bg-gray-200 dark:bg-gray-700 rounded opacity-90"
-                      style={{ height: '16px' }}
+                      className="h-12 bg-gray-200 dark:bg-gray-700 rounded opacity-90"
                     >
                     </div>
                   ))}
