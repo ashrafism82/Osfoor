@@ -465,7 +465,7 @@ export function Header({}: HeaderProps) {
                       onClick={() => setIsGulfCountriesOpen(!isGulfCountriesOpen)}
                       className="w-full flex items-center justify-between px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
                     >
-                      <span>دول الخليج</span>
+                      <span>آسيا</span>
                       {isGulfCountriesOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                     </button>
                     {isGulfCountriesOpen && (
@@ -487,6 +487,9 @@ export function Header({}: HeaderProps) {
                         </a>
                         <a href="/countries/oman" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'oman'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇴🇲</span> عُمان
+                        </a>
+                        <a href="/countries/yemen" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'yemen'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
+                          <span className="ml-3">🇾🇪</span> اليمن
                         </a>
                       </div>
                     )}
@@ -517,9 +520,6 @@ export function Header({}: HeaderProps) {
                         </a>
                         <a href="/countries/iraq" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'iraq'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
                           <span className="ml-3">🇮🇶</span> العراق
-                        </a>
-                        <a href="/countries/yemen" onClick={() => { trackEvent('mobile_country_click', 'mobile_menu', 'yemen'); setIsMobileMenuOpen(false); }} className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg">
-                          <span className="ml-3">🇾🇪</span> اليمن
                         </a>
                       </div>
                     )}

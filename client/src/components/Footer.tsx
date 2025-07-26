@@ -66,6 +66,7 @@ export function Footer() {
               <li><a href="/countries/kuwait" onClick={() => trackEvent('footer_country', 'footer', 'kuwait')} className="text-gray-300 hover:text-[#FF9505] text-sm">الكويت</a></li>
               <li><a href="/countries/bahrain" onClick={() => trackEvent('footer_country', 'footer', 'bahrain')} className="text-gray-300 hover:text-[#FF9505] text-sm">البحرين</a></li>
               <li><a href="/countries/oman" onClick={() => trackEvent('footer_country', 'footer', 'oman')} className="text-gray-300 hover:text-[#FF9505] text-sm">عُمان</a></li>
+              <li><a href="/countries/yemen" onClick={() => trackEvent('footer_country', 'footer', 'yemen')} className="text-gray-300 hover:text-[#FF9505] text-sm">اليمن</a></li>
             </ul>
           </div>
 
@@ -78,7 +79,6 @@ export function Footer() {
               <li><a href="/countries/jordan" onClick={() => trackEvent('footer_country', 'footer', 'jordan')} className="text-gray-300 hover:text-[#FF9505] text-sm">الأردن</a></li>
               <li><a href="/countries/palestine" onClick={() => trackEvent('footer_country', 'footer', 'palestine')} className="text-gray-300 hover:text-[#FF9505] text-sm">فلسطين</a></li>
               <li><a href="/countries/iraq" onClick={() => trackEvent('footer_country', 'footer', 'iraq')} className="text-gray-300 hover:text-[#FF9505] text-sm">العراق</a></li>
-              <li><a href="/countries/yemen" onClick={() => trackEvent('footer_country', 'footer', 'yemen')} className="text-gray-300 hover:text-[#FF9505] text-sm">اليمن</a></li>
             </ul>
           </div>
 
