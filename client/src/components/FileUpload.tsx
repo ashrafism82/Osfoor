@@ -15,8 +15,8 @@ export function FileUpload({
   onFileUpload, 
   onFileRemove, 
   currentFile, 
-  accept = "image/*", 
-  maxSize = 5, 
+  accept = "image/*,video/*,.mp4,.webm,.avi,.mov", 
+  maxSize = 50, 
   className = "" 
 }: FileUploadProps) {
   const [uploading, setUploading] = useState(false);
@@ -24,8 +24,18 @@ export function FileUpload({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = async (file: File) => {
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'video/mp4', 'video/webm', 'video/x-msvideo', 'video/quicktime'];
+    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4', '.webm', '.avi', '.mov'];
+    
+    const fileExtension = file.name.toLowerCase().substring(file.name.lastIndexOf('.'));
+    if (!allowedTypes.includes(file.type) && !allowedExtensions.includes(fileExtension)) {
+      alert('نوع الملف غير مدعوم. يرجى اختيار صورة أو فيديو صالح (PNG, JPG, GIF, MP4, WEBM, AVI, MOV)');
+      return;
+    }
+
     if (file.size > maxSize * 1024 * 1024) {
-      alert(`File size must be less than ${maxSize}MB`);
+      alert(`حجم الملف يجب أن يكون أقل من ${maxSize}MB`);
       return;
     }
 
@@ -145,10 +155,10 @@ export function FileUpload({
           
           <div>
             <p className="text-sm font-medium text-gray-900 dark:text-white mb-1">
-              اختر صورة أو اسحبها هنا
+              اختر صورة أو فيديو أو اسحبه هنا
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              PNG, JPG, GIF حتى {maxSize}MB
+              PNG, JPG, GIF, MP4, WEBM, AVI حتى {maxSize}MB
             </p>
           </div>
           
