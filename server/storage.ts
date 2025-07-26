@@ -131,6 +131,7 @@ export interface IStorage {
   getAdBannersByCategory(categoryId: number): Promise<AdBanner[]>;
   getAdBannersByCountry(countryId: number): Promise<AdBanner[]>;
   getActiveAdBanners(adType?: string): Promise<AdBanner[]>;
+  getFilteredAdBanners(adType: string, categoryId?: number, countryId?: number): Promise<AdBanner[]>;
   getAdBannerById(id: number): Promise<AdBanner | undefined>;
   createAdBanner(adBanner: InsertAdBanner): Promise<AdBanner>;
   updateAdBanner(id: number, updates: Partial<InsertAdBanner>): Promise<AdBanner | undefined>;
@@ -1094,6 +1095,25 @@ class DatabaseStorage implements IStorage {
     const conditions = [eq(adBanners.isActive, true)];
     if (adType) {
       conditions.push(eq(adBanners.adType, adType));
+    }
+    
+    return await db.select().from(adBanners)
+      .where(and(...conditions))
+      .orderBy(desc(adBanners.createdAt));
+  }
+
+  async getFilteredAdBanners(adType: string, categoryId?: number, countryId?: number): Promise<AdBanner[]> {
+    const conditions = [
+      eq(adBanners.isActive, true),
+      eq(adBanners.adType, adType)
+    ];
+    
+    if (categoryId) {
+      conditions.push(eq(adBanners.categoryId, categoryId));
+    }
+    
+    if (countryId) {
+      conditions.push(eq(adBanners.countryId, countryId));
     }
     
     return await db.select().from(adBanners)

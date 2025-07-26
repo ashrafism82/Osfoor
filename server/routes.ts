@@ -2069,11 +2069,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get active ads by type
+  // Get active ads by type with filtering
   app.get("/api/ads/active/:type", async (req, res) => {
     try {
       const { type } = req.params;
-      const ads = await storage.getActiveAdBanners(type);
+      const categoryId = req.query.categoryId ? parseInt(req.query.categoryId as string) : undefined;
+      const countryId = req.query.countryId ? parseInt(req.query.countryId as string) : undefined;
+      
+      // Get filtered ads based on provided parameters
+      let ads;
+      if (categoryId) {
+        ads = await storage.getFilteredAdBanners(type, categoryId, undefined);
+      } else if (countryId) {
+        ads = await storage.getFilteredAdBanners(type, undefined, countryId);
+      } else {
+        ads = await storage.getActiveAdBanners(type);
+      }
+      
       res.json(ads);
     } catch (error) {
       console.error("Error fetching active ads:", error);
