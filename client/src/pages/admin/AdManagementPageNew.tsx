@@ -138,7 +138,7 @@ export default function AdManagementPageNew() {
       countryId: ad.countryId || undefined,
       startDate: ad.startDate ? new Date(ad.startDate).toISOString().split('T')[0] : '',
       endDate: ad.endDate ? new Date(ad.endDate).toISOString().split('T')[0] : '',
-      priority: ad.priority || 50,
+      sponsorLogo: ad.sponsorLogo || '',
       isActive: ad.isActive || false,
       googleAdsense: ad.googleAdsense || false,
       adsenseCode: ad.adsenseCode || '',
@@ -299,8 +299,6 @@ export default function AdManagementPageNew() {
                               onFileUpload={(url) => field.onChange(url)}
                               onFileRemove={() => field.onChange('')}
                               currentFile={field.value}
-                              accept="image/*,video/*,.mp4,.webm,.avi,.mov"
-                              maxSize={50}
                               className="w-full"
                             />
                           </FormControl>
@@ -323,8 +321,6 @@ export default function AdManagementPageNew() {
                               onFileUpload={(url) => field.onChange(url)}
                               onFileRemove={() => field.onChange('')}
                               currentFile={field.value}
-                              accept="image/*"
-                              maxSize={10}
                               className="w-full"
                             />
                           </FormControl>
@@ -532,7 +528,7 @@ export default function AdManagementPageNew() {
             <CardContent>
               <div className="text-2xl font-bold">
                 {ads.length > 0 
-                  ? (ads.reduce((sum: number, ad: AdBanner) => sum + (ad.ctr || 0), 0) / ads.length * 100).toFixed(2) + '%'
+                  ? (ads.reduce((sum: number, ad: AdBanner) => sum + parseFloat(String(ad.ctr || 0)), 0) / ads.length * 100).toFixed(2) + '%'
                   : '0%'}
               </div>
             </CardContent>
@@ -602,7 +598,7 @@ export default function AdManagementPageNew() {
                       <p className="text-sm text-gray-500">
                         المشاهدات: {(ad.impressions || 0).toLocaleString()} | 
                         النقرات: {(ad.clicks || 0).toLocaleString()} | 
-                        الأولوية: {ad.priority}
+                        معدل النقر: {(parseFloat(String(ad.ctr || 0)) * 100).toFixed(2)}%
                       </p>
                       {ad.startDate && (
                         <p className="text-xs text-gray-400">
