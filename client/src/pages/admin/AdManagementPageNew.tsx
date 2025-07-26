@@ -348,15 +348,32 @@ export default function AdManagementPageNew() {
                     )}
                   />
 
-                  {/* Targeting */}
-                  <div className="grid grid-cols-2 gap-4">
+                  {/* Exclusive Targeting */}
+                  <div className="space-y-4">
+                    <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                      <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                        <strong>ملاحظة:</strong> يمكن استهداف فئة واحدة أو دولة واحدة فقط، وليس كلاهما معاً
+                      </p>
+                    </div>
+                    
                     <FormField
                       control={form.control}
                       name="categoryId"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>استهداف فئة (اختياري)</FormLabel>
-                          <Select onValueChange={(value) => field.onChange(value === 'all' ? undefined : parseInt(value))} value={field.value?.toString() || 'all'}>
+                          <Select 
+                            onValueChange={(value) => {
+                              const newValue = value === 'all' ? undefined : parseInt(value);
+                              field.onChange(newValue);
+                              // Clear country selection when category is selected
+                              if (newValue) {
+                                form.setValue('countryId', undefined);
+                              }
+                            }} 
+                            value={field.value?.toString() || 'all'}
+                            disabled={!!form.watch('countryId')}
+                          >
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="اختر فئة" />
@@ -382,7 +399,18 @@ export default function AdManagementPageNew() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>استهداف دولة (اختياري)</FormLabel>
-                          <Select onValueChange={(value) => field.onChange(value === 'all' ? undefined : parseInt(value))} value={field.value?.toString() || 'all'}>
+                          <Select 
+                            onValueChange={(value) => {
+                              const newValue = value === 'all' ? undefined : parseInt(value);
+                              field.onChange(newValue);
+                              // Clear category selection when country is selected
+                              if (newValue) {
+                                form.setValue('categoryId', undefined);
+                              }
+                            }} 
+                            value={field.value?.toString() || 'all'}
+                            disabled={!!form.watch('categoryId')}
+                          >
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="اختر دولة" />

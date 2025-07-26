@@ -14,6 +14,7 @@ interface AdPreviewProps {
     gradientEnd?: string;
     isActive: boolean;
     sponsorLogo?: string;
+    adminNotes?: string;
     impressions: number;
     clicks: number;
     categoryId?: number;

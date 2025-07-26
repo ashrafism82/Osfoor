@@ -40,8 +40,11 @@ export function FileUpload({ onFileUpload, onFileRemove, currentFile, className 
   };
 
   const uploadFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      alert('يرجى اختيار ملف صورة صالح');
+    const allowedTypes = ['image/', 'video/'];
+    const isValidType = allowedTypes.some(type => file.type.startsWith(type));
+    
+    if (!isValidType) {
+      alert('يرجى اختيار ملف صورة أو فيديو صالح');
       return;
     }
 
@@ -49,9 +52,9 @@ export function FileUpload({ onFileUpload, onFileRemove, currentFile, className 
 
     try {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('image', file);
 
-      const response = await fetch('/api/upload', {
+      const response = await fetch('/api/admin/upload-ad-image', {
         method: 'POST',
         body: formData,
       });
@@ -61,7 +64,7 @@ export function FileUpload({ onFileUpload, onFileRemove, currentFile, className 
       }
 
       const data = await response.json();
-      onFileUpload(data.url);
+      onFileUpload(data.imageUrl || data.fileUrl);
     } catch (error) {
       console.error('Error uploading file:', error);
       alert('فشل في رفع الملف');
@@ -79,18 +82,26 @@ export function FileUpload({ onFileUpload, onFileRemove, currentFile, className 
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept="image/*,video/*,.mp4,.webm,.avi,.mov"
         onChange={handleFileSelect}
         className="hidden"
       />
 
       {currentFile ? (
         <div className="relative">
-          <img
-            src={currentFile}
-            alt="Preview"
-            className="w-full h-32 object-cover rounded-lg border border-gray-200 dark:border-gray-700"
-          />
+          {currentFile.match(/\.(mp4|webm|avi|mov)$/i) ? (
+            <video
+              src={currentFile}
+              className="w-full h-32 object-cover rounded-lg border border-gray-200 dark:border-gray-700"
+              controls
+            />
+          ) : (
+            <img
+              src={currentFile}
+              alt="Preview"
+              className="w-full h-32 object-cover rounded-lg border border-gray-200 dark:border-gray-700"
+            />
+          )}
           <Button
             type="button"
             variant="destructive"
@@ -127,11 +138,11 @@ export function FileUpload({ onFileUpload, onFileRemove, currentFile, className 
                 ? 'جاري الرفع...' 
                 : isDragging 
                   ? 'اتركها هنا...' 
-                  : 'اسحب صورة هنا أو انقر للاختيار'
+                  : 'اسحب صورة أو فيديو هنا أو انقر للاختيار'
               }
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-500">
-              PNG, JPG, GIF حتى 10MB
+              PNG, JPG, GIF, MP4, WebM, AVI حتى 50MB
             </p>
           </div>
         </div>
