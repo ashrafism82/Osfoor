@@ -1992,23 +1992,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // File upload endpoint for Ad images
-  app.post("/api/admin/upload-ad-image", upload.single('image'), async (req, res) => {
+  // Configure multer for ad uploads (images and videos)
+  const adUploadStorage = multer.diskStorage({
+    destination: async (req, file, cb) => {
+      const uploadDir = 'client/public/uploaded-images';
+      try {
+        await fs.mkdir(uploadDir, { recursive: true });
+        cb(null, uploadDir);
+      } catch (error) {
+        cb(error as Error, uploadDir);
+      }
+    },
+    filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const ext = path.extname(file.originalname);
+      cb(null, `ad-${uniqueSuffix}${ext}`);
+    }
+  });
+
+  const adUpload = multer({ 
+    storage: adUploadStorage,
+    limits: {
+      fileSize: 50 * 1024 * 1024 // 50MB limit for videos
+    },
+    fileFilter: (req, file, cb) => {
+      // Allow images and videos
+      const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|webm|avi|mov/;
+      const allowedMimeTypes = /image\/(jpeg|jpg|png|gif|webp)|video\/(mp4|webm|x-msvideo|quicktime)/;
+      
+      const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+      const mimetype = allowedMimeTypes.test(file.mimetype);
+      
+      if (mimetype && extname) {
+        return cb(null, true);
+      } else {
+        cb(new Error('Only image and video files are allowed! Supported formats: JPG, PNG, GIF, WEBP, MP4, WEBM, AVI, MOV'));
+      }
+    }
+  });
+
+  // File upload endpoint for Ad images and videos
+  app.post("/api/admin/upload-ad-image", adUpload.single('image'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const imageUrl = `/uploaded-images/${req.file.filename}`;
+      const fileUrl = `/uploaded-images/${req.file.filename}`;
+      const fileType = req.file.mimetype.startsWith('video/') ? 'video' : 'image';
+      
       res.json({ 
         success: true,
-        imageUrl: imageUrl,
+        imageUrl: fileUrl,
+        fileUrl: fileUrl,
+        fileType: fileType,
         originalName: req.file.originalname,
-        size: req.file.size
+        size: req.file.size,
+        mimeType: req.file.mimetype
       });
     } catch (error) {
-      console.error("Error uploading ad image:", error);
-      res.status(500).json({ message: "Failed to upload ad image" });
+      console.error("Error uploading ad file:", error);
+      res.status(500).json({ message: "Failed to upload ad file" });
     }
   });
 
