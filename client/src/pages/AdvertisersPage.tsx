@@ -213,9 +213,7 @@ export default function AdvertisersPage() {
                   backgroundPosition: '0 0, 0 4px, 4px -4px, -4px 0px'
                 }}
               >
-                <span className="text-xs text-[#EC4E20] font-semibold bg-white dark:bg-gray-800 px-2 py-1 rounded shadow">
-                  خلفية مع نمط
-                </span>
+
                 
                 {/* Floating subcategory cards on top */}
                 <div className="absolute inset-0 grid grid-cols-4 gap-1 p-2">
