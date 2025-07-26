@@ -38,8 +38,26 @@ export function Header({}: HeaderProps) {
             </a>
           </div>
 
-          {/* Mobile menu button - positioned on right for RTL */}
-          <div className="md:hidden">
+          {/* Mobile menu button and theme toggle - positioned on right for RTL */}
+          <div className="md:hidden flex items-center space-x-2 space-x-reverse">
+            {/* Theme Toggle for Mobile */}
+            <button
+              onClick={() => {
+                const nextTheme = actualTheme === 'light' ? 'dark' : 'light';
+                setTheme(nextTheme);
+                trackEvent('theme_toggle', 'mobile_header', nextTheme);
+              }}
+              className="p-2 text-[#EC4E20] hover:text-[#FF9505] transition-colors"
+              title={actualTheme === 'light' ? 'تبديل إلى الوضع الليلي' : 'تبديل إلى الوضع النهاري'}
+            >
+              {actualTheme === 'light' ? (
+                <Moon className="h-5 w-5" />
+              ) : (
+                <Sun className="h-5 w-5" />
+              )}
+            </button>
+            
+            {/* Mobile menu button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="p-2 text-[#EC4E20] hover:text-[#FF9505] transition-colors"
@@ -290,33 +308,6 @@ export function Header({}: HeaderProps) {
               </div>
 
               {/* User Profile Section - removed */}
-
-              {/* Theme Toggle in Mobile */}
-              <div className="mb-6 pb-4 border-b border-gray-200">
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-700 dark:text-gray-300 font-medium">المظهر</span>
-                  <button
-                    onClick={() => {
-                      const nextTheme = actualTheme === 'light' ? 'dark' : 'light';
-                      setTheme(nextTheme);
-                      trackEvent('theme_toggle', 'mobile_menu', nextTheme);
-                    }}
-                    className="flex items-center space-x-2 space-x-reverse text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-lg transition-colors border border-[#EC4E20] hover:border-[#FF9505]"
-                  >
-                    {actualTheme === 'light' ? (
-                      <>
-                        <Moon className="h-4 w-4" />
-                        <span className="text-sm">ليلي</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sun className="h-4 w-4" />
-                        <span className="text-sm">نهاري</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
 
               {/* Navigation Links */}
               <nav className="space-y-1">
