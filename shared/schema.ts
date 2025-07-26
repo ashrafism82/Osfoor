@@ -904,6 +904,7 @@ export const adBanners = pgTable("ad_banners", {
   ctr: numeric("ctr", { precision: 5, scale: 4 }).default("0"),
   
   // Metadata
+  sortOrder: integer("sort_order").default(0),
   createdBy: varchar("created_by", { length: 100 }).default("admin"),
   adminNotes: text("admin_notes"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -963,6 +964,7 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   isActive: true,
   startDate: true,
   endDate: true,
+  sortOrder: true,
   adminNotes: true,
 }).extend({
   categoryId: z.number().optional().nullable(),
