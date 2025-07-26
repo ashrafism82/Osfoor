@@ -17,6 +17,7 @@ export function Header({}: HeaderProps) {
   const [isGulfCountriesOpen, setIsGulfCountriesOpen] = useState(false);
   const [isLevantCountriesOpen, setIsLevantCountriesOpen] = useState(false);
   const [isAfricanCountriesOpen, setIsAfricanCountriesOpen] = useState(false);
+  const [isMoreCategoriesOpen, setIsMoreCategoriesOpen] = useState(false);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -378,7 +379,7 @@ export function Header({}: HeaderProps) {
                 </a>
                 
                 <a 
-                  href="/category/يوتيوب" 
+                  href="/youtube" 
                   onClick={() => {
                     trackEvent('navigation_click', 'mobile_menu', 'youtube');
                     setIsMobileMenuOpen(false);
@@ -389,7 +390,7 @@ export function Header({}: HeaderProps) {
                 </a>
                 
                 <a 
-                  href="/category/تويتر" 
+                  href="/twitter" 
                   onClick={() => {
                     trackEvent('navigation_click', 'mobile_menu', 'twitter');
                     setIsMobileMenuOpen(false);
@@ -398,40 +399,48 @@ export function Header({}: HeaderProps) {
                 >
                   تويتر
                 </a>
-                
 
-
-                {/* More Categories */}
-                <div className="pt-4 border-t border-gray-200 mt-4">
-                  <h3 className="px-4 text-sm font-medium text-gray-500 mb-2">فئات أخرى</h3>
-                  <a 
-                    href="/category/دين" 
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                {/* More Categories - Collapsible */}
+                <div className="mt-4">
+                  <button
+                    onClick={() => setIsMoreCategoriesOpen(!isMoreCategoriesOpen)}
+                    className="w-full flex items-center justify-between px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
                   >
-                    دين
-                  </a>
-                  <a 
-                    href="/category/علوم" 
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
-                  >
-                    علوم
-                  </a>
-                  <a 
-                    href="/category/صحة" 
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
-                  >
-                    صحة
-                  </a>
-                  <a 
-                    href="/category/ثقافة" 
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block px-4 py-2 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
-                  >
-                    ثقافة
-                  </a>
+                    <span>المزيد</span>
+                    {isMoreCategoriesOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                  {isMoreCategoriesOpen && (
+                    <div className="mt-1 space-y-1">
+                      <a 
+                        href="/religion" 
+                        onClick={() => { trackEvent('mobile_category_click', 'mobile_menu', 'religion'); setIsMobileMenuOpen(false); }}
+                        className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                      >
+                        دين
+                      </a>
+                      <a 
+                        href="/science" 
+                        onClick={() => { trackEvent('mobile_category_click', 'mobile_menu', 'science'); setIsMobileMenuOpen(false); }}
+                        className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                      >
+                        علوم
+                      </a>
+                      <a 
+                        href="/health" 
+                        onClick={() => { trackEvent('mobile_category_click', 'mobile_menu', 'health'); setIsMobileMenuOpen(false); }}
+                        className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                      >
+                        صحة
+                      </a>
+                      <a 
+                        href="/culture" 
+                        onClick={() => { trackEvent('mobile_category_click', 'mobile_menu', 'culture'); setIsMobileMenuOpen(false); }}
+                        className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                      >
+                        ثقافة
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 {/* Countries Section */}
