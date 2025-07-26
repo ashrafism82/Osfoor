@@ -199,19 +199,44 @@ export default function AdvertisersPage() {
           )}
           {option.position === 'background' && (
             <div className="relative">
-              <div className="h-24 bg-gradient-to-r from-[#EC4E20] to-orange-400 bg-opacity-20 rounded border-2 border-dashed border-[#EC4E20] flex items-center justify-center">
-                <span className="text-xs text-[#EC4E20] font-semibold">خلفية الصفحة</span>
-              </div>
-              <div className="absolute bottom-2 left-2 bg-white dark:bg-gray-800 p-2 rounded shadow text-xs border">
-                <div className="flex items-center gap-1">
-                  <div className="w-4 h-3 bg-gray-300 rounded"></div>
-                  <span className="text-gray-600 dark:text-gray-300">برعاية شركة</span>
+              {/* Background pattern */}
+              <div 
+                className="h-24 rounded border-2 border-dashed border-[#EC4E20] flex items-center justify-center relative overflow-hidden"
+                style={{
+                  background: `
+                    linear-gradient(45deg, rgba(236, 78, 32, 0.1) 25%, transparent 25%), 
+                    linear-gradient(-45deg, rgba(236, 78, 32, 0.1) 25%, transparent 25%), 
+                    linear-gradient(45deg, transparent 75%, rgba(236, 78, 32, 0.1) 75%), 
+                    linear-gradient(-45deg, transparent 75%, rgba(236, 78, 32, 0.1) 75%)
+                  `,
+                  backgroundSize: '8px 8px',
+                  backgroundPosition: '0 0, 0 4px, 4px -4px, -4px 0px'
+                }}
+              >
+                <span className="text-xs text-[#EC4E20] font-semibold bg-white dark:bg-gray-800 px-2 py-1 rounded shadow">
+                  خلفية مع نمط
+                </span>
+                
+                {/* Floating subcategory cards on top */}
+                <div className="absolute inset-0 grid grid-cols-4 gap-1 p-2">
+                  {[...Array(8)].map((_, i) => (
+                    <div 
+                      key={i} 
+                      className="bg-white dark:bg-gray-800 rounded shadow-sm border border-gray-200 dark:border-gray-600 opacity-90 flex items-center justify-center"
+                      style={{ height: '16px' }}
+                    >
+                      <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <div className="grid grid-cols-4 gap-1 mt-2">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="h-8 bg-gray-200 dark:bg-gray-700 rounded opacity-75"></div>
-                ))}
+              
+              {/* Floating sponsor card */}
+              <div className="absolute bottom-2 left-2 bg-white dark:bg-gray-800 p-2 rounded shadow text-xs border z-10">
+                <div className="flex items-center gap-1">
+                  <div className="w-4 h-3 bg-gray-300 rounded"></div>
+                  <span className="text-gray-600 dark:text-gray-300">الصفحة برعاية</span>
+                </div>
               </div>
             </div>
           )}
@@ -406,26 +431,7 @@ export default function AdvertisersPage() {
             </div>
           </form>
 
-          {/* Contact Information */}
-          <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-              <div className="flex flex-col items-center gap-2">
-                <Mail className="w-8 h-8 text-[#EC4E20]" />
-                <h3 className="font-semibold text-gray-900 dark:text-white">البريد الإلكتروني</h3>
-                <p className="text-gray-600 dark:text-gray-300">ads@osfoor.com</p>
-              </div>
-              <div className="flex flex-col items-center gap-2">
-                <Phone className="w-8 h-8 text-[#EC4E20]" />
-                <h3 className="font-semibold text-gray-900 dark:text-white">الهاتف</h3>
-                <p className="text-gray-600 dark:text-gray-300">+966 11 234 5678</p>
-              </div>
-              <div className="flex flex-col items-center gap-2">
-                <Building className="w-8 h-8 text-[#EC4E20]" />
-                <h3 className="font-semibold text-gray-900 dark:text-white">العنوان</h3>
-                <p className="text-gray-600 dark:text-gray-300">الرياض، المملكة العربية السعودية</p>
-              </div>
-            </div>
-          </div>
+
         </div>
       </main>
 
