@@ -1,7 +1,6 @@
 import { Header } from "../components/Header";
 import { ReligionColumns } from "../components/ReligionColumns";
 import { Footer } from "../components/Footer";
-import { BottomAdBanner } from "../components/AdBanner";
 
 import { useState } from "react";
 
@@ -18,10 +17,7 @@ export default function ReligionPage() {
           <ReligionColumns />
         </section>
 
-        {/* Dynamic Advertisement Banner */}
-        <section className="mb-12">
-          <BottomAdBanner categoryId={9} />
-        </section>
+
 
       </main>
       

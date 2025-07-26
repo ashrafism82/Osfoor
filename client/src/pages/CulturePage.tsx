@@ -1,7 +1,6 @@
 import { Header } from "../components/Header";
 import { CultureColumns } from "../components/CultureColumns";
 import { Footer } from "../components/Footer";
-import { BottomAdBanner } from "../components/AdBanner";
 
 import { useState } from "react";
 
@@ -18,10 +17,7 @@ export default function CulturePage() {
           <CultureColumns />
         </section>
 
-        {/* Dynamic Advertisement Banner */}
-        <section className="mb-12">
-          <BottomAdBanner categoryId={6} />
-        </section>
+
 
       </main>
       
