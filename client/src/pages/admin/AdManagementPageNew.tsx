@@ -20,14 +20,14 @@ import type { AdBanner } from "@shared/schema";
 import { AdPreview } from "../../components/AdPreview";
 
 const adFormSchema = z.object({
-  adType: z.enum(['top', 'bottom', 'card', 'background']),
+  adType: z.enum(['top', 'bottom', 'background']),
   imageUrl: z.string().optional(),
   linkUrl: z.string().url("يجب أن يكون رابط صحيح").optional().or(z.literal("")),
   categoryId: z.coerce.number().optional(),
   countryId: z.coerce.number().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
-  priority: z.coerce.number().min(0).max(100).default(50),
+  sponsorLogo: z.string().optional(), // For background ads only
   isActive: z.boolean().default(true),
   googleAdsense: z.boolean().default(false),
   adsenseCode: z.string().optional(),
@@ -45,8 +45,7 @@ export default function AdManagementPageNew() {
   const form = useForm<AdFormData>({
     resolver: zodResolver(adFormSchema),
     defaultValues: {
-      adType: 'card',
-      priority: 50,
+      adType: 'top',
       isActive: true,
       googleAdsense: false,
     },
@@ -239,7 +238,6 @@ export default function AdManagementPageNew() {
                           <SelectContent>
                             <SelectItem value="top">إعلان علوي</SelectItem>
                             <SelectItem value="bottom">إعلان سفلي</SelectItem>
-                            <SelectItem value="card">بطاقة إعلانية</SelectItem>
                             <SelectItem value="background">إعلان خلفية</SelectItem>
                           </SelectContent>
                         </Select>
@@ -304,6 +302,31 @@ export default function AdManagementPageNew() {
                               className="w-full"
                             />
                           </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+
+                  {/* Sponsor Logo (for background ads only) */}
+                  {form.watch('adType') === 'background' && (
+                    <FormField
+                      control={form.control}
+                      name="sponsorLogo"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>شعار الراعي (للإعلانات الخلفية)</FormLabel>
+                          <FormControl>
+                            <FileUpload
+                              onFileUpload={(url) => field.onChange(url)}
+                              onFileRemove={() => field.onChange('')}
+                              currentFile={field.value}
+                              className="w-full"
+                            />
+                          </FormControl>
+                          <div className="text-sm text-gray-600 dark:text-gray-400">
+                            سيظهر في بطاقة عائمة صغيرة في أسفل الصفحة مع نص "الصفحة برعاية"
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -411,20 +434,7 @@ export default function AdManagementPageNew() {
                     />
                   </div>
 
-                  {/* Priority */}
-                  <FormField
-                    control={form.control}
-                    name="priority"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>الأولوية (0-100)</FormLabel>
-                        <FormControl>
-                          <Input type="number" min="0" max="100" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+
 
                   {/* Active Status */}
                   <FormField

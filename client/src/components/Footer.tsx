@@ -104,6 +104,7 @@ export function Footer() {
             <h3 className="text-lg font-semibold mb-4">روابط مهمة</h3>
             <ul className="space-y-2">
               <li><a href="/contact" onClick={() => trackEvent('footer_link', 'footer', 'contact')} className="text-gray-300 hover:text-[#FF9505] text-sm">اتصل بنا</a></li>
+              <li><a href="/advertisers" onClick={() => trackEvent('footer_link', 'footer', 'advertisers')} className="text-gray-300 hover:text-[#FF9505] text-sm">الإعلان معنا</a></li>
               <li><a href="/privacy" onClick={() => trackEvent('footer_link', 'footer', 'privacy')} className="text-gray-300 hover:text-[#FF9505] text-sm">سياسة الخصوصية</a></li>
               <li><a href="/terms" onClick={() => trackEvent('footer_link', 'footer', 'terms')} className="text-gray-300 hover:text-[#FF9505] text-sm">شروط الاستخدام</a></li>
             </ul>

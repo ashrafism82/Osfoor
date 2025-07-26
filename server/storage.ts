@@ -1069,25 +1069,25 @@ class DatabaseStorage implements IStorage {
 
   // Ad Management implementations
   async getAdBanners(): Promise<AdBanner[]> {
-    return await db.select().from(adBanners).orderBy(desc(adBanners.priority), desc(adBanners.createdAt));
+    return await db.select().from(adBanners).orderBy(desc(adBanners.createdAt));
   }
 
   async getAdBannersByType(adType: string): Promise<AdBanner[]> {
     return await db.select().from(adBanners)
       .where(and(eq(adBanners.adType, adType), eq(adBanners.isActive, true)))
-      .orderBy(desc(adBanners.priority));
+      .orderBy(desc(adBanners.createdAt));
   }
 
   async getAdBannersByCategory(categoryId: number): Promise<AdBanner[]> {
     return await db.select().from(adBanners)
       .where(and(eq(adBanners.categoryId, categoryId), eq(adBanners.isActive, true)))
-      .orderBy(desc(adBanners.priority));
+      .orderBy(desc(adBanners.createdAt));
   }
 
   async getAdBannersByCountry(countryId: number): Promise<AdBanner[]> {
     return await db.select().from(adBanners)
       .where(and(eq(adBanners.countryId, countryId), eq(adBanners.isActive, true)))
-      .orderBy(desc(adBanners.priority));
+      .orderBy(desc(adBanners.createdAt));
   }
 
   async getActiveAdBanners(adType?: string): Promise<AdBanner[]> {
@@ -1098,7 +1098,7 @@ class DatabaseStorage implements IStorage {
     
     return await db.select().from(adBanners)
       .where(and(...conditions))
-      .orderBy(desc(adBanners.priority));
+      .orderBy(desc(adBanners.createdAt));
   }
 
   async getAdBannerById(id: number): Promise<AdBanner | undefined> {

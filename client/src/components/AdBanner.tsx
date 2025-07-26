@@ -52,8 +52,42 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
     return null;
   }
 
-  // Render different ad types
+  // Render different ad types  
   switch (adType) {
+    case 'background':
+      // Background ad with floating sponsor card
+      return (
+        <>
+          {selectedAd.imageUrl && (
+            <div 
+              className="fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat"
+              style={{
+                backgroundImage: `url(${selectedAd.imageUrl})`,
+                backgroundAttachment: 'fixed'
+              }}
+            />
+          )}
+          
+          {selectedAd.sponsorLogo && (
+            <div className="fixed bottom-4 left-4 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 border border-gray-200 dark:border-gray-700">
+              <div className="flex items-center gap-2">
+                <img 
+                  src={selectedAd.sponsorLogo} 
+                  alt="Sponsor Logo" 
+                  className="w-8 h-8 object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none';
+                  }}
+                />
+                <span className="text-sm text-gray-600 dark:text-gray-300">
+                  الصفحة برعاية
+                </span>
+              </div>
+            </div>
+          )}
+        </>
+      );
+      
     case 'top':
     case 'bottom':
       return (
@@ -147,62 +181,6 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                 <ExternalLink className="h-4 w-4 mr-2" />
               </button>
             )}
-          </div>
-        </div>
-      );
-
-    case 'background':
-      return (
-        <div 
-          className={`fixed inset-0 z-0 ${className}`}
-          style={{
-            background: selectedAd.gradientStart && selectedAd.gradientEnd 
-              ? `linear-gradient(135deg, ${selectedAd.gradientStart}, ${selectedAd.gradientEnd})`
-              : selectedAd.backgroundColor || '#EC4E20',
-            opacity: 0.05
-          }}
-        >
-          {selectedAd.imageUrl && (
-            <img 
-              src={selectedAd.imageUrl} 
-              alt=""
-              className="w-full h-full object-cover opacity-10"
-            />
-          )}
-          
-          {/* Floating ad card */}
-          <div 
-            className="fixed bottom-4 left-4 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 max-w-sm cursor-pointer group transition-all duration-300 hover:shadow-xl z-50"
-            onClick={handleAdClick}
-          >
-            <div className="flex items-center space-x-3 space-x-reverse">
-              {selectedAd.imageUrl && (
-                <img 
-                  src={selectedAd.imageUrl} 
-                  alt={selectedAd.title}
-                  className="w-12 h-12 object-cover rounded-lg"
-                />
-              )}
-              <div className="flex-1">
-                <h4 className="font-bold text-gray-900 dark:text-white text-sm mb-1">
-                  {selectedAd.title}
-                </h4>
-                <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
-                  إعلان
-                </p>
-                {selectedAd.buttonText && (
-                  <button 
-                    className="text-xs px-2 py-1 rounded font-semibold transition-colors duration-300"
-                    style={{ 
-                      backgroundColor: selectedAd.backgroundColor || '#EC4E20',
-                      color: selectedAd.textColor || '#FFFFFF'
-                    }}
-                  >
-                    {selectedAd.buttonText}
-                  </button>
-                )}
-              </div>
-            </div>
           </div>
         </div>
       );

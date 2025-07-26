@@ -865,7 +865,7 @@ export const adBanners = pgTable("ad_banners", {
   id: serial("id").primaryKey(),
   imageUrl: text("image_url"), // Optional for Google AdSense
   linkUrl: text("link_url"),
-  adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "card", "background"
+  adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "background"
   position: varchar("position", { length: 20 }).default("top"), // For banners: "top" or "bottom"
   
   // Targeting options
@@ -886,13 +886,15 @@ export const adBanners = pgTable("ad_banners", {
   
   // File specifications for upload requirements
   fileType: varchar("file_type", { length: 10 }).default("image"), // image, video
+  fileFormats: json("file_formats").default(["jpg", "png", "gif", "mp4", "webm", "mov"]),
   fileSize: integer("file_size"), // in bytes
   fileDimensions: json("file_dimensions").default({}), // {width: number, height: number}
   
+  // Background ad sponsor card (for background ads only)
+  sponsorLogo: text("sponsor_logo"), // Logo URL for background ad floating card
+  
   // Scheduling and management - single active toggle
   isActive: boolean("is_active").default(true), // true = active, false = paused
-  priority: integer("priority").default(0), // Higher numbers = higher priority
-  sortOrder: integer("sort_order").default(0), // For drag-and-drop ordering of ad cards
   startDate: timestamp("start_date"),
   endDate: timestamp("end_date"),
   
@@ -954,11 +956,11 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   googleAdsense: true,
   adsenseCode: true,
   fileType: true,
+  fileFormats: true,
   fileSize: true,
   fileDimensions: true,
+  sponsorLogo: true,
   isActive: true,
-  priority: true,
-  sortOrder: true,
   startDate: true,
   endDate: true,
   adminNotes: true,

@@ -56,6 +56,7 @@ import BlogManagementPage from "@/pages/admin/BlogManagementPage";
 import ArabicBlogManagementPage from "@/pages/admin/ArabicBlogManagementPage";
 import { ProductBlogManagementPage } from "@/pages/admin/ProductBlogManagementPage";
 import ExperimentsPage from "@/pages/ExperimentsPage";
+import AdvertisersPage from "@/pages/AdvertisersPage";
 
 function Router() {
   // Track page views when routes change
@@ -181,6 +182,7 @@ function Router() {
       <Route path="/admin/twitter" component={SimpleTwitterManagementPage} />
       <Route path="/privacy" component={PrivacyPolicyPage} />
       <Route path="/terms" component={TermsOfServicePage} />
+      <Route path="/advertisers" component={AdvertisersPage} />
 
       
       {/* Blog Routes - Arabic Blog as Primary */}
