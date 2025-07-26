@@ -452,7 +452,7 @@ export function Header({}: HeaderProps) {
                   >
                     <span className="flex items-center">
                       <Globe className="h-4 w-4 ml-2" />
-                      البلدان
+                      الدول
                     </span>
                     {isCountriesOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </button>
