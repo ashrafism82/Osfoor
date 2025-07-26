@@ -408,16 +408,7 @@ export function Header({}: HeaderProps) {
                   تويتر
                 </a>
                 
-                <a 
-                  href="/sponsored" 
-                  onClick={() => {
-                    trackEvent('navigation_click', 'mobile_menu', 'sponsored');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                >
-                  برعاية
-                </a>
+
 
                 {/* More Categories */}
                 <div className="pt-4 border-t border-gray-200 mt-4">
