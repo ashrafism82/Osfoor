@@ -156,33 +156,35 @@ function SubcategoryCard({ subcategory, countryName }: { subcategory: any; count
   });
 
   return (
-    <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
-      <div className="flex items-center gap-3 mb-3">
-        {getIconComponent(subcategory.icon)}
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-          {subcategory.nameAr}
-        </h3>
-      </div>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+      <div className="p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
+            {getIconComponent(subcategory.icon)}
+          </div>
+          <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
+            {subcategory.nameAr}
+          </h3>
+        </div>
       
-      <div className="space-y-3">
-        {news.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-sm text-center py-4">
-            لا توجد أخبار متاحة حالياً
-          </p>
-        ) : (
-          news.slice(0, 5).map((article: any) => {
-            const isTranslated = article.originalTitle && article.originalTitle !== article.title;
-            
-            const articleElement = (
-              <a
-                key={article.id}
-                href={article.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block p-3 rounded-lg border border-gray-100 dark:border-gray-700 hover:border-gray-200 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors group"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex-1 min-w-0">
+        <div className="space-y-3">
+          {news.length === 0 ? (
+            <div className="text-xs text-gray-500 dark:text-gray-400 p-2">
+              لا توجد أخبار متاحة حالياً
+            </div>
+          ) : (
+            news.slice(0, 5).map((article: any) => {
+              const isTranslated = article.originalTitle && article.originalTitle !== article.title;
+              
+              const articleElement = (
+                <a 
+                  key={article.id}
+                  href={article.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0"
+                >
+                  <div className="flex justify-between items-start gap-2 mb-1">
                     <h4 className="font-medium text-gray-900 dark:text-white leading-tight line-clamp-2 flex-1">
                       {article.title}
                       {isTranslated && (
@@ -206,9 +208,8 @@ function SubcategoryCard({ subcategory, countryName }: { subcategory: any; count
                       </>
                     )}
                   </div>
-                </div>
-              </a>
-            );
+                </a>
+              );
 
             if (isTranslated && article.osfoorAISummary) {
               return (
@@ -228,9 +229,11 @@ function SubcategoryCard({ subcategory, countryName }: { subcategory: any; count
               );
             }
 
-            return articleElement;
-          })
-        )}
+              return articleElement;
+            })
+          )}
+        </div>
+        
       </div>
     </div>
   );
