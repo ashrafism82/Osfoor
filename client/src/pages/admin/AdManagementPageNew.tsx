@@ -293,12 +293,14 @@ export default function AdManagementPageNew() {
                       name="imageUrl"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>صورة الإعلان</FormLabel>
+                          <FormLabel>صورة أو فيديو الإعلان</FormLabel>
                           <FormControl>
                             <FileUpload
                               onFileUpload={(url) => field.onChange(url)}
                               onFileRemove={() => field.onChange('')}
                               currentFile={field.value}
+                              accept="image/*,video/*,.mp4,.webm,.avi,.mov"
+                              maxSize={50}
                               className="w-full"
                             />
                           </FormControl>
@@ -321,6 +323,8 @@ export default function AdManagementPageNew() {
                               onFileUpload={(url) => field.onChange(url)}
                               onFileRemove={() => field.onChange('')}
                               currentFile={field.value}
+                              accept="image/*"
+                              maxSize={10}
                               className="w-full"
                             />
                           </FormControl>
