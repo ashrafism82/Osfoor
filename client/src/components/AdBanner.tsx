@@ -136,15 +136,29 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
               
               {/* Clickable overlay - above content but below sponsor card */}
               <div 
-                className="fixed inset-0 z-10 cursor-pointer"
+                className="fixed inset-0 cursor-pointer background-ad-overlay"
                 style={{ 
-                  pointerEvents: 'auto',
+                  zIndex: 1,
+                  pointerEvents: 'none',
                   background: 'transparent'
                 }}
                 onClick={handleBackgroundClick}
                 onMouseEnter={() => console.log('Background overlay hovered - ready to click')}
                 title="Click to visit advertiser website"
-              />
+              >
+                {/* Make only empty areas clickable by using CSS pointer-events */}
+                <style>{`
+                  .background-ad-overlay {
+                    pointer-events: auto;
+                  }
+                  .background-ad-overlay * {
+                    pointer-events: none;
+                  }
+                  header, main, footer, nav, .sponsor-card, button, a, input, textarea, select {
+                    pointer-events: auto !important;
+                  }
+                `}</style>
+              </div>
             </>
           )}
           
@@ -157,7 +171,7 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
           
           {selectedAd.sponsorLogo && (
             <div 
-              className="fixed bottom-4 left-4 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-xl transition-shadow"
+              className="fixed bottom-4 left-4 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-xl transition-shadow sponsor-card"
               onClick={handleSponsorClick}
               onMouseEnter={() => console.log('Sponsor card hovered - ready to click')}
               title={selectedAd.sponsorLinkUrl ? `Click to visit: ${selectedAd.sponsorLinkUrl}` : 'Sponsor'}
