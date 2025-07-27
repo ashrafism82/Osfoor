@@ -1,27 +1,38 @@
 import { Header } from "../components/Header";
 import { ScienceColumns } from "../components/ScienceColumns";
 import { Footer } from "../components/Footer";
+import { TopAdBanner, BottomAdBanner, BackgroundAd } from "../components/AdBanner";
 
 import { useState } from "react";
 
 export default function SciencePage() {
 
   return (
-    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
-      <Header />
+    <div className="relative bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
+      {/* Background Ad */}
+      <BackgroundAd categoryId={7} />
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {/* Science Categories Grid */}
-        <section className="mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">علوم</h1>
-          <ScienceColumns />
-        </section>
+      {/* Main Content */}
+      <div className="relative z-10">
+        <Header />
+        
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+          {/* Top Ad Banner */}
+          <TopAdBanner categoryId={7} className="mb-8" />
+          
+          {/* Science Categories Grid */}
+          <section className="mb-12">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">علوم</h1>
+            <ScienceColumns />
+          </section>
 
+          {/* Bottom Ad Banner */}
+          <BottomAdBanner categoryId={7} className="mb-8" />
 
-
-      </main>
-      
-      <Footer />
+        </main>
+        
+        <Footer />
+      </div>
     </div>
   );
 }

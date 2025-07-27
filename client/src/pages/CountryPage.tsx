@@ -1,7 +1,7 @@
 import { Header } from "../components/Header";
 import { AdminCountryPage } from "../components/AdminCountryPage";
 import { Footer } from "../components/Footer";
-import { AdBannerComponent, BackgroundAd } from "../components/AdBanner";
+import { TopAdBanner, BottomAdBanner, BackgroundAd } from "../components/AdBanner";
 
 import { useState } from "react";
 
@@ -92,28 +92,30 @@ export default function CountryPage({ countryId }: CountryPageProps) {
   const countryDbId = countryIdMapping[countryId];
 
   return (
-    <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
-      <Header />
-      
+    <div className="relative bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       {/* Background Ad for this country */}
       {countryDbId && <BackgroundAd countryId={countryDbId} />}
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {/* Country Categories Grid */}
-        <section className="mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">{countryNameAr}</h1>
-          <AdminCountryPage countryName={countryNameEn} countryNameAr={countryNameAr} />
-        </section>
+      {/* Main Content */}
+      <div className="relative z-10">
+        <Header />
+        
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+          {/* Top Ad Banner */}
+          {countryDbId && <TopAdBanner countryId={countryDbId} className="mb-8" />}
+          
+          {/* Country Categories Grid */}
+          <section className="mb-12">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">{countryNameAr}</h1>
+            <AdminCountryPage countryName={countryNameEn} countryNameAr={countryNameAr} />
+          </section>
 
-        {/* Country-specific Ad Cards */}
-        {countryDbId && (
-          <AdBannerComponent adType="card" countryId={countryDbId} className="mb-8" />
-        )}
-      </main>
-      
-      <Footer />
-      
-      {/* Authentication functionality removed */}
+          {/* Bottom Ad Banner */}
+          {countryDbId && <BottomAdBanner countryId={countryDbId} className="mb-8" />}
+        </main>
+        
+        <Footer />
+      </div>
     </div>
   );
 }
