@@ -36,7 +36,7 @@ const adFormSchema = z.object({
   textColor: z.string().default("#FFFFFF"),
   gradientStart: z.string().default("#EC4E20"),
   gradientEnd: z.string().default("#FF9505"),
-  backgroundContrast: z.number().min(10).max(100).default(85),
+  backgroundContrast: z.coerce.number().min(10).max(100).default(85),
   sponsorLogo: z.string().optional(),
   isActive: z.boolean().default(true),
   googleAdSense: z.boolean().default(false),
@@ -339,7 +339,7 @@ export default function AdManagementPageNew() {
                     <FileUpload
                       onFileUpload={(url) => console.log('File uploaded:', url)}
                       onFileRemove={() => console.log('File removed')}
-                      currentFile={editingAd?.imageUrl}
+                      currentFile={editingAd?.imageUrl || undefined}
                     />
                   )}
 
@@ -515,6 +515,11 @@ export default function AdManagementPageNew() {
                         </FormItem>
                       )}
                     />
+                  </div>
+
+                  {/* Debug: Show current adType */}
+                  <div className="p-2 bg-yellow-100 dark:bg-yellow-900 rounded">
+                    <small>Debug - Current adType: "{form.watch('adType')}" | Is background: {String(form.watch('adType') === 'background')}</small>
                   </div>
 
                   {/* Background Contrast Control (for background ads only) */}
