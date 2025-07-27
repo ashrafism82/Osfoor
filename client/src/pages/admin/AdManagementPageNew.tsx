@@ -27,7 +27,9 @@ const adFormSchema = z.object({
   countryId: z.coerce.number().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
-  sponsorLogo: z.string().optional(), // For background ads only
+  sponsorLogo: z.string().optional(),
+  sponsorLinkUrl: z.string().url("يجب أن يكون رابط صحيح").optional().or(z.literal("")),
+  backgroundContrast: z.coerce.number().min(10).max(100).default(85),
   isActive: z.boolean().default(true),
   googleAdsense: z.boolean().default(false),
   adsenseCode: z.string().optional(),
@@ -48,7 +50,9 @@ export default function AdManagementPageNew() {
       adType: 'top',
       isActive: true,
       googleAdsense: false,
+      backgroundContrast: 85,
     },
+    mode: "onChange"
   });
 
   // Fetch all ads
@@ -139,6 +143,8 @@ export default function AdManagementPageNew() {
       startDate: ad.startDate ? new Date(ad.startDate).toISOString().split('T')[0] : '',
       endDate: ad.endDate ? new Date(ad.endDate).toISOString().split('T')[0] : '',
       sponsorLogo: ad.sponsorLogo || '',
+      sponsorLinkUrl: ad.sponsorLinkUrl || '',
+      backgroundContrast: ad.backgroundContrast || 85,
       isActive: ad.isActive || false,
       googleAdsense: ad.googleAdsense || false,
       adsenseCode: ad.adsenseCode || '',
@@ -222,19 +228,7 @@ export default function AdManagementPageNew() {
               
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  
-                  {/* EMERGENCY TEST - ALWAYS VISIBLE AT TOP */}
-                  <div style={{
-                    backgroundColor: '#ff0000',
-                    color: 'white',
-                    padding: '20px',
-                    border: '5px solid #000',
-                    fontSize: '18px',
-                    fontWeight: 'bold',
-                    textAlign: 'center'
-                  }}>
-                    ⚠️ EMERGENCY TEST: This should ALWAYS be visible!
-                  </div>
+
                   {/* Ad Type */}
                   <FormField
                     control={form.control}
@@ -262,112 +256,100 @@ export default function AdManagementPageNew() {
                     )}
                   />
 
-                  {/* INLINE TEST AFTER DROPDOWN */}
-                  <div style={{
-                    backgroundColor: form.watch('adType') === 'background' ? '#00ff00' : '#ffff00',
-                    color: 'black',
-                    padding: '15px',
-                    border: '3px solid #000',
-                    fontSize: '16px',
-                    fontWeight: 'bold'
-                  }}>
-                    INLINE TEST: selectedAdType = "{form.watch('adType') || 'EMPTY'}" | 
-                    Is Background: {form.watch('adType') === 'background' ? 'YES' : 'NO'}
-                  </div>
-
-                  {/* BACKGROUND TRANSPARENCY SECTION */}
+                  {/* Background Ad Settings */}
                   {form.watch('adType') === 'background' && (
-                    <div style={{
-                      backgroundColor: '#e6ffe6',
-                      border: '4px solid #00aa00',
-                      padding: '20px',
-                      borderRadius: '8px',
-                      marginTop: '20px'
-                    }}>
-                      <h3 style={{
-                        fontSize: '18px',
-                        fontWeight: 'bold',
-                        marginBottom: '15px',
-                        color: '#006600'
-                      }}>
-                        🎯 إعدادات شفافية الخلفية
-                      </h3>
-                      
-                      <div style={{ marginBottom: '15px' }}>
-                        <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                          <span>شفافية الخلفية</span>
-                          <span style={{
-                            fontSize: '14px',
-                            fontFamily: 'monospace',
-                            backgroundColor: '#f0f0f0',
-                            padding: '4px 8px',
-                            borderRadius: '4px'
-                          }}>
-                            85%
-                          </span>
-                        </label>
-                        
-                        <input
-                          type="range"
-                          min="10"
-                          max="100"
-                          step="5"
-                          defaultValue="85"
-                          style={{
-                            width: '100%',
-                            height: '8px',
-                            borderRadius: '4px',
-                            background: 'linear-gradient(to right, #EC4E20 0%, #EC4E20 85%, #e5e7eb 85%, #e5e7eb 100%)',
-                            outline: 'none',
-                            cursor: 'pointer'
-                          }}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">إعدادات الإعلان الخلفي</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        {/* Background Contrast */}
+                        <FormField
+                          control={form.control}
+                          name="backgroundContrast"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="flex justify-between items-center">
+                                <span>شفافية الخلفية</span>
+                                <Badge variant="outline" className="font-mono">
+                                  {field.value}%
+                                </Badge>
+                              </FormLabel>
+                              <FormControl>
+                                <div className="space-y-3">
+                                  <input
+                                    type="range"
+                                    min="10"
+                                    max="100"
+                                    step="5"
+                                    value={field.value}
+                                    onChange={(e) => field.onChange(parseInt(e.target.value))}
+                                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                                    style={{
+                                      background: `linear-gradient(to right, #EC4E20 0%, #EC4E20 ${field.value}%, #e5e7eb ${field.value}%, #e5e7eb 100%)`
+                                    }}
+                                  />
+                                  <div className="flex justify-between text-xs text-gray-500">
+                                    <span>خلفية أوضح</span>
+                                    <span>محتوى أوضح</span>
+                                  </div>
+                                  
+                                  {/* Live Preview */}
+                                  <div className="relative h-24 rounded-lg overflow-hidden border">
+                                    <div 
+                                      className="absolute inset-0"
+                                      style={{
+                                        background: 'linear-gradient(45deg, #ff6b6b, #4ecdc4)'
+                                      }}
+                                    />
+                                    <div 
+                                      className="absolute inset-0 bg-white flex items-center justify-center backdrop-blur-sm"
+                                      style={{ opacity: field.value / 100 }}
+                                    >
+                                      <div className="text-center">
+                                        <p className="text-sm font-medium">معاينة مباشرة</p>
+                                        <p className="text-xs text-gray-600">شفافية المحتوى: {field.value}%</p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                        
-                        <div style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          fontSize: '12px',
-                          color: '#666',
-                          marginTop: '8px'
-                        }}>
-                          <span>خلفية أكثر وضوحاً</span>
-                          <span>محتوى أكثر وضوحاً</span>
-                        </div>
-                        
-                        {/* Live Preview */}
-                        <div style={{
-                          marginTop: '16px',
-                          padding: '16px',
-                          border: '1px solid #ddd',
-                          borderRadius: '8px',
-                          background: 'linear-gradient(45deg, #ff6b6b, #4ecdc4)',
-                          position: 'relative',
-                          overflow: 'hidden',
-                          minHeight: '100px'
-                        }}>
-                          <div style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            backgroundColor: '#ffffff',
-                            opacity: 0.85,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            backdropFilter: 'blur(2px)'
-                          }}>
-                            <div style={{ textAlign: 'center' }}>
-                              <h4 style={{ fontWeight: 'bold', marginBottom: '8px' }}>معاينة مباشرة</h4>
-                              <p style={{ fontSize: '14px', color: '#666' }}>
-                                هذا مثال على كيفية ظهور المحتوى فوق الإعلان الخلفي
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+
+                        {/* Sponsor Logo URL */}
+                        <FormField
+                          control={form.control}
+                          name="sponsorLogo"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>شعار الراعي (اختياري)</FormLabel>
+                              <FormControl>
+                                <Input {...field} placeholder="https://example.com/logo.png" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        {/* Sponsor Link URL */}
+                        <FormField
+                          control={form.control}
+                          name="sponsorLinkUrl"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>رابط الراعي (اختياري)</FormLabel>
+                              <FormControl>
+                                <Input {...field} placeholder="https://sponsor-website.com" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </CardContent>
+                    </Card>
                   )}
 
                   {/* Google AdSense Toggle */}
