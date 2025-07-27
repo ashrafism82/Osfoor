@@ -86,6 +86,9 @@ export default function AdManagementPageNew() {
 
   // Watch adType for conditional rendering
   const selectedAdType = form.watch('adType');
+  
+  // Debug log to console
+  console.log('AdManagement - selectedAdType:', selectedAdType);
 
   // Create ad mutation
   const createAdMutation = useMutation({
@@ -278,12 +281,25 @@ export default function AdManagementPageNew() {
                     )}
                   />
                   
-                  {/* DEBUG SECTION - ALWAYS VISIBLE */}
-                  <div className="p-4 bg-red-100 dark:bg-red-800 rounded-lg text-base font-bold border-4 border-red-500">
-                    🚨 DEBUG: Selected Type = "{selectedAdType || 'EMPTY'}" | 
-                    Length: {(selectedAdType || '').length} | 
-                    Background Check: {selectedAdType === 'background' ? 'TRUE' : 'FALSE'}
+                  {/* DEBUG SECTION - ALWAYS VISIBLE - MOVED TO TOP */}
+                  <div className="p-6 bg-red-200 dark:bg-red-800 rounded-lg text-lg font-bold border-4 border-red-600 mb-6">
+                    🚨 DEBUG INFO:<br/>
+                    Selected Type = "{selectedAdType || 'EMPTY'}"<br/>
+                    Length: {(selectedAdType || '').length}<br/>
+                    Background Check: {selectedAdType === 'background' ? '✅ TRUE' : '❌ FALSE'}
                   </div>
+                  
+                  {/* BACKGROUND SECTION TEST */}
+                  {selectedAdType === 'background' ? (
+                    <div className="p-6 bg-green-200 dark:bg-green-800 rounded-lg border-4 border-green-600 mb-6">
+                      <h3 className="text-xl font-bold mb-4">🎯 إعدادات الخلفية - يعمل!</h3>
+                      <p>تم العثور على نوع الإعلان الخلفي بنجاح!</p>
+                    </div>
+                  ) : (
+                    <div className="p-6 bg-yellow-200 dark:bg-yellow-800 rounded-lg border-4 border-yellow-600 mb-6">
+                      <p>❌ إعلان الخلفية غير محدد</p>
+                    </div>
+                  )}
 
                   {/* File Upload or Google AdSense Toggle */}
                   <FormField
