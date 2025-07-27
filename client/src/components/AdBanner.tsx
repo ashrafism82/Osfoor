@@ -180,7 +180,7 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                 />
               )}
               
-              {/* Clickable overlay - simplified approach */}
+              {/* Clickable overlay with event delegation */}
               <div 
                 className="fixed inset-0 cursor-pointer"
                 style={{ 
@@ -188,7 +188,13 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                   pointerEvents: 'auto',
                   background: 'transparent'
                 }}
-                onClick={handleBackgroundClick}
+                onMouseDown={(e) => {
+                  // Only handle clicks on the overlay itself, not on child elements
+                  if (e.target === e.currentTarget) {
+                    console.log('Background overlay clicked directly');
+                    handleBackgroundClick();
+                  }
+                }}
                 onMouseEnter={() => console.log('Background overlay hovered - ready to click')}
                 title="Click to visit advertiser website"
               />
