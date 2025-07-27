@@ -865,7 +865,7 @@ export const adBanners = pgTable("ad_banners", {
   id: serial("id").primaryKey(),
   imageUrl: text("image_url"), // Optional for Google AdSense
   sponsorLinkUrl: text("sponsor_link_url"), // Link for background ads sponsor card
-  adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "background"
+  adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "background", "sponsored"
   position: varchar("position", { length: 20 }).default("top"), // For banners: "top" or "bottom"
   
   // Targeting options

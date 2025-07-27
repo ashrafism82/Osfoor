@@ -86,7 +86,8 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
   // Background ads no longer have clickable background functionality
   // Only sponsor card is clickable
 
-  if (isLoading || !selectedAd) {
+  // Don't render anything for sponsored ads (no visual impact) or unsupported ad types
+  if (isLoading || !selectedAd || selectedAd.adType === 'sponsored') {
     return null;
   }
 

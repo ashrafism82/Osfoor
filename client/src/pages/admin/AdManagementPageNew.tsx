@@ -20,7 +20,7 @@ import type { AdBanner } from "@shared/schema";
 import { AdPreview } from "../../components/AdPreview";
 
 const adFormSchema = z.object({
-  adType: z.enum(['top', 'bottom', 'background']),
+  adType: z.enum(['top', 'bottom', 'background', 'sponsored']),
   imageUrl: z.string().optional(),
 
   categoryId: z.coerce.number().optional(),
@@ -161,8 +161,8 @@ export default function AdManagementPageNew() {
     const labels = {
       'top': 'إعلان علوي',
       'bottom': 'إعلان سفلي', 
-      'card': 'بطاقة إعلانية',
-      'background': 'إعلان خلفية'
+      'background': 'إعلان خلفية',
+      'sponsored': 'إعلان مدعوم'
     };
     return labels[type as keyof typeof labels] || type;
   };
@@ -249,6 +249,7 @@ export default function AdManagementPageNew() {
                             <SelectItem value="top">إعلان علوي</SelectItem>
                             <SelectItem value="bottom">إعلان سفلي</SelectItem>
                             <SelectItem value="background">إعلان خلفية</SelectItem>
+                            <SelectItem value="sponsored">إعلان مدعوم</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
