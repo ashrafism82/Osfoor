@@ -970,6 +970,9 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   categoryId: z.number().optional().nullable(),
   countryId: z.number().optional().nullable(),
   subcategoryId: z.number().optional().nullable(),
+  // Handle date strings from frontend by converting them to Date objects
+  startDate: z.string().optional().transform((val) => val ? new Date(val) : undefined),
+  endDate: z.string().optional().transform((val) => val ? new Date(val) : undefined),
 });
 
 export const insertAdCampaignSchema = createInsertSchema(adCampaigns).pick({
