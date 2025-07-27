@@ -36,6 +36,8 @@ const adFormSchema = z.object({
   textColor: z.string().default("#FFFFFF"),
   gradientStart: z.string().default("#EC4E20"),
   gradientEnd: z.string().default("#FF9505"),
+  backgroundContrast: z.number().min(10).max(100).default(85),
+  sponsorLogo: z.string().optional(),
   isActive: z.boolean().default(true),
   googleAdSense: z.boolean().default(false),
   adSenseCode: z.string().optional(),
@@ -73,6 +75,8 @@ export default function AdManagementPageNew() {
       isActive: true,
       backgroundColor: "#EC4E20",
       textColor: "#FFFFFF",
+      backgroundContrast: 85,
+      sponsorLogo: "",
       gradientStart: "#EC4E20",
       gradientEnd: "#FF9505",
       googleAdSense: false,
@@ -177,6 +181,8 @@ export default function AdManagementPageNew() {
       textColor: ad.textColor || "#FFFFFF",
       gradientStart: ad.gradientStart || "#EC4E20",
       gradientEnd: ad.gradientEnd || "#FF9505",
+      backgroundContrast: ad.backgroundContrast || 85,
+      sponsorLogo: ad.sponsorLogo || "",
       isActive: ad.isActive || false,
       googleAdSense: ad.googleAdSense || false,
       adSenseCode: ad.adSenseCode || "",
@@ -469,6 +475,75 @@ export default function AdManagementPageNew() {
                       )}
                     />
                   </div>
+
+                  {/* Background Contrast Control (for background ads only) */}
+                  {form.watch('adType') === 'background' && (
+                    <div className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="backgroundContrast"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex justify-between items-center">
+                              <span>شفافية الخلفية</span>
+                              <span className="text-sm font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
+                                {field.value}%
+                              </span>
+                            </FormLabel>
+                            <FormControl>
+                              <div className="space-y-3">
+                                <input
+                                  type="range"
+                                  min="10"
+                                  max="100" 
+                                  step="5"
+                                  {...field}
+                                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                                  style={{
+                                    background: `linear-gradient(to right, #EC4E20 0%, #EC4E20 ${field.value}%, #e5e7eb ${field.value}%, #e5e7eb 100%)`
+                                  }}
+                                />
+                                <div className="flex justify-between text-xs text-gray-500">
+                                  <span>خلفية أكثر وضوحاً</span>
+                                  <span>محتوى أكثر وضوحاً</span>
+                                </div>
+                                {/* Live Preview */}
+                                <div className="mt-4 p-4 border rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 relative overflow-hidden min-h-[100px]">
+                                  <div 
+                                    className="absolute inset-0 bg-white dark:bg-gray-900 backdrop-blur-[2px] flex items-center justify-center"
+                                    style={{ opacity: field.value / 100 }}
+                                  >
+                                    <div className="text-center">
+                                      <h3 className="font-semibold text-gray-900 dark:text-white mb-2">معاينة مباشرة</h3>
+                                      <p className="text-sm text-gray-600 dark:text-gray-300">هذا مثال على كيفية ظهور المحتوى فوق الإعلان الخلفي</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  )}
+
+                  {/* Sponsor Logo (for background ads only) */}
+                  {form.watch('adType') === 'background' && (
+                    <FormField
+                      control={form.control}
+                      name="sponsorLogo"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>شعار الراعي (اختياري)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="https://example.com/logo.png" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
 
                   {/* Scheduling */}
                   <div className="grid grid-cols-2 gap-4">

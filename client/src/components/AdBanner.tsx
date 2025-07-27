@@ -67,6 +67,8 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
       
 
       
+      const contrastValue = selectedAd.backgroundContrast || 85;
+      
       return (
         <>
           {selectedAd.imageUrl && (
@@ -105,6 +107,13 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
               )}
             </>
           )}
+          
+          {/* Store contrast value in CSS custom property for page overlays */}
+          <style>{`
+            :root {
+              --background-ad-contrast: ${contrastValue / 100};
+            }
+          `}</style>
           
           {selectedAd.sponsorLogo && (
             <div className="fixed bottom-4 left-4 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 border border-gray-200 dark:border-gray-700">

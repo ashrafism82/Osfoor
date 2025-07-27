@@ -892,6 +892,7 @@ export const adBanners = pgTable("ad_banners", {
   
   // Background ad sponsor card (for background ads only)
   sponsorLogo: text("sponsor_logo"), // Logo URL for background ad floating card
+  backgroundContrast: integer("background_contrast").default(85), // Page overlay opacity (0-100)
   
   // Scheduling and management - single active toggle
   isActive: boolean("is_active").default(true), // true = active, false = paused
@@ -961,6 +962,7 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   fileSize: true,
   fileDimensions: true,
   sponsorLogo: true,
+  backgroundContrast: true,
   isActive: true,
   startDate: true,
   endDate: true,

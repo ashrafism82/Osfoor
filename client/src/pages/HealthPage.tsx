@@ -13,7 +13,7 @@ export default function HealthPage() {
       <BackgroundAd categoryId={5} />
       
       {/* Main Content */}
-      <div className="relative z-10 bg-white/85 dark:bg-gray-900/85 backdrop-blur-[2px] min-h-screen">
+      <div className="relative z-10 backdrop-blur-[2px] min-h-screen bg-white dark:bg-gray-900" style={{ opacity: 'var(--background-ad-contrast, 0.85)' }}>
         <Header />
         
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
