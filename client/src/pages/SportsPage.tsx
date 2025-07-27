@@ -13,10 +13,19 @@ export default function SportsPage() {
       {/* Background Ad */}
       <BackgroundAd categoryId={2} />
       
-      {/* Main Content */}
-      <div className="relative z-10 backdrop-blur-[2px] min-h-screen bg-white dark:bg-gray-900" style={{ opacity: 'var(--background-ad-contrast, 0.85)' }}>
+      {/* Navigation - Always full opacity */}
+      <div className="relative z-20">
         <Header />
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      </div>
+      
+      {/* Main Content with background overlay */}
+      <div className="relative z-10 min-h-screen">
+        <div 
+          className="absolute inset-0 bg-white dark:bg-gray-900 backdrop-blur-[2px]" 
+          style={{ opacity: 'var(--background-ad-contrast, 0.85)' }}
+        ></div>
+        
+        <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8">
           {/* Top Ad Banner */}
           <TopAdBanner categoryId={2} className="mb-8" />
           
@@ -30,6 +39,10 @@ export default function SportsPage() {
           <BottomAdBanner categoryId={2} className="mb-8" />
 
         </main>
+      </div>
+      
+      {/* Footer - Always full opacity */}
+      <div className="relative z-20">
         <Footer />
       </div>
     </div>
