@@ -252,6 +252,19 @@ export default function AdManagementPageNew() {
               
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                  
+                  {/* EMERGENCY TEST - ALWAYS VISIBLE AT TOP */}
+                  <div style={{
+                    backgroundColor: '#ff0000',
+                    color: 'white',
+                    padding: '20px',
+                    border: '5px solid #000',
+                    fontSize: '18px',
+                    fontWeight: 'bold',
+                    textAlign: 'center'
+                  }}>
+                    ⚠️ EMERGENCY TEST: This should ALWAYS be visible!
+                  </div>
                   {/* Ad Type */}
                   <FormField
                     control={form.control}
@@ -259,7 +272,10 @@ export default function AdManagementPageNew() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>نوع الإعلان</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={(value) => {
+                          console.log('Selection changed to:', value);
+                          field.onChange(value);
+                        }} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="اختر نوع الإعلان" />
@@ -280,6 +296,19 @@ export default function AdManagementPageNew() {
                       </FormItem>
                     )}
                   />
+
+                  {/* INLINE TEST AFTER DROPDOWN */}
+                  <div style={{
+                    backgroundColor: selectedAdType === 'background' ? '#00ff00' : '#ffff00',
+                    color: 'black',
+                    padding: '15px',
+                    border: '3px solid #000',
+                    fontSize: '16px',
+                    fontWeight: 'bold'
+                  }}>
+                    INLINE TEST: selectedAdType = "{selectedAdType || 'EMPTY'}" | 
+                    Is Background: {selectedAdType === 'background' ? 'YES' : 'NO'}
+                  </div>
                   
                   {/* DEBUG SECTION - ALWAYS VISIBLE - MOVED TO TOP */}
                   <div className="p-6 bg-red-200 dark:bg-red-800 rounded-lg text-lg font-bold border-4 border-red-600 mb-6">
