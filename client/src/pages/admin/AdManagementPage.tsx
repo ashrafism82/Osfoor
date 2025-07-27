@@ -22,7 +22,6 @@ import { z } from "zod";
 const adTypeOptions = [
   { value: "top", label: "بانر علوي", icon: Monitor },
   { value: "bottom", label: "بانر سفلي", icon: Monitor },
-  { value: "card", label: "كارت إعلاني", icon: CreditCard },
   { value: "background", label: "خلفية إعلانية", icon: Layers }
 ];
 
@@ -184,9 +183,9 @@ export default function AdManagementPageNew() {
       backgroundContrast: ad.backgroundContrast || 85,
       sponsorLogo: ad.sponsorLogo || "",
       isActive: ad.isActive || false,
-      googleAdSense: ad.googleAdSense || false,
-      adSenseCode: ad.adSenseCode || "",
-      adSenseSlot: ad.adSenseSlot || "",
+      googleAdSense: ad.googleAdsense || false,
+      adSenseCode: ad.adsenseCode || "",
+      adSenseSlot: "",
       startDate: ad.startDate ? new Date(ad.startDate) : undefined,
       endDate: ad.endDate ? new Date(ad.endDate) : undefined,
       adminNotes: ad.adminNotes || "",
@@ -269,6 +268,13 @@ export default function AdManagementPageNew() {
                       </FormItem>
                     )}
                   />
+                  
+                  {/* Debug: Show current ad type selection */}
+                  {process.env.NODE_ENV === 'development' && (
+                    <div className="text-xs text-gray-500 bg-gray-100 p-2 rounded">
+                      Current ad type: {form.watch('adType') || 'none selected'}
+                    </div>
+                  )}
 
                   {/* File Upload or Google AdSense Toggle */}
                   <FormField
@@ -329,8 +335,9 @@ export default function AdManagementPageNew() {
                     </div>
                   ) : (
                     <FileUpload
-                      onFileSelect={setSelectedFile}
-                      currentImageUrl={editingAd?.imageUrl || undefined}
+                      onFileUpload={(url) => console.log('File uploaded:', url)}
+                      onFileRemove={() => console.log('File removed')}
+                      currentFile={editingAd?.imageUrl}
                     />
                   )}
 
