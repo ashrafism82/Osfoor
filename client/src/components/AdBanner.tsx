@@ -58,16 +58,41 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
   switch (adType) {
     case 'background':
       // Background ad with floating sponsor card
+      const isVideo = selectedAd.imageUrl && (
+        selectedAd.imageUrl.endsWith('.mp4') || 
+        selectedAd.imageUrl.endsWith('.webm') || 
+        selectedAd.imageUrl.endsWith('.mov') ||
+        selectedAd.imageUrl.endsWith('.avi')
+      );
+      
       return (
         <>
           {selectedAd.imageUrl && (
-            <div 
-              className="fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat"
-              style={{
-                backgroundImage: `url(${selectedAd.imageUrl})`,
-                backgroundAttachment: 'fixed'
-              }}
-            />
+            <>
+              {isVideo ? (
+                <video
+                  className="fixed inset-0 w-full h-full object-cover z-[-1]"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  onError={(e) => {
+                    console.error('Video background failed to load:', selectedAd.imageUrl);
+                  }}
+                >
+                  <source src={selectedAd.imageUrl} type="video/mp4" />
+                  Your browser does not support video backgrounds.
+                </video>
+              ) : (
+                <div 
+                  className="fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat"
+                  style={{
+                    backgroundImage: `url(${selectedAd.imageUrl})`,
+                    backgroundAttachment: 'fixed'
+                  }}
+                />
+              )}
+            </>
           )}
           
           {selectedAd.sponsorLogo && (
