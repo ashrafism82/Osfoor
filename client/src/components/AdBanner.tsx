@@ -100,9 +100,10 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
         <>
           {selectedAd.imageUrl && (
             <>
+              {/* Background image/video - behind content */}
               {isVideo ? (
                 <video
-                  className="fixed inset-0 w-full h-full object-cover cursor-pointer"
+                  className="fixed inset-0 w-full h-full object-cover"
                   style={{
                     zIndex: -1,
                     top: 0,
@@ -116,7 +117,6 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                   loop
                   playsInline
                   preload="auto"
-                  onClick={handleBackgroundClick}
                   onError={(e) => {
                     console.error('Video background failed to load:', selectedAd.imageUrl);
                   }}
@@ -126,14 +126,25 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                 </video>
               ) : (
                 <div 
-                  className="fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat cursor-pointer"
+                  className="fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat"
                   style={{
                     backgroundImage: `url(${selectedAd.imageUrl})`,
                     backgroundAttachment: 'fixed'
                   }}
-                  onClick={handleBackgroundClick}
                 />
               )}
+              
+              {/* Clickable overlay - above content but below sponsor card */}
+              <div 
+                className="fixed inset-0 z-10 cursor-pointer"
+                style={{ 
+                  pointerEvents: 'auto',
+                  background: 'transparent'
+                }}
+                onClick={handleBackgroundClick}
+                onMouseEnter={() => console.log('Background overlay hovered - ready to click')}
+                title="Click to visit advertiser website"
+              />
             </>
           )}
           
@@ -148,7 +159,9 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
             <div 
               className="fixed bottom-4 left-4 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-xl transition-shadow"
               onClick={handleSponsorClick}
+              onMouseEnter={() => console.log('Sponsor card hovered - ready to click')}
               title={selectedAd.sponsorLinkUrl ? `Click to visit: ${selectedAd.sponsorLinkUrl}` : 'Sponsor'}
+              style={{ pointerEvents: 'auto' }}
             >
               <div className="flex items-center gap-2">
                 <img 
