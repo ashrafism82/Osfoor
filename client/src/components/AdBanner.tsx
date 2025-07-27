@@ -50,6 +50,26 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
     }
   };
 
+  // Handle sponsor card click (for background ads only)
+  const handleSponsorClick = () => {
+    if (selectedAd && selectedAd.sponsorLinkUrl) {
+      fetch(`/api/ads/${selectedAd.id}/click`, { method: 'POST' })
+        .catch(console.error);
+      
+      window.open(selectedAd.sponsorLinkUrl, '_blank');
+    }
+  };
+
+  // Handle background click (for background ads only)
+  const handleBackgroundClick = () => {
+    if (selectedAd && selectedAd.linkUrl) {
+      fetch(`/api/ads/${selectedAd.id}/click`, { method: 'POST' })
+        .catch(console.error);
+      
+      window.open(selectedAd.linkUrl, '_blank');
+    }
+  };
+
   if (isLoading || !selectedAd) {
     return null;
   }
@@ -75,7 +95,7 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
             <>
               {isVideo ? (
                 <video
-                  className="fixed inset-0 w-full h-full object-cover"
+                  className="fixed inset-0 w-full h-full object-cover cursor-pointer"
                   style={{
                     zIndex: -1,
                     top: 0,
@@ -89,6 +109,7 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                   loop
                   playsInline
                   preload="auto"
+                  onClick={handleBackgroundClick}
                   onError={(e) => {
                     console.error('Video background failed to load:', selectedAd.imageUrl);
                   }}
@@ -98,11 +119,12 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                 </video>
               ) : (
                 <div 
-                  className="fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat"
+                  className="fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat cursor-pointer"
                   style={{
                     backgroundImage: `url(${selectedAd.imageUrl})`,
                     backgroundAttachment: 'fixed'
                   }}
+                  onClick={handleBackgroundClick}
                 />
               )}
             </>
@@ -116,7 +138,10 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
           `}</style>
           
           {selectedAd.sponsorLogo && (
-            <div className="fixed bottom-4 left-4 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 border border-gray-200 dark:border-gray-700">
+            <div 
+              className="fixed bottom-4 left-4 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-xl transition-shadow"
+              onClick={handleSponsorClick}
+            >
               <div className="flex items-center gap-2">
                 <img 
                   src={selectedAd.sponsorLogo} 

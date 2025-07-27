@@ -31,6 +31,7 @@ const adFormSchema = z.object({
   categoryId: z.number().optional().nullable(),
   countryId: z.number().optional().nullable(),
   linkUrl: z.string().optional(),
+  sponsorLinkUrl: z.string().optional(),
   backgroundColor: z.string().default("#EC4E20"),
   textColor: z.string().default("#FFFFFF"),
   gradientStart: z.string().default("#EC4E20"),
@@ -182,6 +183,7 @@ export default function AdManagementPageNew() {
       gradientEnd: ad.gradientEnd || "#FF9505",
       backgroundContrast: ad.backgroundContrast || 85,
       sponsorLogo: ad.sponsorLogo || "",
+      sponsorLinkUrl: ad.sponsorLinkUrl || "",
       isActive: ad.isActive || false,
       googleAdSense: ad.googleAdsense || false,
       adSenseCode: ad.adsenseCode || "",
@@ -406,20 +408,52 @@ export default function AdManagementPageNew() {
                     />
                   </div>
 
-                  {/* Link URL */}
-                  <FormField
-                    control={form.control}
-                    name="linkUrl"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>رابط الإعلان (اختياري)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="https://example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {/* Link URLs - Different for background vs other ad types */}
+                  {form.watch('adType') === 'background' ? (
+                    <div className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="linkUrl"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>رابط النقر على الخلفية (اختياري)</FormLabel>
+                            <FormControl>
+                              <Input placeholder="https://example.com/background" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="sponsorLinkUrl"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>رابط النقر على بطاقة الراعي (اختياري)</FormLabel>
+                            <FormControl>
+                              <Input placeholder="https://sponsor.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  ) : (
+                    <FormField
+                      control={form.control}
+                      name="linkUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>رابط الإعلان (اختياري)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="https://example.com" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
 
                   {/* Colors */}
                   <div className="grid grid-cols-2 gap-4">
