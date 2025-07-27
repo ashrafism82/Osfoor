@@ -497,20 +497,22 @@ export default function AdManagementPageNew() {
                     />
                   )}
 
-                  {/* Link URL */}
-                  <FormField
-                    control={form.control}
-                    name="linkUrl"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>رابط الإعلان (اختياري)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="https://example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {/* Link URL - only for visual ads (not sponsored) */}
+                  {form.watch('adType') !== 'sponsored' && (
+                    <FormField
+                      control={form.control}
+                      name="linkUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>رابط الإعلان (اختياري)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="https://example.com" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
 
                   {/* Exclusive Targeting */}
                   <div className="space-y-4">
