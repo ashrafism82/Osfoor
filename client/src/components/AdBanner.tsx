@@ -128,56 +128,57 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
       
     case 'top':
     case 'bottom':
+      const isBannerVideo = selectedAd.imageUrl && (
+        selectedAd.imageUrl.includes('.mp4') || 
+        selectedAd.imageUrl.includes('.webm') || 
+        selectedAd.imageUrl.includes('.mov') ||
+        selectedAd.imageUrl.includes('.avi')
+      );
+
       return (
         <div className={`w-full ${className}`}>
           <div 
-            className="relative overflow-hidden rounded-lg cursor-pointer group transition-all duration-300 hover:shadow-lg"
-            style={{
-              backgroundColor: selectedAd.backgroundColor || '#EC4E20',
-              background: selectedAd.gradientStart && selectedAd.gradientEnd 
-                ? `linear-gradient(135deg, ${selectedAd.gradientStart}, ${selectedAd.gradientEnd})`
-                : selectedAd.backgroundColor || '#EC4E20'
-            }}
+            className="relative overflow-hidden rounded-lg cursor-pointer group transition-all duration-300 hover:shadow-lg h-32 md:h-40"
             onClick={handleAdClick}
           >
-            <div className="flex items-center justify-between p-4 md:p-6">
-              <div className="flex-1">
-                <h3 
-                  className="text-lg md:text-xl font-bold mb-2 transition-all duration-300 group-hover:scale-105"
-                  style={{ color: selectedAd.textColor || '#FFFFFF' }}
-                >
-                  إعلان مميز
-                </h3>
-                <p 
-                  className="text-sm md:text-base opacity-90 mb-3"
-                  style={{ color: selectedAd.textColor || '#FFFFFF' }}
-                >
-                  انقر للمزيد من التفاصيل
-                </p>
-                <button 
-                  className="inline-flex items-center px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-300 hover:shadow-md hover:scale-105"
-                  style={{ 
-                    backgroundColor: '#FFFFFF',
-                    color: selectedAd.backgroundColor || '#EC4E20'
-                  }}
-                >
-                  زيارة الموقع
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                </button>
-              </div>
-              {selectedAd.imageUrl && (
-                <div className="flex-shrink-0 ml-4">
-                  <img 
-                    src={selectedAd.imageUrl} 
-                    alt={selectedAd.title}
-                    className="w-20 h-20 md:w-24 md:h-24 object-cover rounded-lg transition-transform duration-300 group-hover:scale-110"
+            {selectedAd.imageUrl && (
+              <>
+                {isBannerVideo ? (
+                  <video
+                    className="absolute inset-0 w-full h-full object-cover"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    onError={(e) => {
+                      console.error('Banner video failed to load:', selectedAd.imageUrl);
+                    }}
+                  >
+                    <source src={selectedAd.imageUrl} type="video/mp4" />
+                    Your browser does not support video.
+                  </video>
+                ) : (
+                  <div 
+                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(${selectedAd.imageUrl})`
+                    }}
                   />
-                </div>
-              )}
+                )}
+              </>
+            )}
+            
+            {/* Optional overlay for better text readability */}
+            <div className="absolute inset-0 bg-black bg-opacity-20 group-hover:bg-opacity-10 transition-all duration-300" />
+            
+            {/* Optional "إعلان" label */}
+            <div className="absolute top-2 right-2 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
+              إعلان
             </div>
             
-            {/* Subtle animation effect */}
-            <div className="absolute top-0 left-0 w-full h-1 bg-white opacity-20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+            {/* Hover effect */}
+            <div className="absolute inset-0 bg-white bg-opacity-0 group-hover:bg-opacity-5 transition-all duration-300" />
           </div>
         </div>
       );
