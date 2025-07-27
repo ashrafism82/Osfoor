@@ -59,11 +59,17 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
     case 'background':
       // Background ad with floating sponsor card
       const isVideo = selectedAd.imageUrl && (
-        selectedAd.imageUrl.endsWith('.mp4') || 
-        selectedAd.imageUrl.endsWith('.webm') || 
-        selectedAd.imageUrl.endsWith('.mov') ||
-        selectedAd.imageUrl.endsWith('.avi')
+        selectedAd.imageUrl.includes('.mp4') || 
+        selectedAd.imageUrl.includes('.webm') || 
+        selectedAd.imageUrl.includes('.mov') ||
+        selectedAd.imageUrl.includes('.avi')
       );
+      
+      console.log('Background ad selected:', {
+        imageUrl: selectedAd.imageUrl,
+        isVideo,
+        adId: selectedAd.id
+      });
       
       return (
         <>
@@ -71,13 +77,34 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
             <>
               {isVideo ? (
                 <video
-                  className="fixed inset-0 w-full h-full object-cover z-[-1]"
+                  className="fixed inset-0 w-full h-full object-cover"
+                  style={{
+                    zIndex: -1,
+                    top: 0,
+                    left: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    objectFit: 'cover'
+                  }}
                   autoPlay
                   muted
                   loop
                   playsInline
+                  preload="auto"
                   onError={(e) => {
-                    console.error('Video background failed to load:', selectedAd.imageUrl);
+                    console.error('Video background failed to load:', selectedAd.imageUrl, e);
+                  }}
+                  onLoadStart={() => {
+                    console.log('Video background started loading:', selectedAd.imageUrl);
+                  }}
+                  onCanPlay={() => {
+                    console.log('Video background can play:', selectedAd.imageUrl);
+                  }}
+                  onPlay={() => {
+                    console.log('Video background is playing:', selectedAd.imageUrl);
+                  }}
+                  onLoadedData={() => {
+                    console.log('Video background loaded and ready:', selectedAd.imageUrl);
                   }}
                 >
                   <source src={selectedAd.imageUrl} type="video/mp4" />
