@@ -102,14 +102,9 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
       try {
         console.log('Attempting background URL navigation to:', selectedAd.linkUrl);
         
-        // Method 1: Direct window.location assignment (works in most sandbox environments)
-        const userConfirmed = confirm(`Visit advertiser website?\n${selectedAd.linkUrl}`);
-        if (userConfirmed) {
-          console.log('User confirmed navigation, opening:', selectedAd.linkUrl);
-          window.location.href = selectedAd.linkUrl;
-        } else {
-          console.log('User cancelled navigation');
-        }
+        // Simplified approach - direct window.open
+        console.log('Opening URL directly:', selectedAd.linkUrl);
+        window.open(selectedAd.linkUrl, '_blank');
       } catch (error) {
         console.error('Error with background URL navigation:', error, selectedAd.linkUrl);
         // Fallback: Try creating a visible link user can click
@@ -200,19 +195,23 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                 />
               )}
               
-              {/* Clickable overlay - direct approach */}
+              {/* Clickable overlay - debug version */}
               <div 
                 className="fixed inset-0 cursor-pointer"
                 style={{ 
-                  zIndex: 1,
+                  zIndex: 10, // Higher z-index to ensure it's above content
                   pointerEvents: 'auto',
-                  background: 'rgba(0,0,0,0.001)' // Tiny transparent background to ensure clickability
+                  background: 'rgba(255,0,0,0.1)' // Slight red tint to see overlay boundaries
                 }}
                 onClick={(e) => {
-                  console.log('Background overlay clicked!', e.target, e.currentTarget);
-                  // Don't prevent default or stop propagation for links to work
+                  console.log('=== BACKGROUND CLICK EVENT ===');
+                  console.log('Target:', e.target);
+                  console.log('Current Target:', e.currentTarget);
+                  console.log('Ad Data:', selectedAd);
                   handleBackgroundClick();
                 }}
+                onMouseDown={() => console.log('Background overlay mouse down')}
+                onMouseUp={() => console.log('Background overlay mouse up')}
                 onMouseEnter={() => console.log('Background overlay hovered - ready to click')}
                 title="Click to visit advertiser website"
               />
