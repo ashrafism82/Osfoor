@@ -60,30 +60,30 @@ interface CountryPageProps {
   countryId: string;
 }
 
-// Map country URL slugs to database IDs (Egypt is ID 1 based on API response)
+// Map country URL slugs to database IDs (corrected to match actual database values)
 const countryIdMapping: Record<string, number> = {
-  'egypt': 1,
-  'saudi-arabia': 2,
-  'uae': 3,
-  'qatar': 4,
-  'kuwait': 5,
-  'bahrain': 6,
-  'oman': 7,
-  'jordan': 8,
-  'lebanon': 9,
-  'syria': 10,
-  'palestine': 11,
-  'iraq': 12,
-  'libya': 13,
-  'tunisia': 17,  // Fixed: Tunisia is ID 17 in database, not 14
-  'algeria': 15,
-  'morocco': 16,
-  'sudan': 14,    // Sudan moved to ID 14
-  'somalia': 18,
-  'djibouti': 19,
-  'comoros': 20,
-  'mauritania': 21,
-  'yemen': 22
+  'egypt': 1,           // Egypt: 1 ✓
+  'saudi-arabia': 3,    // Saudi Arabia: 3 (was 2)
+  'uae': 2,             // UAE: 2 (was 3)
+  'qatar': 6,           // Qatar: 6 (was 4)
+  'kuwait': 5,          // Kuwait: 5 ✓
+  'bahrain': 22,        // Bahrain: 22 (was 6)
+  'oman': 23,           // Oman: 23 (was 7)
+  'jordan': 4,          // Jordan: 4 (was 8)
+  'lebanon': 11,        // Lebanon: 11 (was 9)
+  'syria': 13,          // Syria: 13 (was 10)
+  'palestine': 14,      // Palestine: 14 (was 11)
+  'iraq': 12,           // Iraq: 12 ✓
+  'libya': 18,          // Libya: 18 (was 13)
+  'tunisia': 17,        // Tunisia: 17 ✓
+  'algeria': 16,        // Algeria: 16 (was 15)
+  'morocco': 15,        // Morocco: 15 (was 16)
+  'sudan': 19,          // Sudan: 19 (was 14)
+  'somalia': 25,        // Somalia: 25 (was 18)
+  'djibouti': 26,       // Djibouti: 26 (was 19)
+  'comoros': 28,        // Comoros: 28 (was 20)
+  'mauritania': 27,     // Mauritania: 27 (was 21)
+  'yemen': 24           // Yemen: 24 (was 22)
 };
 
 export default function CountryPage({ countryId }: CountryPageProps) {

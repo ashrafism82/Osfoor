@@ -1089,30 +1089,30 @@ export default function ArabicNewsManagementPage() {
         }
         
         // Handle temporary mapping for countries during database transition
-        // Each country ID maps to a corresponding category ID temporarily
+        // Each country ID maps to a corresponding category ID temporarily (CORRECTED IDs)
         const countryToCategoryMapping: Record<number, number> = {
           1: 1,   // Egypt -> Politics
-          2: 2,   // Saudi Arabia -> Sports  
-          3: 3,   // UAE -> Technology
-          4: 4,   // Qatar -> Business
-          5: 5,   // Kuwait -> Entertainment
-          6: 6,   // Bahrain -> Health
-          7: 7,   // Oman -> Science
-          8: 8,   // Jordan -> Culture
-          9: 9,   // Lebanon -> Religion
-          10: 1,  // Syria -> Politics (fallback)
-          11: 1,  // Iraq -> Politics (fallback)
-          12: 1,  // Palestine -> Politics (fallback)
-          13: 1,  // Morocco -> Politics (fallback)
-          14: 1,  // Algeria -> Politics (fallback)
-          15: 1,  // Tunisia -> Politics (fallback)
-          16: 1,  // Libya -> Politics (fallback)
-          17: 1,  // Sudan -> Politics (fallback)
-          18: 1,  // Somalia -> Politics (fallback)
-          19: 1,  // Djibouti -> Politics (fallback)
-          20: 1,  // Comoros -> Politics (fallback)
-          21: 1,  // Mauritania -> Politics (fallback)
-          22: 1   // Yemen -> Politics (fallback)
+          2: 3,   // UAE -> Technology  
+          3: 2,   // Saudi Arabia -> Sports
+          4: 4,   // Jordan -> Business
+          5: 5,   // Kuwait -> Health
+          6: 6,   // Qatar -> Entertainment
+          11: 9,  // Lebanon -> Religion
+          12: 1,  // Iraq -> Politics (fallback)
+          13: 1,  // Syria -> Politics (fallback)
+          14: 1,  // Palestine -> Politics (fallback)
+          15: 1,  // Morocco -> Politics (fallback)
+          16: 1,  // Algeria -> Politics (fallback)
+          17: 1,  // Tunisia -> Politics (fallback)
+          18: 1,  // Libya -> Politics (fallback)
+          19: 1,  // Sudan -> Politics (fallback)
+          22: 7,  // Bahrain -> Science
+          23: 8,  // Oman -> Culture
+          24: 1,  // Yemen -> Politics (fallback)
+          25: 1,  // Somalia -> Politics (fallback)
+          26: 1,  // Djibouti -> Politics (fallback)
+          27: 1,  // Mauritania -> Politics (fallback)
+          28: 1   // Comoros -> Politics (fallback)
         };
         
         const mappedCategoryId = countryToCategoryMapping[selectedCategory.originalId] || 1;
