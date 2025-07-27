@@ -53,27 +53,59 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
   // Handle sponsor card click (for background ads only)
   const handleSponsorClick = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent background click from firing
+    console.log('Sponsor click handler called!');
     if (selectedAd && selectedAd.sponsorLinkUrl) {
-      console.log('Sponsor clicked! Opening:', selectedAd.sponsorLinkUrl);
+      console.log('Sponsor clicked! Ad ID:', selectedAd.id, 'Opening URL:', selectedAd.sponsorLinkUrl);
+      
+      // Track click
       fetch(`/api/ads/${selectedAd.id}/click`, { method: 'POST' })
+        .then(response => console.log('Sponsor click tracked:', response.status))
         .catch(console.error);
       
-      window.open(selectedAd.sponsorLinkUrl, '_blank');
+      // Open URL
+      try {
+        const opened = window.open(selectedAd.sponsorLinkUrl, '_blank');
+        if (!opened) {
+          console.error('Sponsor popup blocked! URL:', selectedAd.sponsorLinkUrl);
+          // Fallback: try direct navigation
+          window.location.href = selectedAd.sponsorLinkUrl;
+        } else {
+          console.log('Successfully opened sponsor URL:', selectedAd.sponsorLinkUrl);
+        }
+      } catch (error) {
+        console.error('Error opening sponsor URL:', error, selectedAd.sponsorLinkUrl);
+      }
     } else {
-      console.log('Sponsor clicked but no sponsorLinkUrl:', selectedAd);
+      console.log('Sponsor clicked but no sponsorLinkUrl. Ad data:', selectedAd);
     }
   };
 
   // Handle background click (for background ads only)
   const handleBackgroundClick = () => {
+    console.log('Background click handler called!');
     if (selectedAd && selectedAd.linkUrl) {
-      console.log('Background clicked! Opening:', selectedAd.linkUrl);
+      console.log('Background clicked! Ad ID:', selectedAd.id, 'Opening URL:', selectedAd.linkUrl);
+      
+      // Track click
       fetch(`/api/ads/${selectedAd.id}/click`, { method: 'POST' })
+        .then(response => console.log('Click tracked:', response.status))
         .catch(console.error);
       
-      window.open(selectedAd.linkUrl, '_blank');
+      // Open URL
+      try {
+        const opened = window.open(selectedAd.linkUrl, '_blank');
+        if (!opened) {
+          console.error('Popup blocked! URL:', selectedAd.linkUrl);
+          // Fallback: try direct navigation
+          window.location.href = selectedAd.linkUrl;
+        } else {
+          console.log('Successfully opened:', selectedAd.linkUrl);
+        }
+      } catch (error) {
+        console.error('Error opening URL:', error, selectedAd.linkUrl);
+      }
     } else {
-      console.log('Background clicked but no linkUrl:', selectedAd);
+      console.log('Background clicked but no linkUrl. Ad data:', selectedAd);
     }
   };
 
