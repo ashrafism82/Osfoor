@@ -86,8 +86,13 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
   // Background ads no longer have clickable background functionality
   // Only sponsor card is clickable
 
-  // Don't render anything for sponsored ads (no visual impact) or unsupported ad types
-  if (isLoading || !selectedAd || selectedAd.adType === 'sponsored') {
+  // Handle sponsored ads differently - they appear as yellow news cards, not banner ads
+  if (isLoading || !selectedAd) {
+    return null;
+  }
+  
+  // Sponsored ads are handled elsewhere in the news feed display
+  if (selectedAd.adType === 'sponsored') {
     return null;
   }
 

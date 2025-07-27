@@ -863,8 +863,12 @@ export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
 // Ad Management Tables
 export const adBanners = pgTable("ad_banners", {
   id: serial("id").primaryKey(),
-  imageUrl: text("image_url"), // Optional for Google AdSense
+  imageUrl: text("image_url"), // Optional for Google AdSense, not used for sponsored ads
   sponsorLinkUrl: text("sponsor_link_url"), // Link for background ads sponsor card
+  
+  // Fields for sponsored/native ads (text-based news headlines)
+  title: text("title"), // Title for sponsored ads
+  url: text("url"), // URL for sponsored ads
   adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "background", "sponsored"
   position: varchar("position", { length: 20 }).default("top"), // For banners: "top" or "bottom"
   
@@ -945,6 +949,8 @@ export const adBannersRelations = relations(adBanners, ({ one }) => ({
 export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   imageUrl: true,
   sponsorLinkUrl: true,
+  title: true,
+  url: true,
   adType: true,
   position: true,
   categoryId: true,

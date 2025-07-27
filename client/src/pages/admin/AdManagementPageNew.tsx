@@ -22,7 +22,8 @@ import { AdPreview } from "../../components/AdPreview";
 const adFormSchema = z.object({
   adType: z.enum(['top', 'bottom', 'background', 'sponsored']),
   imageUrl: z.string().optional(),
-
+  title: z.string().optional(),
+  url: z.string().url("يجب أن يكون رابط صحيح").optional().or(z.literal("")),
   categoryId: z.coerce.number().optional(),
   countryId: z.coerce.number().optional(),
   startDate: z.string().optional(),
@@ -137,6 +138,8 @@ export default function AdManagementPageNew() {
     form.reset({
       adType: ad.adType as any,
       imageUrl: ad.imageUrl || '',
+      title: ad.title || '',
+      url: ad.url || '',
 
       categoryId: ad.categoryId || undefined,
       countryId: ad.countryId || undefined,
@@ -353,66 +356,107 @@ export default function AdManagementPageNew() {
                     </Card>
                   )}
 
-                  {/* Google AdSense Toggle */}
-                  <FormField
-                    control={form.control}
-                    name="googleAdsense"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-base">Google AdSense</FormLabel>
-                          <div className="text-sm text-muted-foreground">
-                            استخدام كود Google AdSense بدلاً من الصورة
-                          </div>
-                        </div>
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* AdSense Code or Image Upload */}
-                  {form.watch('googleAdsense') ? (
-                    <FormField
-                      control={form.control}
-                      name="adsenseCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>كود Google AdSense</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="ألصق كود Google AdSense هنا..."
-                              className="min-h-[100px]"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                  {/* Sponsored Ad Fields (text-based) */}
+                  {form.watch('adType') === 'sponsored' ? (
+                    <div className="space-y-4">
+                      <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                        <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                          <strong>الإعلانات المدعومة:</strong> عناوين نصية تظهر كبطاقات صفراء مع تسمية "مدفوع"
+                        </p>
+                      </div>
+                      
+                      <FormField
+                        control={form.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>عنوان الإعلان المدعوم</FormLabel>
+                            <FormControl>
+                              <Input {...field} placeholder="عنوان الخبر المدعوم..." />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="url"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>رابط الإعلان المدعوم</FormLabel>
+                            <FormControl>
+                              <Input {...field} placeholder="https://example.com" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
                   ) : (
-                    <FormField
-                      control={form.control}
-                      name="imageUrl"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>صورة أو فيديو الإعلان</FormLabel>
-                          <FormControl>
-                            <FileUpload
-                              onFileUpload={(url) => field.onChange(url)}
-                              onFileRemove={() => field.onChange('')}
-                              currentFile={field.value}
-                              className="w-full"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
+                    <>
+                      {/* Google AdSense Toggle */}
+                      <FormField
+                        control={form.control}
+                        name="googleAdsense"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                            <div className="space-y-0.5">
+                              <FormLabel className="text-base">Google AdSense</FormLabel>
+                              <div className="text-sm text-muted-foreground">
+                                استخدام كود Google AdSense بدلاً من الصورة
+                              </div>
+                            </div>
+                            <FormControl>
+                              <Switch
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* AdSense Code or Image Upload */}
+                      {form.watch('googleAdsense') ? (
+                        <FormField
+                          control={form.control}
+                          name="adsenseCode"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>كود Google AdSense</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  placeholder="ألصق كود Google AdSense هنا..."
+                                  className="min-h-[100px]"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      ) : (
+                        <FormField
+                          control={form.control}
+                          name="imageUrl"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>صورة أو فيديو الإعلان</FormLabel>
+                              <FormControl>
+                                <FileUpload
+                                  onFileUpload={(url) => field.onChange(url)}
+                                  onFileRemove={() => field.onChange('')}
+                                  currentFile={field.value}
+                                  className="w-full"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                       )}
-                    />
+                    </>
                   )}
 
                   {/* Sponsor Logo (for background ads only) */}
