@@ -65,11 +65,7 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
         selectedAd.imageUrl.includes('.avi')
       );
       
-      console.log('Background ad selected:', {
-        imageUrl: selectedAd.imageUrl,
-        isVideo,
-        adId: selectedAd.id
-      });
+
       
       return (
         <>
@@ -92,19 +88,7 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                   playsInline
                   preload="auto"
                   onError={(e) => {
-                    console.error('Video background failed to load:', selectedAd.imageUrl, e);
-                  }}
-                  onLoadStart={() => {
-                    console.log('Video background started loading:', selectedAd.imageUrl);
-                  }}
-                  onCanPlay={() => {
-                    console.log('Video background can play:', selectedAd.imageUrl);
-                  }}
-                  onPlay={() => {
-                    console.log('Video background is playing:', selectedAd.imageUrl);
-                  }}
-                  onLoadedData={() => {
-                    console.log('Video background loaded and ready:', selectedAd.imageUrl);
+                    console.error('Video background failed to load:', selectedAd.imageUrl);
                   }}
                 >
                   <source src={selectedAd.imageUrl} type="video/mp4" />
