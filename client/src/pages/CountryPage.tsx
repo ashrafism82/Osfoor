@@ -97,7 +97,7 @@ export default function CountryPage({ countryId }: CountryPageProps) {
       {countryDbId && <BackgroundAd countryId={countryDbId} />}
       
       {/* Main Content */}
-      <div className="relative z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm min-h-screen">
+      <div className="relative z-10 bg-white/85 dark:bg-gray-900/85 backdrop-blur-[2px] min-h-screen">
         <Header />
         
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
