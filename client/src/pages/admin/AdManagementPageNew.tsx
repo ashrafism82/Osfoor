@@ -49,6 +49,9 @@ export default function AdManagementPageNew() {
     resolver: zodResolver(adFormSchema),
     defaultValues: {
       adType: 'top',
+      imageUrl: '',
+      title: '',
+      url: '',
       isActive: true,
       googleAdsense: false,
       backgroundContrast: 85,
@@ -356,42 +359,52 @@ export default function AdManagementPageNew() {
                     </Card>
                   )}
 
-                  {/* Sponsored Ad Fields (text-based) */}
+                  {/* Sponsored Ad Fields (text-based) - Matching existing native ads design */}
                   {form.watch('adType') === 'sponsored' ? (
-                    <div className="space-y-4">
-                      <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-                        <p className="text-sm text-yellow-800 dark:text-yellow-200">
-                          <strong>الإعلانات المدعومة:</strong> عناوين نصية تظهر كبطاقات صفراء مع تسمية "مدفوع"
-                        </p>
+                    <div className="space-y-6" dir="rtl">
+                      <div className="text-sm text-gray-600 dark:text-gray-400 text-right">
+                        أضف محتوى مدعوم جديد (المحتوى المدعوم) لعرضه في الموقع
                       </div>
                       
-                      <FormField
-                        control={form.control}
-                        name="title"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>عنوان الإعلان المدعوم</FormLabel>
-                            <FormControl>
-                              <Input {...field} placeholder="عنوان الخبر المدعوم..." />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="url"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>رابط الإعلان المدعوم</FormLabel>
-                            <FormControl>
-                              <Input {...field} placeholder="https://example.com" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <div className="space-y-4">
+                        <FormField
+                          control={form.control}
+                          name="title"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-right block text-gray-700 dark:text-gray-300">العنوان</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  {...field} 
+                                  placeholder="عنوان المحتوى المدعوم"
+                                  className="text-right"
+                                  dir="rtl"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={form.control}
+                          name="url"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-right block text-gray-700 dark:text-gray-300">الرابط</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  {...field} 
+                                  placeholder="https://example.com"
+                                  className="text-left"
+                                  dir="ltr"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
                     </div>
                   ) : (
                     <>
