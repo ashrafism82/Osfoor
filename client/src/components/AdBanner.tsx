@@ -38,15 +38,11 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
     }
   }, [selectedAd]);
 
-  // Track click when ad is clicked
+  // Track click when ad is clicked (for top/bottom banners only)
   const handleAdClick = () => {
     if (selectedAd) {
       fetch(`/api/ads/${selectedAd.id}/click`, { method: 'POST' })
         .catch(console.error);
-      
-      if (selectedAd.linkUrl) {
-        window.open(selectedAd.linkUrl, '_blank');
-      }
     }
   };
 
@@ -87,56 +83,8 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
     }
   };
 
-  // Handle background click (for background ads only)
-  const handleBackgroundClick = () => {
-    console.log('Background click handler called!');
-    if (selectedAd && selectedAd.linkUrl) {
-      console.log('Background clicked! Ad ID:', selectedAd.id, 'Opening URL:', selectedAd.linkUrl);
-      
-      // Track click
-      fetch(`/api/ads/${selectedAd.id}/click`, { method: 'POST' })
-        .then(response => console.log('Click tracked:', response.status))
-        .catch(console.error);
-      
-      // Use user-initiated navigation to bypass sandbox restrictions
-      try {
-        console.log('Attempting background URL navigation to:', selectedAd.linkUrl);
-        
-        // Simplified approach - direct window.open
-        console.log('Opening URL directly:', selectedAd.linkUrl);
-        window.open(selectedAd.linkUrl, '_blank');
-      } catch (error) {
-        console.error('Error with background URL navigation:', error, selectedAd.linkUrl);
-        // Fallback: Try creating a visible link user can click
-        try {
-          console.log('Creating visible link fallback');
-          const link = document.createElement('a');
-          link.href = selectedAd.linkUrl;
-          link.textContent = 'Click here to visit advertiser';
-          link.style.position = 'fixed';
-          link.style.top = '50%';
-          link.style.left = '50%';
-          link.style.transform = 'translate(-50%, -50%)';
-          link.style.zIndex = '9999';
-          link.style.background = 'white';
-          link.style.padding = '10px';
-          link.style.border = '2px solid #000';
-          document.body.appendChild(link);
-          
-          // Auto-remove after 5 seconds
-          setTimeout(() => {
-            if (document.body.contains(link)) {
-              document.body.removeChild(link);
-            }
-          }, 5000);
-        } catch (fallbackError) {
-          console.error('All background URL methods failed:', fallbackError);
-        }
-      }
-    } else {
-      console.log('Background clicked but no linkUrl. Ad data:', selectedAd);
-    }
-  };
+  // Background ads no longer have clickable background functionality
+  // Only sponsor card is clickable
 
   if (isLoading || !selectedAd) {
     return null;
@@ -195,26 +143,7 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                 />
               )}
               
-              {/* Clickable overlay - debug version */}
-              <div 
-                className="fixed inset-0 cursor-pointer"
-                style={{ 
-                  zIndex: 10, // Higher z-index to ensure it's above content
-                  pointerEvents: 'auto',
-                  background: 'rgba(255,0,0,0.1)' // Slight red tint to see overlay boundaries
-                }}
-                onClick={(e) => {
-                  console.log('=== BACKGROUND CLICK EVENT ===');
-                  console.log('Target:', e.target);
-                  console.log('Current Target:', e.currentTarget);
-                  console.log('Ad Data:', selectedAd);
-                  handleBackgroundClick();
-                }}
-                onMouseDown={() => console.log('Background overlay mouse down')}
-                onMouseUp={() => console.log('Background overlay mouse up')}
-                onMouseEnter={() => console.log('Background overlay hovered - ready to click')}
-                title="Click to visit advertiser website"
-              />
+              {/* Background ads are not clickable - only sponsor card is clickable */}
             </>
           )}
           

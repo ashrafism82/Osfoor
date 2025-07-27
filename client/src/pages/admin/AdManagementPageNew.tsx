@@ -22,7 +22,7 @@ import { AdPreview } from "../../components/AdPreview";
 const adFormSchema = z.object({
   adType: z.enum(['top', 'bottom', 'background']),
   imageUrl: z.string().optional(),
-  linkUrl: z.string().url("يجب أن يكون رابط صحيح").optional().or(z.literal("")),
+
   categoryId: z.coerce.number().optional(),
   countryId: z.coerce.number().optional(),
   startDate: z.string().optional(),
@@ -137,7 +137,7 @@ export default function AdManagementPageNew() {
     form.reset({
       adType: ad.adType as any,
       imageUrl: ad.imageUrl || '',
-      linkUrl: ad.linkUrl || '',
+
       categoryId: ad.categoryId || undefined,
       countryId: ad.countryId || undefined,
       startDate: ad.startDate ? new Date(ad.startDate).toISOString().split('T')[0] : '',
