@@ -98,24 +98,34 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
         .then(response => console.log('Click tracked:', response.status))
         .catch(console.error);
       
-      // Open URL with better browser compatibility
+      // Use direct window.open first - simpler approach
       try {
-        // Create a temporary link element to avoid sandbox restrictions
-        const link = document.createElement('a');
-        link.href = selectedAd.linkUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        console.log('Successfully opened background URL via link:', selectedAd.linkUrl);
+        console.log('Attempting window.open for:', selectedAd.linkUrl);
+        const newWindow = window.open(selectedAd.linkUrl, '_blank', 'noopener,noreferrer');
+        
+        if (newWindow) {
+          console.log('Successfully opened background URL via window.open:', selectedAd.linkUrl);
+          newWindow.focus();
+        } else {
+          console.log('window.open returned null, trying link method');
+          // Fallback to programmatic link
+          const link = document.createElement('a');
+          link.href = selectedAd.linkUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          console.log('Successfully opened background URL via link:', selectedAd.linkUrl);
+        }
       } catch (error) {
         console.error('Error opening background URL:', error, selectedAd.linkUrl);
-        // Final fallback
+        // Final fallback - direct navigation
         try {
-          window.open(selectedAd.linkUrl, '_blank', 'noopener,noreferrer');
+          console.log('Trying direct navigation to:', selectedAd.linkUrl);
+          window.location.href = selectedAd.linkUrl;
         } catch (fallbackError) {
-          console.error('Background fallback also failed:', fallbackError);
+          console.error('All background URL opening methods failed:', fallbackError);
         }
       }
     } else {
