@@ -80,8 +80,12 @@ export default function AdManagementPageNew() {
       gradientStart: "#EC4E20",
       gradientEnd: "#FF9505",
       googleAdSense: false,
-    }
+    },
+    mode: "onChange"
   });
+
+  // Watch adType for conditional rendering
+  const selectedAdType = form.watch('adType');
 
   // Create ad mutation
   const createAdMutation = useMutation({
@@ -412,7 +416,7 @@ export default function AdManagementPageNew() {
                   </div>
 
                   {/* Link URLs - Different for background vs other ad types */}
-                  {form.watch('adType') === 'background' ? (
+                  {selectedAdType === 'background' ? (
                     <div className="space-y-4">
                       <FormField
                         control={form.control}
@@ -522,13 +526,13 @@ export default function AdManagementPageNew() {
 
                   {/* Debug: Show current adType */}
                   <div className="p-2 bg-blue-50 dark:bg-blue-900 rounded text-sm">
-                    <strong>Debug:</strong> adType = "{form.watch('adType')}" | 
-                    Background selected: {form.watch('adType') === 'background' ? 'YES' : 'NO'}
+                    <strong>Debug:</strong> adType = "{selectedAdType}" | 
+                    Background selected: {selectedAdType === 'background' ? 'YES' : 'NO'}
                   </div>
 
                   {/* Background Contrast Control (for background ads only) */}
-                  {form.watch('adType') === 'background' && (
-                    <div className="space-y-4 border-2 border-green-500 p-4 rounded-lg">
+                  {selectedAdType === 'background' && (
+                    <div className="space-y-4 border-2 border-green-500 p-4 rounded-lg bg-green-50 dark:bg-green-900">
                       <FormField
                         control={form.control}
                         name="backgroundContrast"
@@ -579,7 +583,7 @@ export default function AdManagementPageNew() {
                   )}
 
                   {/* Sponsor Logo (for background ads only) */}
-                  {form.watch('adType') === 'background' && (
+                  {selectedAdType === 'background' && (
                     <FormField
                       control={form.control}
                       name="sponsorLogo"
