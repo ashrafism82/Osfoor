@@ -22,7 +22,7 @@ import { z } from "zod";
 const adTypeOptions = [
   { value: "top", label: "بانر علوي", icon: Monitor },
   { value: "bottom", label: "بانر سفلي", icon: Monitor },
-  { value: "background", label: "خلفية إعلانية", icon: Layers }
+  { value: "background", label: "إعلان خلفية", icon: Layers }
 ];
 
 // Simplified form schema
@@ -524,10 +524,11 @@ export default function AdManagementPageNew() {
                     />
                   </div>
 
-                  {/* Debug: Show current adType */}
-                  <div className="p-3 bg-blue-100 dark:bg-blue-800 rounded-lg text-sm font-medium border-2 border-blue-300">
-                    🔍 <strong>Debug Info:</strong> Selected Type = "{selectedAdType}" | 
-                    Is Background Type: {selectedAdType === 'background' ? '✅ YES' : '❌ NO'}
+                  {/* Debug: Show current adType - ALWAYS VISIBLE */}
+                  <div className="p-4 bg-red-100 dark:bg-red-800 rounded-lg text-base font-bold border-4 border-red-500">
+                    DEBUG: Selected Type = "{selectedAdType || 'EMPTY'}" | 
+                    Length: {(selectedAdType || '').length} | 
+                    Background Check: {selectedAdType === 'background' ? 'TRUE' : 'FALSE'}
                   </div>
 
                   {/* Background Contrast Control (for background ads only) */}
