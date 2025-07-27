@@ -271,23 +271,6 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     staleTime: 30000,
   });
 
-  if (adminCountriesLoading) {
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 animate-pulse">
-            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
-            <div className="space-y-3">
-              {[...Array(3)].map((_, j) => (
-                <div key={j} className="h-4 bg-gray-200 dark:bg-gray-700 rounded"></div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
   // Filter to get only countries from the unified API response
   const countries = adminCountries.filter(item => item.type === 'country');
   
@@ -312,6 +295,23 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     queryKey: [`/api/sponsored-ads/country/${countryId}`],
     enabled: !!countryId,
   });
+
+  if (adminCountriesLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 animate-pulse">
+            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
+            <div className="space-y-3">
+              {[...Array(3)].map((_, j) => (
+                <div key={j} className="h-4 bg-gray-200 dark:bg-gray-700 rounded"></div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   // Filter only active subcategories that belong to this country
   const activeSubcategories = currentCountry?.subcategories?.filter((sub: any) => sub.isActive) || [];
