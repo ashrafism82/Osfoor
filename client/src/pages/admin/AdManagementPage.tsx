@@ -528,7 +528,8 @@ export default function AdManagementPageNew() {
 
                   {/* Background Contrast Control (for background ads only) */}
                   {selectedAdType === 'background' && (
-                    <div className="space-y-4 border-2 border-green-500 p-4 rounded-lg bg-green-50 dark:bg-green-900">
+                    <div className="space-y-4 border-4 border-green-500 p-6 rounded-lg bg-green-100 dark:bg-green-900">
+                      <h3 className="text-lg font-bold text-green-800 dark:text-green-200">🎯 إعدادات الخلفية</h3>
                       <FormField
                         control={form.control}
                         name="backgroundContrast"
