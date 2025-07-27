@@ -309,6 +309,110 @@ export default function AdManagementPageNew() {
                     INLINE TEST: selectedAdType = "{selectedAdType || 'EMPTY'}" | 
                     Is Background: {selectedAdType === 'background' ? 'YES' : 'NO'}
                   </div>
+
+                  {/* BACKGROUND TRANSPARENCY SECTION */}
+                  {selectedAdType === 'background' && (
+                    <div style={{
+                      backgroundColor: '#e6ffe6',
+                      border: '4px solid #00aa00',
+                      padding: '20px',
+                      borderRadius: '8px',
+                      marginTop: '20px'
+                    }}>
+                      <h3 style={{
+                        fontSize: '18px',
+                        fontWeight: 'bold',
+                        marginBottom: '15px',
+                        color: '#006600'
+                      }}>
+                        🎯 إعدادات شفافية الخلفية
+                      </h3>
+                      
+                      <FormField
+                        control={form.control}
+                        name="backgroundContrast"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span>شفافية الخلفية</span>
+                              <span style={{
+                                fontSize: '14px',
+                                fontFamily: 'monospace',
+                                backgroundColor: '#f0f0f0',
+                                padding: '4px 8px',
+                                borderRadius: '4px'
+                              }}>
+                                {field.value}%
+                              </span>
+                            </FormLabel>
+                            <FormControl>
+                              <div>
+                                <input
+                                  type="range"
+                                  min="10"
+                                  max="100"
+                                  step="5"
+                                  {...field}
+                                  style={{
+                                    width: '100%',
+                                    height: '8px',
+                                    borderRadius: '4px',
+                                    background: `linear-gradient(to right, #EC4E20 0%, #EC4E20 ${field.value}%, #e5e7eb ${field.value}%, #e5e7eb 100%)`,
+                                    outline: 'none',
+                                    cursor: 'pointer'
+                                  }}
+                                />
+                                <div style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  fontSize: '12px',
+                                  color: '#666',
+                                  marginTop: '8px'
+                                }}>
+                                  <span>خلفية أكثر وضوحاً</span>
+                                  <span>محتوى أكثر وضوحاً</span>
+                                </div>
+                                
+                                {/* Live Preview */}
+                                <div style={{
+                                  marginTop: '16px',
+                                  padding: '16px',
+                                  border: '1px solid #ddd',
+                                  borderRadius: '8px',
+                                  background: 'linear-gradient(45deg, #ff6b6b, #4ecdc4)',
+                                  position: 'relative',
+                                  overflow: 'hidden',
+                                  minHeight: '100px'
+                                }}>
+                                  <div style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    backgroundColor: '#ffffff',
+                                    opacity: field.value / 100,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backdropFilter: 'blur(2px)'
+                                  }}>
+                                    <div style={{ textAlign: 'center' }}>
+                                      <h4 style={{ fontWeight: 'bold', marginBottom: '8px' }}>معاينة مباشرة</h4>
+                                      <p style={{ fontSize: '14px', color: '#666' }}>
+                                        هذا مثال على كيفية ظهور المحتوى فوق الإعلان الخلفي
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  )}
                   
                   {/* DEBUG SECTION - ALWAYS VISIBLE - MOVED TO TOP */}
                   <div className="p-6 bg-red-200 dark:bg-red-800 rounded-lg text-lg font-bold border-4 border-red-600 mb-6">
