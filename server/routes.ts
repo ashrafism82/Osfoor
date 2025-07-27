@@ -1235,6 +1235,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get sponsored ads from advertisement management by country (for frontend display)
+  app.get("/api/sponsored-ads/country/:id", async (req, res) => {
+    try {
+      const countryId = parseInt(req.params.id);
+      const sponsoredAds = await storage.getSponsoredAdsByCountry(countryId);
+      
+      // Transform data for frontend display with "paid" label format
+      const formattedAds = sponsoredAds.map(ad => ({
+        id: ad.id,
+        title: ad.title,
+        url: ad.url,
+        source: "المحتوى المدعوم",
+        metadata: "مدفوع",
+        publishedAt: ad.createdAt,
+        isPaid: true
+      }));
+      
+      res.json(formattedAds);
+    } catch (error) {
+      console.error("Error fetching sponsored ads for country:", error);
+      res.status(500).json({ message: "Failed to fetch sponsored ads" });
+    }
+  });
+
+  // Get sponsored ads from advertisement management by category (for frontend display)
+  app.get("/api/sponsored-ads/category/:id", async (req, res) => {
+    try {
+      const categoryId = parseInt(req.params.id);
+      const sponsoredAds = await storage.getSponsoredAdsByCategory(categoryId);
+      
+      // Transform data for frontend display with "paid" label format
+      const formattedAds = sponsoredAds.map(ad => ({
+        id: ad.id,
+        title: ad.title,
+        url: ad.url,
+        source: "المحتوى المدعوم",
+        metadata: "مدفوع",
+        publishedAt: ad.createdAt,
+        isPaid: true
+      }));
+      
+      res.json(formattedAds);
+    } catch (error) {
+      console.error("Error fetching sponsored ads for category:", error);
+      res.status(500).json({ message: "Failed to fetch sponsored ads" });
+    }
+  });
+
   // Track native ad views and clicks
   app.post("/api/native-ads/:id/view", async (req, res) => {
     try {

@@ -892,6 +892,45 @@ class DatabaseStorage implements IStorage {
       .limit(5);
   }
 
+  // Sponsored ads from advertisement management system
+  async getSponsoredAdsByCountry(countryId: number): Promise<AdBanner[]> {
+    const now = new Date();
+    return await db.select()
+      .from(adBanners)
+      .where(
+        and(
+          eq(adBanners.countryId, countryId),
+          eq(adBanners.adType, 'sponsored'),
+          eq(adBanners.isActive, true),
+          or(
+            isNull(adBanners.endDate),
+            sql`${adBanners.endDate} > ${now}`
+          )
+        )
+      )
+      .orderBy(desc(adBanners.createdAt))
+      .limit(5);
+  }
+
+  async getSponsoredAdsByCategory(categoryId: number): Promise<AdBanner[]> {
+    const now = new Date();
+    return await db.select()
+      .from(adBanners)
+      .where(
+        and(
+          eq(adBanners.categoryId, categoryId),
+          eq(adBanners.adType, 'sponsored'),
+          eq(adBanners.isActive, true),
+          or(
+            isNull(adBanners.endDate),
+            sql`${adBanners.endDate} > ${now}`
+          )
+        )
+      )
+      .orderBy(desc(adBanners.createdAt))
+      .limit(5);
+  }
+
   async getNativeAdsByCountry(countryId: number): Promise<NativeAd[]> {
     const now = new Date();
     return await db.select()

@@ -271,13 +271,6 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     staleTime: 30000,
   });
 
-  // Fetch native ads for this country
-  const { data: nativeAds = [] } = useQuery({
-    queryKey: ['/api/admin/native-ads'],
-    queryFn: () => fetch('/api/admin/native-ads').then(res => res.json()),
-    staleTime: 30000,
-  });
-
   if (adminCountriesLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
@@ -304,6 +297,22 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     item.nameEn?.toLowerCase() === countryName.toLowerCase()
   );
 
+  // Get the country ID for ads fetching
+  const countryId = currentCountry?.id;
+
+  // Fetch native ads for this country (from admin native ads system)  
+  const { data: nativeAds = [] } = useQuery({
+    queryKey: ['/api/admin/native-ads'],
+    queryFn: () => fetch('/api/admin/native-ads').then(res => res.json()),
+    staleTime: 30000,
+  });
+
+  // Fetch sponsored ads from advertisement management system
+  const { data: sponsoredAds = [] } = useQuery({
+    queryKey: [`/api/sponsored-ads/country/${countryId}`],
+    enabled: !!countryId,
+  });
+
   // Filter only active subcategories that belong to this country
   const activeSubcategories = currentCountry?.subcategories?.filter((sub: any) => sub.isActive) || [];
 
@@ -325,6 +334,9 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     );
   }
 
+  // Combine native ads and sponsored ads for display
+  const combinedAds = [...(nativeAds || []), ...(sponsoredAds || [])];
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
       {activeSubcategories.map((subcategory: any) => (
@@ -334,6 +346,14 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
           countryName={currentCountry.name}
         />
       ))}
+      
+      {/* Show sponsored ads if available */}
+      {combinedAds.length > 0 && (
+        <SponsoredContentCard 
+          nativeAds={combinedAds} 
+          countryName={currentCountry.name}
+        />
+      )}
     </div>
   );
 }
@@ -423,8 +443,8 @@ function SubcategoryCard({
                 return (
                   <LiveArabiaTooltip
                     key={article.id}
-                    summary={article.osfoorAISummary}
-                    confidence={article.translationConfidence}
+                    osfoorAISummary={article.osfoorAISummary}
+                    translationConfidence={article.translationConfidence}
                     originalTitle={article.originalTitle}
                   >
                     {articleElement}
