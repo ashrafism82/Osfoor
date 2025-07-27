@@ -62,18 +62,25 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
         .then(response => console.log('Sponsor click tracked:', response.status))
         .catch(console.error);
       
-      // Open URL
+      // Open URL with better browser compatibility
       try {
-        const opened = window.open(selectedAd.sponsorLinkUrl, '_blank');
-        if (!opened) {
-          console.error('Sponsor popup blocked! URL:', selectedAd.sponsorLinkUrl);
-          // Fallback: try direct navigation
-          window.location.href = selectedAd.sponsorLinkUrl;
-        } else {
-          console.log('Successfully opened sponsor URL:', selectedAd.sponsorLinkUrl);
-        }
+        // Create a temporary link element to avoid sandbox restrictions
+        const link = document.createElement('a');
+        link.href = selectedAd.sponsorLinkUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        console.log('Successfully opened sponsor URL via link:', selectedAd.sponsorLinkUrl);
       } catch (error) {
         console.error('Error opening sponsor URL:', error, selectedAd.sponsorLinkUrl);
+        // Final fallback
+        try {
+          window.open(selectedAd.sponsorLinkUrl, '_blank', 'noopener,noreferrer');
+        } catch (fallbackError) {
+          console.error('Fallback also failed:', fallbackError);
+        }
       }
     } else {
       console.log('Sponsor clicked but no sponsorLinkUrl. Ad data:', selectedAd);
@@ -91,18 +98,25 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
         .then(response => console.log('Click tracked:', response.status))
         .catch(console.error);
       
-      // Open URL
+      // Open URL with better browser compatibility
       try {
-        const opened = window.open(selectedAd.linkUrl, '_blank');
-        if (!opened) {
-          console.error('Popup blocked! URL:', selectedAd.linkUrl);
-          // Fallback: try direct navigation
-          window.location.href = selectedAd.linkUrl;
-        } else {
-          console.log('Successfully opened:', selectedAd.linkUrl);
-        }
+        // Create a temporary link element to avoid sandbox restrictions
+        const link = document.createElement('a');
+        link.href = selectedAd.linkUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        console.log('Successfully opened background URL via link:', selectedAd.linkUrl);
       } catch (error) {
-        console.error('Error opening URL:', error, selectedAd.linkUrl);
+        console.error('Error opening background URL:', error, selectedAd.linkUrl);
+        // Final fallback
+        try {
+          window.open(selectedAd.linkUrl, '_blank', 'noopener,noreferrer');
+        } catch (fallbackError) {
+          console.error('Background fallback also failed:', fallbackError);
+        }
       }
     } else {
       console.log('Background clicked but no linkUrl. Ad data:', selectedAd);
@@ -166,31 +180,18 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                 />
               )}
               
-              {/* Clickable overlay - above content but below sponsor card */}
+              {/* Clickable overlay - simplified approach */}
               <div 
-                className="fixed inset-0 cursor-pointer background-ad-overlay"
+                className="fixed inset-0 cursor-pointer"
                 style={{ 
                   zIndex: 1,
-                  pointerEvents: 'none',
+                  pointerEvents: 'auto',
                   background: 'transparent'
                 }}
                 onClick={handleBackgroundClick}
                 onMouseEnter={() => console.log('Background overlay hovered - ready to click')}
                 title="Click to visit advertiser website"
-              >
-                {/* Make only empty areas clickable by using CSS pointer-events */}
-                <style>{`
-                  .background-ad-overlay {
-                    pointer-events: auto;
-                  }
-                  .background-ad-overlay * {
-                    pointer-events: none;
-                  }
-                  header, main, footer, nav, .sponsor-card, button, a, input, textarea, select {
-                    pointer-events: auto !important;
-                  }
-                `}</style>
-              </div>
+              />
             </>
           )}
           
