@@ -280,20 +280,23 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     item.nameEn?.toLowerCase() === countryName.toLowerCase()
   );
 
-  // Get the country ID for ads fetching
+  // Get the country ID for ads fetching - extract numeric ID from database format
   const countryId = currentCountry?.id;
+  const numericCountryId = countryId && typeof countryId === 'string' 
+    ? parseInt(countryId.replace('country-', '')) 
+    : countryId;
 
-  // Fetch native ads for this country (from admin native ads system)  
+  // Fetch native ads for this specific country (filter by country ID)  
   const { data: nativeAds = [] } = useQuery({
-    queryKey: ['/api/admin/native-ads'],
-    queryFn: () => fetch('/api/admin/native-ads').then(res => res.json()),
+    queryKey: [`/api/native-ads/country/${numericCountryId}`],
+    enabled: !!numericCountryId && !isNaN(numericCountryId),
     staleTime: 30000,
   });
 
   // Fetch sponsored ads from advertisement management system
   const { data: sponsoredAds = [] } = useQuery({
-    queryKey: [`/api/sponsored-ads/country/${countryId}`],
-    enabled: !!countryId,
+    queryKey: [`/api/sponsored-ads/country/${numericCountryId}`],
+    enabled: !!numericCountryId && !isNaN(numericCountryId),
   });
 
   if (adminCountriesLoading) {
@@ -493,17 +496,17 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+    <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
       <div className="p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
-            <Tag className="h-5 w-5 text-[#EC4E20]" />
+          <div className="p-2 bg-yellow-200 dark:bg-yellow-800 rounded-lg">
+            <Tag className="h-5 w-5 text-yellow-700 dark:text-yellow-300" />
           </div>
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
+            <h3 className="font-semibold text-yellow-800 dark:text-yellow-200 text-lg">
               المحتوى المدعوم
             </h3>
-            <span className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded-full font-medium">
+            <span className="bg-yellow-400 text-amber-800 text-xs px-2 py-1 rounded-full font-medium">
               مدفوع
             </span>
           </div>
@@ -519,13 +522,13 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
               className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0"
               onClick={() => handleNativeAdClick(ad)}
             >
-              <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
+              <div className="font-medium text-amber-800 dark:text-amber-200 leading-tight mb-1">
                 <div className="flex items-start gap-2">
                   <span className="flex-1">{ad.title}</span>
-                  <ExternalLink className="h-3 w-3 text-gray-400 flex-shrink-0 mt-1" />
+                  <ExternalLink className="h-3 w-3 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-1" />
                 </div>
               </div>
-              <div className="text-xs text-gray-600 dark:text-gray-400">
+              <div className="text-xs text-amber-700 dark:text-amber-300">
                 إعلان • منذ {formatTimeAgo(ad.createdAt)}
               </div>
             </a>
