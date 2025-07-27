@@ -75,10 +75,10 @@ const countryIdMapping: Record<string, number> = {
   'palestine': 11,
   'iraq': 12,
   'libya': 13,
-  'tunisia': 14,
+  'tunisia': 17,  // Fixed: Tunisia is ID 17 in database, not 14
   'algeria': 15,
   'morocco': 16,
-  'sudan': 17,
+  'sudan': 14,    // Sudan moved to ID 14
   'somalia': 18,
   'djibouti': 19,
   'comoros': 20,
