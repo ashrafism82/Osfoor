@@ -525,9 +525,9 @@ export default function AdManagementPageNew() {
                   </div>
 
                   {/* Debug: Show current adType */}
-                  <div className="p-2 bg-blue-50 dark:bg-blue-900 rounded text-sm">
-                    <strong>Debug:</strong> adType = "{selectedAdType}" | 
-                    Background selected: {selectedAdType === 'background' ? 'YES' : 'NO'}
+                  <div className="p-3 bg-blue-100 dark:bg-blue-800 rounded-lg text-sm font-medium border-2 border-blue-300">
+                    🔍 <strong>Debug Info:</strong> Selected Type = "{selectedAdType}" | 
+                    Is Background Type: {selectedAdType === 'background' ? '✅ YES' : '❌ NO'}
                   </div>
 
                   {/* Background Contrast Control (for background ads only) */}
