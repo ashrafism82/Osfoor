@@ -521,13 +521,14 @@ export default function AdManagementPageNew() {
                   </div>
 
                   {/* Debug: Show current adType */}
-                  <div className="p-2 bg-yellow-100 dark:bg-yellow-900 rounded">
-                    <small>Debug - Current adType: "{form.watch('adType')}" | Is background: {String(form.watch('adType') === 'background')}</small>
+                  <div className="p-2 bg-blue-50 dark:bg-blue-900 rounded text-sm">
+                    <strong>Debug:</strong> adType = "{form.watch('adType')}" | 
+                    Background selected: {form.watch('adType') === 'background' ? 'YES' : 'NO'}
                   </div>
 
                   {/* Background Contrast Control (for background ads only) */}
                   {form.watch('adType') === 'background' && (
-                    <div className="space-y-4">
+                    <div className="space-y-4 border-2 border-green-500 p-4 rounded-lg">
                       <FormField
                         control={form.control}
                         name="backgroundContrast"
