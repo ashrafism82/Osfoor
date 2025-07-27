@@ -278,12 +278,12 @@ export default function AdManagementPageNew() {
                     )}
                   />
                   
-                  {/* Debug: Show current ad type selection */}
-                  {process.env.NODE_ENV === 'development' && (
-                    <div className="text-xs text-gray-500 bg-gray-100 p-2 rounded">
-                      Current ad type: {form.watch('adType') || 'none selected'}
-                    </div>
-                  )}
+                  {/* DEBUG SECTION - ALWAYS VISIBLE */}
+                  <div className="p-4 bg-red-100 dark:bg-red-800 rounded-lg text-base font-bold border-4 border-red-500">
+                    🚨 DEBUG: Selected Type = "{selectedAdType || 'EMPTY'}" | 
+                    Length: {(selectedAdType || '').length} | 
+                    Background Check: {selectedAdType === 'background' ? 'TRUE' : 'FALSE'}
+                  </div>
 
                   {/* File Upload or Google AdSense Toggle */}
                   <FormField
@@ -524,12 +524,7 @@ export default function AdManagementPageNew() {
                     />
                   </div>
 
-                  {/* Debug: Show current adType - ALWAYS VISIBLE */}
-                  <div className="p-4 bg-red-100 dark:bg-red-800 rounded-lg text-base font-bold border-4 border-red-500">
-                    DEBUG: Selected Type = "{selectedAdType || 'EMPTY'}" | 
-                    Length: {(selectedAdType || '').length} | 
-                    Background Check: {selectedAdType === 'background' ? 'TRUE' : 'FALSE'}
-                  </div>
+
 
                   {/* Background Contrast Control (for background ads only) */}
                   {selectedAdType === 'background' && (
