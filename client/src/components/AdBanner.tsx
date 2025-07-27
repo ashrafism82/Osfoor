@@ -98,34 +98,44 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
         .then(response => console.log('Click tracked:', response.status))
         .catch(console.error);
       
-      // Use direct window.open first - simpler approach
+      // Use user-initiated navigation to bypass sandbox restrictions
       try {
-        console.log('Attempting window.open for:', selectedAd.linkUrl);
-        const newWindow = window.open(selectedAd.linkUrl, '_blank', 'noopener,noreferrer');
+        console.log('Attempting background URL navigation to:', selectedAd.linkUrl);
         
-        if (newWindow) {
-          console.log('Successfully opened background URL via window.open:', selectedAd.linkUrl);
-          newWindow.focus();
+        // Method 1: Direct window.location assignment (works in most sandbox environments)
+        const userConfirmed = confirm(`Visit advertiser website?\n${selectedAd.linkUrl}`);
+        if (userConfirmed) {
+          console.log('User confirmed navigation, opening:', selectedAd.linkUrl);
+          window.location.href = selectedAd.linkUrl;
         } else {
-          console.log('window.open returned null, trying link method');
-          // Fallback to programmatic link
-          const link = document.createElement('a');
-          link.href = selectedAd.linkUrl;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          console.log('Successfully opened background URL via link:', selectedAd.linkUrl);
+          console.log('User cancelled navigation');
         }
       } catch (error) {
-        console.error('Error opening background URL:', error, selectedAd.linkUrl);
-        // Final fallback - direct navigation
+        console.error('Error with background URL navigation:', error, selectedAd.linkUrl);
+        // Fallback: Try creating a visible link user can click
         try {
-          console.log('Trying direct navigation to:', selectedAd.linkUrl);
-          window.location.href = selectedAd.linkUrl;
+          console.log('Creating visible link fallback');
+          const link = document.createElement('a');
+          link.href = selectedAd.linkUrl;
+          link.textContent = 'Click here to visit advertiser';
+          link.style.position = 'fixed';
+          link.style.top = '50%';
+          link.style.left = '50%';
+          link.style.transform = 'translate(-50%, -50%)';
+          link.style.zIndex = '9999';
+          link.style.background = 'white';
+          link.style.padding = '10px';
+          link.style.border = '2px solid #000';
+          document.body.appendChild(link);
+          
+          // Auto-remove after 5 seconds
+          setTimeout(() => {
+            if (document.body.contains(link)) {
+              document.body.removeChild(link);
+            }
+          }, 5000);
         } catch (fallbackError) {
-          console.error('All background URL opening methods failed:', fallbackError);
+          console.error('All background URL methods failed:', fallbackError);
         }
       }
     } else {
@@ -200,8 +210,7 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                 }}
                 onClick={(e) => {
                   console.log('Background overlay clicked!', e.target, e.currentTarget);
-                  e.preventDefault();
-                  e.stopPropagation();
+                  // Don't prevent default or stop propagation for links to work
                   handleBackgroundClick();
                 }}
                 onMouseEnter={() => console.log('Background overlay hovered - ready to click')}
