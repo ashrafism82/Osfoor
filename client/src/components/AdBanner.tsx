@@ -51,22 +51,29 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
   };
 
   // Handle sponsor card click (for background ads only)
-  const handleSponsorClick = () => {
+  const handleSponsorClick = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent background click from firing
     if (selectedAd && selectedAd.sponsorLinkUrl) {
+      console.log('Sponsor clicked! Opening:', selectedAd.sponsorLinkUrl);
       fetch(`/api/ads/${selectedAd.id}/click`, { method: 'POST' })
         .catch(console.error);
       
       window.open(selectedAd.sponsorLinkUrl, '_blank');
+    } else {
+      console.log('Sponsor clicked but no sponsorLinkUrl:', selectedAd);
     }
   };
 
   // Handle background click (for background ads only)
   const handleBackgroundClick = () => {
     if (selectedAd && selectedAd.linkUrl) {
+      console.log('Background clicked! Opening:', selectedAd.linkUrl);
       fetch(`/api/ads/${selectedAd.id}/click`, { method: 'POST' })
         .catch(console.error);
       
       window.open(selectedAd.linkUrl, '_blank');
+    } else {
+      console.log('Background clicked but no linkUrl:', selectedAd);
     }
   };
 
@@ -141,6 +148,7 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
             <div 
               className="fixed bottom-4 left-4 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-xl transition-shadow"
               onClick={handleSponsorClick}
+              title={selectedAd.sponsorLinkUrl ? `Click to visit: ${selectedAd.sponsorLinkUrl}` : 'Sponsor'}
             >
               <div className="flex items-center gap-2">
                 <img 
