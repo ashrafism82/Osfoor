@@ -92,12 +92,12 @@ export default function CountryPage({ countryId }: CountryPageProps) {
   const countryDbId = countryIdMapping[countryId];
 
   return (
-    <div className="relative bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
+    <div className="relative min-h-screen" dir="rtl">
       {/* Background Ad for this country */}
       {countryDbId && <BackgroundAd countryId={countryDbId} />}
       
       {/* Main Content */}
-      <div className="relative z-10">
+      <div className="relative z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm min-h-screen">
         <Header />
         
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
