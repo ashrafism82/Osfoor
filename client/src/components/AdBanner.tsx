@@ -180,20 +180,19 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                 />
               )}
               
-              {/* Clickable overlay with event delegation */}
+              {/* Clickable overlay - direct approach */}
               <div 
                 className="fixed inset-0 cursor-pointer"
                 style={{ 
                   zIndex: 1,
                   pointerEvents: 'auto',
-                  background: 'transparent'
+                  background: 'rgba(0,0,0,0.001)' // Tiny transparent background to ensure clickability
                 }}
-                onMouseDown={(e) => {
-                  // Only handle clicks on the overlay itself, not on child elements
-                  if (e.target === e.currentTarget) {
-                    console.log('Background overlay clicked directly');
-                    handleBackgroundClick();
-                  }
+                onClick={(e) => {
+                  console.log('Background overlay clicked!', e.target, e.currentTarget);
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleBackgroundClick();
                 }}
                 onMouseEnter={() => console.log('Background overlay hovered - ready to click')}
                 title="Click to visit advertiser website"
@@ -211,7 +210,12 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
           {selectedAd.sponsorLogo && (
             <div 
               className="fixed bottom-4 left-4 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-xl transition-shadow sponsor-card"
-              onClick={handleSponsorClick}
+              onClick={(e) => {
+                console.log('Sponsor card clicked!', e.target, e.currentTarget);
+                e.preventDefault();
+                e.stopPropagation();
+                handleSponsorClick(e);
+              }}
               onMouseEnter={() => console.log('Sponsor card hovered - ready to click')}
               title={selectedAd.sponsorLinkUrl ? `Click to visit: ${selectedAd.sponsorLinkUrl}` : 'Sponsor'}
               style={{ pointerEvents: 'auto' }}
