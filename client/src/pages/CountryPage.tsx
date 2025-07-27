@@ -1,7 +1,7 @@
 import { Header } from "../components/Header";
 import { AdminCountryPage } from "../components/AdminCountryPage";
 import { Footer } from "../components/Footer";
-import { AdBannerComponent } from "../components/AdBanner";
+import { AdBannerComponent, BackgroundAd } from "../components/AdBanner";
 
 import { useState } from "react";
 
@@ -60,13 +60,43 @@ interface CountryPageProps {
   countryId: string;
 }
 
+// Map country URL slugs to database IDs (Egypt is ID 1 based on API response)
+const countryIdMapping: Record<string, number> = {
+  'egypt': 1,
+  'saudi-arabia': 2,
+  'uae': 3,
+  'qatar': 4,
+  'kuwait': 5,
+  'bahrain': 6,
+  'oman': 7,
+  'jordan': 8,
+  'lebanon': 9,
+  'syria': 10,
+  'palestine': 11,
+  'iraq': 12,
+  'libya': 13,
+  'tunisia': 14,
+  'algeria': 15,
+  'morocco': 16,
+  'sudan': 17,
+  'somalia': 18,
+  'djibouti': 19,
+  'comoros': 20,
+  'mauritania': 21,
+  'yemen': 22
+};
+
 export default function CountryPage({ countryId }: CountryPageProps) {
   const countryNameAr = countryNames[countryId] || countryId;
   const countryNameEn = countryNameMapping[countryId] || countryId;
+  const countryDbId = countryIdMapping[countryId];
 
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       <Header />
+      
+      {/* Background Ad for this country */}
+      {countryDbId && <BackgroundAd countryId={countryDbId} />}
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Country Categories Grid */}
@@ -76,8 +106,8 @@ export default function CountryPage({ countryId }: CountryPageProps) {
         </section>
 
         {/* Country-specific Ad Cards */}
-        {countryId === 'egypt' && (
-          <AdBannerComponent adType="card" countryId={1} className="mb-8" />
+        {countryDbId && (
+          <AdBannerComponent adType="card" countryId={countryDbId} className="mb-8" />
         )}
       </main>
       
