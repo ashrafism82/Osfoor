@@ -21,7 +21,6 @@ interface RssFeed {
   countryId?: number;
   isActive: boolean;
   language: 'ar' | 'en';
-  updateFrequency: number;
   lastFetched?: Date;
   articlesCount?: number;
 }
@@ -168,7 +167,6 @@ export const AdminRSSManagement = () => {
       categoryId: feed?.categoryId || '',
       countryId: feed?.countryId || '',
       language: feed?.language || 'ar',
-      updateFrequency: feed?.updateFrequency || 30,
       isActive: feed?.isActive ?? true
     });
 
@@ -240,31 +238,17 @@ export const AdminRSSManagement = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="language">اللغة</Label>
-            <Select value={formData.language} onValueChange={(value: 'ar' | 'en') => setFormData({ ...formData, language: value })}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ar">العربية</SelectItem>
-                <SelectItem value="en">English</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <Label htmlFor="frequency">تكرار التحديث (دقيقة)</Label>
-            <Input
-              id="frequency"
-              type="number"
-              value={formData.updateFrequency}
-              onChange={(e) => setFormData({ ...formData, updateFrequency: parseInt(e.target.value) })}
-              min="5"
-              max="1440"
-            />
-          </div>
+        <div>
+          <Label htmlFor="language">اللغة</Label>
+          <Select value={formData.language} onValueChange={(value: 'ar' | 'en') => setFormData({ ...formData, language: value })}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ar">العربية</SelectItem>
+              <SelectItem value="en">English</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex items-center space-x-2">
@@ -393,9 +377,6 @@ export const AdminRSSManagement = () => {
                       </p>
                       <p className="text-sm text-gray-600">
                         <strong>الدولة:</strong> {getCountryName(feed.countryId)}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        <strong>تكرار التحديث:</strong> كل {feed.updateFrequency} دقيقة
                       </p>
                     </div>
                   </CardContent>
