@@ -40,7 +40,6 @@ import AnalyticsPage from "@/pages/admin/AnalyticsPage";
 import CategoriesManagementPage from "@/pages/admin/CategoriesManagementPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdsManagementPage from "@/pages/admin/AdsManagementPage";
-import AdManagementPage from "@/pages/admin/AdManagementPage";
 import AdManagementPageNew from "@/pages/admin/AdManagementPageNew";
 import CountriesManagementPage from "@/pages/admin/CountriesManagementPage";
 import ContactMessagesPage from "@/pages/admin/ContactMessagesPage";
@@ -212,7 +211,7 @@ function Router() {
       <Route path="/admin/blog" component={BlogManagementPage} />
       <Route path="/admin/arabic-blog" component={ArabicBlogManagementPage} />
       <Route path="/admin/product-blog" component={ProductBlogManagementPage} />
-      <Route path="/admin/ads" component={AdManagementPage} />
+
       <Route path="/admin/ads-new" component={AdManagementPageNew} />
       <Route path="/admin/settings" component={AdminSettingsPage} />
       <Route path="/category/:category">
