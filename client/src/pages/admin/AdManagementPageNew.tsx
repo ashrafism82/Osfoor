@@ -567,7 +567,7 @@ export default function AdManagementPageNew() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="all">جميع الفئات</SelectItem>
+                              <SelectItem value="all">الصفحة الرئيسية</SelectItem>
                               {categories.map((category: any) => (
                                 <SelectItem key={category.id} value={category.id.toString()}>
                                   {category.nameAr}
