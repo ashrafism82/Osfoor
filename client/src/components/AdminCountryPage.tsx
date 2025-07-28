@@ -485,7 +485,7 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
           <span className="bg-yellow-400 text-amber-800 text-xs px-2 py-1 rounded-full font-medium">
             محتوى مدعوم
           </span>
-          <h3 className="font-semibold text-yellow-800 dark:text-yellow-200 text-lg mt-2 text-left">
+          <h3 className="font-semibold text-yellow-800 dark:text-yellow-200 text-lg mt-2 text-right">
             {nativeAds.length > 0 && nativeAds[0].source ? nativeAds[0].source : 'المحتوى المدعوم'}
           </h3>
         </div>
