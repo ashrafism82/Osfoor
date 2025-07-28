@@ -870,6 +870,7 @@ export const adBanners = pgTable("ad_banners", {
   
   // Fields for sponsored/native ads (text-based news headlines)
   title: text("title"), // Title for sponsored ads
+  headline: text("headline").default("المحتوى المدعوم"), // Headline for sponsored ads section
   url: text("url"), // URL for sponsored ads
   adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "background", "sponsored"
   position: varchar("position", { length: 20 }).default("top"), // For banners: "top" or "bottom"
@@ -952,6 +953,7 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   imageUrl: true,
   sponsorLinkUrl: true,
   title: true,
+  headline: true,
   url: true,
   adType: true,
   position: true,

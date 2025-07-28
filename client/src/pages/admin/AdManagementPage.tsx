@@ -22,7 +22,8 @@ import { z } from "zod";
 const adTypeOptions = [
   { value: "top", label: "بانر علوي", icon: Monitor },
   { value: "bottom", label: "بانر سفلي", icon: Monitor },
-  { value: "background", label: "إعلان خلفية", icon: Layers }
+  { value: "background", label: "إعلان خلفية", icon: Layers },
+  { value: "sponsored", label: "إعلان مدعوم", icon: CreditCard }
 ];
 
 // Simplified form schema
@@ -32,6 +33,8 @@ const adFormSchema = z.object({
   countryId: z.number().optional().nullable(),
   linkUrl: z.string().optional(),
   sponsorLinkUrl: z.string().optional(),
+  title: z.string().optional(),
+  headline: z.string().default("المحتوى المدعوم"),
   backgroundColor: z.string().default("#EC4E20"),
   textColor: z.string().default("#FFFFFF"),
   gradientStart: z.string().default("#EC4E20"),
@@ -49,7 +52,7 @@ const adFormSchema = z.object({
 
 type AdFormData = z.infer<typeof adFormSchema>;
 
-export default function AdManagementPageNew() {
+export default function AdManagementPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingAd, setEditingAd] = useState<AdBanner | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -73,6 +76,8 @@ export default function AdManagementPageNew() {
     defaultValues: {
       adType: "",
       isActive: true,
+      title: "",
+      headline: "المحتوى المدعوم",
       backgroundColor: "#EC4E20",
       textColor: "#FFFFFF",
       backgroundContrast: 85,
@@ -184,6 +189,8 @@ export default function AdManagementPageNew() {
       categoryId: ad.categoryId,
       countryId: ad.countryId,
       linkUrl: ad.linkUrl || "",
+      title: ad.title || "",
+      headline: ad.headline || "المحتوى المدعوم",
       backgroundColor: ad.backgroundColor || "#EC4E20",
       textColor: ad.textColor || "#FFFFFF",
       gradientStart: ad.gradientStart || "#EC4E20",
@@ -252,19 +259,7 @@ export default function AdManagementPageNew() {
               
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-                  
-                  {/* EMERGENCY TEST - ALWAYS VISIBLE AT TOP */}
-                  <div style={{
-                    backgroundColor: '#ff0000',
-                    color: 'white',
-                    padding: '20px',
-                    border: '5px solid #000',
-                    fontSize: '18px',
-                    fontWeight: 'bold',
-                    textAlign: 'center'
-                  }}>
-                    ⚠️ EMERGENCY TEST: This should ALWAYS be visible!
-                  </div>
+
                   {/* Ad Type */}
                   <FormField
                     control={form.control}
@@ -297,18 +292,7 @@ export default function AdManagementPageNew() {
                     )}
                   />
 
-                  {/* INLINE TEST AFTER DROPDOWN */}
-                  <div style={{
-                    backgroundColor: selectedAdType === 'background' ? '#00ff00' : '#ffff00',
-                    color: 'black',
-                    padding: '15px',
-                    border: '3px solid #000',
-                    fontSize: '16px',
-                    fontWeight: 'bold'
-                  }}>
-                    INLINE TEST: selectedAdType = "{selectedAdType || 'EMPTY'}" | 
-                    Is Background: {selectedAdType === 'background' ? 'YES' : 'NO'}
-                  </div>
+
 
                   {/* BACKGROUND TRANSPARENCY SECTION */}
                   {selectedAdType === 'background' && (
@@ -414,47 +398,80 @@ export default function AdManagementPageNew() {
                     </div>
                   )}
                   
-                  {/* DEBUG SECTION - ALWAYS VISIBLE - MOVED TO TOP */}
-                  <div className="p-6 bg-red-200 dark:bg-red-800 rounded-lg text-lg font-bold border-4 border-red-600 mb-6">
-                    🚨 DEBUG INFO:<br/>
-                    Selected Type = "{selectedAdType || 'EMPTY'}"<br/>
-                    Length: {(selectedAdType || '').length}<br/>
-                    Background Check: {selectedAdType === 'background' ? '✅ TRUE' : '❌ FALSE'}
-                  </div>
-                  
-                  {/* BACKGROUND SECTION TEST */}
-                  {selectedAdType === 'background' ? (
-                    <div className="p-6 bg-green-200 dark:bg-green-800 rounded-lg border-4 border-green-600 mb-6">
-                      <h3 className="text-xl font-bold mb-4">🎯 إعدادات الخلفية - يعمل!</h3>
-                      <p>تم العثور على نوع الإعلان الخلفي بنجاح!</p>
-                    </div>
-                  ) : (
-                    <div className="p-6 bg-yellow-200 dark:bg-yellow-800 rounded-lg border-4 border-yellow-600 mb-6">
-                      <p>❌ إعلان الخلفية غير محدد</p>
+
+
+                  {/* Sponsored Ads Fields */}
+                  {selectedAdType === 'sponsored' && (
+                    <div className="space-y-4 p-4 border rounded-lg bg-yellow-50 dark:bg-yellow-900">
+                      <h3 className="font-semibold text-yellow-900 dark:text-yellow-100">إعدادات الإعلان المدعوم</h3>
+                      
+                      <FormField
+                        control={form.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>عنوان الإعلان</FormLabel>
+                            <FormControl>
+                              <Input placeholder="أدخل عنوان الإعلان" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="headline"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>عنوان القسم</FormLabel>
+                            <FormControl>
+                              <Input placeholder="المحتوى المدعوم" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="linkUrl"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>رابط الإعلان</FormLabel>
+                            <FormControl>
+                              <Input placeholder="https://example.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     </div>
                   )}
 
                   {/* File Upload or Google AdSense Toggle */}
-                  <FormField
-                    control={form.control}
-                    name="googleAdSense"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-base">Google AdSense</FormLabel>
-                          <div className="text-sm text-muted-foreground">
-                            استخدام إعلانات جوجل بدلاً من رفع صورة
+                  {selectedAdType !== 'sponsored' && (
+                    <FormField
+                      control={form.control}
+                      name="googleAdSense"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-base">Google AdSense</FormLabel>
+                            <div className="text-sm text-muted-foreground">
+                              استخدام إعلانات جوجل بدلاً من رفع صورة
+                            </div>
                           </div>
-                        </div>
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  )}
 
                   {/* Google AdSense Fields */}
                   {form.watch("googleAdSense") ? (
