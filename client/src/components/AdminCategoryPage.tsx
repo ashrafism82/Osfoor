@@ -453,7 +453,7 @@ function SponsoredContentCard({ nativeAds, categoryName }: { nativeAds: any[], c
           </div>
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
-              المحتوى المدعوم
+              {nativeAds.length > 0 && nativeAds[0].headline ? nativeAds[0].headline : 'المحتوى المدعوم'}
             </h3>
             <span className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded-full font-medium">
               مدفوع

@@ -532,6 +532,7 @@ export default function ArabicNewsManagementPage() {
   const [nativeAdForm, setNativeAdForm] = useState({
     title: '',
     url: '',
+    headline: 'المحتوى المدعوم',
     subcategoryId: null as number | null,
     categoryId: null as number | null,
     countryId: null as number | null,
@@ -663,6 +664,7 @@ export default function ArabicNewsManagementPage() {
     setNativeAdForm({
       title: '',
       url: '',
+      headline: 'المحتوى المدعوم',
       subcategoryId: null,
       categoryId: null,
       countryId: null,
@@ -2124,6 +2126,7 @@ export default function ArabicNewsManagementPage() {
                             setNativeAdForm({
                               title: ad.title,
                               url: ad.url,
+                              headline: ad.headline || 'المحتوى المدعوم',
                               subcategoryId: ad.subcategoryId,
                               categoryId: ad.categoryId,
                               countryId: ad.countryId,
@@ -2219,6 +2222,21 @@ export default function ArabicNewsManagementPage() {
                 className="text-left"
                 dir="ltr"
               />
+            </div>
+
+            <div>
+              <Label htmlFor="nativeAdHeadline" className="text-right block">عنوان القسم</Label>
+              <Input
+                id="nativeAdHeadline"
+                value={nativeAdForm.headline}
+                onChange={(e) => setNativeAdForm({...nativeAdForm, headline: e.target.value})}
+                placeholder="المحتوى المدعوم"
+                className="text-right"
+                dir="rtl"
+              />
+              <p className="text-sm text-gray-500 mt-1 text-right">
+                العنوان الذي سيظهر في أعلى قسم الإعلانات الأصلية
+              </p>
             </div>
 
             <div>
@@ -2369,6 +2387,21 @@ export default function ArabicNewsManagementPage() {
                 className="text-left"
                 dir="ltr"
               />
+            </div>
+
+            <div>
+              <Label htmlFor="editNativeAdHeadline" className="text-right block">عنوان القسم</Label>
+              <Input
+                id="editNativeAdHeadline"
+                value={nativeAdForm.headline}
+                onChange={(e) => setNativeAdForm({...nativeAdForm, headline: e.target.value})}
+                placeholder="المحتوى المدعوم"
+                className="text-right"
+                dir="rtl"
+              />
+              <p className="text-sm text-gray-500 mt-1 text-right">
+                العنوان الذي سيظهر في أعلى قسم الإعلانات الأصلية
+              </p>
             </div>
 
             <div>

@@ -289,14 +289,14 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
   // Fetch native ads for this specific country (filter by country ID)  
   const { data: nativeAds = [] } = useQuery({
     queryKey: [`/api/native-ads/country/${numericCountryId}`],
-    enabled: !!numericCountryId && !isNaN(numericCountryId),
+    enabled: !!numericCountryId && !isNaN(Number(numericCountryId)),
     staleTime: 30000,
   });
 
   // Fetch sponsored ads from advertisement management system
   const { data: sponsoredAds = [] } = useQuery({
     queryKey: [`/api/sponsored-ads/country/${numericCountryId}`],
-    enabled: !!numericCountryId && !isNaN(numericCountryId),
+    enabled: !!numericCountryId && !isNaN(Number(numericCountryId)),
   });
 
   if (adminCountriesLoading) {
@@ -338,7 +338,7 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
   }
 
   // Combine native ads and sponsored ads for display
-  const combinedAds = [...(nativeAds || []), ...(sponsoredAds || [])];
+  const combinedAds = [...(Array.isArray(nativeAds) ? nativeAds : []), ...(Array.isArray(sponsoredAds) ? sponsoredAds : [])];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
@@ -446,9 +446,14 @@ function SubcategoryCard({
                 return (
                   <LiveArabiaTooltip
                     key={article.id}
-                    osfoorAISummary={article.osfoorAISummary}
-                    translationConfidence={article.translationConfidence}
-                    originalTitle={article.originalTitle}
+                    article={{
+                      title: article.title,
+                      source: article.source,
+                      osfoorAISummary: article.osfoorAISummary,
+                      isTranslated: article.isTranslated,
+                      translationConfidence: article.translationConfidence,
+                      originalLanguage: 'en'
+                    }}
                   >
                     {articleElement}
                   </LiveArabiaTooltip>
@@ -487,7 +492,7 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
           </div>
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-yellow-800 dark:text-yellow-200 text-lg">
-              المحتوى المدعوم
+              {nativeAds.length > 0 && nativeAds[0].headline ? nativeAds[0].headline : 'المحتوى المدعوم'}
             </h3>
             <span className="bg-yellow-400 text-amber-800 text-xs px-2 py-1 rounded-full font-medium">
               sponsored

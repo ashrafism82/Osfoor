@@ -462,6 +462,7 @@ export const nativeAds = pgTable("native_ads", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 500 }).notNull(),
   url: text("url").notNull(),
+  headline: varchar("headline", { length: 200 }).default("المحتوى المدعوم"),
   subcategoryId: integer("subcategory_id").references(() => subcategories.id, { onDelete: 'cascade' }),
   categoryId: integer("category_id").references(() => categories.id, { onDelete: 'cascade' }),
   countryId: integer("country_id").references(() => countries.id, { onDelete: 'cascade' }),
@@ -599,6 +600,7 @@ export const insertEmailSubscriptionSchema = createInsertSchema(emailSubscriptio
 export const insertNativeAdSchema = createInsertSchema(nativeAds).pick({
   title: true,
   url: true,
+  headline: true,
   subcategoryId: true,
   categoryId: true,
   countryId: true,
