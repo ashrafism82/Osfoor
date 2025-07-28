@@ -17,29 +17,7 @@ interface FeedConfig {
   language: 'ar' | 'en';
 }
 
-// Enhanced Dual Keyword System Phase 2 - AI-based contextual filtering
-const CATEGORY_CONTEXT_INDICATORS = {
-  // Politics (سياسة) - Category ID 1
-  1: {
-    indicators: ['انتخابات', 'مؤتمر', 'قمة', 'دبلوماسية', 'معاهدة', 'اتفاقية', 'مجلس الأمن', 'الأمم المتحدة', 'وزير الخارجية', 'سفير', 'قنصل'],
-    qualityFilters: ['إعلان تجاري', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'شائعة', 'كذب']
-  },
-  // Sports (رياضة) - Category ID 2  
-  2: {
-    indicators: ['مباراة', 'فريق', 'لاعب', 'هدف', 'تدريب', 'مدرب', 'بطولة', 'ملعب', 'أولمبياد', 'جري', 'سباحة'],
-    qualityFilters: ['إعلان تجاري', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'شائعة', 'كذب']
-  },
-  // Technology (تكنولوجيا) - Category ID 3
-  3: {
-    indicators: ['كمبيوتر', 'انترنت', 'ذكي', 'رقمي', 'برمجة', 'ذكاء اصطناعي', 'روبوت', 'إلكتروني', 'شبكة', 'بيانات', 'أمان'],
-    qualityFilters: ['إعلان تجاري', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'شائعة', 'كذب']
-  },
-  // General News (أخبار عامة) - For feeds without specific category assignment
-  'general': {
-    indicators: ['أخبار', 'جديد', 'عاجل', 'حدث', 'تطور', 'إعلان', 'بيان', 'قرار', 'مشروع', 'برنامج', 'خطة', 'اجتماع', 'زيارة'],
-    qualityFilters: ['إعلان تجاري', 'رقص شرقي', 'فضائح', 'مثير', 'جنسي', 'إباحي', 'عاري', 'مسيء', 'شتم', 'سب', 'ازدراء', 'تحريض', 'كراهية', 'عنصرية', 'تطرف', 'إرهاب مزعوم', 'شائعة', 'كذب']
-  }
-};
+// Keyword filtering is now handled by rss.app feed configuration
 
 interface ParsedArticle {
   title: string;
@@ -214,31 +192,14 @@ class FeedAggregator {
       const dbFeed = dbFeeds.find(f => f.url === feed.url);
       const feedDbId = dbFeed?.id;
       
-      // Enhanced Dual Keyword System Phase 2: AI-based contextual filtering
-      if (dbFeed) {
-        // Get the subcategory's category ID for contextual analysis
-        let targetCategoryId = feed.categoryId;
-        if (dbFeed.subcategoryId) {
-          const subcategories = await storage.getSubcategories();
-          const subcategory = subcategories.find(s => s.id === dbFeed.subcategoryId);
-          if (subcategory?.categoryId) {
-            targetCategoryId = subcategory.categoryId;
-          }
-        }
-        
-        // Update feed's category ID for AI-based filtering
-        feed.categoryId = targetCategoryId;
-        
-        const categoryType = targetCategoryId ? `Category ${targetCategoryId}` : 'General News';
-        console.log(`🤖 AI-based filtering for ${feed.name} (${categoryType}): Using contextual analysis instead of manual keywords`);
-      }
+      // RSS content filtering handled by rss.app configuration
       
       console.log(`Parsing RSS URL: ${feed.url}`);
       const response = await this.parser.parseURL(feed.url);
       console.log(`RSS response items count: ${response?.items?.length || 0}`);
       
       const articles = await this.parseArticles(response, feed);
-      console.log(`Parsed articles count: ${articles.length} for ${feed.name} (AI-based contextual filtering applied)`);
+      console.log(`Parsed articles count: ${articles.length} for ${feed.name} (RSS feed filtering handled by rss.app)`);
       
       for (const article of articles) {
         console.log(`Saving article: ${article.title.substring(0, 50)}...`);
@@ -258,7 +219,7 @@ class FeedAggregator {
       }
       
       this.lastUpdateTime.set(feed.id, new Date());
-      console.log(`Successfully updated ${feed.name}: ${articles.length} articles (AI-based contextual filtering)`);
+      console.log(`Successfully updated ${feed.name}: ${articles.length} articles (RSS filtering by rss.app)`);
       
     } catch (error: any) {
       console.error(`Error updating feed ${feed.name}:`, error.message);
@@ -333,72 +294,18 @@ class FeedAggregator {
           countryId: feedConfig.countryId
         };
         
-        // Enhanced Dual Keyword System Phase 2 - AI-based contextual filtering
+        // Basic quality filtering only - content filtering handled by rss.app
         let includeArticle = true;
-        const articleTitle = article.title.toLowerCase();
-        const articleContent = `${article.content || ''} ${article.excerpt || ''}`.toLowerCase();
-        const articleText = `${articleTitle} ${articleContent}`;
         
-        // AI-based contextual relevance analysis
-        let relevanceScore = 0;
-        let contextScore = 0;
-        
-        // Get category context indicators from the configuration
-        const categoryConfig = CATEGORY_CONTEXT_INDICATORS[feedConfig.categoryId as keyof typeof CATEGORY_CONTEXT_INDICATORS] || CATEGORY_CONTEXT_INDICATORS['general'];
-        
-        // Phase 2: AI-based contextual analysis
-        if (categoryConfig) {
-          // Count contextual indicators in the article
-          for (const indicator of categoryConfig.indicators) {
-            const indicatorLower = indicator.toLowerCase();
-            const titleMatches = (articleTitle.match(new RegExp(indicatorLower, 'g')) || []).length;
-            const contentMatches = (articleContent.match(new RegExp(indicatorLower, 'g')) || []).length;
-            
-            if (titleMatches > 0 || contentMatches > 0) {
-              // Weight title matches 3x more than content matches
-              contextScore += (titleMatches * 3) + (contentMatches * 1);
-            }
-          }
-          
-          // Apply quality filters to exclude low-quality content
-          for (const filter of categoryConfig.qualityFilters) {
-            if (articleText.includes(filter.toLowerCase())) {
-              console.log(`🚫 Quality filter triggered for "${article.title.substring(0, 50)}..." - contains: ${filter}`);
-              includeArticle = false;
-              break;
-            }
-          }
-        }
-        
-        // Calculate total relevance score
-        relevanceScore = contextScore;
-        
-        // For politics feeds, apply minimum relevance threshold
-        if (includeArticle && feedConfig.categoryId === 1) {
-          if (relevanceScore < 2) {
-            console.log(`⚖️ Low relevance (${relevanceScore}) for politics: "${article.title.substring(0, 50)}..."`);
-            includeArticle = false;
-          } else {
-            console.log(`✅ High relevance (${relevanceScore}) politics article: "${article.title.substring(0, 50)}..."`);
-          }
-        }
-        
-        // Phase 2: Enhanced quality filtering - avoid very short or low-quality content
-        if (includeArticle) {
-          if (article.title.length < 20) {
-            console.log(`⚠️ Title too short: "${article.title}"`);
-            includeArticle = false;
-          } else if (!article.excerpt || article.excerpt.length < 30) {
-            console.log(`⚠️ Insufficient content: "${article.title.substring(0, 50)}..."`);
-            includeArticle = false;
-          }
+        // Basic quality checks for valid content
+        if (article.title.length < 10) {
+          console.log(`⚠️ Title too short: "${article.title}"`);
+          includeArticle = false;
         }
         
         if (includeArticle) {
-          // Phase 2: Add article priority metadata for better ranking
           const enhancedArticle = {
             ...article,
-            relevanceScore: relevanceScore || 1,
             isFresh,
             priority: isFresh ? 'high' : 'low'
           };
@@ -417,7 +324,7 @@ class FeedAggregator {
       }
     }
     
-    // Phase 2: Advanced duplicate detection and relevance-based sorting
+    // Simple duplicate detection and chronological sorting
     const removeDuplicates = (articlesList: any[]) => {
       const seen = new Set();
       return articlesList.filter(article => {
@@ -431,13 +338,10 @@ class FeedAggregator {
       });
     };
     
-    // Sort articles by relevance score for better quality
+    // Sort articles by publication date (newest first)
     let sortedArticles: any[] = [];
     try {
       sortedArticles = removeDuplicates(articles).sort((a, b) => {
-        if (a.relevanceScore !== b.relevanceScore) {
-          return (b.relevanceScore || 1) - (a.relevanceScore || 1);
-        }
         return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
       });
     } catch (error) {
@@ -446,12 +350,12 @@ class FeedAggregator {
     }
     
     // RSS Feed Fallback Rule: Never leave active feeds empty
-    // If no fresh articles (24h rule), use latest 5 articles regardless of age and keyword restrictions
+    // If no fresh articles (24h rule), use latest 5 articles regardless of age
     if (sortedArticles.length === 0) {
       console.log(`⚠️ No fresh articles for ${feedConfig.name}, applying fallback rule...`);
       
-      // For fallback, collect articles regardless of keyword filtering to ensure content availability
-      const fallbackIgnoreKeywords: ParsedArticle[] = [];
+      // For fallback, collect recent articles regardless of age
+      const fallbackArticles: ParsedArticle[] = [];
       
       for (const item of feedData.items.slice(0, 10)) { // Latest 10 items
         try {
@@ -478,22 +382,29 @@ class FeedAggregator {
             countryId: feedConfig.countryId
           };
           
-          fallbackIgnoreKeywords.push(article);
+          // Basic quality check for fallback content
+          if (article.title.length >= 10) {
+            fallbackArticles.push({
+              ...article,
+              isFresh: false,
+              priority: 'fallback'
+            });
+          }
           
-          if (fallbackIgnoreKeywords.length >= 5) break; // Only need 5 for fallback
+          if (fallbackArticles.length >= 5) break; // Only need 5 for fallback
           
         } catch (error) {
           console.error('Error parsing fallback article:', error);
         }
       }
       
-      if (fallbackIgnoreKeywords.length > 0) {
-        console.log(`✅ Using ${fallbackIgnoreKeywords.length} fallback articles for ${feedConfig.name} (ignoring keyword restrictions to ensure content)`);
-        return fallbackIgnoreKeywords;
+      if (fallbackArticles.length > 0) {
+        console.log(`✅ Using ${fallbackArticles.length} fallback articles for ${feedConfig.name} (RSS Fallback Rule applied)`);
+        return fallbackArticles;
       }
     }
     
-    return sortedArticles.length > 0 ? sortedArticles : fallbackArticles;
+    return sortedArticles;
   }
 
   private async saveArticle(article: ParsedArticle, feedId?: number, feedConfig?: any): Promise<void> {
