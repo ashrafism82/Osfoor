@@ -523,7 +523,11 @@ export default function ArabicNewsManagementPage() {
   const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
   const [iconSearchQuery, setIconSearchQuery] = useState('');
 
-  // RSS Discovery system removed per user request
+  // RSS Discovery states (legacy - no longer used)
+  const [discoveryUrl, setDiscoveryUrl] = useState('');
+  const [isDiscovering, setIsDiscovering] = useState(false);
+  const [discoveredFeeds, setDiscoveredFeeds] = useState([]);
+  const [showRssDiscovery, setShowRssDiscovery] = useState(false);
 
 
 
@@ -1449,18 +1453,7 @@ export default function ArabicNewsManagementPage() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="bg-blue-50 p-4 rounded-lg">
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className="h-2 w-2 bg-blue-500 rounded-full"></div>
-                          <h4 className="font-medium text-blue-900">نظام التصفية الذكي</h4>
-                        </div>
-                        <p className="text-sm text-blue-700">
-                          🤖 يستخدم النظام الذكاء الاصطناعي لتصفية المحتوى تلقائياً حسب فئة التصنيف الفرعي
-                        </p>
-                        <p className="text-xs text-blue-600 mt-1">
-                          لا حاجة لإدخال كلمات مفتاحية يدوياً - سيتم تطبيق التصفية السياقية الذكية
-                        </p>
-                      </div>
+
                     </div>
                     <DialogFooter>
                       <Button
@@ -1508,11 +1501,7 @@ export default function ArabicNewsManagementPage() {
                             آخر فحص: {new Date(feed.lastChecked).toLocaleString('en-GB')}
                           </div>
                         )}
-                        <div className="mt-2">
-                          <Badge variant="outline" className="text-xs bg-blue-50 text-blue-800 border-blue-300">
-                            🤖 تصفية ذكية تلقائية
-                          </Badge>
-                        </div>
+
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="flex items-center">
@@ -1916,18 +1905,7 @@ export default function ArabicNewsManagementPage() {
                   placeholder="1.0"
                 />
               </div>
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="h-2 w-2 bg-blue-500 rounded-full"></div>
-                  <h4 className="font-medium text-blue-900">نظام التصفية الذكي</h4>
-                </div>
-                <p className="text-sm text-blue-700">
-                  🤖 يستخدم النظام الذكاء الاصطناعي لتصفية المحتوى تلقائياً حسب فئة التصنيف الفرعي
-                </p>
-                <p className="text-xs text-blue-600 mt-1">
-                  لا حاجة لإدخال كلمات مفتاحية يدوياً - سيتم تطبيق التصفية السياقية الذكية
-                </p>
-              </div>
+
               <div className="flex items-center space-x-2">
                 <Switch
                   checked={feedForm.isActive}
