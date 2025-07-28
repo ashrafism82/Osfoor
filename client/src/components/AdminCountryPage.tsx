@@ -489,9 +489,7 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
             <h3 className="font-semibold text-yellow-800 dark:text-yellow-200 text-lg">
               محتوى مدعوم
             </h3>
-            <span className="bg-yellow-400 text-amber-800 text-xs px-2 py-1 rounded-full font-medium">
-              sponsored
-            </span>
+
           </div>
         </div>
         
@@ -507,9 +505,6 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
             >
               <div className="flex items-start gap-2">
                 <span className="flex-1 font-medium text-amber-800 dark:text-amber-200 leading-tight">{ad.title}</span>
-                <span className="bg-yellow-400 text-amber-800 text-xs px-2 py-1 rounded font-medium">
-                  sponsored
-                </span>
                 <ExternalLink className="h-3 w-3 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-1" />
               </div>
             </a>
