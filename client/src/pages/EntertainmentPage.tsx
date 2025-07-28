@@ -20,7 +20,7 @@ export default function EntertainmentPage() {
       {/* Main Content with background overlay */}
       <div className="relative z-10 min-h-screen">
         <div 
-          className="absolute inset-0 bg-white dark:bg-gray-900 backdrop-blur-[2px]" 
+          className="absolute inset-0 bg-gray-100 dark:bg-gray-900 backdrop-blur-[2px]" 
           style={{ opacity: 'var(--background-ad-contrast, 0.85)' }}
         ></div>
         
