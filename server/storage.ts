@@ -136,6 +136,10 @@ export interface IStorage {
   createAdCampaign(campaign: InsertAdCampaign): Promise<AdCampaign>;
   updateAdCampaign(id: number, updates: Partial<InsertAdCampaign>): Promise<AdCampaign | undefined>;
   deleteAdCampaign(id: number): Promise<boolean>;
+
+  // Native ad tracking operations
+  incrementNativeAdViews(id: number): Promise<void>;
+  incrementNativeAdClicks(id: number): Promise<void>;
 }
 
 // Database storage implementation - Admin panel as single source of truth
@@ -1109,6 +1113,23 @@ class DatabaseStorage implements IStorage {
   async deleteAdCampaign(id: number): Promise<boolean> {
     const result = await db.delete(adCampaigns).where(eq(adCampaigns.id, id));
     return (result.rowCount || 0) > 0;
+  }
+
+  // Native ad tracking methods
+  async incrementNativeAdViews(id: number): Promise<void> {
+    await db.update(nativeAds)
+      .set({ 
+        viewCount: sql`${nativeAds.viewCount} + 1`
+      })
+      .where(eq(nativeAds.id, id));
+  }
+
+  async incrementNativeAdClicks(id: number): Promise<void> {
+    await db.update(nativeAds)
+      .set({ 
+        clickCount: sql`${nativeAds.clickCount} + 1`
+      })
+      .where(eq(nativeAds.id, id));
   }
 }
 
