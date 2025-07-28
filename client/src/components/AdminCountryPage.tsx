@@ -476,30 +476,7 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
     }
   };
 
-  // Function to format time ago for native ads
-  const formatTimeAgo = (dateString: string): string => {
-    if (!dateString) return 'مدفوع';
-    
-    const now = new Date();
-    const publishedDate = new Date(dateString);
-    
-    // Check if date is valid
-    if (isNaN(publishedDate.getTime())) return 'مدفوع';
-    
-    const diffInMinutes = Math.floor((now.getTime() - publishedDate.getTime()) / (1000 * 60));
-    
-    if (diffInMinutes < 60) {
-      return 'دقائق';
-    } else if (diffInMinutes < 24 * 60) {
-      const hours = Math.floor(diffInMinutes / 60);
-      return `${hours} ساعة`;
-    } else if (diffInMinutes < 24 * 60 * 2) {
-      return 'يوم';
-    } else {
-      const days = Math.floor(diffInMinutes / (24 * 60));
-      return `${days} أيام`;
-    }
-  };
+
 
   return (
     <div className="bg-yellow-100 dark:bg-yellow-900 border border-yellow-300 dark:border-yellow-700 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
@@ -513,7 +490,7 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
               المحتوى المدعوم
             </h3>
             <span className="bg-yellow-400 text-amber-800 text-xs px-2 py-1 rounded-full font-medium">
-              مدفوع
+              sponsored
             </span>
           </div>
         </div>
@@ -528,14 +505,12 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
               className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0"
               onClick={() => handleNativeAdClick(ad)}
             >
-              <div className="font-medium text-amber-800 dark:text-amber-200 leading-tight mb-1">
-                <div className="flex items-start gap-2">
-                  <span className="flex-1">{ad.title}</span>
-                  <ExternalLink className="h-3 w-3 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-1" />
-                </div>
-              </div>
-              <div className="text-xs text-amber-700 dark:text-amber-300">
-                إعلان • {ad.publishedAt ? `منذ ${formatTimeAgo(ad.publishedAt)}` : 'مدفوع'}
+              <div className="flex items-start gap-2">
+                <span className="flex-1 font-medium text-amber-800 dark:text-amber-200 leading-tight">{ad.title}</span>
+                <span className="bg-yellow-400 text-amber-800 text-xs px-2 py-1 rounded font-medium">
+                  sponsored
+                </span>
+                <ExternalLink className="h-3 w-3 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-1" />
               </div>
             </a>
           ))}
