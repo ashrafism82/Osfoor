@@ -1213,10 +1213,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
         }
         
-        // For all articles, ensure they have proper summaries
+        // Preserve existing OsfoorAI summary from database - don't regenerate for Arabic articles
         return {
           ...article,
-          osfoorAISummary: generateProperArabicSummary(article)
+          // Keep original OsfoorAI summary if it exists and is valid, otherwise generate
+          osfoorAISummary: article.osfoorAISummary || generateProperArabicSummary(article)
         };
       }));
       
@@ -1269,10 +1270,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
         }
         
-        // For all articles, ensure they have proper summaries
+        // Preserve existing OsfoorAI summary from database - don't regenerate for rollup
         return {
           ...article,
-          osfoorAISummary: generateProperArabicSummary(article)
+          // Keep original detailed OsfoorAI summary from database to prevent double summarization
+          osfoorAISummary: article.osfoorAISummary || generateProperArabicSummary(article)
         };
       }));
       
