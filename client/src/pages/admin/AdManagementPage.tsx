@@ -28,10 +28,10 @@ const adTypeOptions = [
 
 // Simplified form schema
 const adFormSchema = z.object({
-  adType: z.string().min(1, "نوع الإعلان مطلوب"),
+  adType: z.string().min(1, "نوع الإعلان مطلوب"),  
   categoryId: z.number().optional().nullable(),
   countryId: z.number().optional().nullable(),
-  linkUrl: z.string().optional(),
+  linkUrl: z.string().optional(), // This will map to 'url' field in database
   sponsorLinkUrl: z.string().optional(),
   title: z.string().optional(),
   headline: z.string().default("المحتوى المدعوم"),
@@ -175,10 +175,17 @@ export default function AdManagementPage() {
   });
 
   const handleSubmit = (data: AdFormData) => {
+    // Map form data to database schema
+    const submitData = {
+      ...data,
+      url: data.linkUrl, // Map linkUrl to url field
+      linkUrl: undefined // Remove linkUrl since it doesn't exist in schema
+    };
+    
     if (editingAd) {
-      updateAdMutation.mutate({ id: editingAd.id, data });
+      updateAdMutation.mutate({ id: editingAd.id, data: submitData });
     } else {
-      createAdMutation.mutate(data);
+      createAdMutation.mutate(submitData);
     }
   };
 
@@ -188,7 +195,7 @@ export default function AdManagementPage() {
       adType: ad.adType,
       categoryId: ad.categoryId,
       countryId: ad.countryId,
-      linkUrl: ad.linkUrl || "",
+      linkUrl: ad.url || "",
       title: ad.title || "",
       headline: ad.headline || "المحتوى المدعوم",
       backgroundColor: ad.backgroundColor || "#EC4E20",
