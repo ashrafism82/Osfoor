@@ -1241,13 +1241,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const countryId = parseInt(req.params.id);
       const sponsoredAds = await storage.getSponsoredAdsByCountry(countryId);
       
-      // Transform data for frontend display with "paid" label format
+      // Transform data for frontend display with custom headline
       const formattedAds = sponsoredAds.map(ad => ({
         id: ad.id,
         title: ad.title,
         url: ad.url,
-        source: "المحتوى المدعوم",
-        metadata: "مدفوع",
+        source: ad.headline || "المحتوى المدعوم", // Use custom headline
+        metadata: "sponsored",
         publishedAt: ad.createdAt,
         isPaid: true
       }));
@@ -1265,13 +1265,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const categoryId = parseInt(req.params.id);
       const sponsoredAds = await storage.getSponsoredAdsByCategory(categoryId);
       
-      // Transform data for frontend display with "paid" label format
+      // Transform data for frontend display with custom headline
       const formattedAds = sponsoredAds.map(ad => ({
         id: ad.id,
         title: ad.title,
         url: ad.url,
-        source: "المحتوى المدعوم",
-        metadata: "مدفوع",
+        source: ad.headline || "المحتوى المدعوم", // Use custom headline
+        metadata: "sponsored",
         publishedAt: ad.createdAt,
         isPaid: true
       }));
