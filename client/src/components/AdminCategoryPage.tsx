@@ -231,7 +231,17 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
     staleTime: 30000,
   });
 
+  // Find current category early to get ID for sponsored ads query
+  const currentCategory = adminCategories.find(cat => 
+    cat.name.toLowerCase() === categoryName.toLowerCase()
+  );
 
+  // Fetch sponsored ads from unified Ad Management system - moved to top to comply with hooks rules
+  const { data: sponsoredAds = [] } = useQuery({
+    queryKey: [`/api/sponsored-ads/category/${currentCategory?.id || 0}`],
+    enabled: !!currentCategory?.id,
+    staleTime: 30000,
+  });
 
   if (adminCategoriesLoading) {
     return (
@@ -249,11 +259,6 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
       </div>
     );
   }
-
-  // Filter categories by the specific category name
-  const currentCategory = adminCategories.find(cat => 
-    cat.name.toLowerCase() === categoryName.toLowerCase()
-  );
 
   if (!currentCategory) {
     return (
@@ -273,13 +278,6 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
   const activeSubcategories = currentCategory.subcategories
     .filter(sub => sub.isActive)
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
-
-  // Fetch sponsored ads from unified Ad Management system
-  const { data: sponsoredAds = [] } = useQuery({
-    queryKey: [`/api/sponsored-ads/category/${currentCategory.id}`],
-    enabled: !!currentCategory.id,
-    staleTime: 30000,
-  });
 
   // Filter sponsored ads for this category from unified Ad Management system
   const categorySponsoredAds = (sponsoredAds as any[]).filter((ad: any) => 
