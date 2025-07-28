@@ -22,7 +22,7 @@ function generateProperArabicSummary(article: any, arabicTitle?: string): string
       !article.osfoorAISummary.includes('You need to enable JavaScript') &&
       !article.osfoorAISummary.includes('<') &&
       !article.osfoorAISummary.includes('DW –') &&
-      article.osfoorAISummary.length < 300) {
+      article.osfoorAISummary.length < 500) { // Increased length limit to accommodate detailed summaries
     return article.osfoorAISummary;
   }
   
@@ -1182,6 +1182,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Apply real-time LiveArabia Protocol translation for English headlines
       const translatedNews = await Promise.all(news.map(async (article) => {
+        // Skip translation processing for already translated articles
+        if (article.isTranslated) {
+          return {
+            ...article
+            // Preserve all database fields including detailed OsfoorAI summary
+          };
+        }
+        
         // Check if article needs translation
         const isEnglishSource = article.source?.includes('(إنجليزي)') || 
                                article.source?.includes('DW TV') ||
@@ -1198,16 +1206,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
                                article.title.includes('Dalai Lama');
         
         if (isEnglishSource && isEnglishTitle) {
-          // Generate proper Arabic translation
+          // Generate proper Arabic translation (only for new untranslated articles)
           const arabicTitle = await generateIntelligentArabicHeadline(article.title);
-          const aiSummary = generateProperArabicSummary(article, arabicTitle);
           
           // Update the article in the response (not database for real-time processing)
           return {
             ...article,
             title: arabicTitle,
             originalTitle: article.title, // Preserve original English title
-            osfoorAISummary: aiSummary,
+            // Don't modify osfoorAISummary - preserve database version
             isTranslated: true,
             originalLanguage: 'en'
           };
@@ -1215,9 +1222,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Preserve existing OsfoorAI summary from database - don't regenerate for Arabic articles
         return {
-          ...article,
-          // Keep original OsfoorAI summary if it exists and is valid, otherwise generate
-          osfoorAISummary: article.osfoorAISummary || generateProperArabicSummary(article)
+          ...article
+          // Don't modify osfoorAISummary at all - use exactly what's in the database
         };
       }));
       
@@ -1239,6 +1245,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Apply real-time LiveArabia Protocol translation for English headlines
       const translatedNews = await Promise.all(sortedNews.map(async (article) => {
+        // Skip translation processing for already translated articles
+        if (article.isTranslated) {
+          return {
+            ...article
+            // Preserve all database fields including detailed OsfoorAI summary
+          };
+        }
+        
         // Check if article needs translation
         const isEnglishSource = article.source?.includes('(إنجليزي)') || 
                                article.source?.includes('DW TV') ||
@@ -1255,16 +1269,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
                                article.title.includes('Dalai Lama');
         
         if (isEnglishSource && isEnglishTitle) {
-          // Generate proper Arabic translation
+          // Generate proper Arabic translation (only for new untranslated articles)
           const arabicTitle = await generateIntelligentArabicHeadline(article.title);
-          const aiSummary = generateProperArabicSummary(article, arabicTitle);
           
           // Update the article in the response (not database for real-time processing)
           return {
             ...article,
             title: arabicTitle,
             originalTitle: article.title, // Preserve original English title
-            osfoorAISummary: aiSummary,
+            // Don't modify osfoorAISummary - preserve database version
             isTranslated: true,
             originalLanguage: 'en'
           };
@@ -1272,9 +1285,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Preserve existing OsfoorAI summary from database - don't regenerate for rollup
         return {
-          ...article,
-          // Keep original detailed OsfoorAI summary from database to prevent double summarization
-          osfoorAISummary: article.osfoorAISummary || generateProperArabicSummary(article)
+          ...article
+          // Don't modify osfoorAISummary at all - use exactly what's in the database
         };
       }));
       
