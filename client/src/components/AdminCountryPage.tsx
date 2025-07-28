@@ -489,7 +489,6 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
             <h3 className="font-semibold text-yellow-800 dark:text-yellow-200 text-lg">
               محتوى مدعوم
             </h3>
-
           </div>
         </div>
         
