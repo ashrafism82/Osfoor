@@ -71,18 +71,40 @@ app.use((req, res, next) => {
     }, () => {
       log(`serving on port ${port}`);
       
-      // Initialize services after server is running
+      // Initialize services with proper async patterns after server is running
       setTimeout(async () => {
         try {
-          log('Initializing feed aggregator and translation services...');
+          log('🚀 Initializing feed aggregator and translation services...');
+          
+          // Import and initialize FeedAggregator with factory pattern
           const { feedAggregator } = await import('./feedAggregator');
+          const aggregatorInstance = await feedAggregator.getInstance();
+          
+          // Initialize LiveArabia service
           const { liveArabiaService } = await import('./liveArabiaService');
-          log('Services initialized successfully');
+          
+          // Force an initial update to populate feeds immediately
+          log('🔄 Running initial feed update to populate content...');
+          await aggregatorInstance.updateAllFeeds();
+          
+          log('✅ Services initialized successfully with feeds loaded');
         } catch (error) {
-          console.error('Error initializing services:', error);
-          log('Services initialization failed, but server is running');
+          console.error('❌ Error initializing services:', error);
+          log('⚠️  Services initialization failed, but server is running');
+          
+          // Retry initialization after delay
+          setTimeout(async () => {
+            try {
+              log('🔄 Retrying services initialization...');
+              const { feedAggregator } = await import('./feedAggregator');
+              await feedAggregator.getInstance();
+              log('✅ Services retry initialization successful');
+            } catch (retryError) {
+              console.error('❌ Services retry initialization failed:', retryError);
+            }
+          }, 30000); // Retry after 30 seconds
         }
-      }, 2000); // Wait 2 seconds for database connection to stabilize
+      }, 5000); // Wait 5 seconds for database connection to stabilize
     });
   } catch (error) {
     console.error('Failed to start server:', error);

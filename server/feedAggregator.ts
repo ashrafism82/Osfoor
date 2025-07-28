@@ -65,8 +65,10 @@ class FeedAggregator {
   private parser: Parser;
   private feeds: FeedConfig[] = [];
   private lastUpdateTime: Map<string, Date> = new Map();
+  private isInitialized = false;
+  private initializationPromise: Promise<void> | null = null;
 
-  constructor() {
+  private constructor() {
     this.parser = new Parser({
       timeout: 10000,
       requestOptions: {
@@ -75,75 +77,129 @@ class FeedAggregator {
         },
       },
     });
-    
-    this.initializeFeeds();
-    this.startScheduledUpdates();
   }
 
-  async initializeFeeds() {
+  static async create(): Promise<FeedAggregator> {
+    const instance = new FeedAggregator();
+    await instance.initialize();
+    return instance;
+  }
+
+  private async initialize(): Promise<void> {
     try {
-      console.log('Loading RSS feeds from admin panel configuration...');
+      console.log('Initializing FeedAggregator with proper async pattern...');
+      await this.initializeFeeds();
+      this.startScheduledUpdates();
+      this.isInitialized = true;
+      console.log('FeedAggregator initialization completed successfully');
+    } catch (error) {
+      console.error('FeedAggregator initialization failed:', error);
+      throw error;
+    }
+  }
+
+  private async ensureInitialized(): Promise<void> {
+    if (!this.isInitialized) {
+      if (!this.initializationPromise) {
+        this.initializationPromise = this.initialize();
+      }
+      await this.initializationPromise;
+    }
+  }
+
+  async initializeFeeds(): Promise<void> {
+    try {
+      console.log('🔄 Loading RSS feeds from database...');
       
-      // Only load feeds that exist in database (created via admin panel)
+      // Verify database connection first
       const existingFeeds = await storage.getRssFeeds();
+      
       if (existingFeeds.length > 0) {
-        console.log(`Loading ${existingFeeds.length} admin-controlled feeds from database...`);
-        this.feeds = existingFeeds.map(feed => {
-          const mappedFeed = {
-            id: feed.id.toString(),
-            name: feed.name,
-            url: feed.url,
-            categoryId: 1, // We'll get category from subcategory
-            subcategoryId: feed.subcategoryId || undefined,
-            countryId: feed.countryId || undefined,
-            keywords: feed.keywords || [],
-            excludeKeywords: feed.excludeKeywords || [],
-            isActive: feed.isActive || true,
-            language: (feed.language || 'ar') as 'ar' | 'en'
-          };
-          if (feed.subcategoryId) {
-            console.log(`Feed ${feed.name} configured for subcategory: ${feed.subcategoryId}`);
-          }
-          return mappedFeed;
-        });
-        return;
+        console.log(`📡 Found ${existingFeeds.length} RSS feeds in database`);
+        
+        this.feeds = existingFeeds
+          .filter(feed => feed.isActive) // Only load active feeds
+          .map(feed => {
+            const mappedFeed: FeedConfig = {
+              id: feed.id.toString(),
+              name: feed.name,
+              url: feed.url,
+              categoryId: 1, // Default, will be updated from subcategory
+              subcategoryId: feed.subcategoryId || undefined,
+              countryId: feed.countryId || undefined,
+              keywords: feed.keywords || [],
+              excludeKeywords: feed.excludeKeywords || [],
+              isActive: feed.isActive || true,
+              language: (feed.language || 'ar') as 'ar' | 'en'
+            };
+            
+            console.log(`✅ Loaded feed: ${feed.name} (ID: ${feed.id}, Active: ${feed.isActive})`);
+            return mappedFeed;
+          });
+        
+        console.log(`🎯 Successfully loaded ${this.feeds.length} active feeds out of ${existingFeeds.length} total feeds`);
+      } else {
+        console.log('⚠️  No RSS feeds found in database. Please create feeds via admin panel.');
+        this.feeds = [];
       }
       
-      console.log('No RSS feeds found. Please create feeds via the admin panel.');
+    } catch (error) {
+      console.error('❌ Error loading feeds from database:', error);
       this.feeds = [];
       
-      // Start initial update
-      await this.updateAllFeeds();
+      // Retry initialization after delay
+      console.log('🔄 Retrying feed initialization in 10 seconds...');
+      setTimeout(() => {
+        this.initializeFeeds().catch(console.error);
+      }, 10000);
       
-    } catch (error) {
-      console.error('Error initializing feeds:', error);
+      throw error;
     }
   }
 
   private startScheduledUpdates() {
+    if (this.feeds.length === 0) {
+      console.log('No feeds loaded - skipping scheduled updates setup');
+      return;
+    }
+    
+    console.log(`Setting up scheduled updates for ${this.feeds.length} feeds (every 10 minutes)`);
+    
     // Update feeds every 10 minutes for better freshness
     cron.schedule('*/10 * * * *', () => {
-      console.log('Starting scheduled feed update...');
-      this.updateAllFeeds().catch(console.error);
+      console.log('🕐 Scheduled feed update triggered (10-minute cycle)');
+      this.updateAllFeeds().catch((error) => {
+        console.error('Scheduled feed update failed:', error);
+      });
     });
     
-    // Run initial update immediately on startup
+    // Run initial update immediately after initialization
     setTimeout(() => {
-      console.log('Running initial feed update...');
-      this.updateAllFeeds().catch(console.error);
-    }, 5000); // 5 second delay to ensure database is ready
+      console.log('🚀 Running initial feed update after startup...');
+      this.updateAllFeeds().catch((error) => {
+        console.error('Initial feed update failed:', error);
+      });
+    }, 2000); // Shorter delay since we're already initialized
   }
 
   async updateAllFeeds(): Promise<void> {
-    console.log('Updating all feeds for comprehensive news distribution...');
+    await this.ensureInitialized();
     
-    const updatePromises = this.feeds
-      .filter(feed => feed.isActive)
-      .map(feed => this.updateFeed(feed));
+    console.log(`Updating all feeds for comprehensive news distribution... (${this.feeds.length} feeds loaded)`);
+    
+    const activeFeeds = this.feeds.filter(feed => feed.isActive);
+    console.log(`Processing ${activeFeeds.length} active feeds out of ${this.feeds.length} total feeds`);
+    
+    if (activeFeeds.length === 0) {
+      console.log('No active feeds found to update');
+      return;
+    }
+    
+    const updatePromises = activeFeeds.map(feed => this.updateFeed(feed));
     
     try {
       await Promise.allSettled(updatePromises);
-      console.log('Feed update cycle completed');
+      console.log(`Feed update cycle completed - processed ${activeFeeds.length} feeds`);
     } catch (error) {
       console.error('Error updating feeds:', error);
     }
@@ -593,11 +649,14 @@ class FeedAggregator {
     }
   }
 
-  getFeeds(): FeedConfig[] {
+  async getFeeds(): Promise<FeedConfig[]> {
+    await this.ensureInitialized();
     return this.feeds;
   }
 
-  getFeedStats(): any {
+  async getFeedStats(): Promise<any> {
+    await this.ensureInitialized();
+    
     const activeFeeds = this.feeds.filter(f => f.isActive).length;
     const totalFeeds = this.feeds.length;
     const lastUpdate = Math.max(...Array.from(this.lastUpdateTime.values()).map(d => d.getTime()));
@@ -606,7 +665,7 @@ class FeedAggregator {
       totalFeeds,
       activeFeeds,
       inactiveFeeds: totalFeeds - activeFeeds,
-      lastUpdate: lastUpdate ? new Date(lastUpdate) : null,
+      lastUpdate: lastUpdate > 0 ? new Date(lastUpdate) : null,
       categoryCoverage: this.feeds.reduce((acc, feed) => {
         acc[feed.categoryId] = (acc[feed.categoryId] || 0) + 1;
         return acc;
@@ -615,13 +674,15 @@ class FeedAggregator {
   }
 
   async refreshFeeds(): Promise<void> {
-    console.log('Manual feed refresh triggered...');
+    console.log('🔄 Manual feed refresh triggered...');
     await this.initializeFeeds();
     await this.updateAllFeeds();
   }
 
   async updateSingleFeed(feedId: number): Promise<void> {
-    console.log(`Manual refresh for feed ID: ${feedId}`);
+    await this.ensureInitialized();
+    
+    console.log(`🔄 Manual refresh for feed ID: ${feedId}`);
     
     // Reload feeds to get the latest configuration
     await this.initializeFeeds();
@@ -630,33 +691,36 @@ class FeedAggregator {
     const feed = this.feeds.find(f => f.id === feedId.toString());
     if (feed && feed.isActive) {
       await this.updateFeed(feed);
-      console.log(`Feed ${feed.name} updated successfully`);
+      console.log(`✅ Feed ${feed.name} updated successfully`);
     } else {
-      console.log(`Feed with ID ${feedId} not found or inactive`);
+      console.log(`⚠️ Feed with ID ${feedId} not found or inactive`);
     }
   }
 }
 
-// Export function to create feedAggregator instance on demand
+// Export function to create feedAggregator instance using factory pattern
 let feedAggregatorInstance: FeedAggregator | null = null;
 
 export const feedAggregator = {
   getInstance: async (): Promise<FeedAggregator> => {
     if (!feedAggregatorInstance) {
       try {
-        console.log('Initializing FeedAggregator instance...');
-        feedAggregatorInstance = new FeedAggregator();
-        console.log('FeedAggregator initialized successfully');
+        console.log('🏭 Creating FeedAggregator instance using factory pattern...');
+        feedAggregatorInstance = await FeedAggregator.create();
+        console.log('✅ FeedAggregator instance created and initialized successfully');
       } catch (error) {
-        console.error('Failed to initialize FeedAggregator:', error);
+        console.error('❌ Failed to create FeedAggregator instance:', error);
         throw error;
       }
     }
     return feedAggregatorInstance;
   },
   
-  // Expose methods for backward compatibility
-  get feeds() { return feedAggregatorInstance?.getFeeds() || []; },
+  // Expose methods for backward compatibility (now async)
+  async getFeeds() { 
+    const instance = await this.getInstance();
+    return instance.getFeeds();
+  },
   
   async initializeFeeds() {
     const instance = await this.getInstance();
