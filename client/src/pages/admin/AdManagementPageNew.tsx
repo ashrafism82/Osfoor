@@ -23,6 +23,7 @@ const adFormSchema = z.object({
   adType: z.enum(['top', 'bottom', 'background', 'sponsored']),
   imageUrl: z.string().optional(),
   title: z.string().optional(),
+  headline: z.string().default("المحتوى المدعوم"),
   url: z.string().url("يجب أن يكون رابط صحيح").optional().or(z.literal("")),
   categoryId: z.coerce.number().optional(),
   countryId: z.coerce.number().optional(),
@@ -51,6 +52,7 @@ export default function AdManagementPageNew() {
       adType: 'top',
       imageUrl: '',
       title: '',
+      headline: 'المحتوى المدعوم',
       url: '',
       isActive: true,
       googleAdsense: false,
@@ -142,8 +144,8 @@ export default function AdManagementPageNew() {
       adType: ad.adType as any,
       imageUrl: ad.imageUrl || '',
       title: ad.title || '',
+      headline: ad.headline || 'المحتوى المدعوم',
       url: ad.url || '',
-
       categoryId: ad.categoryId || undefined,
       countryId: ad.countryId || undefined,
       startDate: ad.startDate ? new Date(ad.startDate).toISOString().split('T')[0] : '',
@@ -377,6 +379,25 @@ export default function AdManagementPageNew() {
                                 <Input 
                                   {...field} 
                                   placeholder="عنوان المحتوى المدعوم"
+                                  className="text-right"
+                                  dir="rtl"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="headline"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-right block text-gray-700 dark:text-gray-300">عنوان القسم</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  {...field} 
+                                  placeholder="المحتوى المدعوم"
                                   className="text-right"
                                   dir="rtl"
                                 />
