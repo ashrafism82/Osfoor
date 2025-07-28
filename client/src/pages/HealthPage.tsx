@@ -1,12 +1,9 @@
 import { Header } from "../components/Header";
-import { HealthColumns } from "../components/HealthColumns";
+import { AdminCategoryPage } from "../components/AdminCategoryPage";
 import { Footer } from "../components/Footer";
 import { TopAdBanner, BottomAdBanner, BackgroundAd } from "../components/AdBanner";
 
-import { useState } from "react";
-
 export default function HealthPage() {
-
   return (
     <div className="relative bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       {/* Background Ad */}
@@ -31,7 +28,7 @@ export default function HealthPage() {
           {/* Health Categories Grid */}
           <section className="mb-12">
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">صحة</h1>
-            <HealthColumns />
+            <AdminCategoryPage categoryName="health" categoryNameAr="صحة" />
           </section>
 
           {/* Bottom Ad Banner */}

@@ -1,12 +1,9 @@
 import { Header } from "../components/Header";
-import { ScienceColumns } from "../components/ScienceColumns";
+import { AdminCategoryPage } from "../components/AdminCategoryPage";
 import { Footer } from "../components/Footer";
 import { TopAdBanner, BottomAdBanner, BackgroundAd } from "../components/AdBanner";
 
-import { useState } from "react";
-
 export default function SciencePage() {
-
   return (
     <div className="relative bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       {/* Background Ad */}
@@ -31,7 +28,7 @@ export default function SciencePage() {
           {/* Science Categories Grid */}
           <section className="mb-12">
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">علوم</h1>
-            <ScienceColumns />
+            <AdminCategoryPage categoryName="science" categoryNameAr="علوم" />
           </section>
 
           {/* Bottom Ad Banner */}
