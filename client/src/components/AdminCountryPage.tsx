@@ -286,12 +286,7 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     ? parseInt(countryId.replace('country-', '')) 
     : countryId;
 
-  // Fetch native ads for this specific country (filter by country ID)  
-  const { data: nativeAds = [] } = useQuery({
-    queryKey: [`/api/native-ads/country/${numericCountryId}`],
-    enabled: !!numericCountryId && !isNaN(Number(numericCountryId)),
-    staleTime: 30000,
-  });
+
 
   // Fetch sponsored ads from advertisement management system
   const { data: sponsoredAds = [] } = useQuery({
@@ -337,8 +332,8 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     );
   }
 
-  // Combine native ads and sponsored ads for display
-  const combinedAds = [...(Array.isArray(nativeAds) ? nativeAds : []), ...(Array.isArray(sponsoredAds) ? sponsoredAds : [])];
+  // Use only sponsored ads from unified Ad Management system
+  const combinedAds = Array.isArray(sponsoredAds) ? sponsoredAds : [];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
@@ -472,12 +467,12 @@ function SubcategoryCard({
 }
 
 function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], countryName: string }) {
-  // Function to handle native ad click tracking
-  const handleNativeAdClick = async (ad: any) => {
+  // Function to handle sponsored ad click tracking (now from unified Ad Management)
+  const handleSponsoredAdClick = async (ad: any) => {
     try {
-      await fetch(`/api/admin/native-ads/${ad.id}/click`, { method: 'POST' });
+      await fetch(`/api/ads/${ad.id}/click`, { method: 'POST' });
     } catch (error) {
-      console.error('Failed to track native ad click:', error);
+      console.error('Failed to track sponsored ad click:', error);
     }
   };
 
@@ -508,7 +503,7 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
               target="_blank"
               rel="noopener noreferrer"
               className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0"
-              onClick={() => handleNativeAdClick(ad)}
+              onClick={() => handleSponsoredAdClick(ad)}
             >
               <div className="flex items-start gap-2">
                 <span className="flex-1 font-medium text-amber-800 dark:text-amber-200 leading-tight">{ad.title}</span>

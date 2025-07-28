@@ -231,12 +231,7 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
     staleTime: 30000,
   });
 
-  // Fetch native ads for this category
-  const { data: nativeAds = [] } = useQuery({
-    queryKey: ['/api/admin/native-ads'],
-    queryFn: () => fetch('/api/admin/native-ads').then(res => res.json()),
-    staleTime: 30000,
-  });
+
 
   if (adminCategoriesLoading) {
     return (
@@ -279,10 +274,17 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
     .filter(sub => sub.isActive)
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 
-  // Filter native ads for this category
-  const categoryNativeAds = nativeAds.filter((ad: any) => 
+  // Fetch sponsored ads from unified Ad Management system
+  const { data: sponsoredAds = [] } = useQuery({
+    queryKey: [`/api/sponsored-ads/category/${currentCategory.id}`],
+    enabled: !!currentCategory.id,
+    staleTime: 30000,
+  });
+
+  // Filter sponsored ads for this category from unified Ad Management system
+  const categorySponsoredAds = (sponsoredAds as any[]).filter((ad: any) => 
     ad.categoryId === currentCategory.id && ad.isActive && 
-    (!ad.expiresAt || new Date(ad.expiresAt) > new Date())
+    (!ad.endDate || new Date(ad.endDate) > new Date())
   );
 
   // Separate native ads subcategories from regular subcategories
@@ -300,7 +302,7 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
     !sub.nameEn?.toLowerCase().includes('native ads')
   );
 
-  if (activeSubcategories.length === 0 && categoryNativeAds.length === 0) {
+  if (activeSubcategories.length === 0 && categorySponsoredAds.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
         <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
@@ -325,10 +327,10 @@ export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategor
         />
       ))}
       
-      {/* Sponsored Content Subcategory - if there are native ads (always last) */}
-      {categoryNativeAds.length > 0 && (
+      {/* Sponsored Content Subcategory - if there are sponsored ads (always last) */}
+      {categorySponsoredAds.length > 0 && (
         <SponsoredContentCard 
-          nativeAds={categoryNativeAds}
+          nativeAds={categorySponsoredAds}
           categoryName={currentCategory.name}
         />
       )}
@@ -434,13 +436,13 @@ function SubcategoryCard({
 }
 
 function SponsoredContentCard({ nativeAds, categoryName }: { nativeAds: any[], categoryName: string }) {
-  // Function to handle native ad click tracking
-  const handleNativeAdClick = async (ad: any) => {
+  // Function to handle sponsored ad click tracking (now from unified Ad Management)
+  const handleSponsoredAdClick = async (ad: any) => {
     try {
-      await fetch(`/api/admin/native-ads/${ad.id}/click`, { method: 'POST' });
-      trackEvent('native_ad_click', categoryName, ad.title);
+      await fetch(`/api/ads/${ad.id}/click`, { method: 'POST' });
+      trackEvent('sponsored_ad_click', categoryName, ad.title);
     } catch (error) {
-      console.error('Failed to track native ad click:', error);
+      console.error('Failed to track sponsored ad click:', error);
     }
   };
 
@@ -453,7 +455,7 @@ function SponsoredContentCard({ nativeAds, categoryName }: { nativeAds: any[], c
           </div>
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
-              {nativeAds.length > 0 && nativeAds[0].headline ? nativeAds[0].headline : 'المحتوى المدعوم'}
+              {nativeAds.length > 0 && nativeAds[0].source ? nativeAds[0].source : 'المحتوى المدعوم'}
             </h3>
             <span className="bg-yellow-400 text-yellow-900 text-xs px-2 py-1 rounded-full font-medium">
               مدفوع
@@ -469,7 +471,7 @@ function SponsoredContentCard({ nativeAds, categoryName }: { nativeAds: any[], c
               target="_blank"
               rel="noopener noreferrer"
               className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
-              onClick={() => handleNativeAdClick(ad)}
+              onClick={() => handleSponsoredAdClick(ad)}
             >
               <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
                 <div className="flex items-start gap-2">

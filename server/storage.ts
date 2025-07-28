@@ -112,18 +112,7 @@ export interface IStorage {
   updateContactMessageStatus(id: number, status: string, adminNotes?: string): Promise<ContactMessage>;
   markContactMessageAsResolved(id: number, isResolved: boolean): Promise<ContactMessage>;
   
-  // Native Ads operations
-  getNativeAds(): Promise<NativeAd[]>;
-  getNativeAdsBySubcategory(subcategoryId: number): Promise<NativeAd[]>;
-  getNativeAdsByCategory(categoryId: number): Promise<NativeAd[]>;
-  getNativeAdsByCountry(countryId: number): Promise<NativeAd[]>;
-  getActiveNativeAds(): Promise<NativeAd[]>;
-  getNativeAdById(id: number): Promise<NativeAd | undefined>;
-  createNativeAd(nativeAd: InsertNativeAd): Promise<NativeAd>;
-  updateNativeAd(id: number, updates: Partial<InsertNativeAd>): Promise<NativeAd | undefined>;
-  deleteNativeAd(id: number): Promise<boolean>;
-  incrementNativeAdViews(id: number): Promise<void>;
-  incrementNativeAdClicks(id: number): Promise<void>;
+
 
   // Ad Management operations
   getAdBanners(): Promise<AdBanner[]>;
@@ -852,45 +841,11 @@ class DatabaseStorage implements IStorage {
   }
 
   // Native Ads implementation
-  async getNativeAds(): Promise<NativeAd[]> {
-    return await db.select().from(nativeAds).orderBy(desc(nativeAds.createdAt));
-  }
 
-  async getNativeAdsBySubcategory(subcategoryId: number): Promise<NativeAd[]> {
-    const now = new Date();
-    return await db.select()
-      .from(nativeAds)
-      .where(
-        and(
-          eq(nativeAds.subcategoryId, subcategoryId),
-          eq(nativeAds.isActive, true),
-          or(
-            isNull(nativeAds.expiresAt),
-            sql`${nativeAds.expiresAt} > ${now}`
-          )
-        )
-      )
-      .orderBy(desc(nativeAds.createdAt))
-      .limit(5);
-  }
 
-  async getNativeAdsByCategory(categoryId: number): Promise<NativeAd[]> {
-    const now = new Date();
-    return await db.select()
-      .from(nativeAds)
-      .where(
-        and(
-          eq(nativeAds.categoryId, categoryId),
-          eq(nativeAds.isActive, true),
-          or(
-            isNull(nativeAds.expiresAt),
-            sql`${nativeAds.expiresAt} > ${now}`
-          )
-        )
-      )
-      .orderBy(desc(nativeAds.createdAt))
-      .limit(5);
-  }
+
+
+
 
   // Sponsored ads from advertisement management system
   async getSponsoredAdsByCountry(countryId: number): Promise<AdBanner[]> {
@@ -931,111 +886,19 @@ class DatabaseStorage implements IStorage {
       .limit(5);
   }
 
-  async getNativeAdsByCountry(countryId: number): Promise<NativeAd[]> {
-    const now = new Date();
-    return await db.select()
-      .from(nativeAds)
-      .where(
-        and(
-          eq(nativeAds.countryId, countryId),
-          eq(nativeAds.isActive, true),
-          or(
-            isNull(nativeAds.expiresAt),
-            sql`${nativeAds.expiresAt} > ${now}`
-          )
-        )
-      )
-      .orderBy(desc(nativeAds.createdAt))
-      .limit(5);
-  }
 
-  async getActiveNativeAds(): Promise<NativeAd[]> {
-    const now = new Date();
-    return await db.select()
-      .from(nativeAds)
-      .where(
-        and(
-          eq(nativeAds.isActive, true),
-          or(
-            isNull(nativeAds.expiresAt),
-            sql`${nativeAds.expiresAt} > ${now}`
-          )
-        )
-      )
-      .orderBy(desc(nativeAds.createdAt));
-  }
 
-  async getNativeAdById(id: number): Promise<NativeAd | undefined> {
-    const [nativeAd] = await db.select().from(nativeAds).where(eq(nativeAds.id, id));
-    return nativeAd || undefined;
-  }
 
-  async createNativeAd(nativeAd: InsertNativeAd): Promise<NativeAd> {
-    // Calculate expiration date if duration is provided
-    let expiresAt = nativeAd.expiresAt ? new Date(nativeAd.expiresAt) : null;
-    if (nativeAd.durationDays && !expiresAt) {
-      const now = new Date();
-      expiresAt = new Date(now.getTime() + (nativeAd.durationDays * 24 * 60 * 60 * 1000));
-    }
 
-    const [created] = await db.insert(nativeAds)
-      .values({
-        title: nativeAd.title,
-        url: nativeAd.url,
-        categoryId: nativeAd.categoryId,
-        subcategoryId: nativeAd.subcategoryId,
-        countryId: nativeAd.countryId,
-        isActive: nativeAd.isActive,
-        durationDays: nativeAd.durationDays,
-        expiresAt
-      })
-      .returning();
-    return created;
-  }
 
-  async updateNativeAd(id: number, updates: Partial<InsertNativeAd>): Promise<NativeAd | undefined> {
-    // Prepare update data with proper type conversion
-    const updateData: any = {};
-    
-    if (updates.title !== undefined) updateData.title = updates.title;
-    if (updates.url !== undefined) updateData.url = updates.url;
-    if (updates.categoryId !== undefined) updateData.categoryId = updates.categoryId;
-    if (updates.subcategoryId !== undefined) updateData.subcategoryId = updates.subcategoryId;
-    if (updates.countryId !== undefined) updateData.countryId = updates.countryId;
-    if (updates.isActive !== undefined) updateData.isActive = updates.isActive;
-    if (updates.durationDays !== undefined) updateData.durationDays = updates.durationDays;
-    
-    // Handle expiresAt properly
-    if (updates.expiresAt !== undefined) {
-      updateData.expiresAt = updates.expiresAt ? new Date(updates.expiresAt) : null;
-    } else if (updates.durationDays) {
-      const now = new Date();
-      updateData.expiresAt = new Date(now.getTime() + (updates.durationDays * 24 * 60 * 60 * 1000));
-    }
 
-    const [updated] = await db.update(nativeAds)
-      .set(updateData)
-      .where(eq(nativeAds.id, id))
-      .returning();
-    return updated || undefined;
-  }
 
-  async deleteNativeAd(id: number): Promise<boolean> {
-    const result = await db.delete(nativeAds).where(eq(nativeAds.id, id));
-    return (result.rowCount || 0) > 0;
-  }
 
-  async incrementNativeAdViews(id: number): Promise<void> {
-    await db.update(nativeAds)
-      .set({ viewCount: sql`${nativeAds.viewCount} + 1` })
-      .where(eq(nativeAds.id, id));
-  }
 
-  async incrementNativeAdClicks(id: number): Promise<void> {
-    await db.update(nativeAds)
-      .set({ clickCount: sql`${nativeAds.clickCount} + 1` })
-      .where(eq(nativeAds.id, id));
-  }
+
+
+
+
 
   async applyDefaultKeywordsToAllFeeds(): Promise<number> {
     // Default keyword mapping from feedAggregator.ts
