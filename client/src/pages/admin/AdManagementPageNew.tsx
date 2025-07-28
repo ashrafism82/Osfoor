@@ -588,14 +588,14 @@ export default function AdManagementPageNew() {
                           <FormLabel>استهداف دولة (اختياري)</FormLabel>
                           <Select 
                             onValueChange={(value) => {
-                              const newValue = value === 'all' ? undefined : parseInt(value);
+                              const newValue = parseInt(value);
                               field.onChange(newValue);
                               // Clear category selection when country is selected
                               if (newValue) {
                                 form.setValue('categoryId', undefined);
                               }
                             }} 
-                            value={field.value?.toString() || 'all'}
+                            value={field.value?.toString() || ''}
                             disabled={!!form.watch('categoryId')}
                           >
                             <FormControl>
@@ -604,7 +604,6 @@ export default function AdManagementPageNew() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="all">جميع الدول</SelectItem>
                               {countries.map((country: any) => (
                                 <SelectItem key={country.id} value={country.id.toString()}>
                                   {country.name}
