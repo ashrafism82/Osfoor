@@ -357,16 +357,7 @@ export function Header({}: HeaderProps) {
                   تكنولوجيا
                 </a>
                 
-                <a 
-                  href="/category/ترفيه" 
-                  onClick={() => {
-                    trackEvent('navigation_click', 'mobile_menu', 'entertainment');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="block px-4 py-3 text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg font-medium"
-                >
-                  ترفيه
-                </a>
+
                 
                 <a 
                   href="/category/أعمال" 
@@ -439,6 +430,13 @@ export function Header({}: HeaderProps) {
                         className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
                       >
                         ثقافة
+                      </a>
+                      <a 
+                        href="/entertainment" 
+                        onClick={() => { trackEvent('mobile_category_click', 'mobile_menu', 'entertainment'); setIsMobileMenuOpen(false); }}
+                        className="flex items-center px-6 py-2 text-sm text-[#EC4E20] hover:text-[#FF9505] hover:bg-gray-50 rounded-lg"
+                      >
+                        ترفيه
                       </a>
                     </div>
                   )}
