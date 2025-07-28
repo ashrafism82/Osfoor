@@ -1,7 +1,7 @@
 import { Header } from "../components/Header";
 import { AdminCategoryPage } from "../components/AdminCategoryPage";
 import { Footer } from "../components/Footer";
-import { TopAdBanner, BottomAdBanner, BackgroundAd } from "../components/AdBanner";
+import { BackgroundAd } from "../components/AdBanner";
 
 export default function HealthPage() {
   return (
@@ -22,18 +22,11 @@ export default function HealthPage() {
         ></div>
         
         <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8">
-          {/* Top Ad Banner */}
-          <TopAdBanner categoryId={5} className="mb-8" />
-          
           {/* Health Categories Grid */}
           <section className="mb-12">
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">صحة</h1>
             <AdminCategoryPage categoryName="health" categoryNameAr="صحة" />
           </section>
-
-          {/* Bottom Ad Banner */}
-          <BottomAdBanner categoryId={5} className="mb-8" />
-
         </main>
       </div>
       
