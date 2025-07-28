@@ -478,8 +478,14 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
 
   // Function to format time ago for native ads
   const formatTimeAgo = (dateString: string): string => {
+    if (!dateString) return 'مدفوع';
+    
     const now = new Date();
     const publishedDate = new Date(dateString);
+    
+    // Check if date is valid
+    if (isNaN(publishedDate.getTime())) return 'مدفوع';
+    
     const diffInMinutes = Math.floor((now.getTime() - publishedDate.getTime()) / (1000 * 60));
     
     if (diffInMinutes < 60) {
@@ -529,7 +535,7 @@ function SponsoredContentCard({ nativeAds, countryName }: { nativeAds: any[], co
                 </div>
               </div>
               <div className="text-xs text-amber-700 dark:text-amber-300">
-                إعلان • منذ {formatTimeAgo(ad.createdAt)}
+                إعلان • {ad.publishedAt ? `منذ ${formatTimeAgo(ad.publishedAt)}` : 'مدفوع'}
               </div>
             </a>
           ))}
