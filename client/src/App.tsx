@@ -52,7 +52,7 @@ import BlogPage from "@/pages/BlogPage";
 import BlogPostPage from "@/pages/BlogPostPage";
 import ArabicBlogPage from "@/pages/ArabicBlogPage";
 import BlogManagementPage from "@/pages/admin/BlogManagementPage";
-import ArabicBlogManagementPage from "@/pages/admin/ArabicBlogManagementPage";
+// import ArabicBlogManagementPage from "@/pages/admin/ArabicBlogManagementPage";
 import { ProductBlogManagementPage } from "@/pages/admin/ProductBlogManagementPage";
 import { ExperimentsManagementPage } from "@/pages/admin/ExperimentsManagementPage";
 import ExperimentsPage from "@/pages/ExperimentsPage";
@@ -210,7 +210,7 @@ function Router() {
       <Route path="/admin/feeds" component={FeedManagementPage} />
       <Route path="/admin/rss" component={AdminRSSManagement} />
       <Route path="/admin/blog" component={BlogManagementPage} />
-      <Route path="/admin/arabic-blog" component={ArabicBlogManagementPage} />
+      {/* <Route path="/admin/arabic-blog" component={ArabicBlogManagementPage} /> */}
       <Route path="/admin/product-blog" component={ProductBlogManagementPage} />
       <Route path="/admin/experiments" component={ExperimentsManagementPage} />
 

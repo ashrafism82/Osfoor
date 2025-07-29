@@ -81,8 +81,6 @@ export default function SponsoredPage() {
       </main>
 
       <Footer />
-      
-      )}
     </div>
   );
 }
