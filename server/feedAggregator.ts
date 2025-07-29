@@ -37,6 +37,8 @@ interface ParsedArticle {
   originalLanguage?: string;
   translationConfidence?: number;
   osfoorAISummary?: string;
+  isFresh?: boolean;
+  priority?: string;
 }
 
 class FeedAggregator {
@@ -658,9 +660,7 @@ export const feedAggregator = {
     return instance.updateFeedStatus(feedId, isActive);
   },
   
-  getFeeds() {
-    return feedAggregatorInstance?.getFeeds() || [];
-  },
+
   
   getFeedStats() {
     return feedAggregatorInstance?.getFeedStats() || { totalFeeds: 0, activeFeeds: 0, inactiveFeeds: 0, lastUpdate: null, categoryCoverage: {} };
