@@ -13,7 +13,8 @@ import {
   Menu,
   X,
   MessageSquare,
-  FileText
+  FileText,
+  Beaker
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -51,7 +52,11 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       label: 'مدونة المنتج',
       path: '/admin/product-blog'
     },
-
+    {
+      icon: Beaker,
+      label: 'إدارة التجارب',
+      path: '/admin/experiments'
+    },
     {
       icon: Youtube,
       label: 'اليوتيوب',
