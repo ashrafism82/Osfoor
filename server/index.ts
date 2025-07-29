@@ -76,6 +76,10 @@ app.use((req, res, next) => {
         try {
           log('🚀 Initializing feed aggregator and translation services...');
           
+          // Initialize experiments database
+          const { storage } = await import('./storage');
+          await storage.initializeExperiments();
+          
           // Import and initialize FeedAggregator with factory pattern
           const { feedAggregator } = await import('./feedAggregator');
           const aggregatorInstance = await feedAggregator.getInstance();

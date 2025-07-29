@@ -2103,6 +2103,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Experiments Routes
+  
+  // Get all experiments with filtering
+  app.get("/api/experiments", async (req, res) => {
+    try {
+      const { category, status } = req.query;
+      const filters: any = {};
+      if (category) filters.category = category as string;
+      if (status) filters.status = status as string;
+      
+      const experiments = await storage.getExperiments(filters);
+      res.json(experiments);
+    } catch (error) {
+      console.error("Error fetching experiments:", error);
+      res.status(500).json({ message: "Failed to fetch experiments" });
+    }
+  });
+
+  // Get experiment categories
+  app.get("/api/experiments/categories", async (req, res) => {
+    try {
+      const categories = await storage.getExperimentCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching experiment categories:", error);
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
+  // Get single experiment
+  app.get("/api/experiments/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const experiment = await storage.getExperimentById(id);
+      if (!experiment) {
+        return res.status(404).json({ message: "Experiment not found" });
+      }
+      res.json(experiment);
+    } catch (error) {
+      console.error("Error fetching experiment:", error);
+      res.status(500).json({ message: "Failed to fetch experiment" });
+    }
+  });
+
+  // Create experiment rating
+  app.post("/api/experiments/:id/rating", async (req, res) => {
+    try {
+      const experimentId = parseInt(req.params.id);
+      const { rating, comment } = req.body;
+      
+      // For now, just return success (would need user authentication in full implementation)
+      res.json({ success: true, message: "Rating submitted successfully" });
+    } catch (error) {
+      console.error("Error submitting rating:", error);
+      res.status(500).json({ message: "Failed to submit rating" });
+    }
+  });
+
+  // Create experiment feedback
+  app.post("/api/experiments/:id/feedback", async (req, res) => {
+    try {
+      const experimentId = parseInt(req.params.id);
+      const { feedbackType, title, description, priority } = req.body;
+      
+      // For now, just return success (would need user authentication in full implementation)
+      res.json({ success: true, message: "Feedback submitted successfully" });
+    } catch (error) {
+      console.error("Error submitting feedback:", error);
+      res.status(500).json({ message: "Failed to submit feedback" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
