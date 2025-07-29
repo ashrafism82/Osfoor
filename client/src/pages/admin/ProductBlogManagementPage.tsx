@@ -28,7 +28,11 @@ import {
   Users, 
   FileText,
   Tag,
-  Folder
+  Folder,
+  Beaker,
+  Star,
+  Activity,
+  Settings
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -70,6 +74,27 @@ interface BlogTag {
   createdAt: string;
 }
 
+interface Experiment {
+  id: number;
+  name: string;
+  nameAr: string;
+  description: string;
+  descriptionAr: string;
+  category: string;
+  categoryAr: string;
+  status: 'alpha' | 'beta' | 'stable';
+  icon: string;
+  route: string;
+  isActive: boolean;
+  requiresAuth: boolean;
+  averageRating: string;
+  totalRatings: number;
+  userCount: number;
+  features: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface BlogAnalytics {
   summary: {
     totalPosts: number;
@@ -106,13 +131,30 @@ const categoryFormSchema = z.object({
   isActive: z.boolean()
 });
 
+const experimentFormSchema = z.object({
+  name: z.string().min(1, "اسم التجربة مطلوب"),
+  nameAr: z.string().min(1, "الاسم العربي مطلوب"),
+  description: z.string().min(1, "الوصف مطلوب"),
+  descriptionAr: z.string().min(1, "الوصف العربي مطلوب"),
+  category: z.string().min(1, "التصنيف مطلوب"),
+  categoryAr: z.string().min(1, "التصنيف العربي مطلوب"),
+  status: z.enum(['alpha', 'beta', 'stable']),
+  icon: z.string().min(1, "الأيقونة مطلوبة"),
+  route: z.string().min(1, "المسار مطلوب"),
+  isActive: z.boolean(),
+  requiresAuth: z.boolean(),
+  features: z.array(z.string()).default([])
+});
+
 export const ProductBlogManagementPage = () => {
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<BlogCategory | null>(null);
+  const [selectedExperiment, setSelectedExperiment] = useState<Experiment | null>(null);
   const [isPostDialogOpen, setIsPostDialogOpen] = useState(false);
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
+  const [isExperimentDialogOpen, setIsExperimentDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<{type: 'post' | 'category', id: number} | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{type: 'post' | 'category' | 'experiment', id: number} | null>(null);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -204,6 +246,14 @@ export const ProductBlogManagementPage = () => {
     }
   });
 
+  const { data: experiments = [], isLoading: experimentsLoading } = useQuery({
+    queryKey: ["/api/experiments"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/experiments");
+      return response.json();
+    }
+  });
+
   // Mutations
   const createPostMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -280,6 +330,43 @@ export const ProductBlogManagementPage = () => {
     }
   });
 
+  // Experiments mutations
+  const createExperimentMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("POST", "/api/admin/experiments", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/experiments"] });
+      setIsExperimentDialogOpen(false);
+      toast({ title: "تم إنشاء التجربة بنجاح" });
+    }
+  });
+
+  const updateExperimentMutation = useMutation({
+    mutationFn: async ({ id, ...data }: any) => {
+      const response = await apiRequest("PUT", `/api/admin/experiments/${id}`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/experiments"] });
+      setIsExperimentDialogOpen(false);
+      toast({ title: "تم تحديث التجربة بنجاح" });
+    }
+  });
+
+  const deleteExperimentMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("DELETE", `/api/admin/experiments/${id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/experiments"] });
+      setIsDeleteDialogOpen(false);
+      toast({ title: "تم حذف التجربة بنجاح" });
+    }
+  });
+
   // Forms
   const postForm = useForm({
     resolver: zodResolver(postFormSchema),
@@ -310,6 +397,24 @@ export const ProductBlogManagementPage = () => {
     }
   });
 
+  const experimentForm = useForm({
+    resolver: zodResolver(experimentFormSchema),
+    defaultValues: {
+      name: "",
+      nameAr: "",
+      description: "",
+      descriptionAr: "",
+      category: "",
+      categoryAr: "",
+      status: "beta" as const,
+      icon: "",
+      route: "",
+      isActive: true,
+      requiresAuth: false,
+      features: []
+    }
+  });
+
   // Handle form submissions
   const onPostSubmit = (data: any) => {
     const formattedData = {
@@ -331,6 +436,14 @@ export const ProductBlogManagementPage = () => {
       updateCategoryMutation.mutate({ id: selectedCategory.id, ...data });
     } else {
       createCategoryMutation.mutate(data);
+    }
+  };
+
+  const onExperimentSubmit = (data: any) => {
+    if (selectedExperiment) {
+      updateExperimentMutation.mutate({ id: selectedExperiment.id, ...data });
+    } else {
+      createExperimentMutation.mutate(data);
     }
   };
 
@@ -368,17 +481,56 @@ export const ProductBlogManagementPage = () => {
     setIsCategoryDialogOpen(true);
   };
 
-  const openDeleteDialog = (type: 'post' | 'category', id: number) => {
+  const openDeleteDialog = (type: 'post' | 'category' | 'experiment', id: number) => {
     setDeleteTarget({ type, id });
     setIsDeleteDialogOpen(true);
+  };
+
+  const openExperimentDialog = (experiment?: Experiment) => {
+    if (experiment) {
+      setSelectedExperiment(experiment);
+      experimentForm.reset({
+        name: experiment.name,
+        nameAr: experiment.nameAr,
+        description: experiment.description,
+        descriptionAr: experiment.descriptionAr,
+        category: experiment.category,
+        categoryAr: experiment.categoryAr,
+        status: experiment.status,
+        icon: experiment.icon,
+        route: experiment.route,
+        isActive: experiment.isActive,
+        requiresAuth: experiment.requiresAuth,
+        features: experiment.features
+      });
+    } else {
+      setSelectedExperiment(null);
+      experimentForm.reset({
+        name: "",
+        nameAr: "",
+        description: "",
+        descriptionAr: "",
+        category: "",
+        categoryAr: "",
+        status: "beta" as const,
+        icon: "",
+        route: "",
+        isActive: true,
+        requiresAuth: false,
+        features: []
+      });
+    }
+    setIsExperimentDialogOpen(true);
   };
 
   const handleDelete = () => {
     if (deleteTarget) {
       if (deleteTarget.type === 'post') {
         deletePostMutation.mutate(deleteTarget.id);
-      } else {
+      } else if (deleteTarget.type === 'category') {
         deleteCategoryMutation.mutate(deleteTarget.id);
+      } else if (deleteTarget.type === 'experiment') {
+        deleteExperimentMutation.mutate(deleteTarget.id);
       }
     }
   };
@@ -420,10 +572,11 @@ export const ProductBlogManagementPage = () => {
       </div>
 
       <Tabs defaultValue="analytics" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="analytics">التحليلات</TabsTrigger>
           <TabsTrigger value="posts">المقالات</TabsTrigger>
           <TabsTrigger value="categories">التصنيفات</TabsTrigger>
+          <TabsTrigger value="experiments">التجارب</TabsTrigger>
           <TabsTrigger value="settings">الإعدادات</TabsTrigger>
         </TabsList>
 
@@ -653,6 +806,89 @@ export const ProductBlogManagementPage = () => {
               </Card>
             ))}
           </div>
+        </TabsContent>
+
+        {/* Experiments Tab */}
+        <TabsContent value="experiments" className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">إدارة التجارب</h2>
+            <Button 
+              onClick={() => openExperimentDialog()} 
+              className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white"
+            >
+              <Plus className="h-4 w-4 ml-2" />
+              تجربة جديدة
+            </Button>
+          </div>
+
+          {experimentsLoading ? (
+            <div className="flex justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#EC4E20]"></div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {experiments.map((experiment: any) => (
+                <Card key={experiment.id} className="hover:shadow-md transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center space-x-reverse space-x-2">
+                        <div className="w-8 h-8 bg-[#EC4E20] text-white rounded-full flex items-center justify-center text-sm font-bold">
+                          {experiment.icon || "🧪"}
+                        </div>
+                        <div>
+                          <CardTitle className="text-lg text-gray-900 dark:text-white">{experiment.nameAr}</CardTitle>
+                          <CardDescription className="text-sm text-gray-600 dark:text-gray-300">
+                            {experiment.categoryAr}
+                          </CardDescription>
+                        </div>
+                      </div>
+                      <Badge 
+                        variant={experiment.status === 'stable' ? 'default' : experiment.status === 'beta' ? 'secondary' : 'outline'}
+                        className="text-xs"
+                      >
+                        {experiment.status === 'stable' ? 'مستقر' : experiment.status === 'beta' ? 'تجريبي' : 'تطوير'}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">
+                      {experiment.descriptionAr}
+                    </p>
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-reverse space-x-2">
+                        <Badge variant={experiment.isActive ? 'default' : 'secondary'} className="text-xs">
+                          {experiment.isActive ? 'نشط' : 'غير نشط'}
+                        </Badge>
+                        {experiment.requiresAuth && (
+                          <Badge variant="outline" className="text-xs">
+                            يتطلب تسجيل الدخول
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center space-x-reverse space-x-2">
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => openExperimentDialog(experiment)}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => openDeleteDialog('experiment', experiment.id)}
+                          className="text-red-600 hover:text-red-800"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         {/* Settings Tab */}
@@ -1004,6 +1240,227 @@ export const ProductBlogManagementPage = () => {
                 >
                   {createCategoryMutation.isPending || updateCategoryMutation.isPending ? 'جاري الحفظ...' : 
                    selectedCategory ? 'تحديث التصنيف' : 'إنشاء التصنيف'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Experiment Dialog */}
+      <Dialog open={isExperimentDialogOpen} onOpenChange={setIsExperimentDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+          <DialogHeader>
+            <DialogTitle className="text-gray-900 dark:text-white">
+              {selectedExperiment ? 'تعديل التجربة' : 'إنشاء تجربة جديدة'}
+            </DialogTitle>
+          </DialogHeader>
+          <Form {...experimentForm}>
+            <form onSubmit={experimentForm.handleSubmit(onExperimentSubmit)} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={experimentForm.control}
+                  name="nameAr"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-gray-900 dark:text-white">الاسم بالعربية</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="اسم التجربة بالعربية" className="text-right" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={experimentForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-gray-900 dark:text-white">الاسم بالإنجليزية</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Experiment name in English" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={experimentForm.control}
+                  name="categoryAr"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-gray-900 dark:text-white">الفئة بالعربية</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="فئة التجربة بالعربية" className="text-right" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={experimentForm.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-gray-900 dark:text-white">الفئة بالإنجليزية</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Category in English" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={experimentForm.control}
+                name="descriptionAr"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-gray-900 dark:text-white">الوصف بالعربية</FormLabel>
+                    <FormControl>
+                      <Textarea {...field} placeholder="وصف التجربة بالعربية" rows={3} className="text-right" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={experimentForm.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-gray-900 dark:text-white">الوصف بالإنجليزية</FormLabel>
+                    <FormControl>
+                      <Textarea {...field} placeholder="Description in English" rows={3} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <FormField
+                  control={experimentForm.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-gray-900 dark:text-white">الحالة</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="اختر الحالة" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="development">تطوير</SelectItem>
+                          <SelectItem value="beta">تجريبي</SelectItem>
+                          <SelectItem value="stable">مستقر</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={experimentForm.control}
+                  name="icon"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-gray-900 dark:text-white">الرمز</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="🧪" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={experimentForm.control}
+                  name="route"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-gray-900 dark:text-white">المسار</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="/experiments/example" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={experimentForm.control}
+                  name="isActive"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base text-gray-900 dark:text-white">
+                          تفعيل التجربة
+                        </FormLabel>
+                        <FormDescription>
+                          تفعيل أو إلغاء تفعيل التجربة للمستخدمين
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={experimentForm.control}
+                  name="requiresAuth"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base text-gray-900 dark:text-white">
+                          يتطلب تسجيل الدخول
+                        </FormLabel>
+                        <FormDescription>
+                          التجربة تتطلب تسجيل دخول المستخدم
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <DialogFooter>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setIsExperimentDialogOpen(false)}
+                >
+                  إلغاء
+                </Button>
+                <Button 
+                  type="submit" 
+                  disabled={createExperimentMutation.isPending || updateExperimentMutation.isPending}
+                  className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white"
+                >
+                  {createExperimentMutation.isPending || updateExperimentMutation.isPending ? 'جاري الحفظ...' : 
+                   selectedExperiment ? 'تحديث التجربة' : 'إنشاء التجربة'}
                 </Button>
               </DialogFooter>
             </form>

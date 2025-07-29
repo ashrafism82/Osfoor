@@ -2175,6 +2175,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Experiments Routes
+  
+  // Create new experiment
+  app.post("/api/admin/experiments", async (req, res) => {
+    try {
+      const experimentData = req.body;
+      const experiment = await storage.createExperiment(experimentData);
+      res.status(201).json(experiment);
+    } catch (error) {
+      console.error("Error creating experiment:", error);
+      res.status(500).json({ message: "Failed to create experiment" });
+    }
+  });
+
+  // Update experiment
+  app.put("/api/admin/experiments/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const experimentData = req.body;
+      const experiment = await storage.updateExperiment(id, experimentData);
+      if (!experiment) {
+        return res.status(404).json({ message: "Experiment not found" });
+      }
+      res.json(experiment);
+    } catch (error) {
+      console.error("Error updating experiment:", error);
+      res.status(500).json({ message: "Failed to update experiment" });
+    }
+  });
+
+  // Delete experiment
+  app.delete("/api/admin/experiments/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteExperiment(id);
+      if (!success) {
+        return res.status(404).json({ message: "Experiment not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting experiment:", error);
+      res.status(500).json({ message: "Failed to delete experiment" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
