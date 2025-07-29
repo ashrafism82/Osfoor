@@ -517,7 +517,6 @@ export default function ArabicNewsManagementPage() {
     url: '',
     language: 'ar' as 'ar' | 'en',
     isActive: true,
-    updateFrequency: 60,
     feedWeight: 1.0
   });
   const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
@@ -655,7 +654,6 @@ export default function ArabicNewsManagementPage() {
         url: '',
         language: 'ar',
         isActive: true,
-        updateFrequency: 60,
         feedWeight: 1.0
       });
     }
@@ -796,7 +794,7 @@ export default function ArabicNewsManagementPage() {
       language: feed.language || 'ar',
       // AI-based filtering - no manual keywords needed
       isActive: feed.isActive,
-      updateFrequency: feed.updateFrequency || 60,
+
       feedWeight: feed.feedWeight || 1.0
     });
     setShowEditFeed(true);
@@ -1884,16 +1882,7 @@ export default function ArabicNewsManagementPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <div>
-                <Label htmlFor="editUpdateFrequency">تكرار التحديث (دقيقة)</Label>
-                <Input
-                  id="editUpdateFrequency"
-                  type="number"
-                  value={feedForm.updateFrequency}
-                  onChange={(e) => setFeedForm(prev => ({ ...prev, updateFrequency: parseInt(e.target.value) || 60 }))}
-                  placeholder="60"
-                />
-              </div>
+
               <div>
                 <Label htmlFor="editFeedWeight">وزن المصدر</Label>
                 <Input

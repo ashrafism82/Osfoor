@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -113,7 +113,7 @@ const postFormSchema = z.object({
   content: z.string().min(1, "Content is required"),
   excerpt: z.string().optional(),
   featuredImage: z.string().optional().or(z.literal("")),
-  status: z.enum(["draft", "published", "archived"]),
+  status: z.enum(["draft", "published", "archived"]).optional(),
   categoryId: z.number().optional(),
   tags: z.string().optional(),
   metaTitle: z.string().optional(),
@@ -138,7 +138,7 @@ const experimentFormSchema = z.object({
   descriptionAr: z.string().min(1, "الوصف العربي مطلوب"),
   category: z.string().min(1, "التصنيف مطلوب"),
   categoryAr: z.string().min(1, "التصنيف العربي مطلوب"),
-  status: z.enum(['alpha', 'beta', 'stable']),
+  status: z.enum(['alpha', 'beta', 'stable']).optional(),
   icon: z.string().min(1, "الأيقونة مطلوبة"),
   route: z.string().min(1, "المسار مطلوب"),
   isActive: z.boolean(),
@@ -454,10 +454,10 @@ export const ProductBlogManagementPage = () => {
       postForm.reset({
         title: post.title,
         content: post.content,
-        excerpt: post.excerpt,
+        excerpt: post.excerpt || "",
         featuredImage: post.featuredImage || "",
-        status: post.status,
-        categoryId: post.categoryId,
+        status: post.status as "draft" | "published" | "archived",
+        categoryId: post.categoryId || undefined,
         tags: post.tags.join(', ')
       });
     } else {
@@ -472,7 +472,7 @@ export const ProductBlogManagementPage = () => {
       categoryForm.reset({
         name: category.name,
         description: category.description || "",
-        parentId: category.parentId,
+        parentId: category.parentId || undefined,
         isActive: category.isActive
       });
     } else {
@@ -496,12 +496,12 @@ export const ProductBlogManagementPage = () => {
         descriptionAr: experiment.descriptionAr,
         category: experiment.category,
         categoryAr: experiment.categoryAr,
-        status: experiment.status,
+        status: experiment.status as 'alpha' | 'beta' | 'stable',
         icon: experiment.icon,
         route: experiment.route,
         isActive: experiment.isActive,
         requiresAuth: experiment.requiresAuth,
-        features: experiment.features
+        features: experiment.features || []
       });
     } else {
       setSelectedExperiment(null);
