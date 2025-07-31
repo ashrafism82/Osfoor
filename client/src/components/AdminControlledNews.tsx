@@ -103,7 +103,13 @@ export function AdminControlledNews() {
   const categoryNewsQueries = adminCategories.map(category => {
     return useQuery({
       queryKey: ['/api/news/category', category.id, 'rollup'],
-      queryFn: () => fetch(`/api/news/category/${category.id}/rollup?limit=5`).then(res => res.json()),
+      queryFn: async () => {
+        console.log(`Fetching news for category ${category.name} (ID: ${category.id})`);
+        const response = await fetch(`/api/news/category/${category.id}/rollup?limit=5`);
+        const data = await response.json();
+        console.log(`Category ${category.name} returned ${data.length} articles`);
+        return data;
+      },
       staleTime: 30000,
       enabled: !!category.id,
     });
@@ -168,6 +174,16 @@ export function AdminControlledNews() {
                   // Get category news data from the queries
                   const categoryIndex = adminCategories.findIndex(cat => cat.id === category.id);
                   const categoryNews = categoryIndex !== -1 ? categoryNewsQueries[categoryIndex]?.data : [];
+                  
+                  // Debug logging for health category
+                  if (category.name === 'Health') {
+                    console.log(`Health category debug:`, {
+                      categoryIndex,
+                      categoryNewsLength: categoryNews?.length || 0,
+                      categoryNews: categoryNews?.slice(0, 2), // First 2 articles for debugging
+                      queryState: categoryNewsQueries[categoryIndex]
+                    });
+                  }
                   
                   if (categoryNews && categoryNews.length > 0) {
                     return categoryNews.slice(0, 5).map((article: any, index: number) => {
