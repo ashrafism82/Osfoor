@@ -1,0 +1,221 @@
+nner.
+Grammarly-check.js:1 [Violation] Permissions policy violation: unload is not allowed in this document.
+(anonymous) @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+e._trySubscribe @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+s @ Grammarly-check.js:1
+e.subscribe @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+s @ Grammarly-check.js:1
+e.subscribe @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+s @ Grammarly-check.js:1
+e.subscribe @ Grammarly-check.js:1
+b @ Grammarly-check.js:1
+f @ Grammarly-check.js:1
+a._next @ Grammarly-check.js:1
+t.next @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+a._next @ Grammarly-check.js:1
+t.next @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+a._next @ Grammarly-check.js:1
+t.next @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+a._next @ Grammarly-check.js:1
+t.next @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+a._next @ Grammarly-check.js:1
+t.next @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+a._next @ Grammarly-check.js:1
+t.next @ Grammarly-check.js:1
+(anonymous) @ Grammarly-check.js:1
+a._next @ Grammarly-check.js:1
+t.next @ Grammarly-check.js:1
+i @ Grammarly-check.js:1Understand this error
+framework-797e906b12c4251b.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this error
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'battery'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+framework-797e906b12c4251b.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-797e906b12c4251b.js:1
+(anonymous) @ framework-797e906b12c4251b.js:1
+uD @ framework-797e906b12c4251b.js:1
+uI @ framework-797e906b12c4251b.js:1
+uM @ framework-797e906b12c4251b.js:1
+uS @ framework-797e906b12c4251b.js:1
+C @ framework-797e906b12c4251b.js:1
+z @ framework-797e906b12c4251b.js:1Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'battery'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar29%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+Console.js:61 HomePage validation failed: ['Homepage missing essential components']
+Mt.forEach.n.<computed> @ Console.js:61
+validateHomePage @ HomePage.tsx:42
+(anonymous) @ HomePage.tsx:54
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=531ee8ea:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=531ee8ea:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=531ee8ea:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=531ee8ea:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=531ee8ea:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=531ee8ea:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=531ee8ea:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=531ee8ea:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=531ee8ea:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=531ee8ea:19432
+commitRoot @ chunk-RPCDYKBN.js?v=531ee8ea:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=531ee8ea:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=531ee8ea:18718
+workLoop @ chunk-RPCDYKBN.js?v=531ee8ea:197
+flushWork @ chunk-RPCDYKBN.js?v=531ee8ea:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=531ee8ea:384Understand this warning
+Console.js:61 HomePage warnings: (3) ['Homepage link missing in navigation', 'No validation rules defined for AdminControlledNews', 'No validation rules defined for Footer']

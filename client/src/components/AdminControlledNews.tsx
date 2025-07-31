@@ -177,11 +177,14 @@ export function AdminControlledNews() {
                   
                   // Debug logging for health category
                   if (category.name === 'Health') {
-                    console.log(`Health category debug:`, {
+                    console.log(`🔍 Health category debug:`, {
+                      categoryId: category.id,
                       categoryIndex,
                       categoryNewsLength: categoryNews?.length || 0,
                       categoryNews: categoryNews?.slice(0, 2), // First 2 articles for debugging
-                      queryState: categoryNewsQueries[categoryIndex]
+                      isLoading: categoryNewsQueries[categoryIndex]?.isLoading,
+                      error: categoryNewsQueries[categoryIndex]?.error,
+                      data: categoryNewsQueries[categoryIndex]?.data
                     });
                   }
                   

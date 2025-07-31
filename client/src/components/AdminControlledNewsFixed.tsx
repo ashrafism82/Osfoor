@@ -160,15 +160,15 @@ export function AdminControlledNewsFixed() {
   });
 
   const healthQuery = useQuery({
-    queryKey: ['/api/news/category/9/rollup'],
-    queryFn: () => fetch('/api/news/category/9/rollup?limit=5').then(res => res.json()),
+    queryKey: ['/api/news/category/5/rollup'],
+    queryFn: () => fetch('/api/news/category/5/rollup?limit=5').then(res => res.json()),
     staleTime: 30000,
     enabled: true,
   });
 
   const cultureQuery = useQuery({
-    queryKey: ['/api/news/category/10/rollup'],
-    queryFn: () => fetch('/api/news/category/10/rollup?limit=5').then(res => res.json()),
+    queryKey: ['/api/news/category/9/rollup'],
+    queryFn: () => fetch('/api/news/category/9/rollup?limit=5').then(res => res.json()),
     staleTime: 30000,
     enabled: true,
   });
@@ -180,11 +180,11 @@ export function AdminControlledNewsFixed() {
       case 2: return sportsQuery;
       case 3: return technologyQuery;
       case 4: return businessQuery;
+      case 5: return healthQuery;
       case 6: return entertainmentQuery;
       case 7: return religionQuery;
       case 8: return scienceQuery;
-      case 9: return healthQuery;
-      case 10: return cultureQuery;
+      case 9: return cultureQuery;
       default: return { data: [] };
     }
   };
