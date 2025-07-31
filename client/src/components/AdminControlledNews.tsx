@@ -165,22 +165,66 @@ export function AdminControlledNews() {
               
               <div className="space-y-3">
                 {(() => {
-                  // Filter only active subcategories
-                  const activeSubcategories = category.subcategories.filter(sub => sub.isActive);
+                  // Get category news data from the queries
+                  const categoryIndex = adminCategories.findIndex(cat => cat.id === category.id);
+                  const categoryNews = categoryIndex !== -1 ? categoryNewsQueries[categoryIndex]?.data : [];
                   
-                  return activeSubcategories.length > 0 ? (
-                    activeSubcategories.slice(0, 3).map((subcategory) => (
-                      <AdminSubcategoryNews 
-                        key={subcategory.id} 
-                        subcategory={subcategory} 
-                        categoryName={category.name}
-                      />
-                    ))
-                  ) : (
-                    <div className="text-sm text-gray-500 p-2 border border-dashed border-gray-200 rounded">
-                      لا توجد تصنيفات فرعية نشطة
-                    </div>
-                  );
+                  if (categoryNews && categoryNews.length > 0) {
+                    return categoryNews.slice(0, 5).map((article: any, index: number) => {
+                      const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
+                      
+                      const articleElement = (
+                        <a 
+                          key={article.id}
+                          href={article.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
+                          onClick={() => trackEvent('article_click', category.name, article.title)}
+                        >
+                          <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
+                            <div className="flex items-start gap-2">
+                              <span className="flex-1">{article.title}</span>
+                              {isTranslated && (
+                                <span 
+                                  className="bg-gradient-to-r from-purple-500 to-blue-500 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap flex-shrink-0" 
+                                  title="مترجم بواسطة OsfoorAI"
+                                >
+                                  مترجم
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            {article.source} • {formatTimeAgo(article.publishedAt)}
+                          </div>
+                        </a>
+                      );
+
+                      return isTranslated ? (
+                        <LiveArabiaTooltip key={article.id} article={article}>
+                          {articleElement}
+                        </LiveArabiaTooltip>
+                      ) : articleElement;
+                    });
+                  } else {
+                    // Fallback: Filter only active subcategories
+                    const activeSubcategories = category.subcategories.filter(sub => sub.isActive);
+                    
+                    return activeSubcategories.length > 0 ? (
+                      activeSubcategories.slice(0, 3).map((subcategory) => (
+                        <AdminSubcategoryNews 
+                          key={subcategory.id} 
+                          subcategory={subcategory} 
+                          categoryName={category.name}
+                        />
+                      ))
+                    ) : (
+                      <div className="text-sm text-gray-500 p-2 border border-dashed border-gray-200 rounded">
+                        لا توجد أخبار متاحة
+                      </div>
+                    );
+                  }
                 })()}
               </div>
 
@@ -260,14 +304,15 @@ export function AdminControlledNews() {
 }
 
 function AdminSubcategoryNews({ subcategory, categoryName }: { subcategory: AdminSubcategory, categoryName: string }) {
-  const { data: news = [] } = useQuery({
+  const { data: news = [], isLoading } = useQuery({
     queryKey: ['/api/news/subcategory', subcategory.id],
     queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=5`).then(res => res.json()),
     staleTime: 30000,
-    enabled: !!subcategory.id && subcategory.rssFeeds.length > 0,
+    enabled: !!subcategory.id && subcategory.isActive,
   });
 
-  if (subcategory.rssFeeds.length === 0) {
+  // Don't show loading state for subcategories 
+  if (!subcategory.rssFeeds || subcategory.rssFeeds.length === 0) {
     return (
       <div className="text-xs text-gray-500 p-2 border border-dashed border-gray-200 rounded">
         {subcategory.nameAr}: لا توجد خلاصات RSS محددة
@@ -275,10 +320,18 @@ function AdminSubcategoryNews({ subcategory, categoryName }: { subcategory: Admi
     );
   }
 
-  if (news.length === 0) {
+  if (news.length === 0 && !isLoading) {
     return (
       <div className="text-xs text-gray-500 p-2">
         {subcategory.nameAr}: لا توجد أخبار متاحة
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="text-xs text-gray-500 p-2">
+        {subcategory.nameAr}: جاري التحميل...
       </div>
     );
   }
