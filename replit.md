@@ -15,6 +15,10 @@ Preferred communication style: Simple, everyday language.
 - **Scalable Database**: PostgreSQL with Drizzle ORM for robust data management.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
+### Recent Bug Fixes (July 2025)
+- **Homepage Health Category Display**: Fixed critical issue where health category showed empty on homepage while working correctly on dedicated page. Root cause was incorrect category ID mapping in AdminControlledNewsFixed component (was requesting ID 9 instead of correct ID 5).
+- **Category ID Mapping**: Corrected all category ID mappings to match database schema: Health=5, Culture=9.
+
 ### Frontend
 - **Framework**: React 18 with TypeScript.
 - **Build Tool**: Vite.
