@@ -14,7 +14,8 @@ import {
   X,
   MessageSquare,
   FileText,
-  Beaker
+  Beaker,
+  Navigation
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -46,6 +47,11 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       icon: Newspaper,
       label: 'إدارة الأخبار',
       path: '/admin/news'
+    },
+    {
+      icon: Navigation,
+      label: 'إدارة التنقل',
+      path: '/admin/navigation'
     },
     {
       icon: FileText,

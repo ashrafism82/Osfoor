@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
-import { insertAdBannerSchema, insertAdCampaignSchema } from "@shared/schema";
+import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
@@ -2217,6 +2217,203 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting experiment:", error);
       res.status(500).json({ message: "Failed to delete experiment" });
+    }
+  });
+
+  // Navigation Management Routes
+  
+  // Get all navigation items
+  app.get("/api/admin/navigation", async (req, res) => {
+    try {
+      const items = await storage.getNavigationItems();
+      res.json(items);
+    } catch (error) {
+      console.error("Error fetching navigation items:", error);
+      res.status(500).json({ message: "Failed to fetch navigation items" });
+    }
+  });
+
+  // Get navigation tree structure
+  app.get("/api/navigation/tree", async (req, res) => {
+    try {
+      const tree = await storage.getNavigationTree();
+      res.json(tree);
+    } catch (error) {
+      console.error("Error fetching navigation tree:", error);
+      res.status(500).json({ message: "Failed to fetch navigation tree" });
+    }
+  });
+
+  // Get single navigation item
+  app.get("/api/admin/navigation/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const item = await storage.getNavigationItemById(id);
+      if (!item) {
+        return res.status(404).json({ message: "Navigation item not found" });
+      }
+      res.json(item);
+    } catch (error) {
+      console.error("Error fetching navigation item:", error);
+      res.status(500).json({ message: "Failed to fetch navigation item" });
+    }
+  });
+
+  // Create new navigation item
+  app.post("/api/admin/navigation", async (req, res) => {
+    try {
+      const validatedData = insertNavigationItemSchema.parse(req.body);
+      const item = await storage.createNavigationItem(validatedData);
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Error creating navigation item:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to create navigation item" });
+    }
+  });
+
+  // Update navigation item
+  app.put("/api/admin/navigation/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertNavigationItemSchema.partial().parse(req.body);
+      const item = await storage.updateNavigationItem(id, validatedData);
+      
+      if (!item) {
+        return res.status(404).json({ message: "Navigation item not found" });
+      }
+      
+      res.json(item);
+    } catch (error) {
+      console.error("Error updating navigation item:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to update navigation item" });
+    }
+  });
+
+  // Delete navigation item
+  app.delete("/api/admin/navigation/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteNavigationItem(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Navigation item not found" });
+      }
+      
+      res.json({ message: "Navigation item deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting navigation item:", error);
+      res.status(500).json({ message: "Failed to delete navigation item" });
+    }
+  });
+
+  // Reorder navigation items (for drag-and-drop)
+  app.put("/api/admin/navigation/reorder", async (req, res) => {
+    try {
+      const { updates } = req.body;
+      await storage.reorderNavigationItems(updates);
+      res.json({ message: "Navigation items reordered successfully" });
+    } catch (error) {
+      console.error("Error reordering navigation items:", error);
+      res.status(500).json({ message: "Failed to reorder navigation items" });
+    }
+  });
+
+  // Page Templates Routes
+  
+  // Get all page templates
+  app.get("/api/admin/page-templates", async (req, res) => {
+    try {
+      const templates = await storage.getPageTemplates();
+      res.json(templates);
+    } catch (error) {
+      console.error("Error fetching page templates:", error);
+      res.status(500).json({ message: "Failed to fetch page templates" });
+    }
+  });
+
+  // Get single page template
+  app.get("/api/admin/page-templates/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const template = await storage.getPageTemplateById(id);
+      if (!template) {
+        return res.status(404).json({ message: "Page template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      console.error("Error fetching page template:", error);
+      res.status(500).json({ message: "Failed to fetch page template" });
+    }
+  });
+
+  // Create new page template
+  app.post("/api/admin/page-templates", async (req, res) => {
+    try {
+      const validatedData = insertPageTemplateSchema.parse(req.body);
+      const template = await storage.createPageTemplate(validatedData);
+      res.status(201).json(template);
+    } catch (error) {
+      console.error("Error creating page template:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to create page template" });
+    }
+  });
+
+  // Update page template
+  app.put("/api/admin/page-templates/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertPageTemplateSchema.partial().parse(req.body);
+      const template = await storage.updatePageTemplate(id, validatedData);
+      
+      if (!template) {
+        return res.status(404).json({ message: "Page template not found" });
+      }
+      
+      res.json(template);
+    } catch (error) {
+      console.error("Error updating page template:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to update page template" });
+    }
+  });
+
+  // Delete page template
+  app.delete("/api/admin/page-templates/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deletePageTemplate(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Page template not found" });
+      }
+      
+      res.json({ message: "Page template deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting page template:", error);
+      res.status(500).json({ message: "Failed to delete page template" });
     }
   });
 

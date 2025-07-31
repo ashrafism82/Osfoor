@@ -9,6 +9,8 @@ import {
   contactMessages,
   nativeAds,
   experiments,
+  navigationItems,
+  pageTemplates,
   type User,
   type InsertUser,
   type Category,
@@ -33,6 +35,10 @@ import {
   type InsertAdBanner,
   type AdCampaign,
   type InsertAdCampaign,
+  type NavigationItem,
+  type InsertNavigationItem,
+  type PageTemplate,
+  type InsertPageTemplate,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, sql, like, and, or } from "drizzle-orm";
@@ -150,6 +156,22 @@ export interface IStorage {
   deleteExperiment(id: number): Promise<boolean>;
   getExperimentCategories(): Promise<any[]>;
   initializeExperiments(): Promise<void>;
+  
+  // Navigation Management
+  getNavigationItems(): Promise<NavigationItem[]>;
+  getNavigationItemById(id: number): Promise<NavigationItem | undefined>;
+  createNavigationItem(item: InsertNavigationItem): Promise<NavigationItem>;
+  updateNavigationItem(id: number, updates: Partial<InsertNavigationItem>): Promise<NavigationItem | undefined>;
+  deleteNavigationItem(id: number): Promise<boolean>;
+  reorderNavigationItems(updates: { id: number; sortOrder: number; parentId?: number | null }[]): Promise<void>;
+  getNavigationTree(): Promise<NavigationItem[]>;
+  
+  // Page Templates
+  getPageTemplates(): Promise<PageTemplate[]>;
+  getPageTemplateById(id: number): Promise<PageTemplate | undefined>;
+  createPageTemplate(template: InsertPageTemplate): Promise<PageTemplate>;
+  updatePageTemplate(id: number, updates: Partial<InsertPageTemplate>): Promise<PageTemplate | undefined>;
+  deletePageTemplate(id: number): Promise<boolean>;
 }
 
 // Database storage implementation - Admin panel as single source of truth
@@ -1281,6 +1303,108 @@ class DatabaseStorage implements IStorage {
     }
     
     console.log(`Initialized ${experimentsData.length} experiments including Source Reliability Scoring and Sentiment Analysis`);
+  }
+
+  // Navigation Management implementation
+  async getNavigationItems(): Promise<NavigationItem[]> {
+    return await db.select().from(navigationItems).orderBy(asc(navigationItems.sortOrder));
+  }
+
+  async getNavigationItemById(id: number): Promise<NavigationItem | undefined> {
+    const result = await db.select().from(navigationItems).where(eq(navigationItems.id, id));
+    return result[0];
+  }
+
+  async createNavigationItem(item: InsertNavigationItem): Promise<NavigationItem> {
+    const [result] = await db.insert(navigationItems).values(item).returning();
+    return result;
+  }
+
+  async updateNavigationItem(id: number, updates: Partial<InsertNavigationItem>): Promise<NavigationItem | undefined> {
+    const [result] = await db.update(navigationItems).set(updates).where(eq(navigationItems.id, id)).returning();
+    return result;
+  }
+
+  async deleteNavigationItem(id: number): Promise<boolean> {
+    try {
+      await db.delete(navigationItems).where(eq(navigationItems.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting navigation item:', error);
+      return false;
+    }
+  }
+
+  async reorderNavigationItems(updates: { id: number; sortOrder: number; parentId?: number | null }[]): Promise<void> {
+    // Use transaction to ensure all updates happen together
+    for (const update of updates) {
+      const updateData: any = { sortOrder: update.sortOrder };
+      if (update.parentId !== undefined) {
+        updateData.parentId = update.parentId;
+      }
+      await db.update(navigationItems).set(updateData).where(eq(navigationItems.id, update.id));
+    }
+  }
+
+  async getNavigationTree(): Promise<NavigationItem[]> {
+    // Get all navigation items ordered by sort order
+    const allItems = await db.select().from(navigationItems)
+      .where(eq(navigationItems.isActive, true))
+      .orderBy(asc(navigationItems.sortOrder));
+    
+    // Build hierarchical structure - return items with their nested children
+    const itemMap = new Map<number, NavigationItem & { children: NavigationItem[] }>();
+    const rootItems: (NavigationItem & { children: NavigationItem[] })[] = [];
+    
+    // First pass: create map of all items
+    allItems.forEach(item => {
+      itemMap.set(item.id, { ...item, children: [] });
+    });
+    
+    // Second pass: build hierarchy
+    allItems.forEach(item => {
+      const itemWithChildren = itemMap.get(item.id)!;
+      if (item.parentId) {
+        const parent = itemMap.get(item.parentId);
+        if (parent) {
+          parent.children.push(itemWithChildren);
+        }
+      } else {
+        rootItems.push(itemWithChildren);
+      }
+    });
+    
+    return rootItems;
+  }
+
+  // Page Templates implementation
+  async getPageTemplates(): Promise<PageTemplate[]> {
+    return await db.select().from(pageTemplates).orderBy(asc(pageTemplates.name));
+  }
+
+  async getPageTemplateById(id: number): Promise<PageTemplate | undefined> {
+    const result = await db.select().from(pageTemplates).where(eq(pageTemplates.id, id));
+    return result[0];
+  }
+
+  async createPageTemplate(template: InsertPageTemplate): Promise<PageTemplate> {
+    const [result] = await db.insert(pageTemplates).values(template).returning();
+    return result;
+  }
+
+  async updatePageTemplate(id: number, updates: Partial<InsertPageTemplate>): Promise<PageTemplate | undefined> {
+    const [result] = await db.update(pageTemplates).set(updates).where(eq(pageTemplates.id, id)).returning();
+    return result;
+  }
+
+  async deletePageTemplate(id: number): Promise<boolean> {
+    try {
+      await db.delete(pageTemplates).where(eq(pageTemplates.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting page template:', error);
+      return false;
+    }
   }
 }
 

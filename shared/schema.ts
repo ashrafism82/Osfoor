@@ -1002,3 +1002,109 @@ export type AdBanner = typeof adBanners.$inferSelect;
 export type InsertAdBanner = z.infer<typeof insertAdBannerSchema>;
 export type AdCampaign = typeof adCampaigns.$inferSelect;
 export type InsertAdCampaign = z.infer<typeof insertAdCampaignSchema>;
+
+// Navigation Management System
+export const navigationItems = pgTable("navigation_items", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  nameAr: varchar("name_ar", { length: 100 }).notNull(),
+  nameEn: varchar("name_en", { length: 100 }),
+  type: varchar("type", { length: 20 }).notNull(), // 'category', 'country', 'page', 'dropdown', 'separator'
+  slug: varchar("slug", { length: 100 }).notNull(), // URL slug for the page
+  path: varchar("path", { length: 200 }), // Full URL path
+  parentId: integer("parent_id").references((): any => navigationItems.id), // Self-referencing for nested menus
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true),
+  isCollapsible: boolean("is_collapsible").default(false), // Can be collapsed in mobile/dropdown
+  icon: varchar("icon", { length: 50 }), // Lucide icon name
+  description: text("description"),
+  // Link to existing entities
+  categoryId: integer("category_id").references(() => categories.id),
+  countryId: integer("country_id").references(() => countries.id),
+  // Display settings
+  showInHeader: boolean("show_in_header").default(true),
+  showInMobile: boolean("show_in_mobile").default(true),
+  openInNewTab: boolean("open_in_new_tab").default(false),
+  // SEO
+  metaTitle: varchar("meta_title", { length: 200 }),
+  metaDescription: text("meta_description"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Page templates for generated pages
+export const pageTemplates = pgTable("page_templates", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  templateType: varchar("template_type", { length: 50 }).notNull(), // 'category', 'country', 'custom'
+  layout: varchar("layout", { length: 50 }).default("default"), // 'default', 'grid', 'list', 'timeline'
+  hasAds: boolean("has_ads").default(true),
+  hasRss: boolean("has_rss").default(true),
+  customContent: text("custom_content"), // For custom pages
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Navigation Relations
+export const navigationItemsRelations = relations(navigationItems, ({ one, many }) => ({
+  parent: one(navigationItems, {
+    fields: [navigationItems.parentId],
+    references: [navigationItems.id],
+    relationName: "NavigationParent"
+  }),
+  children: many(navigationItems, {
+    relationName: "NavigationParent"
+  }),
+  category: one(categories, {
+    fields: [navigationItems.categoryId],
+    references: [categories.id],
+  }),
+  country: one(countries, {
+    fields: [navigationItems.countryId],
+    references: [countries.id],
+  }),
+}));
+
+// Navigation Schemas
+export const insertNavigationItemSchema = createInsertSchema(navigationItems).pick({
+  name: true,
+  nameAr: true,
+  nameEn: true,
+  type: true,
+  slug: true,
+  path: true,
+  parentId: true,
+  sortOrder: true,
+  isActive: true,
+  isCollapsible: true,
+  icon: true,
+  description: true,
+  categoryId: true,
+  countryId: true,
+  showInHeader: true,
+  showInMobile: true,
+  openInNewTab: true,
+  metaTitle: true,
+  metaDescription: true,
+}).extend({
+  parentId: z.number().optional().nullable(),
+  categoryId: z.number().optional().nullable(),
+  countryId: z.number().optional().nullable(),
+});
+
+export const insertPageTemplateSchema = createInsertSchema(pageTemplates).pick({
+  name: true,
+  templateType: true,
+  layout: true,
+  hasAds: true,
+  hasRss: true,
+  customContent: true,
+  isActive: true,
+});
+
+// Navigation Types
+export type NavigationItem = typeof navigationItems.$inferSelect;
+export type InsertNavigationItem = z.infer<typeof insertNavigationItemSchema>;
+export type PageTemplate = typeof pageTemplates.$inferSelect;
+export type InsertPageTemplate = z.infer<typeof insertPageTemplateSchema>;

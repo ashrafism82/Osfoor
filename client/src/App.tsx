@@ -57,6 +57,7 @@ import { ProductBlogManagementPage } from "@/pages/admin/ProductBlogManagementPa
 import { ExperimentsManagementPage } from "@/pages/admin/ExperimentsManagementPage";
 import ExperimentsPage from "@/pages/ExperimentsPage";
 import AdvertisersPage from "@/pages/AdvertisersPage";
+import { NavigationManagementPage } from "@/pages/admin/NavigationManagementPage";
 
 function Router() {
   // Track page views when routes change
@@ -199,6 +200,7 @@ function Router() {
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
       <Route path="/admin/news" component={ArabicNewsManagementPage} />
+      <Route path="/admin/navigation" component={NavigationManagementPage} />
 
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
       <Route path="/admin/youtube-management" component={YouTubeManagementPage} />
