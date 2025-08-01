@@ -118,7 +118,14 @@ export function AdminControlledNews() {
     });
   });
 
+  console.log('AdminControlledNews Debug:', {
+    loading: adminCategoriesLoading,
+    categoriesCount: adminCategories?.length || 0,
+    categories: adminCategories?.map(c => ({ name: c.name, nameAr: c.nameAr })) || []
+  });
+
   if (adminCategoriesLoading) {
+    console.log('AdminControlledNews: Still loading categories...');
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
         {[...Array(4)].map((_, i) => (
@@ -136,6 +143,7 @@ export function AdminControlledNews() {
   }
 
   if (adminCategories.length === 0) {
+    console.log('AdminControlledNews: No categories found!');
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
         <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
