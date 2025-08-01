@@ -159,14 +159,13 @@ export function AdminControlledNews() {
         const IconComponent = iconMap[categoryKey] || iconMap.default;
         
         // Debug logging for icon mapping
-        if (category.name === 'Health') {
-          console.log(`🔍 Health icon debug:`, {
-            categoryName: category.name,
-            categoryKey,
-            iconComponent: IconComponent.name,
-            availableIcons: Object.keys(iconMap)
-          });
-        }
+        console.log(`🔍 Category ${category.name} icon debug:`, {
+          categoryName: category.name,
+          categoryKey,
+          iconComponent: IconComponent.name,
+          iconMap: iconMap[categoryKey] ? 'found' : 'using default',
+          availableIcons: Object.keys(iconMap)
+        });
         
         return (
           <div key={category.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
