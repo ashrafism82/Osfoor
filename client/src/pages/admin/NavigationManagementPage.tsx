@@ -1,10 +1,10 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { NavigationManagement } from "../../components/NavigationManagement";
+import { PagesManagement } from "../../components/NavigationManagement";
 
 export function NavigationManagementPage() {
   return (
     <AdminDashboard>
-      <NavigationManagement />
+      <PagesManagement />
     </AdminDashboard>
   );
 }

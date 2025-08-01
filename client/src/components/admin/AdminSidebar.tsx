@@ -50,7 +50,7 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
     },
     {
       icon: Navigation,
-      label: 'إدارة التنقل',
+      label: 'إدارة الصفحات',
       path: '/admin/navigation'
     },
     {
