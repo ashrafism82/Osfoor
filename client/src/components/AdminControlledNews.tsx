@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star, Heart } from "lucide-react";
+import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star, Heart, HeartPulse } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 
@@ -16,7 +16,7 @@ const formatTimeAgo = (dateString: string) => {
   return `منذ ${diffInDays} يوم`;
 };
 
-// Icon mapping for categories
+// Icon mapping for categories - using actual database icon names
 const iconMap: Record<string, any> = {
   'politics': AlertCircle,
   'sports': Trophy,
@@ -25,7 +25,8 @@ const iconMap: Record<string, any> = {
   'business': Briefcase,
   'religion': Star,
   'science': Laptop,
-  'health': Heart,
+  'health': HeartPulse,
+  'heartpulse': HeartPulse,
   'culture': Film,
   'youtube': Youtube,
   'twitter': Twitter,
@@ -64,9 +65,9 @@ interface RSSFeed {
 }
 
 export function AdminControlledNews() {
-  // Fetch admin-controlled categories and subcategories - SINGLE SOURCE OF TRUTH
+  // Fetch admin-controlled categories - SINGLE SOURCE OF TRUTH
   const { data: adminCategories = [], isLoading: adminCategoriesLoading } = useQuery<AdminCategory[]>({
-    queryKey: ['/api/admin/categories-with-subcategories'],
+    queryKey: ['/api/admin/categories'],
     staleTime: 30000,
   });
 
@@ -159,10 +160,10 @@ export function AdminControlledNews() {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
       {sortedCategories.map((category) => {
         const categoryKey = category.name.toLowerCase();
-        // Force Heart icon for Health category
-        const IconComponent = (category.name === 'Health' || category.nameAr === 'صحة') 
+        // Use Heart icon for Health category (database has HeartPulse but we want Heart)
+        const IconComponent = (category.name === 'Health' || category.nameAr === 'صحة' || category.icon === 'HeartPulse') 
           ? Heart 
-          : (iconMap[categoryKey] || iconMap.default);
+          : (iconMap[categoryKey] || iconMap[category.icon?.toLowerCase()] || iconMap.default);
         
 
         

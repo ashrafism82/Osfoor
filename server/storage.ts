@@ -506,49 +506,39 @@ class DatabaseStorage implements IStorage {
 
   // Combined operations for admin panel
   async getCategoriesWithSubcategories(): Promise<Array<Category & { subcategories: Array<Subcategory & { rssFeeds: RssFeed[] }> }>> {
-    console.log('Starting getCategoriesWithSubcategories - optimized query');
-    const startTime = Date.now();
-    
-    // Single optimized query with joins
-    const result = await db
-      .select()
-      .from(categories)
-      .leftJoin(subcategories, eq(categories.id, subcategories.categoryId))
-      .leftJoin(rssFeeds, eq(subcategories.id, rssFeeds.subcategoryId))
-      .orderBy(asc(categories.sortOrder), asc(subcategories.sortOrder), asc(rssFeeds.name));
+    // Use efficient separate queries instead of complex joins to avoid type conflicts
+    const categoriesData = await db.select().from(categories).orderBy(asc(categories.sortOrder));
+    const subcategoriesData = await db.select().from(subcategories).orderBy(asc(subcategories.sortOrder));
+    const rssData = await db.select().from(rssFeeds);
 
-    // Group the results efficiently
-    const groupedData = new Map<number, Category & { subcategories: Array<Subcategory & { rssFeeds: RssFeed[] }> }>();
+    // Group data efficiently in memory
+    const subcategoriesByCategory = new Map<number, Array<Subcategory & { rssFeeds: RssFeed[] }>>();
+    const rssBySubcategory = new Map<number, RssFeed[]>();
 
-    for (const row of result) {
-      const category = row.categories;
-      const subcategory = row.subcategories;
-      const rssFeed = row.rssFeeds;
-
-      if (!groupedData.has(category.id)) {
-        groupedData.set(category.id, { ...category, subcategories: [] });
+    // Group RSS feeds by subcategory
+    for (const feed of rssData) {
+      if (!rssBySubcategory.has(feed.subcategoryId)) {
+        rssBySubcategory.set(feed.subcategoryId, []);
       }
-
-      const categoryData = groupedData.get(category.id)!;
-
-      if (subcategory) {
-        let subcategoryData = categoryData.subcategories.find(s => s.id === subcategory.id);
-        if (!subcategoryData) {
-          subcategoryData = { ...subcategory, rssFeeds: [] };
-          categoryData.subcategories.push(subcategoryData);
-        }
-
-        if (rssFeed) {
-          subcategoryData.rssFeeds.push(rssFeed);
-        }
-      }
+      rssBySubcategory.get(feed.subcategoryId)!.push(feed);
     }
 
-    const finalResult = Array.from(groupedData.values());
-    const endTime = Date.now();
-    console.log(`getCategoriesWithSubcategories completed in ${endTime - startTime}ms`);
-    
-    return finalResult;
+    // Group subcategories by category and attach RSS feeds
+    for (const sub of subcategoriesData) {
+      if (!subcategoriesByCategory.has(sub.categoryId)) {
+        subcategoriesByCategory.set(sub.categoryId, []);
+      }
+      const subWithFeeds = { ...sub, rssFeeds: rssBySubcategory.get(sub.id) || [] };
+      subcategoriesByCategory.get(sub.categoryId)!.push(subWithFeeds);
+    }
+
+    // Build final result
+    const result = categoriesData.map(category => ({
+      ...category,
+      subcategories: subcategoriesByCategory.get(category.id) || []
+    }));
+
+    return result;
   }
 
   // Country operations
