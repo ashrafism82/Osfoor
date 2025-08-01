@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star, Play, Eye, Scale, Building2, Heart } from "lucide-react";
+import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star, Play, Eye, Scale, Building2, Heart, Globe } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
+// Import all navigation icons
+import * as LucideIcons from "lucide-react";
 
 // Helper function to format Arabic time
 function formatArabicTime(dateString: string): string {
@@ -25,7 +27,20 @@ function formatArabicTime(dateString: string): string {
   }
 }
 
-// Icon mapping for categories
+// Function to get navigation icon component from icon name
+const getNavigationIconComponent = (iconName?: string) => {
+  if (!iconName) return Globe;
+  
+  // Handle special cases first
+  if (iconName === 'youtube') return Youtube;
+  if (iconName === 'twitter') return Twitter;
+  
+  // Get icon from Lucide Icons using the name
+  const IconComponent = (LucideIcons as any)[iconName] || Globe;
+  return IconComponent;
+};
+
+// Legacy icon mapping for fallback (if navigation icon is not available)
 const iconMap: Record<string, any> = {
   'politics': Scale,
   'sports': Trophy,
@@ -246,19 +261,32 @@ export function AdminControlledNewsFixed() {
     );
   }
 
-  // Filter categories based on homepage navigation settings
-  const filteredCategories = adminCategories.filter((category: AdminCategory) => {
-    // Check if this category is linked to a navigation item that should show on homepage
-    const navItem = homepageNavItems.find((nav: any) => 
-      nav.categoryId === category.id && nav.showOnHomepage === true
-    );
-    return navItem !== undefined;
-  });
+  // Filter categories based on homepage navigation settings and merge with navigation icon data
+  const filteredCategoriesWithNav = adminCategories
+    .map((category: AdminCategory) => {
+      // Find the navigation item for this category
+      const navItem = homepageNavItems.find((nav: any) => 
+        nav.categoryId === category.id && nav.showOnHomepage === true
+      );
+      
+      if (!navItem) return null;
+      
+      // Merge category data with navigation icon data
+      return {
+        ...category,
+        navigationIcon: navItem.icon,
+        navigationId: navItem.id
+      };
+    })
+    .filter(Boolean); // Remove null entries
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
-      {filteredCategories.map((category: AdminCategory) => {
-        const IconComponent = iconMap[category.name.toLowerCase()] || iconMap.default;
+      {filteredCategoriesWithNav.map((category: any) => {
+        // Use navigation icon if available, fallback to legacy mapping
+        const IconComponent = category.navigationIcon 
+          ? getNavigationIconComponent(category.navigationIcon)
+          : (iconMap[category.name.toLowerCase()] || iconMap.default);
         
         // Get category-specific news from rollup queries
         const categoryQuery = getCategoryQuery(category.id);
