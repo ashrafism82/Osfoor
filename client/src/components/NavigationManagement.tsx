@@ -956,7 +956,7 @@ export function PagesManagement() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">إدارة الصفحات</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">إدارة القوائم</h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1">
             إدارة شاملة لصفحات الموقع وعناصر التنقل في الهيدر والقوائم
           </p>
