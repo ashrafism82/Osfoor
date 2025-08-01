@@ -99,8 +99,11 @@ export function AdminControlledNews() {
     retry: false,
   });
 
+  // Sort categories by sortOrder for consistent display
+  const sortedCategories = [...adminCategories].sort((a, b) => a.sortOrder - b.sortOrder);
+  
   // Create category-specific news queries using rollup endpoint for exactly 5 headlines
-  const categoryNewsQueries = adminCategories.map(category => {
+  const categoryNewsQueries = sortedCategories.map(category => {
     return useQuery({
       queryKey: ['/api/news/category', category.id, 'rollup'],
       queryFn: async () => {
@@ -154,7 +157,7 @@ export function AdminControlledNews() {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
-      {adminCategories.map((category) => {
+      {sortedCategories.map((category) => {
         const categoryKey = category.name.toLowerCase();
         const IconComponent = iconMap[categoryKey] || iconMap.default;
         
@@ -182,7 +185,7 @@ export function AdminControlledNews() {
               <div className="space-y-3">
                 {(() => {
                   // Get category news data from the queries
-                  const categoryIndex = adminCategories.findIndex(cat => cat.id === category.id);
+                  const categoryIndex = sortedCategories.findIndex(cat => cat.id === category.id);
                   const categoryNews = categoryIndex !== -1 ? categoryNewsQueries[categoryIndex]?.data : [];
                   
                   // Debug logging for health category
