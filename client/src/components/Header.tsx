@@ -98,11 +98,10 @@ export function Header({}: HeaderProps) {
               .map(item => {
                 if (item.type === 'dropdown') {
                   const children = navigationItems.filter(child => 
-                    child.parentId === item.id && child.isActive
+                    child.parentId === item.id && child.isActive && child.showInHeader
                   ).sort((a, b) => a.sortOrder - b.sortOrder);
                   
-                  // Debug logging
-                  console.log(`Dropdown: ${item.nameAr}, Children count: ${children.length}`, children.map(c => c.nameAr));
+
                   
                   return (
                     <div key={item.id} className="relative group">
