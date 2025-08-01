@@ -1348,33 +1348,12 @@ class DatabaseStorage implements IStorage {
 
   async getNavigationTree(): Promise<NavigationItem[]> {
     // Get all navigation items ordered by sort order
+    // Return flat array for Header component to filter as needed
     const allItems = await db.select().from(navigationItems)
       .where(eq(navigationItems.isActive, true))
       .orderBy(asc(navigationItems.sortOrder));
     
-    // Build hierarchical structure - return items with their nested children
-    const itemMap = new Map<number, NavigationItem & { children: NavigationItem[] }>();
-    const rootItems: (NavigationItem & { children: NavigationItem[] })[] = [];
-    
-    // First pass: create map of all items
-    allItems.forEach(item => {
-      itemMap.set(item.id, { ...item, children: [] });
-    });
-    
-    // Second pass: build hierarchy
-    allItems.forEach(item => {
-      const itemWithChildren = itemMap.get(item.id)!;
-      if (item.parentId) {
-        const parent = itemMap.get(item.parentId);
-        if (parent) {
-          parent.children.push(itemWithChildren);
-        }
-      } else {
-        rootItems.push(itemWithChildren);
-      }
-    });
-    
-    return rootItems;
+    return allItems;
   }
 
   // Page Templates implementation

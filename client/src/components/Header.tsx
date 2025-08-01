@@ -38,8 +38,7 @@ export function Header({}: HeaderProps) {
     staleTime: 30000,
   });
 
-  // Debug navigation data
-  console.log('All navigation items:', navigationItems);
+
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
