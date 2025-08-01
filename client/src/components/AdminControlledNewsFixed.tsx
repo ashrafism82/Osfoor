@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star, Play, Eye, Scale, Building2 } from "lucide-react";
+import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star, Play, Eye, Scale, Building2, Heart } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 
@@ -34,7 +34,7 @@ const iconMap: Record<string, any> = {
   'business': Briefcase,
   'religion': Star,
   'science': Laptop,
-  'health': AlertCircle,
+  'health': Heart,
   'culture': Film,
   'youtube': Youtube,
   'twitter': Twitter,
