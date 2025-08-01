@@ -530,7 +530,9 @@ export default function ArabicNewsManagementPage() {
     feedWeight: 1.0
   });
   const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
+  const [categoryIconSelectorOpen, setCategoryIconSelectorOpen] = useState(false);
   const [iconSearchQuery, setIconSearchQuery] = useState('');
+  const [categoryIconSearchQuery, setCategoryIconSearchQuery] = useState('');
 
   // RSS Discovery states (legacy - no longer used)
   const [discoveryUrl, setDiscoveryUrl] = useState('');
@@ -2046,25 +2048,79 @@ export default function ArabicNewsManagementPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="icon">الأيقونة</Label>
-                <Select
-                  value={categoryForm.icon}
-                  onValueChange={(value) => setCategoryForm(prev => ({ ...prev, icon: value }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Newspaper">صحيفة</SelectItem>
-                    <SelectItem value="Trophy">رياضة</SelectItem>
-                    <SelectItem value="Smartphone">تكنولوجيا</SelectItem>
-                    <SelectItem value="TrendingUp">اقتصاد</SelectItem>
-                    <SelectItem value="Film">ترفيه</SelectItem>
-                    <SelectItem value="Heart">صحة</SelectItem>
-                    <SelectItem value="Microscope">علوم</SelectItem>
-                    <SelectItem value="BookOpen">ثقافة</SelectItem>
-                    <SelectItem value="Star">دين</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="relative">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full justify-between"
+                    onClick={() => setCategoryIconSelectorOpen(!categoryIconSelectorOpen)}
+                  >
+                    <div className="flex items-center gap-2">
+                      {getGlobalIconComponent(categoryForm.icon)}
+                      <span>
+                        {enhancedAvailableIcons.find(icon => icon.name === categoryForm.icon)?.label || categoryForm.icon}
+                      </span>
+                    </div>
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                  
+                  {categoryIconSelectorOpen && (
+                    <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border rounded-lg shadow-lg max-h-80 overflow-hidden">
+                      <div className="p-3 border-b">
+                        <div className="relative">
+                          <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                          <Input
+                            placeholder="ابحث عن أيقونة..."
+                            value={categoryIconSearchQuery}
+                            onChange={(e) => setCategoryIconSearchQuery(e.target.value)}
+                            className="pr-10"
+                          />
+                        </div>
+                      </div>
+                      <div className="max-h-60 overflow-y-auto">
+                        {Object.entries(iconsByCategory).map(([categoryName, categoryIcons]: [string, any[]]) => {
+                          const filteredIcons = categoryIcons.filter((iconOption: any) => 
+                            iconOption.name.toLowerCase().includes(categoryIconSearchQuery.toLowerCase()) ||
+                            iconOption.label.toLowerCase().includes(categoryIconSearchQuery.toLowerCase()) ||
+                            categoryName.includes(categoryIconSearchQuery)
+                          );
+                          
+                          if (filteredIcons.length === 0) return null;
+                          
+                          return (
+                            <div key={categoryName} className="p-3 border-b last:border-b-0">
+                              <h4 className="text-sm font-semibold text-gray-700 mb-2 text-right">
+                                {categoryName}
+                              </h4>
+                              <div className="grid grid-cols-6 gap-2">
+                                {filteredIcons.map((iconOption: any) => {
+                                  const IconComponent = iconOption.icon;
+                                  return (
+                                    <button
+                                      key={iconOption.name}
+                                      type="button"
+                                      className={`p-2 rounded-md border hover:bg-gray-50 transition-colors ${
+                                        categoryForm.icon === iconOption.name ? 'bg-blue-50 border-blue-200' : 'border-gray-200'
+                                      }`}
+                                      onClick={() => {
+                                        setCategoryForm(prev => ({ ...prev, icon: iconOption.name }));
+                                        setCategoryIconSelectorOpen(false);
+                                        setCategoryIconSearchQuery('');
+                                      }}
+                                      title={iconOption.label}
+                                    >
+                                      <IconComponent className="h-5 w-5 text-[#EC4E20]" />
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="sortOrder">ترتيب العرض</Label>
