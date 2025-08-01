@@ -159,17 +159,14 @@ export function AdminControlledNews() {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
       {sortedCategories.map((category) => {
         const categoryKey = category.name.toLowerCase();
-        const IconComponent = iconMap[categoryKey] || iconMap.default;
+        // Force Heart icon for Health category
+        const IconComponent = (category.name === 'Health' || category.nameAr === 'صحة') 
+          ? Heart 
+          : (iconMap[categoryKey] || iconMap.default);
         
-        // Debug logging for Health category specifically
-        if (category.name === 'Health') {
-          console.log('🔍 Health Category Debug:', {
-            categoryName: category.name,
-            categoryKey: categoryKey,
-            iconMapHasKey: !!iconMap[categoryKey],
-            selectedIcon: IconComponent.name,
-            availableIconKeys: Object.keys(iconMap)
-          });
+        // Explicit check for Health category to ensure Heart icon
+        if (category.name === 'Health' || category.nameAr === 'صحة') {
+          console.log('✅ Health category detected - forcing Heart icon');
         }
         
         return (
