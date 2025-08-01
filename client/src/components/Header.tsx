@@ -101,16 +101,21 @@ export function Header({}: HeaderProps) {
                     child.parentId === item.id && child.isActive
                   ).sort((a, b) => a.sortOrder - b.sortOrder);
                   
+                  // Debug logging
+                  console.log(`Dropdown: ${item.nameAr}, Children count: ${children.length}`, children.map(c => c.nameAr));
+                  
                   return (
                     <div key={item.id} className="relative group">
                       <button className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium flex items-center">
-                        {item.type === 'dropdown' && item.nameAr === 'الدول' ? <Globe className="h-4 w-4 mr-2" /> : null}
+                        {item.nameAr === 'الدول' ? <Globe className="h-4 w-4 mr-2" /> : null}
                         {item.nameAr}
                         <ChevronDown className="mr-1 h-4 w-4" />
                       </button>
                       
-                      <div className={`absolute left-0 mt-2 ${item.type === 'dropdown' && item.nameAr === 'الدول' ? 'w-80' : 'w-48'} bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 z-50 border border-gray-200 dark:border-gray-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200`}>
-                        {item.type === 'dropdown' && item.nameAr === 'الدول' ? (
+                      <div className={`absolute left-0 mt-2 ${item.nameAr === 'الدول' ? 'w-80' : 'w-48'} bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 z-50 border border-gray-200 dark:border-gray-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200`}>
+                        {children.length === 0 ? (
+                          <div className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">لا توجد عناصر</div>
+                        ) : item.nameAr === 'الدول' ? (
                           <div className="grid grid-cols-2 gap-1 px-2">
                             {children.map(child => (
                               <a 
