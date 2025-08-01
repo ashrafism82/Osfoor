@@ -71,7 +71,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create new category
+  // Create new category with automatic route creation
   app.post("/api/admin/categories", async (req, res) => {
     try {
       const categoryData = {
@@ -82,7 +82,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isActive: req.body.isActive !== false,
         sortOrder: req.body.sortOrder || 0
       };
+      
+      // Create the category in database
       const category = await storage.createCategory(categoryData);
+      
+      // Automatically create corresponding page routes
+      try {
+        const { RouteManager } = await import('./routeManager');
+        const routeManager = new RouteManager();
+        
+        await routeManager.addCategoryRoute({
+          name: category.name,
+          nameAr: category.nameAr,
+          slug: category.name.toLowerCase()
+        });
+        
+        console.log(`✅ Auto-created page routes for new category: ${category.name} (${category.nameAr})`);
+      } catch (routeError) {
+        console.error("❌ Failed to auto-create routes for category:", routeError);
+        // Don't fail the entire request if route creation fails
+        // The category was created successfully, just log the routing issue
+      }
+      
       res.status(201).json(category);
     } catch (error) {
       console.error("Error creating category:", error);
@@ -93,6 +114,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       res.status(500).json({ message: "Failed to create category" });
+    }
+  });
+
+  // Update category with automatic route management
+  app.put("/api/admin/categories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      // Get the existing category first for route management
+      const existingCategory = await storage.getCategoryById(id);
+      if (!existingCategory) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      
+      const updateData = {
+        name: req.body.name,
+        nameAr: req.body.nameAr,
+        description: req.body.description,
+        icon: req.body.icon,
+        isActive: req.body.isActive,
+        sortOrder: req.body.sortOrder
+      };
+      
+      const updatedCategory = await storage.updateCategory(id, updateData);
+      
+      // If name changed, update routes automatically
+      if (updateData.name && updateData.name !== existingCategory.name) {
+        try {
+          const { RouteManager } = await import('./routeManager');
+          const routeManager = new RouteManager();
+          
+          // Remove old routes
+          await routeManager.removeCategoryRoute(existingCategory.name);
+          
+          // Add new routes
+          await routeManager.addCategoryRoute({
+            name: updatedCategory.name,
+            nameAr: updatedCategory.nameAr,
+            slug: updatedCategory.name.toLowerCase()
+          });
+          
+          console.log(`✅ Auto-updated routes for category: ${existingCategory.name} → ${updatedCategory.name}`);
+        } catch (routeError) {
+          console.error("❌ Failed to update category routes:", routeError);
+        }
+      }
+      
+      res.json(updatedCategory);
+    } catch (error) {
+      console.error("Error updating category:", error);
+      res.status(500).json({ message: "Failed to update category" });
+    }
+  });
+
+  // Delete category with automatic route cleanup
+  app.delete("/api/admin/categories/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      // Get the category first for route cleanup
+      const category = await storage.getCategoryById(id);
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      
+      const success = await storage.deleteCategory(id);
+      
+      if (success) {
+        // Automatically remove corresponding page routes
+        try {
+          const { RouteManager } = await import('./routeManager');
+          const routeManager = new RouteManager();
+          
+          await routeManager.removeCategoryRoute(category.name);
+          
+          console.log(`✅ Auto-removed routes for deleted category: ${category.name} (${category.nameAr})`);
+        } catch (routeError) {
+          console.error("❌ Failed to remove category routes:", routeError);
+        }
+        
+        res.json({ message: "Category deleted successfully" });
+      } else {
+        res.status(404).json({ message: "Category not found" });
+      }
+    } catch (error) {
+      console.error("Error deleting category:", error);
+      res.status(500).json({ message: "Failed to delete category" });
     }
   });
 
