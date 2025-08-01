@@ -2377,6 +2377,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get navigation items that should show on homepage
+  app.get("/api/navigation/homepage", async (req, res) => {
+    try {
+      const homepageItems = await storage.getHomepageNavigationItems();
+      res.json(homepageItems);
+    } catch (error) {
+      console.error("Error fetching homepage navigation items:", error);
+      res.status(500).json({ message: "Failed to fetch homepage navigation items" });
+    }
+  });
+
   // Get navigation hierarchy (hierarchical for admin)
   app.get("/api/admin/navigation/hierarchy", async (req, res) => {
     try {

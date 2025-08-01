@@ -167,6 +167,7 @@ export interface IStorage {
   deleteNavigationItem(id: number): Promise<boolean>;
   reorderNavigationItems(updates: { id: number; sortOrder: number; parentId?: number | null }[]): Promise<void>;
   getNavigationTree(): Promise<NavigationItem[]>;
+  getHomepageNavigationItems(): Promise<NavigationItem[]>;
   
   // Page Templates
   getPageTemplates(): Promise<PageTemplate[]>;
@@ -1393,6 +1394,18 @@ class DatabaseStorage implements IStorage {
       .orderBy(asc(navigationItems.sortOrder));
     
     return allItems;
+  }
+
+  async getHomepageNavigationItems(): Promise<NavigationItem[]> {
+    // Get only navigation items that should show on homepage as cards
+    const homepageItems = await db.select().from(navigationItems)
+      .where(and(
+        eq(navigationItems.isActive, true),
+        eq(navigationItems.showOnHomepage, true)
+      ))
+      .orderBy(asc(navigationItems.sortOrder));
+    
+    return homepageItems;
   }
 
   async getNavigationHierarchy(): Promise<NavigationItem[]> {

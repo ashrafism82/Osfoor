@@ -1024,6 +1024,7 @@ export const navigationItems = pgTable("navigation_items", {
   // Display settings
   showInHeader: boolean("show_in_header").default(true),
   showInMobile: boolean("show_in_mobile").default(true),
+  showOnHomepage: boolean("show_on_homepage").default(false), // Control homepage card visibility
   openInNewTab: boolean("open_in_new_tab").default(false),
   // SEO
   metaTitle: varchar("meta_title", { length: 200 }),
@@ -1084,6 +1085,7 @@ export const insertNavigationItemSchema = createInsertSchema(navigationItems).pi
   countryId: true,
   showInHeader: true,
   showInMobile: true,
+  showOnHomepage: true,
   openInNewTab: true,
   metaTitle: true,
   metaDescription: true,

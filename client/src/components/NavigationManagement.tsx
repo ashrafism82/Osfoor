@@ -53,6 +53,7 @@ interface NavigationItem {
   countryId?: number | null;
   showInHeader: boolean;
   showInMobile: boolean;
+  showOnHomepage: boolean;
   openInNewTab: boolean;
   metaTitle?: string | null;
   metaDescription?: string | null;
@@ -77,6 +78,7 @@ interface InsertNavigationItem {
   countryId?: number | null;
   showInHeader?: boolean;
   showInMobile?: boolean;
+  showOnHomepage?: boolean;
   openInNewTab?: boolean;
   metaTitle?: string | null;
   metaDescription?: string | null;
@@ -356,6 +358,7 @@ function NavigationForm({ item, onSave, onCancel, categories, countries, parentI
     countryId: item?.countryId || null,
     showInHeader: item?.showInHeader ?? true,
     showInMobile: item?.showInMobile ?? true,
+    showOnHomepage: item?.showOnHomepage ?? false,
     openInNewTab: item?.openInNewTab || false,
     metaTitle: item?.metaTitle || "",
     metaDescription: item?.metaDescription || "",
@@ -598,6 +601,15 @@ function NavigationForm({ item, onSave, onCancel, categories, countries, parentI
                   className="rounded border-gray-300 text-[#EC4E20] focus:ring-[#EC4E20] mr-2"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">في الجوال</span>
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={formData.showOnHomepage || false}
+                  onChange={(e) => setFormData(prev => ({ ...prev, showOnHomepage: e.target.checked }))}
+                  className="rounded border-gray-300 text-[#EC4E20] focus:ring-[#EC4E20] mr-2"
+                />
+                <span className="text-sm text-gray-700 dark:text-gray-300">بطاقة في الصفحة الرئيسية</span>
               </label>
               <label className="flex items-center">
                 <input

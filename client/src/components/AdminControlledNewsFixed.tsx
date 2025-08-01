@@ -81,6 +81,13 @@ export function AdminControlledNewsFixed() {
     gcTime: 600000, // 10 minutes cache (renamed from cacheTime in v5)
   });
 
+  // Fetch navigation items that should show on homepage
+  const { data: homepageNavItems = [], isLoading: navLoading } = useQuery({
+    queryKey: ['/api/navigation/homepage'],
+    staleTime: 300000, // 5 minutes - navigation doesn't change often
+    gcTime: 600000, // 10 minutes cache
+  });
+
   // YouTube and Twitter content - optimized for faster loading
   const { data: youtubeTrending = [] } = useQuery({
     queryKey: ['/api/youtube/trending-videos'],
@@ -239,9 +246,18 @@ export function AdminControlledNewsFixed() {
     );
   }
 
+  // Filter categories based on homepage navigation settings
+  const filteredCategories = adminCategories.filter((category: AdminCategory) => {
+    // Check if this category is linked to a navigation item that should show on homepage
+    const navItem = homepageNavItems.find((nav: any) => 
+      nav.categoryId === category.id && nav.showOnHomepage === true
+    );
+    return navItem !== undefined;
+  });
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
-      {adminCategories.map((category: AdminCategory) => {
+      {filteredCategories.map((category: AdminCategory) => {
         const IconComponent = iconMap[category.name.toLowerCase()] || iconMap.default;
         
         // Get category-specific news from rollup queries
