@@ -16,6 +16,11 @@ Preferred communication style: Simple, everyday language.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
 ### Recent Bug Fixes & Performance Optimizations (August 2025)
+- **Category Creation Functionality (August 1, 2025)**: Implemented complete admin interface for creating new main categories:
+  - Added missing API endpoint: POST /api/admin/categories with validation
+  - Enhanced admin interface with category creation form including name, nameAr, description, icon, sortOrder, and isActive fields
+  - Full integration with existing admin panel - categories now appear in dropdown after creation
+  - Proper cache invalidation ensures immediate UI updates after category creation
 - **Performance Optimization (August 1, 2025)**: Significantly improved homepage loading speed through multiple optimizations:
   - Database query optimization: Reduced getCategoriesWithSubcategories from 480ms to 253ms by adding active filters and parallel queries
   - Enhanced caching strategy: Extended staleTime to 5 minutes for categories (don't change often) and 2 minutes for news

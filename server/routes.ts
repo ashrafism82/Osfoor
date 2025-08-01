@@ -71,6 +71,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create new category
+  app.post("/api/admin/categories", async (req, res) => {
+    try {
+      const categoryData = {
+        name: req.body.name,
+        nameAr: req.body.nameAr,
+        description: req.body.description || '',
+        icon: req.body.icon || 'circle',
+        isActive: req.body.isActive !== false,
+        sortOrder: req.body.sortOrder || 0
+      };
+      const category = await storage.createCategory(categoryData);
+      res.status(201).json(category);
+    } catch (error) {
+      console.error("Error creating category:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to create category" });
+    }
+  });
+
   // Get all countries
   app.get("/api/admin/countries", async (req, res) => {
     try {

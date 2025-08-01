@@ -495,6 +495,7 @@ export default function ArabicNewsManagementPage() {
   
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null);
+  const [showAddCategory, setShowAddCategory] = useState(false);
   const [showAddSubcategory, setShowAddSubcategory] = useState(false);
   const [showAddFeed, setShowAddFeed] = useState(false);
   const [showEditSubcategory, setShowEditSubcategory] = useState(false);
@@ -503,6 +504,15 @@ export default function ArabicNewsManagementPage() {
   const [editingFeed, setEditingFeed] = useState<any>(null);
   
   // Form states
+  const [categoryForm, setCategoryForm] = useState({
+    name: '',
+    nameAr: '',
+    description: '',
+    icon: 'Newspaper',
+    isActive: true,
+    sortOrder: 0
+  });
+
   const [subcategoryForm, setSubcategoryForm] = useState({
     nameAr: '',
     nameEn: '',
@@ -556,6 +566,47 @@ export default function ArabicNewsManagementPage() {
 
 
   // Mutations
+
+  // Category creation mutation
+  const createCategoryMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await fetch('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to create category');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/all-categories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+      setShowAddCategory(false);
+      setCategoryForm({
+        name: '',
+        nameAr: '',
+        description: '',
+        icon: 'Newspaper',
+        isActive: true,
+        sortOrder: 0
+      });
+      toast({
+        title: "تم إنشاء التصنيف",
+        description: "تم إضافة التصنيف الجديد بنجاح",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "خطأ في إنشاء التصنيف",
+        description: error.message || "حدث خطأ أثناء إنشاء التصنيف",
+        variant: "destructive",
+      });
+    }
+  });
 
   // Subcategory and RSS feed mutations
 
@@ -826,6 +877,10 @@ export default function ArabicNewsManagementPage() {
     }
   };
 
+  const handleCreateCategory = () => {
+    createCategoryMutation.mutate(categoryForm);
+  };
+
   const handleCreateSubcategory = () => {
     if (!selectedCategory) return;
     
@@ -1029,6 +1084,13 @@ export default function ArabicNewsManagementPage() {
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold">إعدادات الأخبار</h1>
           <div className="flex items-center gap-4">
+            <Button 
+              onClick={() => setShowAddCategory(true)}
+              className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white"
+            >
+              <Plus className="h-4 w-4 ml-2" />
+              إضافة تصنيف جديد
+            </Button>
             <Button 
               variant="outline" 
               size="sm"
@@ -1944,6 +2006,113 @@ export default function ArabicNewsManagementPage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Create Category Dialog */}
+        <Dialog open={showAddCategory} onOpenChange={setShowAddCategory}>
+          <DialogContent className="sm:max-w-md" dir="rtl">
+            <DialogHeader>
+              <DialogTitle>إضافة تصنيف جديد</DialogTitle>
+              <DialogDescription>
+                إنشاء تصنيف رئيسي جديد لإضافة تصنيفات فرعية ومصادر RSS إليه
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">الاسم الإنجليزي</Label>
+                <Input
+                  id="name"
+                  value={categoryForm.name}
+                  onChange={(e) => setCategoryForm(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="مثل: politics"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="nameAr">الاسم العربي</Label>
+                <Input
+                  id="nameAr"
+                  value={categoryForm.nameAr}
+                  onChange={(e) => setCategoryForm(prev => ({ ...prev, nameAr: e.target.value }))}
+                  placeholder="مثل: سياسة"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="description">الوصف</Label>
+                <Textarea
+                  id="description"
+                  value={categoryForm.description}
+                  onChange={(e) => setCategoryForm(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="وصف مختصر للتصنيف"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="icon">الأيقونة</Label>
+                <Select
+                  value={categoryForm.icon}
+                  onValueChange={(value) => setCategoryForm(prev => ({ ...prev, icon: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Newspaper">صحيفة</SelectItem>
+                    <SelectItem value="Trophy">رياضة</SelectItem>
+                    <SelectItem value="Smartphone">تكنولوجيا</SelectItem>
+                    <SelectItem value="TrendingUp">اقتصاد</SelectItem>
+                    <SelectItem value="Film">ترفيه</SelectItem>
+                    <SelectItem value="Heart">صحة</SelectItem>
+                    <SelectItem value="Microscope">علوم</SelectItem>
+                    <SelectItem value="BookOpen">ثقافة</SelectItem>
+                    <SelectItem value="Star">دين</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="sortOrder">ترتيب العرض</Label>
+                <Input
+                  id="sortOrder"
+                  type="number"
+                  value={categoryForm.sortOrder}
+                  onChange={(e) => setCategoryForm(prev => ({ ...prev, sortOrder: parseInt(e.target.value) || 0 }))}
+                  placeholder="0"
+                />
+              </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  checked={categoryForm.isActive}
+                  onCheckedChange={(checked) => setCategoryForm(prev => ({ ...prev, isActive: checked }))}
+                />
+                <Label htmlFor="isActive">تفعيل التصنيف</Label>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowAddCategory(false)}
+              >
+                إلغاء
+              </Button>
+              <Button
+                type="button"
+                onClick={handleCreateCategory}
+                disabled={!categoryForm.name || !categoryForm.nameAr || createCategoryMutation.isPending}
+                className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white"
+              >
+                {createCategoryMutation.isPending ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 ml-2 animate-spin" />
+                    جاري الإنشاء...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4 ml-2" />
+                    إنشاء التصنيف
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div> 
 
     </AdminDashboard>
