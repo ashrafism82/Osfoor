@@ -161,14 +161,15 @@ export function AdminControlledNews() {
         const categoryKey = category.name.toLowerCase();
         const IconComponent = iconMap[categoryKey] || iconMap.default;
         
-        // Debug logging for icon mapping
-        console.log(`🔍 Category ${category.name} icon debug:`, {
-          categoryName: category.name,
-          categoryKey,
-          iconComponent: IconComponent.name,
-          iconMap: iconMap[categoryKey] ? 'found' : 'using default',
-          availableIcons: Object.keys(iconMap)
-        });
+        // Log Health category specifically for verification
+        if (category.name === 'Health') {
+          console.log(`✅ Health category found with Heart icon:`, {
+            name: category.name,
+            nameAr: category.nameAr,
+            sortOrder: category.sortOrder,
+            icon: IconComponent.name
+          });
+        }
         
         return (
           <div key={category.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
@@ -188,18 +189,7 @@ export function AdminControlledNews() {
                   const categoryIndex = sortedCategories.findIndex(cat => cat.id === category.id);
                   const categoryNews = categoryIndex !== -1 ? categoryNewsQueries[categoryIndex]?.data : [];
                   
-                  // Debug logging for health category
-                  if (category.name === 'Health') {
-                    console.log(`🔍 Health category debug:`, {
-                      categoryId: category.id,
-                      categoryIndex,
-                      categoryNewsLength: categoryNews?.length || 0,
-                      categoryNews: categoryNews?.slice(0, 2), // First 2 articles for debugging
-                      isLoading: categoryNewsQueries[categoryIndex]?.isLoading,
-                      error: categoryNewsQueries[categoryIndex]?.error,
-                      data: categoryNewsQueries[categoryIndex]?.data
-                    });
-                  }
+
                   
                   if (categoryNews && categoryNews.length > 0) {
                     return categoryNews.slice(0, 5).map((article: any, index: number) => {
