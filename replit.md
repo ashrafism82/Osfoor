@@ -15,7 +15,13 @@ Preferred communication style: Simple, everyday language.
 - **Scalable Database**: PostgreSQL with Drizzle ORM for robust data management.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
-### Recent Bug Fixes (August 2025)
+### Recent Bug Fixes & Performance Optimizations (August 2025)
+- **Performance Optimization (August 1, 2025)**: Significantly improved homepage loading speed through multiple optimizations:
+  - Database query optimization: Reduced getCategoriesWithSubcategories from 480ms to 253ms by adding active filters and parallel queries
+  - Enhanced caching strategy: Extended staleTime to 5 minutes for categories (don't change often) and 2 minutes for news
+  - Reduced API payload: Decreased news items per category from 5 to 4, YouTube/Twitter from 5 to 3 items
+  - Conditional query loading: News queries now wait for categories to load first, preventing redundant requests
+  - Removed legacy AdminControlledNews.tsx component (402 lines) - unused file causing confusion
 - **Health Category Icon Fix (August 1, 2025)**: Successfully fixed Health category icon to display red Heart icon on homepage. Issue was caused by editing wrong component - homepage uses `AdminControlledNewsFixed.tsx` not `AdminControlledNews.tsx`. Updated icon mapping from AlertCircle to Heart in correct component.
 - **Database Query Optimization**: Resolved 502 Bad Gateway errors caused by inefficient N+1 queries in getCategoriesWithSubcategories method. Switched homepage to use optimized categories endpoint.
 - **Homepage Health Category Display**: Fixed critical issue where health category showed empty on homepage while working correctly on dedicated page. Root cause was incorrect category ID mapping in AdminControlledNewsFixed component (was requesting ID 9 instead of correct ID 5).

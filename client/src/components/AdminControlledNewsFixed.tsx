@@ -77,21 +77,23 @@ export function AdminControlledNewsFixed() {
   // Fetch admin-controlled categories and subcategories - SINGLE SOURCE OF TRUTH
   const { data: adminCategories = [], isLoading: adminCategoriesLoading } = useQuery<AdminCategory[]>({
     queryKey: ['/api/admin/categories-with-subcategories'],
-    staleTime: 30000,
+    staleTime: 300000, // 5 minutes - categories don't change often
+    gcTime: 600000, // 10 minutes cache (renamed from cacheTime in v5)
   });
 
-  // YouTube and Twitter content
+  // YouTube and Twitter content - optimized for faster loading
   const { data: youtubeTrending = [] } = useQuery({
     queryKey: ['/api/youtube/trending-videos'],
     queryFn: async () => {
       try {
-        const response = await fetch('/api/youtube/trending-videos?limit=5');
+        const response = await fetch('/api/youtube/trending-videos?limit=3'); // Reduced limit for faster loading
         return response.ok ? await response.json() : [];
       } catch (error) {
         return [];
       }
     },
-    staleTime: 60000,
+    staleTime: 300000, // 5 minutes - YouTube trending doesn't change frequently
+    gcTime: 600000, // 10 minutes cache
     retry: false,
   });
 
@@ -99,78 +101,89 @@ export function AdminControlledNewsFixed() {
     queryKey: ['/api/twitter/tweets'],
     queryFn: async () => {
       try {
-        const response = await fetch('/api/twitter/tweets?limit=5');
+        const response = await fetch('/api/twitter/tweets?limit=3'); // Reduced limit for faster loading
         return response.ok ? await response.json() : [];
       } catch (error) {
         return [];
       }
     },
-    staleTime: 60000,
+    staleTime: 300000, // 5 minutes - Twitter trending doesn't change frequently
+    gcTime: 600000, // 10 minutes cache
     retry: false,
   });
 
   // Fixed category queries to avoid hooks order issues
+  // Optimized category queries with priority loading and better caching
   const politicsQuery = useQuery({
     queryKey: ['/api/news/category/1/rollup'],
-    queryFn: () => fetch('/api/news/category/1/rollup?limit=5').then(res => res.json()),
-    staleTime: 30000,
-    enabled: true,
+    queryFn: () => fetch('/api/news/category/1/rollup?limit=4').then(res => res.json()), // Reduced for faster loading
+    staleTime: 120000, // 2 minutes
+    gcTime: 300000, // 5 minutes cache
+    enabled: !adminCategoriesLoading,
   });
 
   const sportsQuery = useQuery({
     queryKey: ['/api/news/category/2/rollup'],
-    queryFn: () => fetch('/api/news/category/2/rollup?limit=5').then(res => res.json()),
-    staleTime: 30000,
-    enabled: true,
+    queryFn: () => fetch('/api/news/category/2/rollup?limit=4').then(res => res.json()),
+    staleTime: 120000,
+    gcTime: 300000,
+    enabled: !adminCategoriesLoading,
   });
 
   const technologyQuery = useQuery({
     queryKey: ['/api/news/category/3/rollup'],
-    queryFn: () => fetch('/api/news/category/3/rollup?limit=5').then(res => res.json()),
-    staleTime: 30000,
-    enabled: true,
+    queryFn: () => fetch('/api/news/category/3/rollup?limit=4').then(res => res.json()),
+    staleTime: 120000,
+    gcTime: 300000,
+    enabled: !adminCategoriesLoading,
   });
 
   const businessQuery = useQuery({
     queryKey: ['/api/news/category/4/rollup'],
-    queryFn: () => fetch('/api/news/category/4/rollup?limit=5').then(res => res.json()),
-    staleTime: 30000,
-    enabled: true,
-  });
-
-  const entertainmentQuery = useQuery({
-    queryKey: ['/api/news/category/6/rollup'],
-    queryFn: () => fetch('/api/news/category/6/rollup?limit=5').then(res => res.json()),
-    staleTime: 30000,
-    enabled: true,
-  });
-
-  const religionQuery = useQuery({
-    queryKey: ['/api/news/category/7/rollup'],
-    queryFn: () => fetch('/api/news/category/7/rollup?limit=5').then(res => res.json()),
-    staleTime: 30000,
-    enabled: true,
-  });
-
-  const scienceQuery = useQuery({
-    queryKey: ['/api/news/category/8/rollup'],
-    queryFn: () => fetch('/api/news/category/8/rollup?limit=5').then(res => res.json()),
-    staleTime: 30000,
-    enabled: true,
+    queryFn: () => fetch('/api/news/category/4/rollup?limit=4').then(res => res.json()),
+    staleTime: 120000,
+    gcTime: 300000,
+    enabled: !adminCategoriesLoading,
   });
 
   const healthQuery = useQuery({
     queryKey: ['/api/news/category/5/rollup'],
-    queryFn: () => fetch('/api/news/category/5/rollup?limit=5').then(res => res.json()),
-    staleTime: 30000,
-    enabled: true,
+    queryFn: () => fetch('/api/news/category/5/rollup?limit=4').then(res => res.json()),
+    staleTime: 120000,
+    gcTime: 300000,
+    enabled: !adminCategoriesLoading,
+  });
+
+  const entertainmentQuery = useQuery({
+    queryKey: ['/api/news/category/6/rollup'],
+    queryFn: () => fetch('/api/news/category/6/rollup?limit=4').then(res => res.json()),
+    staleTime: 120000,
+    gcTime: 300000,
+    enabled: !adminCategoriesLoading,
+  });
+
+  const religionQuery = useQuery({
+    queryKey: ['/api/news/category/7/rollup'],
+    queryFn: () => fetch('/api/news/category/7/rollup?limit=4').then(res => res.json()),
+    staleTime: 120000,
+    gcTime: 300000,
+    enabled: !adminCategoriesLoading,
+  });
+
+  const scienceQuery = useQuery({
+    queryKey: ['/api/news/category/8/rollup'],
+    queryFn: () => fetch('/api/news/category/8/rollup?limit=4').then(res => res.json()),
+    staleTime: 120000,
+    gcTime: 300000,
+    enabled: !adminCategoriesLoading,
   });
 
   const cultureQuery = useQuery({
     queryKey: ['/api/news/category/9/rollup'],
-    queryFn: () => fetch('/api/news/category/9/rollup?limit=5').then(res => res.json()),
-    staleTime: 30000,
-    enabled: true,
+    queryFn: () => fetch('/api/news/category/9/rollup?limit=4').then(res => res.json()),
+    staleTime: 120000,
+    gcTime: 300000,
+    enabled: !adminCategoriesLoading,
   });
 
   // Map category IDs to their respective queries
@@ -206,7 +219,7 @@ export function AdminControlledNewsFixed() {
     );
   }
 
-  if (adminCategories.length === 0) {
+  if (!adminCategories || adminCategories.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
         <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
@@ -228,7 +241,7 @@ export function AdminControlledNewsFixed() {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
-      {adminCategories.map((category) => {
+      {adminCategories.map((category: AdminCategory) => {
         const IconComponent = iconMap[category.name.toLowerCase()] || iconMap.default;
         
         // Get category-specific news from rollup queries

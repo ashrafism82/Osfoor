@@ -506,10 +506,14 @@ class DatabaseStorage implements IStorage {
 
   // Combined operations for admin panel
   async getCategoriesWithSubcategories(): Promise<Array<Category & { subcategories: Array<Subcategory & { rssFeeds: RssFeed[] }> }>> {
-    // Use efficient separate queries instead of complex joins to avoid type conflicts
-    const categoriesData = await db.select().from(categories).orderBy(asc(categories.sortOrder));
-    const subcategoriesData = await db.select().from(subcategories).orderBy(asc(subcategories.sortOrder));
-    const rssData = await db.select().from(rssFeeds);
+    // Use efficient separate queries with active filters to reduce data transfer
+    const startTime = Date.now();
+    
+    const [categoriesData, subcategoriesData, rssData] = await Promise.all([
+      db.select().from(categories).where(eq(categories.isActive, true)).orderBy(asc(categories.sortOrder)),
+      db.select().from(subcategories).where(eq(subcategories.isActive, true)).orderBy(asc(subcategories.sortOrder)),
+      db.select().from(rssFeeds).where(eq(rssFeeds.isActive, true))
+    ]);
 
     // Group data efficiently in memory
     const subcategoriesByCategory = new Map<number, Array<Subcategory & { rssFeeds: RssFeed[] }>>();
@@ -538,6 +542,9 @@ class DatabaseStorage implements IStorage {
       subcategories: subcategoriesByCategory.get(category.id) || []
     }));
 
+    const endTime = Date.now();
+    console.log(`getCategoriesWithSubcategories optimized: ${endTime - startTime}ms`);
+    
     return result;
   }
 
