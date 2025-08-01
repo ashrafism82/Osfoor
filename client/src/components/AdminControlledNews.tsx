@@ -161,7 +161,16 @@ export function AdminControlledNews() {
         const categoryKey = category.name.toLowerCase();
         const IconComponent = iconMap[categoryKey] || iconMap.default;
         
-
+        // Debug logging for Health category specifically
+        if (category.name === 'Health') {
+          console.log('🔍 Health Category Debug:', {
+            categoryName: category.name,
+            categoryKey: categoryKey,
+            iconMapHasKey: !!iconMap[categoryKey],
+            selectedIcon: IconComponent.name,
+            availableIconKeys: Object.keys(iconMap)
+          });
+        }
         
         return (
           <div key={category.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
