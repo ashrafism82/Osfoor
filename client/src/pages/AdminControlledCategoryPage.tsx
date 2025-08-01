@@ -16,7 +16,8 @@ const categoryMapping: Record<string, { nameAr: string; nameEn: string }> = {
   'health': { nameAr: 'صحة', nameEn: 'Health' },
   'science': { nameAr: 'علوم', nameEn: 'Science' },
   'culture': { nameAr: 'ثقافة', nameEn: 'Culture' },
-  'religion': { nameAr: 'دين', nameEn: 'Religion' }
+  'religion': { nameAr: 'دين', nameEn: 'Religion' },
+  'governance': { nameAr: 'حوكمة', nameEn: 'Governance' }
 };
 
 export default function AdminControlledCategoryPage({ category }: AdminControlledCategoryPageProps) {

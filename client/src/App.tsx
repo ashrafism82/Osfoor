@@ -85,6 +85,12 @@ function Router() {
       <Route path="/religion">
         {() => <AdminControlledCategoryPage category="religion" />}
       </Route>
+      <Route path="/governance">
+        {() => <AdminControlledCategoryPage category="governance" />}
+      </Route>
+      <Route path="/category/governance">
+        {() => <AdminControlledCategoryPage category="governance" />}
+      </Route>
       <Route path="/youtube" component={YouTubePage} />
       <Route path="/twitter" component={TwitterPage} />
       
