@@ -161,15 +161,7 @@ export function AdminControlledNews() {
         const categoryKey = category.name.toLowerCase();
         const IconComponent = iconMap[categoryKey] || iconMap.default;
         
-        // Log Health category specifically for verification
-        if (category.name === 'Health') {
-          console.log(`✅ Health category found with Heart icon:`, {
-            name: category.name,
-            nameAr: category.nameAr,
-            sortOrder: category.sortOrder,
-            icon: IconComponent.name
-          });
-        }
+
         
         return (
           <div key={category.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
