@@ -155,7 +155,18 @@ export function AdminControlledNews() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
       {adminCategories.map((category) => {
-        const IconComponent = iconMap[category.name.toLowerCase()] || iconMap.default;
+        const categoryKey = category.name.toLowerCase();
+        const IconComponent = iconMap[categoryKey] || iconMap.default;
+        
+        // Debug logging for icon mapping
+        if (category.name === 'Health') {
+          console.log(`🔍 Health icon debug:`, {
+            categoryName: category.name,
+            categoryKey,
+            iconComponent: IconComponent.name,
+            availableIcons: Object.keys(iconMap)
+          });
+        }
         
         return (
           <div key={category.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
