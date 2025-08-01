@@ -164,10 +164,8 @@ export function AdminControlledNews() {
           ? Heart 
           : (iconMap[categoryKey] || iconMap.default);
         
-        // Explicit check for Health category to ensure Heart icon
-        if (category.name === 'Health' || category.nameAr === 'صحة') {
-          console.log('✅ Health category detected - forcing Heart icon');
-        }
+        // Debug all category icons to understand the pattern
+        console.log(`Category: ${category.name} (${category.nameAr}) -> Icon: ${IconComponent.name}`);
         
         return (
           <div key={category.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
