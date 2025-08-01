@@ -15,7 +15,20 @@ import {
   EyeOff,
   Link,
   Folder,
-  FolderOpen
+  FolderOpen,
+  Search,
+  // Enhanced icon library for navigation
+  Newspaper, Tv, Radio, Megaphone, Mic, Video, FileText, Calendar, Clock,
+  Building, Vote, Landmark, Crown, Scroll, Flag, Shield,
+  TrendingUp, TrendingDown, DollarSign, Euro, Bitcoin, CreditCard, Wallet, Calculator, BarChart3, Briefcase,
+  Trophy, Medal, Award, Target, Dumbbell, Bike,
+  Heart, Stethoscope, Pill, Cross, Ambulance, Activity,
+  GraduationCap, BookOpen, Microscope, FlaskConical, Atom, Library,
+  Palette, Music, Film, Camera, Paintbrush, Theater,
+  Plane, Car, Train, Ship, Compass, MapPin,
+  Leaf, TreePine, Sun, Cloud, Droplets, Recycle,
+  Cpu, Smartphone, Laptop, Wifi, Database, Code,
+  Home, Users, Baby, Utensils, Coffee, ShoppingCart
 } from "lucide-react";
 import { DndContext, DragEndEvent, closestCenter } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -72,6 +85,120 @@ interface InsertNavigationItem {
 interface NavigationItemWithChildren extends NavigationItem {
   children?: NavigationItemWithChildren[];
 }
+
+// Enhanced comprehensive icon library for navigation management
+const enhancedNavigationIcons = [
+  // إعلام وأخبار
+  { name: 'Newspaper', icon: Newspaper, label: 'أخبار عامة', category: 'إعلام وأخبار' },
+  { name: 'Tv', icon: Tv, label: 'تلفزيون', category: 'إعلام وأخبار' },
+  { name: 'Radio', icon: Radio, label: 'راديو', category: 'إعلام وأخبار' },
+  { name: 'Megaphone', icon: Megaphone, label: 'إعلانات', category: 'إعلام وأخبار' },
+  { name: 'Mic', icon: Mic, label: 'ميكروفون', category: 'إعلام وأخبار' },
+  { name: 'Video', icon: Video, label: 'فيديو', category: 'إعلام وأخبار' },
+  { name: 'FileText', icon: FileText, label: 'مقالات', category: 'إعلام وأخبار' },
+  { name: 'Calendar', icon: Calendar, label: 'تقويم', category: 'إعلام وأخبار' },
+  { name: 'Clock', icon: Clock, label: 'وقت', category: 'إعلام وأخبار' },
+  
+  // سياسة وحكومة
+  { name: 'Building', icon: Building, label: 'مباني حكومية', category: 'سياسة وحكومة' },
+  { name: 'Vote', icon: Vote, label: 'انتخابات', category: 'سياسة وحكومة' },
+  { name: 'Landmark', icon: Landmark, label: 'معالم', category: 'سياسة وحكومة' },
+  { name: 'Crown', icon: Crown, label: 'ملكية', category: 'سياسة وحكومة' },
+  { name: 'Scroll', icon: Scroll, label: 'قوانين', category: 'سياسة وحكومة' },
+  { name: 'Flag', icon: Flag, label: 'سياسة', category: 'سياسة وحكومة' },
+  { name: 'Globe', icon: Globe, label: 'عالمي', category: 'سياسة وحكومة' },
+  { name: 'Shield', icon: Shield, label: 'أمان', category: 'سياسة وحكومة' },
+  
+  // أعمال ومالية
+  { name: 'TrendingUp', icon: TrendingUp, label: 'نمو', category: 'أعمال ومالية' },
+  { name: 'TrendingDown', icon: TrendingDown, label: 'انخفاض', category: 'أعمال ومالية' },
+  { name: 'DollarSign', icon: DollarSign, label: 'دولار', category: 'أعمال ومالية' },
+  { name: 'Euro', icon: Euro, label: 'يورو', category: 'أعمال ومالية' },
+  { name: 'Bitcoin', icon: Bitcoin, label: 'بيتكوين', category: 'أعمال ومالية' },
+  { name: 'CreditCard', icon: CreditCard, label: 'بطاقة ائتمان', category: 'أعمال ومالية' },
+  { name: 'Wallet', icon: Wallet, label: 'محفظة', category: 'أعمال ومالية' },
+  { name: 'Calculator', icon: Calculator, label: 'حاسبة', category: 'أعمال ومالية' },
+  { name: 'BarChart3', icon: BarChart3, label: 'مخططات', category: 'أعمال ومالية' },
+  { name: 'Briefcase', icon: Briefcase, label: 'أعمال', category: 'أعمال ومالية' },
+  
+  // رياضة وأنشطة
+  { name: 'Trophy', icon: Trophy, label: 'رياضة', category: 'رياضة وأنشطة' },
+  { name: 'Medal', icon: Medal, label: 'ميدالية', category: 'رياضة وأنشطة' },
+  { name: 'Award', icon: Award, label: 'جائزة', category: 'رياضة وأنشطة' },
+  { name: 'Target', icon: Target, label: 'هدف', category: 'رياضة وأنشطة' },
+  { name: 'Dumbbell', icon: Dumbbell, label: 'لياقة', category: 'رياضة وأنشطة' },
+  { name: 'Bike', icon: Bike, label: 'دراجة', category: 'رياضة وأنشطة' },
+  
+  // صحة وطب
+  { name: 'Heart', icon: Heart, label: 'صحة', category: 'صحة وطب' },
+  { name: 'Stethoscope', icon: Stethoscope, label: 'طب', category: 'صحة وطب' },
+  { name: 'Pill', icon: Pill, label: 'دواء', category: 'صحة وطب' },
+  { name: 'Cross', icon: Cross, label: 'إسعاف', category: 'صحة وطب' },
+  { name: 'Ambulance', icon: Ambulance, label: 'سيارة إسعاف', category: 'صحة وطب' },
+  { name: 'Activity', icon: Activity, label: 'نشاط', category: 'صحة وطب' },
+  
+  // تعليم وعلوم
+  { name: 'GraduationCap', icon: GraduationCap, label: 'تعليم', category: 'تعليم وعلوم' },
+  { name: 'BookOpen', icon: BookOpen, label: 'كتاب', category: 'تعليم وعلوم' },
+  { name: 'Microscope', icon: Microscope, label: 'علوم', category: 'تعليم وعلوم' },
+  { name: 'FlaskConical', icon: FlaskConical, label: 'كيمياء', category: 'تعليم وعلوم' },
+  { name: 'Atom', icon: Atom, label: 'فيزياء', category: 'تعليم وعلوم' },
+  { name: 'Library', icon: Library, label: 'مكتبة', category: 'تعليم وعلوم' },
+  
+  // فنون وثقافة
+  { name: 'Palette', icon: Palette, label: 'فنون', category: 'فنون وثقافة' },
+  { name: 'Music', icon: Music, label: 'موسيقى', category: 'فنون وثقافة' },
+  { name: 'Film', icon: Film, label: 'سينما', category: 'فنون وثقافة' },
+  { name: 'Camera', icon: Camera, label: 'تصوير', category: 'فنون وثقافة' },
+  { name: 'Paintbrush', icon: Paintbrush, label: 'رسم', category: 'فنون وثقافة' },
+  { name: 'Theater', icon: Theater, label: 'مسرح', category: 'فنون وثقافة' },
+  
+  // سفر ونقل
+  { name: 'Plane', icon: Plane, label: 'طيران', category: 'سفر ونقل' },
+  { name: 'Car', icon: Car, label: 'سيارة', category: 'سفر ونقل' },
+  { name: 'Train', icon: Train, label: 'قطار', category: 'سفر ونقل' },
+  { name: 'Ship', icon: Ship, label: 'سفينة', category: 'سفر ونقل' },
+  { name: 'Compass', icon: Compass, label: 'بوصلة', category: 'سفر ونقل' },
+  { name: 'MapPin', icon: MapPin, label: 'موقع', category: 'سفر ونقل' },
+  
+  // بيئة وطبيعة
+  { name: 'Leaf', icon: Leaf, label: 'بيئة', category: 'بيئة وطبيعة' },
+  { name: 'TreePine', icon: TreePine, label: 'شجرة', category: 'بيئة وطبيعة' },
+  { name: 'Sun', icon: Sun, label: 'شمس', category: 'بيئة وطبيعة' },
+  { name: 'Cloud', icon: Cloud, label: 'سحابة', category: 'بيئة وطبيعة' },
+  { name: 'Droplets', icon: Droplets, label: 'مياه', category: 'بيئة وطبيعة' },
+  { name: 'Recycle', icon: Recycle, label: 'إعادة تدوير', category: 'بيئة وطبيعة' },
+  
+  // تكنولوجيا
+  { name: 'Cpu', icon: Cpu, label: 'حاسوب', category: 'تكنولوجيا' },
+  { name: 'Smartphone', icon: Smartphone, label: 'هاتف', category: 'تكنولوجيا' },
+  { name: 'Laptop', icon: Laptop, label: 'لابتوب', category: 'تكنولوجيا' },
+  { name: 'Wifi', icon: Wifi, label: 'واي فاي', category: 'تكنولوجيا' },
+  { name: 'Database', icon: Database, label: 'قاعدة بيانات', category: 'تكنولوجيا' },
+  { name: 'Code', icon: Code, label: 'برمجة', category: 'تكنولوجيا' },
+  
+  // منزل ومجتمع
+  { name: 'Home', icon: Home, label: 'منزل', category: 'منزل ومجتمع' },
+  { name: 'Users', icon: Users, label: 'مجتمع', category: 'منزل ومجتمع' },
+  { name: 'Baby', icon: Baby, label: 'أطفال', category: 'منزل ومجتمع' },
+  { name: 'Utensils', icon: Utensils, label: 'طعام', category: 'منزل ومجتمع' },
+  { name: 'Coffee', icon: Coffee, label: 'قهوة', category: 'منزل ومجتمع' },
+  { name: 'ShoppingCart', icon: ShoppingCart, label: 'تسوق', category: 'منزل ومجتمع' },
+];
+
+// Group icons by category for better organization
+const navigationIconsByCategory = enhancedNavigationIcons.reduce((acc, icon) => {
+  if (!acc[icon.category]) acc[icon.category] = [];
+  acc[icon.category].push(icon);
+  return acc;
+}, {} as Record<string, any[]>);
+
+// Icon component renderer for navigation
+const getNavigationIconComponent = (iconName: string) => {
+  const iconData = enhancedNavigationIcons.find((icon: any) => icon.name === iconName);
+  const IconComponent = iconData ? iconData.icon : Globe;
+  return <IconComponent className="h-5 w-5 text-[#EC4E20]" />;
+};
 
 interface SortableItemProps {
   item: NavigationItemWithChildren;
@@ -223,7 +350,7 @@ function NavigationForm({ item, onSave, onCancel, categories, countries, parentI
     sortOrder: item?.sortOrder || 0,
     isActive: item?.isActive ?? true,
     isCollapsible: item?.isCollapsible || false,
-    icon: item?.icon || "",
+    icon: item?.icon || "Globe",
     description: item?.description || "",
     categoryId: item?.categoryId || null,
     countryId: item?.countryId || null,
@@ -233,6 +360,10 @@ function NavigationForm({ item, onSave, onCancel, categories, countries, parentI
     metaTitle: item?.metaTitle || "",
     metaDescription: item?.metaDescription || "",
   });
+
+  // Icon selector state
+  const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
+  const [iconSearchQuery, setIconSearchQuery] = useState("");
 
   // Auto-generate slug from nameEn
   useEffect(() => {
@@ -479,20 +610,90 @@ function NavigationForm({ item, onSave, onCancel, categories, countries, parentI
               </label>
             </div>
 
+            {/* Icon Selection */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                الأيقونة
+              </label>
+              <div className="relative">
+                <button
+                  type="button"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white flex items-center justify-between"
+                  onClick={() => setIconSelectorOpen(!iconSelectorOpen)}
+                >
+                  <div className="flex items-center gap-2">
+                    {getNavigationIconComponent(formData.icon || "Globe")}
+                    <span>
+                      {enhancedNavigationIcons.find(icon => icon.name === formData.icon)?.label || formData.icon}
+                    </span>
+                  </div>
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+                
+                {iconSelectorOpen && (
+                  <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg max-h-80 overflow-hidden">
+                    <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+                      <div className="relative">
+                        <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                        <input
+                          type="text"
+                          placeholder="ابحث عن أيقونة..."
+                          value={iconSearchQuery}
+                          onChange={(e) => setIconSearchQuery(e.target.value)}
+                          className="w-full pr-10 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div className="max-h-60 overflow-y-auto">
+                      {Object.entries(navigationIconsByCategory).map(([categoryName, categoryIcons]: [string, any[]]) => {
+                        const filteredIcons = categoryIcons.filter((iconOption: any) => 
+                          iconOption.name.toLowerCase().includes(iconSearchQuery.toLowerCase()) ||
+                          iconOption.label.toLowerCase().includes(iconSearchQuery.toLowerCase()) ||
+                          categoryName.includes(iconSearchQuery)
+                        );
+                        
+                        if (filteredIcons.length === 0) return null;
+                        
+                        return (
+                          <div key={categoryName} className="p-3 border-b border-gray-200 dark:border-gray-700 last:border-b-0">
+                            <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 text-right">
+                              {categoryName}
+                            </h4>
+                            <div className="grid grid-cols-6 gap-2">
+                              {filteredIcons.map((iconOption: any) => {
+                                const IconComponent = iconOption.icon;
+                                return (
+                                  <button
+                                    key={iconOption.name}
+                                    type="button"
+                                    className={`p-2 rounded-md border hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${
+                                      formData.icon === iconOption.name 
+                                        ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-700' 
+                                        : 'border-gray-200 dark:border-gray-600'
+                                    }`}
+                                    onClick={() => {
+                                      setFormData(prev => ({ ...prev, icon: iconOption.name }));
+                                      setIconSelectorOpen(false);
+                                      setIconSearchQuery('');
+                                    }}
+                                    title={iconOption.label}
+                                  >
+                                    <IconComponent className="h-5 w-5 text-[#EC4E20]" />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
             {/* Additional Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  أيقونة (Lucide)
-                </label>
-                <input
-                  type="text"
-                  value={formData.icon || ""}
-                  onChange={(e) => setFormData(prev => ({ ...prev, icon: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  placeholder="home, user, settings"
-                />
-              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   ترتيب العرض
