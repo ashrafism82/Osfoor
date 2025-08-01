@@ -577,9 +577,9 @@ export function PagesManagement() {
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
   const queryClient = useQueryClient();
 
-  // Fetch navigation items
+  // Fetch navigation hierarchy for admin interface
   const { data: navigationItems = [], isLoading } = useQuery<NavigationItemWithChildren[]>({
-    queryKey: ['/api/navigation/tree'],
+    queryKey: ['/api/admin/navigation/hierarchy'],
     staleTime: 30000,
   });
 
@@ -611,8 +611,9 @@ export function PagesManagement() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/navigation/tree'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/navigation/hierarchy'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/navigation'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/navigation/tree'] });
       setShowForm(false);
     },
   });
@@ -629,8 +630,9 @@ export function PagesManagement() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/navigation/tree'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/navigation/hierarchy'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/navigation'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/navigation/tree'] });
       setShowForm(false);
       setEditingItem(null);
     },
@@ -646,8 +648,9 @@ export function PagesManagement() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/navigation/tree'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/navigation/hierarchy'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/navigation'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/navigation/tree'] });
     },
   });
 
@@ -663,8 +666,9 @@ export function PagesManagement() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/navigation/tree'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/navigation/hierarchy'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/navigation'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/navigation/tree'] });
     },
   });
 

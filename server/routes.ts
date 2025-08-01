@@ -2233,7 +2233,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get navigation tree structure
+  // Get navigation tree structure (flat for header)
   app.get("/api/navigation/tree", async (req, res) => {
     try {
       const tree = await storage.getNavigationTree();
@@ -2241,6 +2241,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching navigation tree:", error);
       res.status(500).json({ message: "Failed to fetch navigation tree" });
+    }
+  });
+
+  // Get navigation hierarchy (hierarchical for admin)
+  app.get("/api/admin/navigation/hierarchy", async (req, res) => {
+    try {
+      const hierarchy = await storage.getNavigationHierarchy();
+      res.json(hierarchy);
+    } catch (error) {
+      console.error("Error fetching navigation hierarchy:", error);
+      res.status(500).json({ message: "Failed to fetch navigation hierarchy" });
     }
   });
 

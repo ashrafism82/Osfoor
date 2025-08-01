@@ -1356,6 +1356,37 @@ class DatabaseStorage implements IStorage {
     return allItems;
   }
 
+  async getNavigationHierarchy(): Promise<NavigationItem[]> {
+    // Get all navigation items for admin interface
+    const allItems = await db.select().from(navigationItems)
+      .where(eq(navigationItems.isActive, true))
+      .orderBy(asc(navigationItems.sortOrder));
+    
+    // Build hierarchical structure for admin display
+    const itemMap = new Map<number, NavigationItem & { children: NavigationItem[] }>();
+    const rootItems: (NavigationItem & { children: NavigationItem[] })[] = [];
+    
+    // First pass: create map of all items
+    allItems.forEach(item => {
+      itemMap.set(item.id, { ...item, children: [] });
+    });
+    
+    // Second pass: build hierarchy
+    allItems.forEach(item => {
+      const itemWithChildren = itemMap.get(item.id)!;
+      if (item.parentId) {
+        const parent = itemMap.get(item.parentId);
+        if (parent) {
+          parent.children.push(itemWithChildren);
+        }
+      } else {
+        rootItems.push(itemWithChildren);
+      }
+    });
+    
+    return rootItems;
+  }
+
   // Page Templates implementation
   async getPageTemplates(): Promise<PageTemplate[]> {
     return await db.select().from(pageTemplates).orderBy(asc(pageTemplates.name));
