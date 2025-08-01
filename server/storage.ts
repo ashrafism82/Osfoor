@@ -506,22 +506,49 @@ class DatabaseStorage implements IStorage {
 
   // Combined operations for admin panel
   async getCategoriesWithSubcategories(): Promise<Array<Category & { subcategories: Array<Subcategory & { rssFeeds: RssFeed[] }> }>> {
-    const categoriesData = await this.getCategories();
-    const result = [];
+    console.log('Starting getCategoriesWithSubcategories - optimized query');
+    const startTime = Date.now();
+    
+    // Single optimized query with joins
+    const result = await db
+      .select()
+      .from(categories)
+      .leftJoin(subcategories, eq(categories.id, subcategories.categoryId))
+      .leftJoin(rssFeeds, eq(subcategories.id, rssFeeds.subcategoryId))
+      .orderBy(asc(categories.sortOrder), asc(subcategories.sortOrder), asc(rssFeeds.name));
 
-    for (const category of categoriesData) {
-      const subcategoriesData = await this.getSubcategoriesByCategory(category.id);
-      const subcategoriesWithFeeds = [];
+    // Group the results efficiently
+    const groupedData = new Map<number, Category & { subcategories: Array<Subcategory & { rssFeeds: RssFeed[] }> }>();
 
-      for (const subcategory of subcategoriesData) {
-        const feeds = await this.getRssFeedsBySubcategory(subcategory.id);
-        subcategoriesWithFeeds.push({ ...subcategory, rssFeeds: feeds });
+    for (const row of result) {
+      const category = row.categories;
+      const subcategory = row.subcategories;
+      const rssFeed = row.rssFeeds;
+
+      if (!groupedData.has(category.id)) {
+        groupedData.set(category.id, { ...category, subcategories: [] });
       }
 
-      result.push({ ...category, subcategories: subcategoriesWithFeeds });
+      const categoryData = groupedData.get(category.id)!;
+
+      if (subcategory) {
+        let subcategoryData = categoryData.subcategories.find(s => s.id === subcategory.id);
+        if (!subcategoryData) {
+          subcategoryData = { ...subcategory, rssFeeds: [] };
+          categoryData.subcategories.push(subcategoryData);
+        }
+
+        if (rssFeed) {
+          subcategoryData.rssFeeds.push(rssFeed);
+        }
+      }
     }
 
-    return result;
+    const finalResult = Array.from(groupedData.values());
+    const endTime = Date.now();
+    console.log(`getCategoriesWithSubcategories completed in ${endTime - startTime}ms`);
+    
+    return finalResult;
   }
 
   // Country operations
