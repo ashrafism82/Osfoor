@@ -16,7 +16,8 @@ Preferred communication style: Simple, everyday language.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
 ### Recent Bug Fixes (August 2025)
-- **Health Category Icon and Display**: Fixed Health category icon from generic AlertCircle to health-related Heart icon on homepage. Also resolved category sorting issue where categories weren't displayed in correct sortOrder, ensuring Health category appears in proper position (5th) on homepage.
+- **Health Category Icon Fix (August 1, 2025)**: Successfully fixed Health category icon to display red Heart icon on homepage. Issue was caused by editing wrong component - homepage uses `AdminControlledNewsFixed.tsx` not `AdminControlledNews.tsx`. Updated icon mapping from AlertCircle to Heart in correct component.
+- **Database Query Optimization**: Resolved 502 Bad Gateway errors caused by inefficient N+1 queries in getCategoriesWithSubcategories method. Switched homepage to use optimized categories endpoint.
 - **Homepage Health Category Display**: Fixed critical issue where health category showed empty on homepage while working correctly on dedicated page. Root cause was incorrect category ID mapping in AdminControlledNewsFixed component (was requesting ID 9 instead of correct ID 5).
 - **Category ID Mapping**: Corrected all category ID mappings to match database schema: Health=5, Culture=9.
 
