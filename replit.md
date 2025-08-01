@@ -16,6 +16,13 @@ Preferred communication style: Simple, everyday language.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
 ### Recent Bug Fixes & Performance Optimizations (August 2025)
+- **Homepage Visibility Control System (August 1, 2025)**: Implemented comprehensive admin control for homepage category card display:
+  - Added `showOnHomepage` boolean field to navigation_items table with proper database migration
+  - Enhanced NavigationManagement component with "بطاقة في الصفحة الرئيسية" checkbox toggle
+  - Created `/api/navigation/homepage` API endpoint for fetching homepage-enabled navigation items
+  - Updated AdminControlledNewsFixed component to dynamically filter categories based on navigation management settings
+  - Full integration with existing automated route creation and category management system
+  - Admins can now selectively control which categories appear as homepage cards through Navigation Management interface
 - **Category Creation Functionality (August 1, 2025)**: Implemented complete admin interface for creating new main categories:
   - Added missing API endpoint: POST /api/admin/categories with validation
   - Enhanced admin interface with category creation form including name, nameAr, description, icon, sortOrder, and isActive fields
