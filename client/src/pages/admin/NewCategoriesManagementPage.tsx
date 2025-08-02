@@ -24,8 +24,8 @@ export default function NewCategoriesManagementPage() {
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
   
   const [categoryForm, setCategoryForm] = useState({
-    name: '',
-    nameEn: '',
+    name: '',           // English name
+    nameAr: '',         // Arabic name
     description: '',
     icon: 'FolderOpen',
     color: '#3B82F6'
@@ -55,7 +55,7 @@ export default function NewCategoriesManagementPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/all-categories"] });
       setShowAddCategoryModal(false);
-      setCategoryForm({ name: '', nameEn: '', description: '', icon: 'FolderOpen', color: '#3B82F6' });
+      setCategoryForm({ name: '', nameAr: '', description: '', icon: 'FolderOpen', color: '#3B82F6' });
       toast({ title: "تم إنشاء التصنيف بنجاح", variant: "default" });
     },
     onError: (error) => {
@@ -104,8 +104,8 @@ export default function NewCategoriesManagementPage() {
   });
 
   const handleAddCategory = () => {
-    if (!categoryForm.name.trim()) {
-      toast({ title: "يرجى إدخال اسم التصنيف", variant: "destructive" });
+    if (!categoryForm.name.trim() || !categoryForm.nameAr.trim()) {
+      toast({ title: "يرجى إدخال اسم التصنيف بالإنجليزية والعربية", variant: "destructive" });
       return;
     }
     createCategoryMutation.mutate(categoryForm);
@@ -115,7 +115,7 @@ export default function NewCategoriesManagementPage() {
     setEditingCategory(category);
     setCategoryForm({
       name: category.name,
-      nameEn: category.nameEn || '',
+      nameAr: category.nameAr || '',
       description: category.description || '',
       icon: category.icon || 'FolderOpen',
       color: category.color || '#3B82F6'
@@ -124,8 +124,8 @@ export default function NewCategoriesManagementPage() {
   };
 
   const handleUpdateCategory = () => {
-    if (!editingCategory || !categoryForm.name.trim()) {
-      toast({ title: "يرجى إدخال اسم التصنيف", variant: "destructive" });
+    if (!editingCategory || !categoryForm.name.trim() || !categoryForm.nameAr.trim()) {
+      toast({ title: "يرجى إدخال اسم التصنيف بالإنجليزية والعربية", variant: "destructive" });
       return;
     }
     updateCategoryMutation.mutate({ id: editingCategory.id, data: categoryForm });
@@ -166,21 +166,21 @@ export default function NewCategoriesManagementPage() {
               </DialogHeader>
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="name">الاسم بالعربية *</Label>
+                  <Label htmlFor="name">الاسم بالإنجليزية *</Label>
                   <Input
                     id="name"
                     value={categoryForm.name}
                     onChange={(e) => setCategoryForm(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="مثال: أعمال"
+                    placeholder="Example: Business"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="nameEn">الاسم بالإنجليزية</Label>
+                  <Label htmlFor="nameAr">الاسم بالعربية *</Label>
                   <Input
-                    id="nameEn"
-                    value={categoryForm.nameEn}
-                    onChange={(e) => setCategoryForm(prev => ({ ...prev, nameEn: e.target.value }))}
-                    placeholder="Example: Business"
+                    id="nameAr"
+                    value={categoryForm.nameAr}
+                    onChange={(e) => setCategoryForm(prev => ({ ...prev, nameAr: e.target.value }))}
+                    placeholder="مثال: أعمال"
                   />
                 </div>
                 <div>
@@ -291,8 +291,8 @@ export default function NewCategoriesManagementPage() {
                           <span className="font-medium text-gray-900 dark:text-white">
                             {category.name}
                           </span>
-                          {category.nameEn && (
-                            <span className="text-sm text-gray-500">({category.nameEn})</span>
+                          {category.nameAr && (
+                            <span className="text-sm text-gray-500">({category.nameAr})</span>
                           )}
                           <Badge variant="secondary" className="text-xs">تصنيف</Badge>
                         </div>
@@ -350,21 +350,21 @@ export default function NewCategoriesManagementPage() {
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="edit-name">الاسم بالعربية *</Label>
+                <Label htmlFor="edit-name">الاسم بالإنجليزية *</Label>
                 <Input
                   id="edit-name"
                   value={categoryForm.name}
                   onChange={(e) => setCategoryForm(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="مثال: أعمال"
+                  placeholder="Example: Business"
                 />
               </div>
               <div>
-                <Label htmlFor="edit-nameEn">الاسم بالإنجليزية</Label>
+                <Label htmlFor="edit-nameAr">الاسم بالعربية *</Label>
                 <Input
-                  id="edit-nameEn"
-                  value={categoryForm.nameEn}
-                  onChange={(e) => setCategoryForm(prev => ({ ...prev, nameEn: e.target.value }))}
-                  placeholder="Example: Business"
+                  id="edit-nameAr"
+                  value={categoryForm.nameAr}
+                  onChange={(e) => setCategoryForm(prev => ({ ...prev, nameAr: e.target.value }))}
+                  placeholder="مثال: أعمال"
                 />
               </div>
               <div>
