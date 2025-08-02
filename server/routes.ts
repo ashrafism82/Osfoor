@@ -1591,6 +1591,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     return null;
   }
+
+  // Resolve channel handle/username to channel ID via YouTube API
+  async function resolveChannelId(channelIdentifier: string): Promise<string | null> {
+    try {
+      const { youtubeService } = await import("./youtubeService");
+      return await youtubeService.resolveChannelId(channelIdentifier);
+    } catch (error) {
+      console.error('Error resolving channel ID:', error);
+      return null;
+    }
+  }
   
   app.get("/api/youtube/trending-videos", async (req, res) => {
     try {
@@ -1653,14 +1664,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Channel URL is required" });
       }
 
-      // Extract channel ID from URL
-      const channelId = extractChannelId(channelUrl);
-      if (!channelId) {
+      // Extract channel identifier from URL
+      const channelIdentifier = extractChannelId(channelUrl);
+      if (!channelIdentifier) {
         return res.status(400).json({ message: "Invalid YouTube channel URL" });
       }
 
+      // For URLs with /c/ or /user/ or @, we need to resolve to actual channel ID
+      let actualChannelId: string = channelIdentifier;
+      if (!channelUrl.includes('/channel/')) {
+        const resolvedId = await resolveChannelId(channelIdentifier);
+        if (!resolvedId) {
+          return res.status(400).json({ message: "Could not resolve channel ID from URL" });
+        }
+        actualChannelId = resolvedId;
+      }
+
       const channelData = {
-        channelId,
+        channelId: actualChannelId,
         status: status || 'featured',
         priority: priority || 0,
         channelUrl

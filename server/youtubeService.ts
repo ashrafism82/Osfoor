@@ -585,15 +585,104 @@ class YouTubeService {
    * Admin method: Add channel to whitelist
    */
   async addChannelToWhitelist(channelData: any, adminUser: string): Promise<void> {
-    await db.insert(youtubeChannels).values({
-      ...channelData,
-      status: 'whitelisted'
-    });
+    if (!this.API_KEY) {
+      throw new Error('YouTube API key not configured');
+    }
+
+    // Fetch channel details from YouTube API
+    const channelDetails = await this.fetchChannelDetails(channelData.channelId);
+    
+    if (!channelDetails) {
+      throw new Error('Channel not found or invalid channel ID');
+    }
+
+    const fullChannelData = {
+      channelId: channelData.channelId,
+      name: channelDetails.name,
+      nameAr: channelDetails.nameAr || channelDetails.name,
+      description: channelDetails.description,
+      avatar: channelDetails.avatar,
+      subscribers: channelDetails.subscribers,
+      videoCount: channelDetails.videoCount,
+      channelUrl: channelData.channelUrl,
+      status: channelData.status || 'whitelisted',
+      priority: channelData.priority || 0,
+      isActive: true
+    };
+
+    await db.insert(youtubeChannels).values(fullChannelData);
 
     await this.logAdminAction('add_channel_whitelist', 'channel', channelData.channelId, adminUser, {
       action: 'Added channel to whitelist',
-      channelData
+      channelData: fullChannelData
     });
+  }
+
+  /**
+   * Resolve channel handle/username to actual channel ID
+   */
+  async resolveChannelId(channelIdentifier: string): Promise<string | null> {
+    try {
+      // Try searching for the channel by handle/username
+      const searchUrl = `${this.BASE_URL}/search?` +
+        `part=snippet&type=channel&` +
+        `q=${encodeURIComponent(channelIdentifier)}&` +
+        `maxResults=1&` +
+        `key=${this.API_KEY}`;
+
+      const response = await fetch(searchUrl);
+      if (!response.ok) {
+        throw new Error(`YouTube API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      if (!data.items || data.items.length === 0) {
+        return null;
+      }
+
+      return data.items[0].snippet.channelId;
+    } catch (error) {
+      console.error('Error resolving channel ID:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Fetch detailed channel information from YouTube API
+   */
+  private async fetchChannelDetails(channelId: string): Promise<any | null> {
+    try {
+      const channelUrl = `${this.BASE_URL}/channels?` +
+        `part=snippet,statistics&` +
+        `id=${channelId}&` +
+        `key=${this.API_KEY}`;
+
+      const response = await fetch(channelUrl);
+      if (!response.ok) {
+        throw new Error(`YouTube API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      if (!data.items || data.items.length === 0) {
+        return null;
+      }
+
+      const channel = data.items[0];
+      
+      return {
+        name: channel.snippet.title,
+        nameAr: channel.snippet.title, // For now, same as English
+        description: channel.snippet.description || '',
+        avatar: channel.snippet.thumbnails?.high?.url || channel.snippet.thumbnails?.medium?.url || '',
+        subscribers: this.formatNumber(channel.statistics.subscriberCount || '0'),
+        videoCount: this.formatNumber(channel.statistics.videoCount || '0')
+      };
+    } catch (error) {
+      console.error('Error fetching channel details:', error);
+      return null;
+    }
   }
 
   /**
