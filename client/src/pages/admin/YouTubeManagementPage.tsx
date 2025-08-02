@@ -46,6 +46,12 @@ export default function YouTubeManagementPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showAddVideoModal, setShowAddVideoModal] = useState(false);
   const [showAddChannelModal, setShowAddChannelModal] = useState(false);
+  const [showBlacklistModal, setShowBlacklistModal] = useState(false);
+  const [selectedItemToBlacklist, setSelectedItemToBlacklist] = useState<{
+    id: string;
+    type: 'video' | 'channel';
+    name: string;
+  } | null>(null);
 
   const queryClient = useQueryClient();
 
@@ -196,17 +202,50 @@ export default function YouTubeManagementPage() {
     await addChannelMutation.mutateAsync(channelData);
   };
 
-  const handleBlacklistVideo = (videoId: string) => {
-    const reason = prompt('سبب الحظر:');
-    if (reason) {
-      blacklistVideoMutation.mutate({ videoId, reason });
-    }
+  const handleBlacklistVideo = (videoId: string, videoTitle: string) => {
+    setSelectedItemToBlacklist({
+      id: videoId,
+      type: 'video',
+      name: videoTitle
+    });
+    setShowBlacklistModal(true);
   };
 
-  const handleBlacklistChannel = (channelId: string) => {
-    const reason = prompt('سبب الحظر:');
-    if (reason) {
-      blacklistChannelMutation.mutate({ channelId, reason });
+  const handleBlacklistChannel = (channelId: string, channelName: string) => {
+    setSelectedItemToBlacklist({
+      id: channelId,
+      type: 'channel',
+      name: channelName
+    });
+    setShowBlacklistModal(true);
+  };
+
+  const confirmBlacklist = async (formData: FormData) => {
+    if (!selectedItemToBlacklist) return;
+
+    const reason = formData.get('reason') as string || formData.get('customReason') as string;
+    
+    if (!reason) {
+      alert('يرجى تحديد سبب الحظر');
+      return;
+    }
+
+    try {
+      if (selectedItemToBlacklist.type === 'video') {
+        await blacklistVideoMutation.mutateAsync({ 
+          videoId: selectedItemToBlacklist.id, 
+          reason 
+        });
+      } else {
+        await blacklistChannelMutation.mutateAsync({ 
+          channelId: selectedItemToBlacklist.id, 
+          reason 
+        });
+      }
+      setShowBlacklistModal(false);
+      setSelectedItemToBlacklist(null);
+    } catch (error) {
+      console.error('Error blacklisting:', error);
     }
   };
 
@@ -403,7 +442,7 @@ export default function YouTubeManagementPage() {
                           </a>
                           {video.status !== 'blacklisted' && (
                             <button
-                              onClick={() => handleBlacklistVideo(video.videoId)}
+                              onClick={() => handleBlacklistVideo(video.videoId, video.titleAr || video.title)}
                               className="px-3 py-2 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition-colors"
                             >
                               <Trash2 className="h-3 w-3" />
@@ -486,7 +525,7 @@ export default function YouTubeManagementPage() {
                           </a>
                           {channel.status !== 'blacklisted' && (
                             <button
-                              onClick={() => handleBlacklistChannel(channel.channelId)}
+                              onClick={() => handleBlacklistChannel(channel.channelId, channel.nameAr || channel.name)}
                               className="px-3 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -756,6 +795,119 @@ export default function YouTubeManagementPage() {
             </div>
           </div>
         )}
+
+        {/* Blacklist Modal */}
+        {showBlacklistModal && selectedItemToBlacklist && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <h3 className="text-lg font-semibold mb-4">
+                تأكيد الحظر
+              </h3>
+              
+              <p className="text-gray-600 mb-4">
+                هل أنت متأكد من حظر {selectedItemToBlacklist.type === 'video' ? 'الفيديو' : 'القناة'}:
+              </p>
+              
+              <p className="font-medium text-gray-900 mb-4 p-3 bg-gray-50 rounded">
+                {selectedItemToBlacklist.name}
+              </p>
+
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const formData = new FormData(e.currentTarget);
+                confirmBlacklist(formData);
+              }}>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      سبب الحظر
+                    </label>
+                    <div className="space-y-2">
+                      <label className="flex items-center">
+                        <input
+                          type="radio"
+                          name="reason"
+                          value="محتوى غير مناسب"
+                          className="ml-2"
+                        />
+                        محتوى غير مناسب
+                      </label>
+                      <label className="flex items-center">
+                        <input
+                          type="radio"
+                          name="reason"
+                          value="سبام أو إعلانات مفرطة"
+                          className="ml-2"
+                        />
+                        سبام أو إعلانات مفرطة
+                      </label>
+                      <label className="flex items-center">
+                        <input
+                          type="radio"
+                          name="reason"
+                          value="انتهاك حقوق الطبع والنشر"
+                          className="ml-2"
+                        />
+                        انتهاك حقوق الطبع والنشر
+                      </label>
+                      <label className="flex items-center">
+                        <input
+                          type="radio"
+                          name="reason"
+                          value="جودة منخفضة"
+                          className="ml-2"
+                        />
+                        جودة منخفضة
+                      </label>
+                      <label className="flex items-center">
+                        <input
+                          type="radio"
+                          name="reason"
+                          value="other"
+                          className="ml-2"
+                        />
+                        سبب آخر
+                      </label>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      سبب مخصص (اختياري)
+                    </label>
+                    <textarea
+                      name="customReason"
+                      rows={3}
+                      placeholder="اكتب السبب هنا..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex space-x-3 space-x-reverse mt-6">
+                  <button
+                    type="submit"
+                    disabled={blacklistVideoMutation.isPending || blacklistChannelMutation.isPending}
+                    className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                  >
+                    {(blacklistVideoMutation.isPending || blacklistChannelMutation.isPending) ? 'جاري الحظر...' : 'تأكيد الحظر'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowBlacklistModal(false);
+                      setSelectedItemToBlacklist(null);
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
       </div>
     </AdminDashboard>
   );
