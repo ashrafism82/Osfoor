@@ -139,22 +139,24 @@ class YouTubeService {
         }
       }
       
-      // If we still don't have enough channels, add stored channels as fallback
+      // If we still don't have enough channels, add stored channels as fallback (but filter out removed ones)
       if (combinedChannels.length < limit) {
         const storedChannels = await this.getStoredChannels(limit - combinedChannels.length);
         for (const channel of storedChannels) {
           if (combinedChannels.length >= limit) break;
-          if (!combinedChannels.find(c => c.channelId === channel.channelId)) {
+          if (!combinedChannels.find(c => c.channelId === channel.channelId) &&
+              !removedChannels.includes(channel.channelId)) {
             combinedChannels.push(channel);
           }
         }
         
-        // If still not enough, add hardcoded fallback channels
+        // If still not enough, add hardcoded fallback channels (but filter out removed ones)
         if (combinedChannels.length < limit) {
           const fallbackChannels = this.getFallbackChannels();
           for (const channel of fallbackChannels) {
             if (combinedChannels.length >= limit) break;
-            if (!combinedChannels.find(c => c.channelId === channel.channelId)) {
+            if (!combinedChannels.find(c => c.channelId === channel.channelId) &&
+                !removedChannels.includes(channel.channelId)) {
               combinedChannels.push(channel);
             }
           }
@@ -164,7 +166,10 @@ class YouTubeService {
       return combinedChannels.slice(0, limit);
     } catch (error) {
       console.error('Error fetching trending channels:', error);
-      return await this.getStoredChannels(limit);
+      // Even in error fallback, respect removed channels
+      const removedChannels = await this.getRemovedChannels();
+      const storedChannels = await this.getStoredChannels(limit * 2);
+      return storedChannels.filter(channel => !removedChannels.includes(channel.channelId)).slice(0, limit);
     }
   }
 

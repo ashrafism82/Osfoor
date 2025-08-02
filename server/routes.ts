@@ -1744,6 +1744,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { reason, adminUser } = req.body;
       
       await youtubeService.removeChannel(channelId, reason || 'Admin decision', adminUser || 'admin');
+      
+      // Clear cache to ensure removed channels don't appear again
+      youtubeService.clearCache();
+      
       res.json({ message: "Channel removed successfully" });
     } catch (error) {
       console.error("Error removing channel:", error);
