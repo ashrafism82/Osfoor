@@ -904,9 +904,11 @@ export default function ArabicNewsManagementPage() {
     }
   };
 
-  const handleDeleteCategory = (id: number, categoryName: string) => {
+  const handleDeleteCategory = (id: string | number, categoryName: string) => {
     if (confirm(`هل أنت متأكد من حذف التصنيف "${categoryName}"؟\n\nتحذير: سيتم حذف جميع التصنيفات الفرعية وصفحات الموقع المرتبطة بهذا التصنيف.`)) {
-      deleteCategoryMutation.mutate(id);
+      // Extract numeric ID if it's a string with prefix like "category-507"
+      const numericId = typeof id === 'string' ? parseInt(id.replace('category-', '')) : id;
+      deleteCategoryMutation.mutate(numericId);
     }
   };
 
