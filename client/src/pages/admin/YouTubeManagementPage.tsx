@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, ThumbsUp, Search, Filter } from "lucide-react";
+import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, ThumbsUp, Search, Filter, Ban } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
@@ -518,7 +518,7 @@ export default function YouTubeManagementPage() {
                                 className="px-2 py-1 bg-orange-600 text-white text-xs rounded hover:bg-orange-700 transition-colors"
                                 title="حظر فقط"
                               >
-                                <X className="h-3 w-3" />
+                                <Ban className="h-3 w-3" />
                               </button>
                             </>
                           )}
@@ -611,7 +611,7 @@ export default function YouTubeManagementPage() {
                                 className="px-2 py-1 bg-orange-600 text-white text-sm rounded hover:bg-orange-700 transition-colors"
                                 title="حظر فقط"
                               >
-                                <X className="h-4 w-4" />
+                                <Ban className="h-4 w-4" />
                               </button>
                             </>
                           )}
