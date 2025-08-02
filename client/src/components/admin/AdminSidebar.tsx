@@ -19,6 +19,7 @@ import {
   FolderOpen
 } from 'lucide-react';
 import { useState } from 'react';
+import { useLocation } from 'wouter';
 
 interface AdminSidebarProps {
   onToggle?: (isCollapsed: boolean) => void;
@@ -26,11 +27,20 @@ interface AdminSidebarProps {
 
 export function AdminSidebar({ onToggle }: AdminSidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [location] = useLocation();
 
   const handleToggle = () => {
     const newState = !isCollapsed;
     setIsCollapsed(newState);
     onToggle?.(newState);
+  };
+
+  // Function to check if a path is active
+  const isActivePath = (path: string) => {
+    if (path === '/admin') {
+      return location === '/admin';
+    }
+    return location.startsWith(path);
   };
 
   const menuItems = [
@@ -125,24 +135,31 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
 
       {/* Navigation */}
       <nav className="mt-6">
-        {menuItems.map((item) => (
-          <a
-            key={item.path}
-            href={item.path}
-            className="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-50 hover:text-[#EC4E20] transition-colors group relative"
-            title={isCollapsed ? item.label : undefined}
-          >
-            <item.icon className="h-5 w-5 ml-3 flex-shrink-0" />
-            {!isCollapsed && <span>{item.label}</span>}
-            
-            {/* Tooltip for collapsed state */}
-            {isCollapsed && (
-              <div className="absolute right-full mr-2 px-2 py-1 bg-gray-800 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                {item.label}
-              </div>
-            )}
-          </a>
-        ))}
+        {menuItems.map((item) => {
+          const isActive = isActivePath(item.path);
+          return (
+            <a
+              key={item.path}
+              href={item.path}
+              className={`flex items-center px-6 py-3 transition-colors group relative ${
+                isActive
+                  ? 'bg-[#EC4E20] text-white border-r-4 border-[#FF9505]'
+                  : 'text-gray-700 hover:bg-gray-50 hover:text-[#EC4E20]'
+              }`}
+              title={isCollapsed ? item.label : undefined}
+            >
+              <item.icon className={`h-5 w-5 ml-3 flex-shrink-0 ${isActive ? 'text-white' : ''}`} />
+              {!isCollapsed && <span>{item.label}</span>}
+              
+              {/* Tooltip for collapsed state */}
+              {isCollapsed && (
+                <div className="absolute right-full mr-2 px-2 py-1 bg-gray-800 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                  {item.label}
+                </div>
+              )}
+            </a>
+          );
+        })}
       </nav>
     </aside>
   );
