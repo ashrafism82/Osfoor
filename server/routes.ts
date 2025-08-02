@@ -1558,13 +1558,147 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // YouTube API routes
+  const { youtubeService } = await import("./youtubeService");
+  
+  // Helper functions for YouTube URL parsing
+  function extractVideoId(url: string): string | null {
+    // Support various YouTube URL formats
+    const patterns = [
+      /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com|youtu\.be)\/(?:watch\?v=|embed\/|v\/)?([a-zA-Z0-9_-]{11})/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?.*v=([a-zA-Z0-9_-]{11})/,
+      /(?:https?:\/\/)?youtu\.be\/([a-zA-Z0-9_-]{11})/
+    ];
+    
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match) return match[1];
+    }
+    return null;
+  }
+
+  function extractChannelId(url: string): string | null {
+    // Support various YouTube channel URL formats
+    const patterns = [
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/channel\/([a-zA-Z0-9_-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/c\/([a-zA-Z0-9_-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/user\/([a-zA-Z0-9_-]+)/,
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/@([a-zA-Z0-9_-]+)/
+    ];
+    
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match) return match[1];
+    }
+    return null;
+  }
+  
   app.get("/api/youtube/trending-videos", async (req, res) => {
     try {
-      // Return empty array for now - YouTube API will be implemented later
-      res.json([]);
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 12;
+      const videos = await youtubeService.getTrendingVideos(limit);
+      res.json(videos);
     } catch (error) {
       console.error("Error fetching YouTube videos:", error);
       res.status(500).json({ message: "Failed to fetch videos" });
+    }
+  });
+
+  app.get("/api/youtube/trending-channels", async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 6;
+      const channels = await youtubeService.getTrendingChannels(limit);
+      res.json(channels);
+    } catch (error) {
+      console.error("Error fetching YouTube channels:", error);
+      res.status(500).json({ message: "Failed to fetch channels" });
+    }
+  });
+
+  // Add video to featured list
+  app.post("/api/youtube/videos", async (req, res) => {
+    try {
+      const { videoUrl, status, priority, adminUser } = req.body;
+      
+      if (!videoUrl) {
+        return res.status(400).json({ message: "Video URL is required" });
+      }
+
+      // Extract video ID from URL
+      const videoId = extractVideoId(videoUrl);
+      if (!videoId) {
+        return res.status(400).json({ message: "Invalid YouTube video URL" });
+      }
+
+      const videoData = {
+        videoId,
+        status: status || 'featured',
+        priority: priority || 0,
+        videoUrl
+      };
+
+      await youtubeService.addVideoToFeatured(videoData, adminUser || 'admin');
+      res.json({ message: "Video added successfully", videoData });
+    } catch (error) {
+      console.error("Error adding video:", error);
+      res.status(500).json({ message: "Failed to add video" });
+    }
+  });
+
+  // Add channel to whitelist
+  app.post("/api/youtube/channels", async (req, res) => {
+    try {
+      const { channelUrl, status, priority, adminUser } = req.body;
+      
+      if (!channelUrl) {
+        return res.status(400).json({ message: "Channel URL is required" });
+      }
+
+      // Extract channel ID from URL
+      const channelId = extractChannelId(channelUrl);
+      if (!channelId) {
+        return res.status(400).json({ message: "Invalid YouTube channel URL" });
+      }
+
+      const channelData = {
+        channelId,
+        status: status || 'featured',
+        priority: priority || 0,
+        channelUrl
+      };
+
+      await youtubeService.addChannelToWhitelist(channelData, adminUser || 'admin');
+      res.json({ message: "Channel added successfully", channelData });
+    } catch (error) {
+      console.error("Error adding channel:", error);
+      res.status(500).json({ message: "Failed to add channel" });
+    }
+  });
+
+  // Blacklist video
+  app.post("/api/youtube/videos/:videoId/blacklist", async (req, res) => {
+    try {
+      const { videoId } = req.params;
+      const { reason, adminUser } = req.body;
+      
+      await youtubeService.blacklistVideo(videoId, reason || 'Admin decision', adminUser || 'admin');
+      res.json({ message: "Video blacklisted successfully" });
+    } catch (error) {
+      console.error("Error blacklisting video:", error);
+      res.status(500).json({ message: "Failed to blacklist video" });
+    }
+  });
+
+  // Blacklist channel
+  app.post("/api/youtube/channels/:channelId/blacklist", async (req, res) => {
+    try {
+      const { channelId } = req.params;
+      const { reason, adminUser } = req.body;
+      
+      await youtubeService.blacklistChannel(channelId, reason || 'Admin decision', adminUser || 'admin');
+      res.json({ message: "Channel blacklisted successfully" });
+    } catch (error) {
+      console.error("Error blacklisting channel:", error);
+      res.status(500).json({ message: "Failed to blacklist channel" });
     }
   });
 
