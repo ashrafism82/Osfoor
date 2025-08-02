@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 
 interface ContactMessage {
   id: number;
@@ -122,14 +123,15 @@ export default function ContactMessagesPage() {
   }
 
   return (
-    <div className="p-6" dir="rtl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">رسائل التواصل</h1>
-        <p className="text-gray-600">إدارة وعرض جميع رسائل التواصل المرسلة من المستخدمين</p>
-      </div>
+    <AdminDashboard>
+      <div className="p-6" dir="rtl">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">رسائل التواصل</h1>
+          <p className="text-gray-600">إدارة وعرض جميع رسائل التواصل المرسلة من المستخدمين</p>
+        </div>
 
-      {/* Filters and Search */}
-      <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+          {/* Filters and Search */}
+        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
@@ -158,10 +160,10 @@ export default function ContactMessagesPage() {
             </select>
           </div>
         </div>
-      </div>
+        </div>
 
-      {/* Messages List */}
-      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        {/* Messages List */}
+        <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50">
@@ -248,6 +250,7 @@ export default function ContactMessagesPage() {
             </tbody>
           </table>
         </div>
+        </div>
 
         {filteredMessages.length === 0 && (
           <div className="text-center py-12">
@@ -260,10 +263,9 @@ export default function ContactMessagesPage() {
             </p>
           </div>
         )}
-      </div>
 
-      {/* Message Detail Modal */}
-      {selectedMessage && (
+          {/* Message Detail Modal */}
+        {selectedMessage && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto">
             <div className="p-6">
@@ -359,7 +361,8 @@ export default function ContactMessagesPage() {
             </div>
           </div>
         </div>
-      )}
-    </div>
+        )}
+      </div>
+    </AdminDashboard>
   );
 }
