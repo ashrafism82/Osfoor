@@ -171,7 +171,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Delete category with automatic route cleanup
   app.delete("/api/admin/categories/:id", async (req, res) => {
     try {
-      const id = parseInt(req.params.id);
+      // Handle both "category-123" and "123" formats
+      const rawId = req.params.id;
+      const id = parseInt(rawId.replace('category-', ''));
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid category ID format" });
+      }
       
       // Get the category first for route cleanup
       const category = await storage.getCategoryById(id);
