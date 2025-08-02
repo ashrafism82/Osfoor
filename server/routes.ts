@@ -4,7 +4,8 @@ import { storage } from "./storage";
 import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
-import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema } from "@shared/schema";
+import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, newsItems, categories, subcategories, rssFeeds } from "@shared/schema";
+import { sql, eq, desc } from "drizzle-orm";
 import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
@@ -2591,6 +2592,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting page template:", error);
       res.status(500).json({ message: "Failed to delete page template" });
+    }
+  });
+
+  // Analytics API endpoint for real data
+  app.get("/api/analytics/overview", async (req, res) => {
+    try {
+      // Get all news items for basic statistics (get first 10000 items)
+      const allNews = await storage.getNewsItems(10000, 0);
+      const totalArticles = allNews.length;
+      
+      // Calculate time-based stats
+      const now = new Date();
+      const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      const oneMonthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+      const articlesToday = allNews.filter(article => 
+        new Date(article.createdAt || '') >= oneDayAgo
+      ).length;
+      
+      const articlesWeek = allNews.filter(article => 
+        new Date(article.createdAt || '') >= oneWeekAgo
+      ).length;
+      
+      const articlesMonth = allNews.filter(article => 
+        new Date(article.createdAt || '') >= oneMonthAgo
+      ).length;
+
+      // Get top 10 recent articles
+      const topArticles = allNews
+        .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+        .slice(0, 10)
+        .map(article => ({
+          title: article.title,
+          views: article.views || 0,
+          summary: article.osfoorAISummary || '',
+          publishedAt: article.publishedAt,
+          source: article.source,
+          createdAt: article.createdAt
+        }));
+
+      // Get category statistics
+      const allCategories = await storage.getCategories();
+      const allSubcategories = await storage.getSubcategories();
+      
+      const categoryStats = allCategories.map(category => {
+        const categorySubcategories = allSubcategories.filter(
+          sub => sub.categoryId === category.id
+        );
+        
+        const categoryArticles = allNews.filter(article => {
+          const subcategoryIds = categorySubcategories.map(sub => sub.id.toString());
+          return subcategoryIds.includes(article.subcategoryId || '');
+        });
+
+        return {
+          categoryName: category.nameAr,
+          categoryNameEn: category.name,
+          subcategoryCount: categorySubcategories.length.toString(),
+          articleCount: categoryArticles.length.toString()
+        };
+      }).sort((a, b) => parseInt(b.articleCount) - parseInt(a.articleCount));
+
+      // Get feed statistics
+      const allFeeds = await storage.getRssFeeds();
+      const activeFeeds = allFeeds.filter(feed => feed.isActive);
+
+      const feedStats = {
+        totalFeeds: allFeeds.length.toString(),
+        activeFeeds: activeFeeds.length.toString()
+      };
+
+      const articleStats = {
+        totalArticles: totalArticles.toString(),
+        articlesToday: articlesToday.toString(),
+        articlesWeek: articlesWeek.toString(),
+        articlesMonth: articlesMonth.toString(),
+        avgViews: allNews.length ? (allNews.reduce((sum, article) => sum + (article.views || 0), 0) / allNews.length).toFixed(0) : '0',
+        totalViews: allNews.reduce((sum, article) => sum + (article.views || 0), 0).toString()
+      };
+
+      res.json({
+        articles: articleStats,
+        categories: categoryStats,
+        topArticles: topArticles,
+        feeds: feedStats
+      });
+    } catch (error) {
+      console.error("Error fetching analytics data:", error);
+      res.status(500).json({ message: "Failed to fetch analytics data" });
     }
   });
 
