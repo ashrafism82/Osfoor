@@ -3,6 +3,7 @@ import {
   Users, 
   Newspaper, 
   Folder, 
+  FolderOpen,
   Settings, 
   BarChart3, 
   Globe,
@@ -47,6 +48,11 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       icon: Newspaper,
       label: 'إدارة الأخبار',
       path: '/admin/news'
+    },
+    {
+      icon: FolderOpen,
+      label: 'إدارة التصنيفات',
+      path: '/admin/categories'
     },
     {
       icon: Navigation,
