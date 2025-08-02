@@ -285,6 +285,15 @@ export const youtubeVideoBlacklist = pgTable("youtube_video_blacklist", {
   isActive: boolean("is_active").default(true),
 });
 
+export const youtubeRemovedChannels = pgTable("youtube_removed_channels", {
+  id: serial("id").primaryKey(),
+  channelId: varchar("channel_id", { length: 100 }).notNull().unique(),
+  reason: text("reason"),
+  removedBy: varchar("removed_by", { length: 100 }),
+  dateRemoved: timestamp("date_removed").defaultNow(),
+  isActive: boolean("is_active").default(true),
+});
+
 export const youtubeAdminLogs = pgTable("youtube_admin_logs", {
   id: serial("id").primaryKey(),
   action: varchar("action", { length: 100 }).notNull(),

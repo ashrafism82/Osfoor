@@ -9,6 +9,7 @@ import {
   youtubeVideos, 
   youtubeChannelBlacklist, 
   youtubeVideoBlacklist,
+  youtubeRemovedChannels,
   youtubeAdminLogs 
 } from '../shared/schema';
 import { eq, desc, and, notInArray, inArray } from 'drizzle-orm';
@@ -119,12 +120,14 @@ class YouTubeService {
       // Fetch trending channels from API
       const apiChannels = await this.fetchTrendingChannelsFromAPI(limit * 2);
       
-      // Get blacklisted channels
+      // Get blacklisted and removed channels
       const blacklistedChannels = await this.getBlacklistedChannels();
+      const removedChannels = await this.getRemovedChannels();
       
-      // Filter API channels
+      // Filter API channels (exclude blacklisted and permanently removed)
       const filteredChannels = apiChannels.filter(channel => 
-        !blacklistedChannels.includes(channel.channelId)
+        !blacklistedChannels.includes(channel.channelId) &&
+        !removedChannels.includes(channel.channelId)
       );
       
       // Combine whitelisted and filtered API channels
@@ -451,6 +454,17 @@ class YouTubeService {
   }
 
   /**
+   * Get permanently removed channel IDs
+   */
+  private async getRemovedChannels(): Promise<string[]> {
+    const removed = await db.select({ channelId: youtubeRemovedChannels.channelId })
+      .from(youtubeRemovedChannels)
+      .where(eq(youtubeRemovedChannels.isActive, true));
+
+    return removed.map(item => item.channelId);
+  }
+
+  /**
    * Get blacklisted video IDs
    */
   private async getBlacklistedVideos(): Promise<string[]> {
@@ -579,6 +593,19 @@ class YouTubeService {
    */
   clearCache(): void {
     this.cache.clear();
+  }
+
+  /**
+   * Admin method: Restore a removed channel (allow it to be re-added)
+   */
+  async restoreRemovedChannel(channelId: string, adminUser: string): Promise<void> {
+    await db.update(youtubeRemovedChannels)
+      .set({ isActive: false })
+      .where(eq(youtubeRemovedChannels.channelId, channelId));
+
+    await this.logAdminAction('restore_channel', 'channel', channelId, adminUser, {
+      action: 'Restored removed channel - can be re-added'
+    });
   }
 
   /**
@@ -761,6 +788,14 @@ class YouTubeService {
     
     // Remove from blacklist if exists
     await db.delete(youtubeChannelBlacklist).where(eq(youtubeChannelBlacklist.channelId, channelId));
+
+    // Add to permanently removed channels to prevent re-adding
+    await db.insert(youtubeRemovedChannels).values({
+      channelId,
+      reason,
+      removedBy: adminUser,
+      isActive: true
+    }).onConflictDoNothing();
 
     await this.logAdminAction('remove_channel', 'channel', channelId, adminUser, {
       action: 'Removed channel completely',
