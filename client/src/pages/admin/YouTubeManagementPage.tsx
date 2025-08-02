@@ -275,15 +275,10 @@ export default function YouTubeManagementPage() {
     setShowActionModal(true);
   };
 
-  const confirmAction = async (formData: FormData) => {
+  const confirmAction = async () => {
     if (!selectedItemForAction) return;
 
-    const reason = formData.get('reason') as string || formData.get('customReason') as string;
-    
-    if (!reason) {
-      alert(selectedItemForAction.action === 'blacklist' ? 'يرجى تحديد سبب الحظر' : 'يرجى تحديد سبب الحذف');
-      return;
-    }
+    const reason = 'Admin decision'; // Default reason since user doesn't want to provide reasons
 
     try {
       if (selectedItemForAction.action === 'blacklist') {
@@ -912,105 +907,31 @@ export default function YouTubeManagementPage() {
                 </div>
               )}
 
-              <form onSubmit={(e) => {
-                e.preventDefault();
-                const formData = new FormData(e.currentTarget);
-                confirmAction(formData);
-              }}>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      {selectedItemForAction.action === 'blacklist' ? 'سبب الحظر' : 'سبب الحذف'}
-                    </label>
-                    <div className="space-y-2">
-                      <label className="flex items-center">
-                        <input
-                          type="radio"
-                          name="reason"
-                          value="محتوى غير مناسب"
-                          className="ml-2"
-                        />
-                        محتوى غير مناسب
-                      </label>
-                      <label className="flex items-center">
-                        <input
-                          type="radio"
-                          name="reason"
-                          value="سبام أو إعلانات مفرطة"
-                          className="ml-2"
-                        />
-                        سبام أو إعلانات مفرطة
-                      </label>
-                      <label className="flex items-center">
-                        <input
-                          type="radio"
-                          name="reason"
-                          value="انتهاك حقوق الطبع والنشر"
-                          className="ml-2"
-                        />
-                        انتهاك حقوق الطبع والنشر
-                      </label>
-                      <label className="flex items-center">
-                        <input
-                          type="radio"
-                          name="reason"
-                          value="جودة منخفضة"
-                          className="ml-2"
-                        />
-                        جودة منخفضة
-                      </label>
-                      <label className="flex items-center">
-                        <input
-                          type="radio"
-                          name="reason"
-                          value="other"
-                          className="ml-2"
-                        />
-                        سبب آخر
-                      </label>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      سبب مخصص (اختياري)
-                    </label>
-                    <textarea
-                      name="customReason"
-                      rows={3}
-                      placeholder="اكتب السبب هنا..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-                    />
-                  </div>
-                </div>
-                
-                <div className="flex space-x-3 space-x-reverse mt-6">
-                  <button
-                    type="submit"
-                    disabled={blacklistVideoMutation.isPending || blacklistChannelMutation.isPending || removeVideoMutation.isPending || removeChannelMutation.isPending}
-                    className={`flex-1 px-4 py-2 text-white rounded-lg transition-colors disabled:opacity-50 ${
-                      selectedItemForAction.action === 'blacklist' 
-                        ? 'bg-orange-600 hover:bg-orange-700' 
-                        : 'bg-red-600 hover:bg-red-700'
-                    }`}
-                  >
-                    {(blacklistVideoMutation.isPending || blacklistChannelMutation.isPending || removeVideoMutation.isPending || removeChannelMutation.isPending) 
-                      ? (selectedItemForAction.action === 'blacklist' ? 'جاري الحظر...' : 'جاري الحذف...')
-                      : (selectedItemForAction.action === 'blacklist' ? 'تأكيد الحظر' : 'تأكيد الحذف')
-                    }
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowActionModal(false);
-                      setSelectedItemForAction(null);
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors"
-                  >
-                    إلغاء
-                  </button>
-                </div>
-              </form>
+              <div className="flex space-x-3 space-x-reverse mt-6">
+                <button
+                  onClick={confirmAction}
+                  disabled={blacklistVideoMutation.isPending || blacklistChannelMutation.isPending || removeVideoMutation.isPending || removeChannelMutation.isPending}
+                  className={`flex-1 px-4 py-2 text-white rounded-lg transition-colors disabled:opacity-50 ${
+                    selectedItemForAction.action === 'blacklist' 
+                      ? 'bg-orange-600 hover:bg-orange-700' 
+                      : 'bg-red-600 hover:bg-red-700'
+                  }`}
+                >
+                  {(blacklistVideoMutation.isPending || blacklistChannelMutation.isPending || removeVideoMutation.isPending || removeChannelMutation.isPending) 
+                    ? (selectedItemForAction.action === 'blacklist' ? 'جاري الحظر...' : 'جاري الحذف...')
+                    : (selectedItemForAction.action === 'blacklist' ? 'تأكيد الحظر' : 'تأكيد الحذف')
+                  }
+                </button>
+                <button
+                  onClick={() => {
+                    setShowActionModal(false);
+                    setSelectedItemForAction(null);
+                  }}
+                  className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors"
+                >
+                  إلغاء
+                </button>
+              </div>
             </div>
           </div>
         )}
