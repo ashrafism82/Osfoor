@@ -1582,8 +1582,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/channel\/([a-zA-Z0-9_-]+)/,
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/c\/([a-zA-Z0-9_-]+)/,
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/user\/([a-zA-Z0-9_-]+)/,
-      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/@([a-zA-Z0-9_-]+)/
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/@([a-zA-Z0-9_.%-]+)/,
+      // Also support direct channel ID format
+      /^UC[a-zA-Z0-9_-]{22}$/
     ];
+    
+    // If it's already a channel ID, return it directly
+    if (/^UC[a-zA-Z0-9_-]{22}$/.test(url)) {
+      return url;
+    }
     
     for (const pattern of patterns) {
       const match = url.match(pattern);
@@ -1660,25 +1667,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { channelUrl, status, priority, adminUser } = req.body;
       
+      console.log('Adding channel with data:', { channelUrl, status, priority, adminUser });
+      
       if (!channelUrl) {
         return res.status(400).json({ message: "Channel URL is required" });
       }
 
       // Extract channel identifier from URL
       const channelIdentifier = extractChannelId(channelUrl);
+      console.log('Extracted channel identifier:', channelIdentifier);
+      
       if (!channelIdentifier) {
-        return res.status(400).json({ message: "Invalid YouTube channel URL" });
+        console.log('Failed to extract channel identifier from URL:', channelUrl);
+        return res.status(400).json({ message: "Invalid YouTube channel URL. Supported formats: youtube.com/channel/ID, youtube.com/@handle, youtube.com/c/name, youtube.com/user/name, or direct channel ID" });
       }
 
       // For URLs with /c/ or /user/ or @, we need to resolve to actual channel ID
       let actualChannelId: string = channelIdentifier;
-      if (!channelUrl.includes('/channel/')) {
+      if (!channelUrl.includes('/channel/') && !/^UC[a-zA-Z0-9_-]{22}$/.test(channelIdentifier)) {
+        console.log('Resolving channel identifier to channel ID:', channelIdentifier);
         const resolvedId = await resolveChannelId(channelIdentifier);
         if (!resolvedId) {
-          return res.status(400).json({ message: "Could not resolve channel ID from URL" });
+          console.log('Failed to resolve channel ID from identifier:', channelIdentifier);
+          return res.status(400).json({ message: "Could not resolve channel ID from URL. Please use a direct channel URL or ensure the channel exists." });
         }
         actualChannelId = resolvedId;
       }
+
+      console.log('Final channel ID:', actualChannelId);
 
       const channelData = {
         channelId: actualChannelId,
@@ -1691,7 +1707,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Channel added successfully", channelData });
     } catch (error) {
       console.error("Error adding channel:", error);
-      res.status(500).json({ message: "Failed to add channel" });
+      res.status(500).json({ message: "Failed to add channel", error: error.message });
     }
   });
 
