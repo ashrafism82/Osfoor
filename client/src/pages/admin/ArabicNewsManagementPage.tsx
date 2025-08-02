@@ -762,6 +762,37 @@ export default function ArabicNewsManagementPage() {
     }
   });
 
+  // Delete category mutation
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/admin/categories/${id}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to delete category');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/all-categories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories-with-subcategories'] });
+      setSelectedCategory(null);
+      toast({
+        title: "تم حذف التصنيف",
+        description: "تم حذف التصنيف بنجاح",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "خطأ في حذف التصنيف",
+        description: error.message || "حدث خطأ أثناء حذف التصنيف",
+        variant: "destructive",
+      });
+    }
+  });
+
   // Update RSS feed mutation
   const updateFeedMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number, data: any }) => {
@@ -870,6 +901,12 @@ export default function ArabicNewsManagementPage() {
   const handleDeleteSubcategory = (id: number) => {
     if (confirm('هل أنت متأكد من حذف هذا التصنيف الفرعي؟')) {
       deleteSubcategoryMutation.mutate(id);
+    }
+  };
+
+  const handleDeleteCategory = (id: number, categoryName: string) => {
+    if (confirm(`هل أنت متأكد من حذف التصنيف "${categoryName}"؟\n\nتحذير: سيتم حذف جميع التصنيفات الفرعية وصفحات الموقع المرتبطة بهذا التصنيف.`)) {
+      deleteCategoryMutation.mutate(id);
     }
   };
 
@@ -1295,6 +1332,45 @@ export default function ArabicNewsManagementPage() {
                     })()}
                   </SelectContent>
                 </Select>
+
+                {/* Categories List for Management */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">جميع التصنيفات</h3>
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {Array.isArray(allCategories) && allCategories
+                      .filter((item: any) => item.type === 'category')
+                      .map((category: any) => (
+                      <div key={category.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">{category.name}</span>
+                          <Badge variant="secondary" className="text-xs">تصنيف</Badge>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              const selected = allCategories.find((item: any) => item.id === category.id);
+                              setSelectedCategory(selected);
+                              setSelectedSubcategoryId(null);
+                            }}
+                            className="text-blue-600 hover:text-blue-800"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleDeleteCategory(category.id, category.name)}
+                            className="text-red-600 hover:text-red-800"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
                 {selectedCategory && (
                   <div className="space-y-6">
