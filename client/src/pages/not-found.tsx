@@ -1,6 +1,6 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { Frown, Home } from "lucide-react";
+import { Home } from "lucide-react";
 import { Link } from "wouter";
 
 export default function NotFound() {
@@ -18,8 +18,8 @@ export default function NotFound() {
                 عصفور
               </div>
               {/* Silly face overlay */}
-              <div className="absolute -bottom-2 -right-2">
-                <Frown className="w-12 h-12 text-[#FF9505] bg-white rounded-full p-2 shadow-md" />
+              <div className="absolute -bottom-2 -right-2 bg-white rounded-full w-12 h-12 flex items-center justify-center shadow-md">
+                <span className="text-2xl">☹️</span>
               </div>
             </div>
           </div>
