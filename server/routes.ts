@@ -1723,6 +1723,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Remove video completely
+  app.delete("/api/youtube/videos/:videoId", async (req, res) => {
+    try {
+      const { videoId } = req.params;
+      const { reason, adminUser } = req.body;
+      
+      await youtubeService.removeVideo(videoId, reason || 'Admin decision', adminUser || 'admin');
+      res.json({ message: "Video removed successfully" });
+    } catch (error) {
+      console.error("Error removing video:", error);
+      res.status(500).json({ message: "Failed to remove video" });
+    }
+  });
+
+  // Remove channel completely
+  app.delete("/api/youtube/channels/:channelId", async (req, res) => {
+    try {
+      const { channelId } = req.params;
+      const { reason, adminUser } = req.body;
+      
+      await youtubeService.removeChannel(channelId, reason || 'Admin decision', adminUser || 'admin');
+      res.json({ message: "Channel removed successfully" });
+    } catch (error) {
+      console.error("Error removing channel:", error);
+      res.status(500).json({ message: "Failed to remove channel" });
+    }
+  });
+
   // RSS content management routes
   app.post("/api/admin/cleanup-old-articles", async (req, res) => {
     try {

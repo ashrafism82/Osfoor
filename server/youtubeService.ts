@@ -734,6 +734,41 @@ class YouTubeService {
   }
 
   /**
+   * Admin method: Completely remove video
+   */
+  async removeVideo(videoId: string, reason: string, adminUser: string): Promise<void> {
+    // Remove from videos table
+    await db.delete(youtubeVideos).where(eq(youtubeVideos.videoId, videoId));
+    
+    // Remove from blacklist if exists
+    await db.delete(youtubeVideoBlacklist).where(eq(youtubeVideoBlacklist.videoId, videoId));
+
+    await this.logAdminAction('remove_video', 'video', videoId, adminUser, {
+      action: 'Removed video completely',
+      reason
+    });
+  }
+
+  /**
+   * Admin method: Completely remove channel
+   */
+  async removeChannel(channelId: string, reason: string, adminUser: string): Promise<void> {
+    // Remove all videos from this channel first
+    await db.delete(youtubeVideos).where(eq(youtubeVideos.channelId, channelId));
+    
+    // Remove from channels table
+    await db.delete(youtubeChannels).where(eq(youtubeChannels.channelId, channelId));
+    
+    // Remove from blacklist if exists
+    await db.delete(youtubeChannelBlacklist).where(eq(youtubeChannelBlacklist.channelId, channelId));
+
+    await this.logAdminAction('remove_channel', 'channel', channelId, adminUser, {
+      action: 'Removed channel completely',
+      reason
+    });
+  }
+
+  /**
    * Log admin actions
    */
   private async logAdminAction(action: string, targetType: string, targetId: string, adminUser: string, data: any): Promise<void> {

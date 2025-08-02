@@ -46,11 +46,12 @@ export default function YouTubeManagementPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showAddVideoModal, setShowAddVideoModal] = useState(false);
   const [showAddChannelModal, setShowAddChannelModal] = useState(false);
-  const [showBlacklistModal, setShowBlacklistModal] = useState(false);
-  const [selectedItemToBlacklist, setSelectedItemToBlacklist] = useState<{
+  const [showActionModal, setShowActionModal] = useState(false);
+  const [selectedItemForAction, setSelectedItemForAction] = useState<{
     id: string;
     type: 'video' | 'channel';
     name: string;
+    action: 'blacklist' | 'remove';
   } | null>(null);
 
   const queryClient = useQueryClient();
@@ -143,6 +144,38 @@ export default function YouTubeManagementPage() {
     },
   });
 
+  // Remove video mutation
+  const removeVideoMutation = useMutation({
+    mutationFn: async ({ videoId, reason }: { videoId: string; reason: string }) => {
+      const response = await fetch(`/api/youtube/videos/${videoId}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, adminUser: 'admin' }),
+      });
+      if (!response.ok) throw new Error('Failed to remove video');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-videos'] });
+    },
+  });
+
+  // Remove channel mutation
+  const removeChannelMutation = useMutation({
+    mutationFn: async ({ channelId, reason }: { channelId: string; reason: string }) => {
+      const response = await fetch(`/api/youtube/channels/${channelId}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, adminUser: 'admin' }),
+      });
+      if (!response.ok) throw new Error('Failed to remove channel');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-channels'] });
+    },
+  });
+
   const formatViews = (views: string) => {
     const num = parseInt(views);
     if (num >= 1000000) {
@@ -203,49 +236,85 @@ export default function YouTubeManagementPage() {
   };
 
   const handleBlacklistVideo = (videoId: string, videoTitle: string) => {
-    setSelectedItemToBlacklist({
+    setSelectedItemForAction({
       id: videoId,
       type: 'video',
-      name: videoTitle
+      name: videoTitle,
+      action: 'blacklist'
     });
-    setShowBlacklistModal(true);
+    setShowActionModal(true);
   };
 
   const handleBlacklistChannel = (channelId: string, channelName: string) => {
-    setSelectedItemToBlacklist({
+    setSelectedItemForAction({
       id: channelId,
       type: 'channel',
-      name: channelName
+      name: channelName,
+      action: 'blacklist'
     });
-    setShowBlacklistModal(true);
+    setShowActionModal(true);
   };
 
-  const confirmBlacklist = async (formData: FormData) => {
-    if (!selectedItemToBlacklist) return;
+  const handleRemoveVideo = (videoId: string, videoTitle: string) => {
+    setSelectedItemForAction({
+      id: videoId,
+      type: 'video',
+      name: videoTitle,
+      action: 'remove'
+    });
+    setShowActionModal(true);
+  };
+
+  const handleRemoveChannel = (channelId: string, channelName: string) => {
+    setSelectedItemForAction({
+      id: channelId,
+      type: 'channel',
+      name: channelName,
+      action: 'remove'
+    });
+    setShowActionModal(true);
+  };
+
+  const confirmAction = async (formData: FormData) => {
+    if (!selectedItemForAction) return;
 
     const reason = formData.get('reason') as string || formData.get('customReason') as string;
     
     if (!reason) {
-      alert('يرجى تحديد سبب الحظر');
+      alert(selectedItemForAction.action === 'blacklist' ? 'يرجى تحديد سبب الحظر' : 'يرجى تحديد سبب الحذف');
       return;
     }
 
     try {
-      if (selectedItemToBlacklist.type === 'video') {
-        await blacklistVideoMutation.mutateAsync({ 
-          videoId: selectedItemToBlacklist.id, 
-          reason 
-        });
-      } else {
-        await blacklistChannelMutation.mutateAsync({ 
-          channelId: selectedItemToBlacklist.id, 
-          reason 
-        });
+      if (selectedItemForAction.action === 'blacklist') {
+        if (selectedItemForAction.type === 'video') {
+          await blacklistVideoMutation.mutateAsync({ 
+            videoId: selectedItemForAction.id, 
+            reason 
+          });
+        } else {
+          await blacklistChannelMutation.mutateAsync({ 
+            channelId: selectedItemForAction.id, 
+            reason 
+          });
+        }
+      } else { // remove
+        if (selectedItemForAction.type === 'video') {
+          await removeVideoMutation.mutateAsync({ 
+            videoId: selectedItemForAction.id, 
+            reason 
+          });
+        } else {
+          await removeChannelMutation.mutateAsync({ 
+            channelId: selectedItemForAction.id, 
+            reason 
+          });
+        }
       }
-      setShowBlacklistModal(false);
-      setSelectedItemToBlacklist(null);
+      setShowActionModal(false);
+      setSelectedItemForAction(null);
     } catch (error) {
-      console.error('Error blacklisting:', error);
+      console.error('Error performing action:', error);
     }
   };
 
@@ -430,23 +499,33 @@ export default function YouTubeManagementPage() {
                           </span>
                         </div>
 
-                        <div className="flex space-x-2 space-x-reverse">
+                        <div className="flex space-x-1 space-x-reverse">
                           <a
                             href={video.videoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 px-3 py-2 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors text-center"
+                            className="flex-1 px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors text-center"
                           >
                             <ExternalLink className="h-3 w-3 inline ml-1" />
                             مشاهدة
                           </a>
                           {video.status !== 'blacklisted' && (
-                            <button
-                              onClick={() => handleBlacklistVideo(video.videoId, video.titleAr || video.title)}
-                              className="px-3 py-2 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition-colors"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </button>
+                            <>
+                              <button
+                                onClick={() => handleRemoveVideo(video.videoId, video.titleAr || video.title)}
+                                className="px-2 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition-colors"
+                                title="حذف نهائي"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                              <button
+                                onClick={() => handleBlacklistVideo(video.videoId, video.titleAr || video.title)}
+                                className="px-2 py-1 bg-orange-600 text-white text-xs rounded hover:bg-orange-700 transition-colors"
+                                title="حظر فقط"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </>
                           )}
                         </div>
                       </div>
@@ -513,23 +592,33 @@ export default function YouTubeManagementPage() {
                           {channel.description}
                         </p>
                         
-                        <div className="flex space-x-2 space-x-reverse">
+                        <div className="flex space-x-1 space-x-reverse">
                           <a
                             href={channel.channelUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors text-center"
+                            className="flex-1 px-2 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors text-center"
                           >
                             <ExternalLink className="h-4 w-4 inline ml-1" />
                             زيارة القناة
                           </a>
                           {channel.status !== 'blacklisted' && (
-                            <button
-                              onClick={() => handleBlacklistChannel(channel.channelId, channel.nameAr || channel.name)}
-                              className="px-3 py-2 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
+                            <>
+                              <button
+                                onClick={() => handleRemoveChannel(channel.channelId, channel.nameAr || channel.name)}
+                                className="px-2 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors"
+                                title="حذف نهائي"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                              <button
+                                onClick={() => handleBlacklistChannel(channel.channelId, channel.nameAr || channel.name)}
+                                className="px-2 py-1 bg-orange-600 text-white text-sm rounded hover:bg-orange-700 transition-colors"
+                                title="حظر فقط"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </>
                           )}
                         </div>
                         
@@ -796,31 +885,42 @@ export default function YouTubeManagementPage() {
           </div>
         )}
 
-        {/* Blacklist Modal */}
-        {showBlacklistModal && selectedItemToBlacklist && (
+        {/* Action Modal (Remove/Block) */}
+        {showActionModal && selectedItemForAction && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
               <h3 className="text-lg font-semibold mb-4">
-                تأكيد الحظر
+                {selectedItemForAction.action === 'blacklist' ? 'تأكيد الحظر' : 'تأكيد الحذف'}
               </h3>
               
               <p className="text-gray-600 mb-4">
-                هل أنت متأكد من حظر {selectedItemToBlacklist.type === 'video' ? 'الفيديو' : 'القناة'}:
+                {selectedItemForAction.action === 'blacklist' 
+                  ? `هل أنت متأكد من حظر ${selectedItemForAction.type === 'video' ? 'الفيديو' : 'القناة'}:`
+                  : `هل أنت متأكد من حذف ${selectedItemForAction.type === 'video' ? 'الفيديو' : 'القناة'} نهائياً:`
+                }
               </p>
               
               <p className="font-medium text-gray-900 mb-4 p-3 bg-gray-50 rounded">
-                {selectedItemToBlacklist.name}
+                {selectedItemForAction.name}
               </p>
+
+              {selectedItemForAction.action === 'remove' && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded">
+                  <p className="text-red-800 text-sm">
+                    ⚠️ تحذير: سيتم حذف هذا المحتوى نهائياً من النظام ولا يمكن استرداده.
+                  </p>
+                </div>
+              )}
 
               <form onSubmit={(e) => {
                 e.preventDefault();
                 const formData = new FormData(e.currentTarget);
-                confirmBlacklist(formData);
+                confirmAction(formData);
               }}>
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      سبب الحظر
+                      {selectedItemForAction.action === 'blacklist' ? 'سبب الحظر' : 'سبب الحذف'}
                     </label>
                     <div className="space-y-2">
                       <label className="flex items-center">
@@ -887,16 +987,23 @@ export default function YouTubeManagementPage() {
                 <div className="flex space-x-3 space-x-reverse mt-6">
                   <button
                     type="submit"
-                    disabled={blacklistVideoMutation.isPending || blacklistChannelMutation.isPending}
-                    className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                    disabled={blacklistVideoMutation.isPending || blacklistChannelMutation.isPending || removeVideoMutation.isPending || removeChannelMutation.isPending}
+                    className={`flex-1 px-4 py-2 text-white rounded-lg transition-colors disabled:opacity-50 ${
+                      selectedItemForAction.action === 'blacklist' 
+                        ? 'bg-orange-600 hover:bg-orange-700' 
+                        : 'bg-red-600 hover:bg-red-700'
+                    }`}
                   >
-                    {(blacklistVideoMutation.isPending || blacklistChannelMutation.isPending) ? 'جاري الحظر...' : 'تأكيد الحظر'}
+                    {(blacklistVideoMutation.isPending || blacklistChannelMutation.isPending || removeVideoMutation.isPending || removeChannelMutation.isPending) 
+                      ? (selectedItemForAction.action === 'blacklist' ? 'جاري الحظر...' : 'جاري الحذف...')
+                      : (selectedItemForAction.action === 'blacklist' ? 'تأكيد الحظر' : 'تأكيد الحذف')
+                    }
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      setShowBlacklistModal(false);
-                      setSelectedItemToBlacklist(null);
+                      setShowActionModal(false);
+                      setSelectedItemForAction(null);
                     }}
                     className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors"
                   >
