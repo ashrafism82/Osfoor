@@ -16,6 +16,14 @@ Preferred communication style: Simple, everyday language.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
 ### Recent Bug Fixes & Performance Optimizations (August 2025)
+- **Category Delete Functionality (August 2, 2025)**: Implemented complete category deletion system for post-deployment admin control:
+  - Added category delete mutation and API integration to admin interface
+  - Created category list view with delete buttons alongside existing dropdown selector
+  - Fixed ID parsing issue (category-507 → 507) for proper API communication
+  - Integrated with existing DELETE /api/admin/categories/:id endpoint with automatic cleanup
+  - Full cascade deletion: removes subcategories, RSS feeds, news items, navigation items, and frontend routes
+  - Added comprehensive user confirmation dialog with detailed warning about related data deletion
+  - Verified complete database cleanup through SQL validation across all related tables
 - **Homepage Visibility Control System (August 1, 2025)**: Implemented comprehensive admin control for homepage category card display:
   - Added `showOnHomepage` boolean field to navigation_items table with proper database migration
   - Enhanced NavigationManagement component with "بطاقة في الصفحة الرئيسية" checkbox toggle
