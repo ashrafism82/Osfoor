@@ -560,7 +560,7 @@ export default function ArabicNewsManagementPage() {
     queryKey: ['/api/subcategories'],
   });
 
-  const { data: feeds, refetch: refetchFeeds } = useQuery({
+  const { data: feeds, refetch: refetchFeeds } = useQuery<any[]>({
     queryKey: ['/api/rss-feeds'],
     staleTime: 5000, // Refresh more frequently to show status updates
   });
@@ -1492,7 +1492,7 @@ export default function ArabicNewsManagementPage() {
                               <SortableSubcategoryItem
                                 key={subcategory.id}
                                 subcategory={subcategory}
-                                feeds={feeds}
+                                feeds={feeds || []}
                                 onEdit={handleEditSubcategory}
                                 onDelete={handleDeleteSubcategory}
                                 onToggleStatus={handleToggleSubcategoryStatus}
@@ -1741,7 +1741,7 @@ export default function ArabicNewsManagementPage() {
                     onClick={() => setIconSelectorOpen(!iconSelectorOpen)}
                   >
                     <div className="flex items-center gap-2">
-                      {subcategoryForm.icon && getGlobalIconComponent(subcategoryForm.icon, feeds, editingSubcategory)}
+                      {subcategoryForm.icon && getGlobalIconComponent(subcategoryForm.icon, feeds || [], editingSubcategory)}
                       <span>{subcategoryForm.icon || "اختر أيقونة"}</span>
                     </div>
                     <ChevronDown className="h-4 w-4" />
