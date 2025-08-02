@@ -82,8 +82,10 @@ class YouTubeService {
         return featuredVideos.slice(0, limit);
       }
       
-      // Fetch trending videos from YouTube API
-      const apiVideos = await this.fetchTrendingFromAPI(limit * 3); // Get extra to filter out music videos
+      // Fetch trending videos using RSS feeds (free) or API (fallback)
+      const apiVideos = this.API_KEY ? 
+        await this.fetchTrendingFromAPI(limit * 3) : 
+        await this.fetchTrendingFromRSS(limit * 3);
       
       // Filter and combine with featured videos
       const filteredVideos = this.filterVideos(apiVideos, blacklistedChannels, blacklistedVideos);
@@ -174,11 +176,98 @@ class YouTubeService {
   }
 
   /**
-   * Fetch trending videos from YouTube API
+   * Fetch trending videos using free RSS feeds (no API costs)
+   */
+  private async fetchTrendingFromRSS(limit: number): Promise<any[]> {
+    const cacheKey = `trending_videos_rss_${limit}`;
+    const cached = this.cache.get(cacheKey);
+    if (cached && Date.now() < cached.expires) {
+      return cached.data;
+    }
+
+    // Get channels from database
+    const channels = await this.getStoredChannels(20);
+    const allVideos = [];
+
+    for (const channel of channels) {
+      try {
+        const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channel.channelId}`;
+        const response = await fetch(rssUrl);
+        
+        if (response.ok) {
+          const xmlText = await response.text();
+          const videos = await this.parseYouTubeRSS(xmlText, channel);
+          allVideos.push(...videos.slice(0, 3)); // Max 3 videos per channel
+        }
+      } catch (error) {
+        console.error(`Error fetching RSS for channel ${channel.channelId}:`, error);
+      }
+    }
+
+    // Sort by publish date and filter
+    const sortedVideos = allVideos
+      .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+      .slice(0, limit);
+
+    this.cache.set(cacheKey, { data: sortedVideos, expires: Date.now() + this.CACHE_DURATION });
+    return sortedVideos;
+  }
+
+  /**
+   * Parse YouTube RSS feed
+   */
+  private async parseYouTubeRSS(xmlText: string, channel: any): Promise<any[]> {
+    const videos = [];
+    
+    // Simple XML parsing for YouTube RSS
+    const entryMatches = xmlText.match(/<entry>(.*?)<\/entry>/gs) || [];
+    
+    for (const entryMatch of entryMatches) {
+      try {
+        const videoId = this.extractXMLValue(entryMatch, 'yt:videoId');
+        const title = this.extractXMLValue(entryMatch, 'title');
+        const publishedAt = this.extractXMLValue(entryMatch, 'published');
+        const description = this.extractXMLValue(entryMatch, 'media:description') || '';
+        
+        if (videoId && title) {
+          videos.push({
+            videoId,
+            title,
+            titleAr: title, // You can add translation here if needed
+            description: description.substring(0, 200),
+            channelId: channel.channelId,
+            channelName: channel.name || channel.nameAr || 'Unknown Channel',
+            thumbnail: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
+            publishedAt,
+            views: '0', // RSS doesn't provide view count
+            duration: '0:00', // RSS doesn't provide duration
+            status: 'active',
+            source: 'rss'
+          });
+        }
+      } catch (error) {
+        console.error('Error parsing RSS entry:', error);
+      }
+    }
+    
+    return videos;
+  }
+
+  /**
+   * Extract value from XML string
+   */
+  private extractXMLValue(xml: string, tag: string): string {
+    const match = xml.match(new RegExp(`<${tag}[^>]*>([^<]*)<\/${tag}>`, 'i'));
+    return match ? match[1].trim() : '';
+  }
+
+  /**
+   * Fetch trending videos from YouTube API (fallback method)
    */
   private async fetchTrendingFromAPI(limit: number): Promise<any[]> {
     if (!this.API_KEY) {
-      throw new Error('YouTube API key not configured');
+      console.log('YouTube API not configured, using RSS method instead');
+      return this.fetchTrendingFromRSS(limit);
     }
 
     const cacheKey = `trending_videos_${limit}`;
