@@ -1455,7 +1455,7 @@ export default function ArabicNewsManagementPage() {
                               <SortableSubcategoryItem
                                 key={subcategory.id}
                                 subcategory={subcategory}
-                                feeds={feeds}
+                                feeds={Array.isArray(feeds) ? feeds : []}
                                 onEdit={handleEditSubcategory}
                                 onDelete={handleDeleteSubcategory}
                                 onToggleStatus={handleToggleSubcategoryStatus}
@@ -1704,7 +1704,7 @@ export default function ArabicNewsManagementPage() {
                     onClick={() => setIconSelectorOpen(!iconSelectorOpen)}
                   >
                     <div className="flex items-center gap-2">
-                      {subcategoryForm.icon && getGlobalIconComponent(subcategoryForm.icon, feeds, editingSubcategory)}
+                      {subcategoryForm.icon && getGlobalIconComponent(subcategoryForm.icon, Array.isArray(feeds) ? feeds : [], editingSubcategory)}
                       <span>{subcategoryForm.icon || "اختر أيقونة"}</span>
                     </div>
                     <ChevronDown className="h-4 w-4" />
@@ -2215,7 +2215,6 @@ export default function ArabicNewsManagementPage() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-        </Tabs>
 
         {/* Add Category Dialog - Outside of tabs so it works from both tabs */}
         <Dialog open={showAddCategory} onOpenChange={setShowAddCategory}>
