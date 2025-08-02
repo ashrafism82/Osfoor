@@ -495,23 +495,12 @@ export default function ArabicNewsManagementPage() {
   
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<number | null>(null);
-  const [showAddCategory, setShowAddCategory] = useState(false);
   const [showAddSubcategory, setShowAddSubcategory] = useState(false);
   const [showAddFeed, setShowAddFeed] = useState(false);
   const [showEditSubcategory, setShowEditSubcategory] = useState(false);
   const [showEditFeed, setShowEditFeed] = useState(false);
   const [editingSubcategory, setEditingSubcategory] = useState<any>(null);
   const [editingFeed, setEditingFeed] = useState<any>(null);
-  
-  // Form states
-  const [categoryForm, setCategoryForm] = useState({
-    name: '',
-    nameAr: '',
-    description: '',
-    icon: 'Newspaper',
-    isActive: true,
-    sortOrder: 0
-  });
 
   const [subcategoryForm, setSubcategoryForm] = useState({
     nameAr: '',
@@ -530,9 +519,7 @@ export default function ArabicNewsManagementPage() {
     feedWeight: 1.0
   });
   const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
-  const [categoryIconSelectorOpen, setCategoryIconSelectorOpen] = useState(false);
   const [iconSearchQuery, setIconSearchQuery] = useState('');
-  const [categoryIconSearchQuery, setCategoryIconSearchQuery] = useState('');
 
   // RSS Discovery states (legacy - no longer used)
   const [discoveryUrl, setDiscoveryUrl] = useState('');
@@ -569,46 +556,7 @@ export default function ArabicNewsManagementPage() {
 
   // Mutations
 
-  // Category creation mutation
-  const createCategoryMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await fetch('/api/admin/categories', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to create category');
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/all-categories'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
-      setShowAddCategory(false);
-      setCategoryForm({
-        name: '',
-        nameAr: '',
-        description: '',
-        icon: 'Newspaper',
-        isActive: true,
-        sortOrder: 0
-      });
-      toast({
-        title: "تم إنشاء التصنيف",
-        description: "تم إضافة التصنيف الجديد بنجاح",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "خطأ في إنشاء التصنيف",
-        description: error.message || "حدث خطأ أثناء إنشاء التصنيف",
-        variant: "destructive",
-      });
-    }
-  });
+
 
   // Subcategory and RSS feed mutations
 
@@ -918,9 +866,7 @@ export default function ArabicNewsManagementPage() {
     }
   };
 
-  const handleCreateCategory = () => {
-    createCategoryMutation.mutate(categoryForm);
-  };
+
 
   const handleCreateSubcategory = () => {
     if (!selectedCategory) return;
@@ -1126,13 +1072,6 @@ export default function ArabicNewsManagementPage() {
           <h1 className="text-3xl font-bold">إعدادات الأخبار</h1>
           <div className="flex items-center gap-4">
             <Button 
-              onClick={() => setShowAddCategory(true)}
-              className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white"
-            >
-              <Plus className="h-4 w-4 ml-2" />
-              إضافة تصنيف جديد
-            </Button>
-            <Button 
               variant="outline" 
               size="sm"
               onClick={() => {
@@ -1267,12 +1206,12 @@ export default function ArabicNewsManagementPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Categories Panel */}
+          {/* Subcategories Management Panel */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Settings className="h-5 w-5" />
-                إدارة التصنيفات والدول
+                إدارة التصنيفات الفرعية
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -1334,45 +1273,6 @@ export default function ArabicNewsManagementPage() {
                     })()}
                   </SelectContent>
                 </Select>
-
-                {/* Categories List for Management */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-medium">جميع التصنيفات</h3>
-                  <div className="space-y-2 max-h-60 overflow-y-auto">
-                    {Array.isArray(allCategories) && allCategories
-                      .filter((item: any) => item.type === 'category')
-                      .map((category: any) => (
-                      <div key={category.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium">{category.name}</span>
-                          <Badge variant="secondary" className="text-xs">تصنيف</Badge>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              const selected = allCategories.find((item: any) => item.id === category.id);
-                              setSelectedCategory(selected);
-                              setSelectedSubcategoryId(null);
-                            }}
-                            className="text-blue-600 hover:text-blue-800"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleDeleteCategory(category.id, category.name)}
-                            className="text-red-600 hover:text-red-800"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
 
                 {selectedCategory && (
                   <div className="space-y-6">
@@ -2087,166 +1987,7 @@ export default function ArabicNewsManagementPage() {
           </CardContent>
         </Card>
 
-        {/* Create Category Dialog */}
-        <Dialog open={showAddCategory} onOpenChange={setShowAddCategory}>
-          <DialogContent className="sm:max-w-md" dir="rtl">
-            <DialogHeader>
-              <DialogTitle>إضافة تصنيف جديد</DialogTitle>
-              <DialogDescription>
-                إنشاء تصنيف رئيسي جديد لإضافة تصنيفات فرعية ومصادر RSS إليه
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">الاسم الإنجليزي</Label>
-                <Input
-                  id="name"
-                  value={categoryForm.name}
-                  onChange={(e) => setCategoryForm(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="مثل: politics"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="nameAr">الاسم العربي</Label>
-                <Input
-                  id="nameAr"
-                  value={categoryForm.nameAr}
-                  onChange={(e) => setCategoryForm(prev => ({ ...prev, nameAr: e.target.value }))}
-                  placeholder="مثل: سياسة"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="description">الوصف</Label>
-                <Textarea
-                  id="description"
-                  value={categoryForm.description}
-                  onChange={(e) => setCategoryForm(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="وصف مختصر للتصنيف"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="icon">الأيقونة</Label>
-                <div className="relative">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full justify-between"
-                    onClick={() => setCategoryIconSelectorOpen(!categoryIconSelectorOpen)}
-                  >
-                    <div className="flex items-center gap-2">
-                      {getGlobalIconComponent(categoryForm.icon)}
-                      <span>
-                        {enhancedAvailableIcons.find(icon => icon.name === categoryForm.icon)?.label || categoryForm.icon}
-                      </span>
-                    </div>
-                    <ChevronDown className="h-4 w-4" />
-                  </Button>
-                  
-                  {categoryIconSelectorOpen && (
-                    <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border rounded-lg shadow-lg max-h-80 overflow-hidden">
-                      <div className="p-3 border-b">
-                        <div className="relative">
-                          <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                          <Input
-                            placeholder="ابحث عن أيقونة..."
-                            value={categoryIconSearchQuery}
-                            onChange={(e) => setCategoryIconSearchQuery(e.target.value)}
-                            className="pr-10"
-                          />
-                        </div>
-                      </div>
-                      <div className="max-h-60 overflow-y-auto">
-                        {Object.entries(iconsByCategory).map(([categoryName, categoryIcons]: [string, any[]]) => {
-                          const filteredIcons = categoryIcons.filter((iconOption: any) => 
-                            iconOption.name.toLowerCase().includes(categoryIconSearchQuery.toLowerCase()) ||
-                            iconOption.label.toLowerCase().includes(categoryIconSearchQuery.toLowerCase()) ||
-                            categoryName.includes(categoryIconSearchQuery)
-                          );
-                          
-                          if (filteredIcons.length === 0) return null;
-                          
-                          return (
-                            <div key={categoryName} className="p-3 border-b last:border-b-0">
-                              <h4 className="text-sm font-semibold text-gray-700 mb-2 text-right">
-                                {categoryName}
-                              </h4>
-                              <div className="grid grid-cols-6 gap-2">
-                                {filteredIcons.map((iconOption: any) => {
-                                  const IconComponent = iconOption.icon;
-                                  return (
-                                    <button
-                                      key={iconOption.name}
-                                      type="button"
-                                      className={`p-2 rounded-md border hover:bg-gray-50 transition-colors ${
-                                        categoryForm.icon === iconOption.name ? 'bg-blue-50 border-blue-200' : 'border-gray-200'
-                                      }`}
-                                      onClick={() => {
-                                        setCategoryForm(prev => ({ ...prev, icon: iconOption.name }));
-                                        setCategoryIconSelectorOpen(false);
-                                        setCategoryIconSearchQuery('');
-                                      }}
-                                      title={iconOption.label}
-                                    >
-                                      <IconComponent className="h-5 w-5 text-[#EC4E20]" />
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="sortOrder">ترتيب العرض</Label>
-                <Input
-                  id="sortOrder"
-                  type="number"
-                  value={categoryForm.sortOrder}
-                  onChange={(e) => setCategoryForm(prev => ({ ...prev, sortOrder: parseInt(e.target.value) || 0 }))}
-                  placeholder="0"
-                />
-              </div>
-              <div className="flex items-center space-x-2">
-                <Switch
-                  checked={categoryForm.isActive}
-                  onCheckedChange={(checked) => setCategoryForm(prev => ({ ...prev, isActive: checked }))}
-                />
-                <Label htmlFor="isActive">تفعيل التصنيف</Label>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowAddCategory(false)}
-              >
-                إلغاء
-              </Button>
-              <Button
-                type="button"
-                onClick={handleCreateCategory}
-                disabled={!categoryForm.name || !categoryForm.nameAr || createCategoryMutation.isPending}
-                className="bg-[#EC4E20] hover:bg-[#EC4E20]/90 text-white"
-              >
-                {createCategoryMutation.isPending ? (
-                  <>
-                    <RefreshCw className="h-4 w-4 ml-2 animate-spin" />
-                    جاري الإنشاء...
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-4 w-4 ml-2" />
-                    إنشاء التصنيف
-                  </>
-                )}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+
       </div> 
 
     </AdminDashboard>
