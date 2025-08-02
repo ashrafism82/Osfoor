@@ -1583,6 +1583,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/c\/([a-zA-Z0-9_-]+)/,
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/user\/([a-zA-Z0-9_-]+)/,
       /(?:https?:\/\/)?(?:www\.)?youtube\.com\/@([a-zA-Z0-9_.%-]+)/,
+      // Support custom YouTube URLs (youtube.com/customname)
+      /(?:https?:\/\/)?(?:www\.)?youtube\.com\/([a-zA-Z0-9_.-]+)$/,
       // Also support direct channel ID format
       /^UC[a-zA-Z0-9_-]{22}$/
     ];
@@ -1679,17 +1681,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!channelIdentifier) {
         console.log('Failed to extract channel identifier from URL:', channelUrl);
-        return res.status(400).json({ message: "Invalid YouTube channel URL. Supported formats: youtube.com/channel/ID, youtube.com/@handle, youtube.com/c/name, youtube.com/user/name, or direct channel ID" });
+        return res.status(400).json({ message: "Invalid YouTube channel URL. Supported formats: youtube.com/channel/ID, youtube.com/@handle, youtube.com/c/name, youtube.com/user/name, youtube.com/customname, or direct channel ID" });
       }
 
-      // For URLs with /c/ or /user/ or @, we need to resolve to actual channel ID
+      // For URLs with /c/ or /user/ or @ or custom names, we need to resolve to actual channel ID
       let actualChannelId: string = channelIdentifier;
       if (!channelUrl.includes('/channel/') && !/^UC[a-zA-Z0-9_-]{22}$/.test(channelIdentifier)) {
         console.log('Resolving channel identifier to channel ID:', channelIdentifier);
         const resolvedId = await resolveChannelId(channelIdentifier);
         if (!resolvedId) {
           console.log('Failed to resolve channel ID from identifier:', channelIdentifier);
-          return res.status(400).json({ message: "Could not resolve channel ID from URL. Please use a direct channel URL or ensure the channel exists." });
+          return res.status(400).json({ message: "Could not resolve channel ID from URL. Please try using the format: youtube.com/channel/CHANNELID or youtube.com/@handle" });
         }
         actualChannelId = resolvedId;
       }
