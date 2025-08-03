@@ -367,9 +367,36 @@ export default function YouTubeManagementPage() {
               معاينة الصفحة
             </button>
             <button
-              onClick={() => {
-                refetchVideos();
-                refetchChannels();
+              onClick={async () => {
+                try {
+                  console.log('🔄 Starting YouTube data refresh...');
+                  
+                  // Call the refresh-all API endpoint
+                  const response = await fetch('/api/youtube/refresh-all', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                    },
+                  });
+                  
+                  if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ Refresh completed:', result);
+                    
+                    // Now refresh the UI data
+                    refetchVideos();
+                    refetchChannels();
+                    
+                    // Show success message
+                    alert(`تم تحديث البيانات بنجاح!\nتم تحديث ${result.results?.successful || 0} قناة`);
+                  } else {
+                    console.error('❌ Refresh failed:', response.statusText);
+                    alert('فشل في تحديث البيانات');
+                  }
+                } catch (error) {
+                  console.error('❌ Error during refresh:', error);
+                  alert('حدث خطأ أثناء تحديث البيانات');
+                }
               }}
               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center"
             >
