@@ -175,13 +175,27 @@ export class YouTubeService {
       const videos = [];
 
       for (const item of feed.items) {
-        const videoId = item['yt:videoId'];
-        if (!videoId) continue;
+        // Handle both standard YouTube RSS and our custom RSS format
+        let videoId = item['yt:videoId'];
+        
+        // If no yt:videoId, try to extract from link URL
+        if (!videoId && item.link) {
+          const urlMatch = item.link.match(/[?&]v=([^&]+)/);
+          if (urlMatch) {
+            videoId = urlMatch[1];
+          }
+        }
+        
+        // Skip if we still can't find a video ID
+        if (!videoId) {
+          console.log('No video ID found for item:', item.title);
+          continue;
+        }
 
         videos.push({
           videoId,
           title: item.title || '',
-          description: item.contentSnippet || item.content || '',
+          description: item.contentSnippet || item.content || item.description || '',
           thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
           channelId: channel.channelId,
           channelName: channel.name,
@@ -200,6 +214,7 @@ export class YouTubeService {
         });
       }
 
+      console.log(`Parsed ${videos.length} videos from RSS feed for channel ${channel.channelId}`);
       return videos;
     } catch (error) {
       console.error('Error parsing RSS feed:', error);
@@ -538,6 +553,88 @@ export class YouTubeService {
   clearCache(): void {
     this.cache.clear();
     console.log('YouTube service cache cleared');
+  }
+
+  /**
+   * Manually refresh videos for a specific channel
+   */
+  async refreshChannelVideos(channelId: string): Promise<void> {
+    try {
+      console.log(`Refreshing videos for channel: ${channelId}`);
+      
+      // Get channel details
+      const channel = await db.select()
+        .from(youtubeChannels)
+        .where(eq(youtubeChannels.channelId, channelId))
+        .limit(1);
+        
+      if (channel.length === 0) {
+        throw new Error(`Channel ${channelId} not found`);
+      }
+      
+      const channelData = channel[0];
+      let rssUrl;
+      
+      if (channelData.rssUrl) {
+        rssUrl = channelData.rssUrl;
+      } else {
+        rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+      }
+      
+      console.log(`Fetching RSS from: ${rssUrl}`);
+      
+      const response = await fetch(rssUrl);
+      if (!response.ok) {
+        throw new Error(`RSS fetch failed: ${response.status} ${response.statusText}`);
+      }
+      
+      const xmlText = await response.text();
+      const videos = await this.parseYouTubeRSS(xmlText, channelData);
+      
+      // Store videos in database
+      for (const video of videos) {
+        try {
+          // Check if video already exists
+          const existingVideo = await db.select()
+            .from(youtubeVideos)
+            .where(eq(youtubeVideos.videoId, video.videoId))
+            .limit(1);
+            
+          if (existingVideo.length === 0) {
+            await db.insert(youtubeVideos).values({
+              videoId: video.videoId,
+              title: video.title,
+              description: video.description,
+              thumbnail: video.thumbnail,
+              channelId: video.channelId,
+              channelName: video.channelName,
+              channelNameAr: video.channelNameAr,
+              publishedAt: new Date(video.publishedAt),
+              videoUrl: video.videoUrl,
+              embedUrl: video.embedUrl,
+              views: video.views,
+              likes: video.likes,
+              duration: video.duration,
+              language: video.language,
+              status: video.status,
+              priority: video.priority,
+              isActive: video.isActive
+            });
+            console.log(`Added video: ${video.title}`);
+          }
+        } catch (insertError) {
+          console.error(`Error inserting video ${video.videoId}:`, insertError);
+        }
+      }
+      
+      // Clear cache to refresh data
+      this.clearCache();
+      
+      console.log(`Successfully refreshed ${videos.length} videos for channel ${channelId}`);
+    } catch (error) {
+      console.error(`Error refreshing channel videos for ${channelId}:`, error);
+      throw error;
+    }
   }
 
   /**

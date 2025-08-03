@@ -1680,6 +1680,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
 
       if (result.success) {
+        // After successfully adding the channel, trigger RSS fetch
+        try {
+          console.log('Triggering RSS fetch for newly added channel');
+          await youtubeService.refreshChannelVideos(result.channel.channelId);
+        } catch (fetchError) {
+          console.log('RSS fetch triggered but may take time to populate:', fetchError.message);
+        }
+        
         res.json({ 
           message: result.message, 
           channel: result.channel 
@@ -1700,6 +1708,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error adding channel:", error);
       res.status(500).json({ message: "Failed to add channel", error: error.message });
+    }
+  });
+
+  // Manually refresh videos for a specific channel
+  app.post("/api/youtube/channels/:channelId/refresh", async (req, res) => {
+    try {
+      const { channelId } = req.params;
+      console.log(`Manually refreshing videos for channel: ${channelId}`);
+      
+      await youtubeService.refreshChannelVideos(channelId);
+      res.json({ message: "Channel videos refresh triggered successfully" });
+    } catch (error) {
+      console.error("Error refreshing channel videos:", error);
+      res.status(500).json({ message: "Failed to refresh channel videos" });
     }
   });
 
