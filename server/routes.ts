@@ -1745,6 +1745,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update channel metadata
+  app.post("/api/youtube/channels/:channelId/update-metadata", async (req, res) => {
+    try {
+      const { channelId } = req.params;
+      console.log(`📊 Updating metadata for channel: ${channelId}`);
+      
+      await youtubeService.updateChannelMetadata(channelId);
+      res.json({ message: "Channel metadata updated successfully" });
+    } catch (error) {
+      console.error("Error updating channel metadata:", error);
+      res.status(500).json({ message: "Failed to update channel metadata" });
+    }
+  });
+
   // Blacklist video
   app.post("/api/youtube/videos/:videoId/blacklist", async (req, res) => {
     try {

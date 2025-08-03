@@ -387,8 +387,9 @@ export default function YouTubeManagementPage() {
                     refetchVideos();
                     refetchChannels();
                     
-                    // Show success message
-                    alert(`تم تحديث البيانات بنجاح!\nتم تحديث ${result.results?.successful || 0} قناة`);
+                    // Show success message with detailed info
+                    const successMsg = `✅ تم تحديث البيانات بنجاح!\n\n📊 النتائج:\n• تم تحديث ${result.results?.successful || 0} قناة\n• فشل في ${result.results?.failed || 0} قناة\n\n📝 ملاحظة: يتم عرض أعداد المشتركين والصور الشخصية للقنوات التي تحتوي على بيانات مخزنة مسبقاً. القنوات الجديدة قد تظهر ببيانات أساسية حتى يتم تحديثها تلقائياً.`;
+                    alert(successMsg);
                   } else {
                     console.error('❌ Refresh failed:', response.statusText);
                     alert('فشل في تحديث البيانات');

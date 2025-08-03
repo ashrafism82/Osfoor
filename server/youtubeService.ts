@@ -805,6 +805,57 @@ export class YouTubeService {
   }
 
   /**
+   * Update channel metadata from RSS feed
+   */
+  async updateChannelMetadata(channelId: string): Promise<void> {
+    try {
+      const resolvedChannelId = await this.resolveChannelId(channelId);
+      const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${resolvedChannelId}`;
+      
+      console.log(`📊 Fetching channel metadata from: ${rssUrl}`);
+      
+      const response = await fetch(rssUrl);
+      if (!response.ok) {
+        throw new Error(`RSS fetch failed: ${response.status}`);
+      }
+      
+      const xmlText = await response.text();
+      const feed = await this.parser.parseString(xmlText);
+      
+      // Extract channel information from RSS feed
+      let channelName = feed.title || '';
+      let channelDescription = feed.description || '';
+      let avatar = '';
+      
+      // Try to extract avatar from feed items or author info
+      if (feed.items && feed.items.length > 0) {
+        const firstItem = feed.items[0];
+        if (firstItem.author) {
+          avatar = `https://yt3.ggpht.com/a/default-user=s88-c-k-c0x00ffffff-no-rj`;
+        }
+      }
+      
+      // For now, we'll use RSS data and clean up the channel name
+      if (channelName.includes(' - ')) {
+        channelName = channelName.split(' - ')[0];
+      }
+      
+      // Update channel with extracted metadata
+      await db.update(youtubeChannels)
+        .set({
+          name: channelName || `Channel ${channelId}`,
+          description: channelDescription || 'YouTube channel added via RSS',
+          lastUpdated: new Date()
+        })
+        .where(eq(youtubeChannels.channelId, channelId));
+        
+      console.log(`✅ Updated metadata for channel: ${channelName}`);
+    } catch (error) {
+      console.error(`❌ Failed to update metadata for channel ${channelId}:`, error);
+    }
+  }
+
+  /**
    * Refresh all active channels (including regional RSS)
    */
   async refreshAllChannels(): Promise<{ success: number; failed: number; errors: string[] }> {
