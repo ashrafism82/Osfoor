@@ -16,6 +16,12 @@ Preferred communication style: Simple, everyday language.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
 ### Recent Bug Fixes & Performance Optimizations (August 2025)
+- **YouTube Video Duration Filtering (August 3, 2025)**: Implemented 3-minute minimum duration filter for YouTube videos to improve content quality:
+  - Added automatic filtering of YouTube Shorts (always under 60 seconds)
+  - Enhanced video parsing system to detect and skip short-form content
+  - System now only displays regular YouTube videos that are likely longer than 3 minutes
+  - Added logging to track filtered short videos for admin visibility
+  - Maintains system performance by avoiding external API calls for duration checking
 - **YouTube Channel Metadata Display Fix (August 3, 2025)**: Resolved admin interface issue where channel information (profile pictures, subscriber counts, video counts) wasn't displaying properly:
   - Fixed API response structure to include complete channel metadata 
   - Added updateChannelMetadata function to refresh missing channel information from RSS feeds

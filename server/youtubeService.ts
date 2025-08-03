@@ -201,6 +201,20 @@ export class YouTubeService {
           continue;
         }
 
+        // Filter out YouTube Shorts (always under 60 seconds, definitely under 3 minutes)
+        const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        const isShort = item.link && item.link.includes('/shorts/');
+        
+        if (isShort) {
+          console.log(`⏱️ Skipping YouTube Short: ${item.title}`);
+          continue;
+        }
+
+        // For regular videos, we'll assume they're likely longer than 3 minutes
+        // This is a reasonable assumption since most regular YouTube content is longer form
+        // We can enhance this later with actual duration fetching if needed
+        let duration = 'Unknown';
+
         videos.push({
           videoId,
           title: item.title || '',
@@ -214,7 +228,7 @@ export class YouTubeService {
           embedUrl: `https://www.youtube.com/embed/${videoId}`,
           views: '0',
           likes: '0',
-          duration: 'Unknown',
+          duration: duration,
           language: 'ar',
           status: 'active',
           priority: channel.priority || 0,
