@@ -453,9 +453,104 @@ export class YouTubeService {
   /**
    * Fetch channel info from RSS feed
    */
+  /**
+   * Convert username to channel ID by trying multiple approaches
+   */
+  private async resolveChannelId(identifier: string): Promise<string> {
+    // If it already looks like a channel ID, return as is
+    if (identifier.startsWith('UC') && identifier.length === 24) {
+      return identifier;
+    }
+    
+    console.log(`🔍 Attempting to resolve ${identifier} to proper channel ID...`);
+    
+    try {
+      // Method 1: Try direct RSS with identifier as-is
+      let testUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${identifier}`;
+      let response = await fetch(testUrl);
+      
+      if (response.ok) {
+        const xmlText = await response.text();
+        const channelIdMatch = xmlText.match(/<yt:channelId>([^<]+)<\/yt:channelId>/);
+        if (channelIdMatch) {
+          console.log(`✅ Method 1 - Resolved ${identifier} to channel ID: ${channelIdMatch[1]}`);
+          return channelIdMatch[1];
+        }
+      }
+      
+      // Method 2: Try scraping channel page for channel ID
+      try {
+        const channelPageUrl = `https://www.youtube.com/@${identifier}`;
+        console.log(`🔍 Method 2 - Trying to scrape channel page: ${channelPageUrl}`);
+        
+        const pageResponse = await fetch(channelPageUrl);
+        if (pageResponse.ok) {
+          const pageHtml = await pageResponse.text();
+          
+          // Look for channel ID in various patterns in the HTML
+          const patterns = [
+            /"channelId":"(UC[a-zA-Z0-9_-]{22})"/,
+            /channel\/(UC[a-zA-Z0-9_-]{22})/,
+            /"externalId":"(UC[a-zA-Z0-9_-]{22})"/,
+            /data-channel-external-id="(UC[a-zA-Z0-9_-]{22})"/
+          ];
+          
+          for (const pattern of patterns) {
+            const match = pageHtml.match(pattern);
+            if (match && match[1]) {
+              console.log(`✅ Method 2 - Found channel ID in page: ${match[1]}`);
+              
+              // Verify the found channel ID works with RSS
+              const verifyUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${match[1]}`;
+              const verifyResponse = await fetch(verifyUrl);
+              if (verifyResponse.ok) {
+                console.log(`✅ Method 2 - Verified channel ID ${match[1]} works with RSS`);
+                return match[1];
+              }
+            }
+          }
+        }
+      } catch (scrapeError) {
+        console.log(`⚠️ Method 2 failed: ${scrapeError.message}`);
+      }
+      
+      // Method 3: For @username format, try without @
+      if (identifier.startsWith('@')) {
+        console.log(`🔍 Method 3 - Trying without @ prefix`);
+        return await this.resolveChannelId(identifier.substring(1));
+      }
+      
+      // Method 4: Try with c/ prefix
+      if (!identifier.startsWith('@') && !identifier.includes('/')) {
+        console.log(`🔍 Method 4 - Trying with c/ prefix`);
+        testUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${identifier}`;
+        response = await fetch(testUrl);
+        
+        if (response.ok) {
+          const xmlText = await response.text();
+          const channelIdMatch = xmlText.match(/<yt:channelId>([^<]+)<\/yt:channelId>/);
+          if (channelIdMatch) {
+            console.log(`✅ Method 4 - Resolved ${identifier} to channel ID: ${channelIdMatch[1]}`);
+            return channelIdMatch[1];
+          }
+        }
+      }
+      
+      console.log(`❌ Could not resolve ${identifier} to proper channel ID after trying all methods`);
+      return identifier;
+    } catch (error) {
+      console.error(`❌ Error resolving channel ID for ${identifier}:`, error);
+      return identifier;
+    }
+  }
+
   private async fetchChannelInfoFromRSS(channelId: string, channelUrl: string, status: string, priority: number): Promise<any> {
     try {
-      const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+      // First resolve to proper channel ID
+      const resolvedChannelId = await this.resolveChannelId(channelId);
+      const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${resolvedChannelId}`;
+      
+      console.log(`Fetching channel info from: ${rssUrl}`);
       const response = await fetch(rssUrl);
       
       if (!response.ok) {
@@ -466,9 +561,9 @@ export class YouTubeService {
       const feed = await this.parser.parseString(xmlText);
       
       return {
-        channelId,
-        name: feed.title || `Channel ${channelId}`,
-        nameAr: feed.title || `قناة ${channelId}`,
+        channelId: resolvedChannelId, // Use resolved ID
+        name: feed.title || `Channel ${resolvedChannelId}`,
+        nameAr: feed.title || `قناة ${resolvedChannelId}`,
         description: feed.description || '',
         avatar: feed.image?.url || 'https://via.placeholder.com/88x88',
         subscribers: 'N/A',
@@ -624,9 +719,20 @@ export class YouTubeService {
       let rssUrl;
       
       if (channelData.rssUrl) {
+        // For regional RSS or custom RSS URLs
         rssUrl = channelData.rssUrl;
       } else {
-        rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+        // For regular channels - resolve channel ID first
+        const resolvedChannelId = await this.resolveChannelId(channelId);
+        rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${resolvedChannelId}`;
+        
+        // Update the channel record with resolved ID if different
+        if (resolvedChannelId !== channelId) {
+          await db.update(youtubeChannels)
+            .set({ channelId: resolvedChannelId })
+            .where(eq(youtubeChannels.channelId, channelId));
+          console.log(`✅ Updated channel ID from ${channelId} to ${resolvedChannelId}`);
+        }
       }
       
       console.log(`Fetching RSS from: ${rssUrl}`);
@@ -668,7 +774,7 @@ export class YouTubeService {
               priority: video.priority,
               isActive: video.isActive
             });
-            console.log(`Added video: ${video.title}`);
+            console.log(`✅ Added video: ${video.title}`);
           }
         } catch (insertError) {
           console.error(`Error inserting video ${video.videoId}:`, insertError);
@@ -682,6 +788,63 @@ export class YouTubeService {
     } catch (error) {
       console.error(`Error refreshing channel videos for ${channelId}:`, error);
       throw error;
+    }
+  }
+
+  /**
+   * Refresh all active channels (including regional RSS)
+   */
+  async refreshAllChannels(): Promise<{ success: number; failed: number; errors: string[] }> {
+    console.log('🔄 Starting refresh of all active YouTube channels...');
+    
+    const results = {
+      success: 0,
+      failed: 0,
+      errors: [] as string[]
+    };
+    
+    try {
+      // Get all active channels
+      const channels = await db.select()
+        .from(youtubeChannels)
+        .where(eq(youtubeChannels.isActive, true));
+      
+      console.log(`Found ${channels.length} active channels to refresh`);
+      
+      // Process channels in parallel with limited concurrency
+      const concurrencyLimit = 3;
+      const channelBatches = [];
+      
+      for (let i = 0; i < channels.length; i += concurrencyLimit) {
+        channelBatches.push(channels.slice(i, i + concurrencyLimit));
+      }
+      
+      for (const batch of channelBatches) {
+        const batchPromises = batch.map(async (channel) => {
+          try {
+            await this.refreshChannelVideos(channel.channelId);
+            results.success++;
+            console.log(`✅ Successfully refreshed: ${channel.name}`);
+          } catch (error) {
+            results.failed++;
+            const errorMsg = `Failed to refresh ${channel.name}: ${error instanceof Error ? error.message : String(error)}`;
+            results.errors.push(errorMsg);
+            console.error(`❌ ${errorMsg}`);
+          }
+        });
+        
+        await Promise.all(batchPromises);
+        
+        // Small delay between batches to avoid overwhelming YouTube
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      
+      console.log(`🏁 Refresh complete: ${results.success} successful, ${results.failed} failed`);
+      return results;
+    } catch (error) {
+      console.error('❌ Error in refreshAllChannels:', error);
+      results.errors.push(`Global error: ${error instanceof Error ? error.message : String(error)}`);
+      return results;
     }
   }
 

@@ -1725,6 +1725,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Refresh all active channels
+  app.post("/api/youtube/refresh-all", async (req, res) => {
+    try {
+      console.log('🔄 Manual refresh of all YouTube channels triggered');
+      const results = await youtubeService.refreshAllChannels();
+      
+      res.json({
+        message: "Channel refresh completed",
+        results: {
+          successful: results.success,
+          failed: results.failed,
+          errors: results.errors
+        }
+      });
+    } catch (error) {
+      console.error("Error refreshing all channels:", error);
+      res.status(500).json({ message: "Failed to refresh channels" });
+    }
+  });
+
   // Blacklist video
   app.post("/api/youtube/videos/:videoId/blacklist", async (req, res) => {
     try {
