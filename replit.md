@@ -16,6 +16,13 @@ Preferred communication style: Simple, everyday language.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
 ### Recent Bug Fixes & Performance Optimizations (August 2025)
+- **YouTube API Removal & RSS-Only Implementation (August 3, 2025)**: Completely removed all YouTube API dependencies to eliminate API costs and quotas:
+  - Removed API_KEY, BASE_URL, and all fetchTrendingFromAPI functions from YouTubeService
+  - Implemented pure RSS-based approach using YouTube's free RSS feeds (https://www.youtube.com/feeds/videos.xml?channel_id=X)
+  - Added Fisher-Yates shuffling algorithm for fair channel exposure when displaying 4 out of 6 channels
+  - Enhanced duplicate channel detection with HTTP 409 error handling and user-friendly messages
+  - Maintained all admin controls (blacklisting, whitelisting, channel management) without API dependency
+  - System now operates completely free with no external API costs or rate limits
 - **Category Delete Functionality (August 2, 2025)**: Implemented complete category deletion system for post-deployment admin control:
   - Added category delete mutation and API integration to admin interface
   - Created category list view with delete buttons alongside existing dropdown selector
