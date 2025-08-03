@@ -2,7 +2,7 @@ import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 
 import { useState } from "react";
-import { Play, Users, Eye, ThumbsUp, Clock, ExternalLink, Calendar } from "lucide-react";
+import { Play, Users, Eye, ThumbsUp, Clock, ExternalLink, Calendar, Lightbulb } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 
@@ -70,9 +70,12 @@ export default function YouTubePage() {
         {/* Feature Request Notice */}
         <section className="mb-8">
           <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-            <p className="text-gray-600 text-center">
-              لعرض محتواك هنا، أضف <span className="font-bold text-[#EC4E20] bg-orange-50 px-2 py-1 rounded">#عصفور</span> في وصف الفيديو
-            </p>
+            <div className="flex items-center justify-center gap-2">
+              <Lightbulb className="h-5 w-5 text-[#EC4E20]" />
+              <p className="text-gray-600">
+                لعرض محتواك هنا، أضف <span className="font-bold text-[#EC4E20] bg-orange-50 px-2 py-1 rounded">#عصفور</span> في وصف الفيديو
+              </p>
+            </div>
           </div>
         </section>
 
