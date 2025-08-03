@@ -135,7 +135,16 @@ class YouTubeService {
 
     for (const channel of channels) {
       try {
-        const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channel.channelId}`;
+        // Support both direct YouTube RSS and RSS.app custom feeds
+        let rssUrl;
+        if (channel.rssUrl) {
+          // Use custom RSS.app feed if available
+          rssUrl = channel.rssUrl;
+        } else {
+          // Fall back to direct YouTube RSS
+          rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channel.channelId}`;
+        }
+        
         const response = await fetch(rssUrl);
         
         if (response.ok) {
@@ -236,7 +245,7 @@ class YouTubeService {
     const videos = await db.select()
       .from(youtubeVideos)
       .where(eq(youtubeVideos.status, 'featured'))
-      .orderBy(desc(youtubeVideos.priority), desc(youtubeVideos.createdAt))
+      .orderBy(desc(youtubeVideos.createdAt))
       .limit(limit);
     
     return videos.map(video => ({
@@ -252,7 +261,6 @@ class YouTubeService {
     const videos = await db.select()
       .from(youtubeVideos)
       .where(eq(youtubeVideos.isActive, true))
-      .orderBy(desc(youtubeVideos.createdAt))
       .limit(limit);
     
     return videos;
@@ -265,7 +273,6 @@ class YouTubeService {
     const channels = await db.select()
       .from(youtubeChannels)
       .where(eq(youtubeChannels.status, 'active'))
-      .orderBy(desc(youtubeChannels.priority))
       .limit(limit);
     
     return channels;
@@ -278,7 +285,6 @@ class YouTubeService {
     const channels = await db.select()
       .from(youtubeChannels)
       .where(eq(youtubeChannels.isActive, true))
-      .orderBy(desc(youtubeChannels.createdAt))
       .limit(limit);
     
     return channels;

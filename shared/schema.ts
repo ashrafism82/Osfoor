@@ -234,12 +234,15 @@ export const youtubeChannels = pgTable("youtube_channels", {
   subscribers: varchar("subscribers", { length: 50 }),
   videoCount: varchar("video_count", { length: 50 }),
   channelUrl: text("channel_url"),
+  rssUrl: text("rss_url"), // Custom RSS.app feed URL (optional)
   status: varchar("status", { length: 20 }).default("active"), // active, whitelisted, blacklisted
   priority: integer("priority").default(0),
   isActive: boolean("is_active").default(true),
   adminNotes: text("admin_notes"),
   dateAdded: timestamp("date_added").defaultNow(),
   lastUpdated: timestamp("last_updated").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const youtubeVideos = pgTable("youtube_videos", {
