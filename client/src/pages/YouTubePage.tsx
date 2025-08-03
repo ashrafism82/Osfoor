@@ -69,13 +69,9 @@ export default function YouTubePage() {
 
         {/* Feature Request Notice */}
         <section className="mb-8">
-          <div className="bg-gradient-to-r from-[#EC4E20] to-[#FF9505] rounded-xl p-6 text-white shadow-lg">
-            <div className="flex items-center mb-3">
-              <Play className="h-6 w-6 ml-3" />
-              <h2 className="text-xl font-bold">هل تريد أن يظهر محتواك هنا؟</h2>
-            </div>
-            <p className="text-lg mb-2">
-              أضف <span className="font-bold bg-white bg-opacity-20 px-2 py-1 rounded">#عصفور</span> في وصف الفيديو الخاص بك
+          <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <p className="text-gray-600 text-center">
+              لعرض محتواك هنا، أضف <span className="font-bold text-[#EC4E20] bg-orange-50 px-2 py-1 rounded">#عصفور</span> في وصف الفيديو
             </p>
           </div>
         </section>
