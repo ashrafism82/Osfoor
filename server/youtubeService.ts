@@ -13,7 +13,6 @@ import {
   youtubeAdminLogs 
 } from '../shared/schema';
 import { eq, desc, and, notInArray, inArray } from 'drizzle-orm';
-import Parser from 'rss-parser';
 
 interface YouTubeAPIVideo {
   id: { videoId: string };
@@ -56,74 +55,14 @@ interface YouTubeAPIChannel {
 class YouTubeService {
   private readonly API_KEY: string;
   private readonly BASE_URL = 'https://www.googleapis.com/youtube/v3';
-  private readonly INVIDIOUS_INSTANCES = [
-    'https://yewtu.be',
-    'https://invidious.nerdvpn.de', 
-    'https://invidious.f5.si',
-    'https://inv.nadeko.net',
-    'https://invidious.slipfox.xyz'
-  ];
-  private currentInstanceIndex = 0;
   private cache: Map<string, { data: any; expires: number }> = new Map();
   private readonly CACHE_DURATION = 3 * 60 * 60 * 1000; // 3 hours
 
   constructor() {
     this.API_KEY = process.env.YOUTUBE_API_KEY || '';
-    console.log('YouTube Service: Using RSS.app filtered feeds with YouTube API fallback');
-    // Clear cache on startup to ensure fresh data
-    this.clearCache();
-  }
-
-  /**
-   * Get current Invidious instance with rotation for failover
-   */
-  private getCurrentInstance(): string {
-    return this.INVIDIOUS_INSTANCES[this.currentInstanceIndex];
-  }
-
-  /**
-   * Rotate to next Invidious instance on failure
-   */
-  private rotateInstance(): void {
-    this.currentInstanceIndex = (this.currentInstanceIndex + 1) % this.INVIDIOUS_INSTANCES.length;
-    console.log(`Rotated to Invidious instance: ${this.getCurrentInstance()}`);
-  }
-
-  /**
-   * Make API request to Invidious with failover
-   */
-  private async makeInvidiousRequest(endpoint: string, params: Record<string, any> = {}): Promise<any> {
-    const searchParams = new URLSearchParams(params).toString();
-    const url = `${this.getCurrentInstance()}/api/v1${endpoint}${searchParams ? '?' + searchParams : ''}`;
-    
-    let attempts = 0;
-    const maxAttempts = this.INVIDIOUS_INSTANCES.length;
-
-    while (attempts < maxAttempts) {
-      try {
-        console.log(`Invidious request attempt ${attempts + 1}: ${url}`);
-        const response = await fetch(url, {
-          timeout: 10000,
-          headers: {
-            'User-Agent': 'Osfoor-News-Aggregator/1.0'
-          }
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        console.log(`Invidious request successful: ${url}`);
-        return data;
-      } catch (error) {
-        console.warn(`Invidious instance ${this.getCurrentInstance()} failed:`, error.message);
-        this.rotateInstance();
-        attempts++;
-      }
+    if (!this.API_KEY) {
+      console.warn('YouTube API key not configured. YouTube functionality will be limited.');
     }
-
-    throw new Error('All Invidious instances failed');
   }
 
   /**
@@ -250,17 +189,20 @@ class YouTubeService {
       return cached.data;
     }
 
-    // Note: RSS.app feeds are not currently configured
-    // This system uses native YouTube RSS feeds as the primary source
-
-    // Use native YouTube RSS feeds as primary source
+    // Get channels from database
     const channels = await this.getStoredChannels(20);
     const allVideos = [];
 
     for (const channel of channels) {
       try {
-        const videos = await this.fetchChannelVideosFromRSS(channel.channelId, 3);
-        allVideos.push(...videos);
+        const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channel.channelId}`;
+        const response = await fetch(rssUrl);
+        
+        if (response.ok) {
+          const xmlText = await response.text();
+          const videos = await this.parseYouTubeRSS(xmlText, channel);
+          allVideos.push(...videos.slice(0, 3)); // Max 3 videos per channel
+        }
       } catch (error) {
         console.error(`Error fetching RSS for channel ${channel.channelId}:`, error);
       }
@@ -300,16 +242,10 @@ class YouTubeService {
             channelId: channel.channelId,
             channelName: channel.name || channel.nameAr || 'Unknown Channel',
             thumbnail: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
-            videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
-            embedUrl: `https://www.youtube.com/embed/${videoId}`,
             publishedAt,
             views: '0', // RSS doesn't provide view count
-            likes: '0',
             duration: '0:00', // RSS doesn't provide duration
-            language: 'ar',
             status: 'active',
-            priority: 0,
-            isActive: true,
             source: 'rss'
           });
         }
@@ -332,73 +268,35 @@ class YouTubeService {
   /**
    * Fetch trending videos from YouTube API (fallback method)
    */
-  /**
-   * Fetch trending videos from RSS.app filtered YouTube feeds
-   */
   private async fetchTrendingFromAPI(limit: number): Promise<any[]> {
+    if (!this.API_KEY) {
+      console.log('YouTube API not configured, using RSS method instead');
+      return this.fetchTrendingFromRSS(limit);
+    }
+
     const cacheKey = `trending_videos_${limit}`;
     const cached = this.cache.get(cacheKey);
     if (cached && Date.now() < cached.expires) {
       return cached.data;
     }
 
-    try {
-      // Use RSS.app filtered YouTube feeds for reliable, cost-free content
-      console.log('Fetching trending videos from RSS.app YouTube feeds...');
-      let allVideos = [];
+    // Arabic search terms focused on news, culture, and educational content
+    const arabicSearchTerms = [
+      'أخبار عربية',
+      'أخبار الشرق الأوسط',
+      'وثائقي عربي',
+      'تقارير إخبارية',
+      'برامج إخبارية',
+      'مقابلات سياسية'
+    ];
 
-      // Get videos from RSS-enabled YouTube channels
-      const rssVideos = await this.fetchTrendingFromRSS(limit * 2);
-      allVideos.push(...rssVideos);
-
-      // Get videos from whitelisted channels via RSS feeds
-      const whitelistedChannels = await this.getWhitelistedChannels(8);
-      for (const channel of whitelistedChannels.slice(0, 4)) {
-        try {
-          const channelVideos = await this.fetchChannelVideosFromRSS(channel.channelId, 3);
-          allVideos.push(...channelVideos);
-        } catch (error) {
-          console.warn(`Failed to fetch videos from channel ${channel.channelId}:`, error.message);
-        }
-      }
-
-      // Remove duplicates and filter
-      const uniqueVideos = allVideos.filter((video, index, self) => 
-        index === self.findIndex(v => v.videoId === video.videoId)
-      );
-      
-      const filteredVideos = uniqueVideos
-        .filter(video => !this.isMusicVideo(video))
-        .slice(0, limit);
-
-      console.log(`RSS.app feeds returned ${filteredVideos.length} trending videos`);
-      this.cache.set(cacheKey, { data: filteredVideos, expires: Date.now() + this.CACHE_DURATION });
-      return filteredVideos;
-
-    } catch (error) {
-      console.error('RSS.app trending fetch failed, trying YouTube API fallback:', error.message);
-      
-      // Fallback to YouTube API if available
-      if (this.API_KEY) {
-        return this.fetchTrendingFromYouTubeAPI(limit);
-      } else {
-        console.log('No YouTube API key available, using RSS method');
-        return this.fetchTrendingFromRSS(limit);
-      }
-    }
-  }
-
-  /**
-   * YouTube API fallback method
-   */
-  private async fetchTrendingFromYouTubeAPI(limit: number): Promise<any[]> {
-    const arabicSearchTerms = ['أخبار عربية', 'أخبار الشرق الأوسط', 'وثائقي عربي'];
     let allVideos = [];
     const videosPerSearch = Math.ceil((limit * 3) / arabicSearchTerms.length);
     
+    // Fetch from multiple search terms to get enough diverse content
     for (const searchTerm of arabicSearchTerms.slice(0, 3)) {
       try {
-        const searchUrl = `https://www.googleapis.com/youtube/v3/search?` +
+        const searchUrl = `${this.BASE_URL}/search?` +
           `part=snippet&type=video&maxResults=${videosPerSearch}&` +
           `q=${encodeURIComponent(searchTerm)}&` +
           `regionCode=SA&relevanceLanguage=ar&` +
@@ -412,95 +310,45 @@ class YouTubeService {
           allVideos.push(...videos);
         }
       } catch (error) {
-        console.error(`YouTube API error for term ${searchTerm}:`, error);
+        console.error(`Error fetching videos for term ${searchTerm}:`, error);
       }
     }
     
+    // Remove duplicates based on videoId
     const uniqueVideos = allVideos.filter((video, index, self) => 
       index === self.findIndex(v => v.videoId === video.videoId)
     );
     
-    return uniqueVideos
+    // Filter out music videos and limit to requested amount
+    const filteredVideos = uniqueVideos
       .filter(video => !this.isMusicVideo(video))
       .slice(0, limit);
+    
+    this.cache.set(cacheKey, { data: filteredVideos, expires: Date.now() + this.CACHE_DURATION });
+    return filteredVideos;
   }
 
   /**
    * Fetch trending channels from YouTube API
    */
-  /**
-   * Fetch trending channels using RSS.app filtered feeds with YouTube API fallback
-   */
   private async fetchTrendingChannelsFromAPI(limit: number): Promise<any[]> {
-    try {
-      console.log('Fetching trending channels from RSS.app filtered feeds...');
-      
-      // Popular Arabic channels (using verified channel IDs)
-      const arabicChannelIds = [
-        'UCelk6aHijZq-GJBBB9YpReA', // BBC Arabic
-        'UCYfdidRxbB8Qhf0Nx7ioOYw', // YouTube News
-        'UCfBhakKVyGWSluiCHSoDlrQ', // Al Jazeera Arabic
-        'UCpUkCnZSGWlSjgOJbfC6_aw', // Al Arabiya
-        'UC-yS9J2qBUU4c23lR8RbDNQ', // Sky News Arabic
-        'UCHCNc_dC3KTigHlUPiA3j4A', // Al Ghad TV
-        'UCCOqrp9HTQOWKRDx9z2nojA', // Jordan TV
-        'UCH5ej8EvTXNZXbKxSDZUJOQ', // Dubai TV
-      ];
-
-      const channels = [];
-
-      // Validate each channel via RSS feed and get basic info
-      for (const channelId of arabicChannelIds.slice(0, limit)) {
-        try {
-          const recentVideos = await this.fetchChannelVideosFromRSS(channelId, 1);
-          
-          if (recentVideos.length > 0) {
-            const video = recentVideos[0];
-            channels.push({
-              channelId: channelId,
-              name: video.channelName || 'Arabic News Channel',
-              nameAr: video.channelName || 'قناة أخبار عربية',
-              description: `Active channel with recent video: ${video.title}`,
-              avatar: video.thumbnail || '',
-              subscribers: 'RSS',
-              videoCount: '1+',
-              channelUrl: `https://www.youtube.com/channel/${channelId}`,
-              status: 'active',
-              priority: 0,
-              isActive: true
-            });
-          }
-        } catch (error) {
-          console.warn(`RSS validation failed for channel ${channelId}:`, error.message);
-        }
-      }
-
-      console.log(`RSS.app returned ${channels.length} channels out of ${arabicChannelIds.length} requested`);
-      return channels;
-
-    } catch (error) {
-      console.error('RSS.app channels fetch failed, trying YouTube API fallback:', error.message);
-      
-      // Fallback to YouTube API if available
-      if (this.API_KEY) {
-        return this.fetchTrendingChannelsFromYouTubeAPI(limit);
-      } else {
-        throw new Error('No API sources available for channel data');
-      }
+    if (!this.API_KEY) {
+      throw new Error('YouTube API key not configured');
     }
-  }
 
-  /**
-   * YouTube API fallback for channels
-   */
-  private async fetchTrendingChannelsFromYouTubeAPI(limit: number): Promise<any[]> {
+    // Popular Arabic channels (using verified channel IDs)
     const arabicChannelIds = [
-      'UCelk6aHijZq-GJBBB9YpReA', 'UCYfdidRxbB8Qhf0Nx7ioOYw', 'UCfBhakKVyGWSluiCHSoDlrQ',
-      'UCpUkCnZSGWlSjgOJbfC6_aw', 'UC-yS9J2qBUU4c23lR8RbDNQ', 'UCHCNc_dC3KTigHlUPiA3j4A',
-      'UCCOqrp9HTQOWKRDx9z2nojA', 'UCH5ej8EvTXNZXbKxSDZUJOQ'
+      'UCelk6aHijZq-GJBBB9YpReA', // BBC Arabic (verified working)
+      'UCYfdidRxbB8Qhf0Nx7ioOYw', // YouTube News (verified working)
+      'UCfBhakKVyGWSluiCHSoDlrQ', // Al Jazeera Arabic
+      'UCpUkCnZSGWlSjgOJbfC6_aw', // Al Arabiya
+      'UC-yS9J2qBUU4c23lR8RbDNQ', // Sky News Arabic
+      'UCHCNc_dC3KTigHlUPiA3j4A', // Al Ghad TV
+      'UCCOqrp9HTQOWKRDx9z2nojA', // Jordan TV
+      'UCH5ej8EvTXNZXbKxSDZUJOQ', // Dubai TV
     ];
 
-    const channelUrl = `https://www.googleapis.com/youtube/v3/channels?` +
+    const channelUrl = `${this.BASE_URL}/channels?` +
       `part=snippet,statistics&` +
       `id=${arabicChannelIds.join(',')}&` +
       `key=${this.API_KEY}`;
@@ -512,6 +360,9 @@ class YouTubeService {
 
     const data = await response.json();
     console.log(`YouTube API returned ${data.items?.length || 0} channels out of ${arabicChannelIds.length} requested`);
+    if (data.items?.length < arabicChannelIds.length) {
+      console.log('Some channel IDs may be invalid or unavailable');
+    }
     return this.formatChannelData(data.items || []);
   }
 
@@ -839,113 +690,6 @@ class YouTubeService {
    * Clear cache for immediate updates
    */
   /**
-   * Fetch videos from a specific YouTube channel using RSS feeds
-   */
-  private async fetchChannelVideosFromRSS(channelId: string, limit: number = 5): Promise<any[]> {
-    try {
-      // Use native YouTube RSS feed - free and reliable
-      const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
-      console.log(`Fetching RSS feed for channel ${channelId}...`);
-      
-      const response = await fetch(rssUrl, {
-        timeout: 10000,
-        headers: {
-          'User-Agent': 'Osfoor-News-Aggregator/1.0'
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error(`RSS fetch failed: ${response.status}`);
-      }
-
-      const xmlText = await response.text();
-      
-      // Use RSS parser from existing infrastructure
-      const parser = new Parser({
-        headers: {
-          'User-Agent': 'Osfoor-News-Aggregator/1.0'
-        }
-      });
-      const feed = await parser.parseString(xmlText);
-
-      if (!feed.items || feed.items.length === 0) {
-        console.warn(`No videos found in RSS feed for channel ${channelId}`);
-        return [];
-      }
-
-      const videos = feed.items.slice(0, limit).map(item => {
-        const videoId = this.extractVideoIdFromUrl(item.link);
-        // Ensure proper YouTube URL format
-        const videoUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : item.link;
-        
-        return {
-          videoId: videoId,
-          title: item.title,
-          titleAr: item.title,
-          description: item.contentSnippet || item.content || '',
-          thumbnail: this.extractThumbnailFromContent(item.content) || `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
-          channelId: channelId,
-          channelName: feed.title ? feed.title.replace(' - YouTube', '') : 'YouTube Channel',
-          publishedAt: new Date(item.pubDate || item.isoDate),
-          views: '0', // RSS doesn't provide view count
-          likes: '0',
-          duration: '0:00', // RSS doesn't provide duration
-          videoUrl: videoUrl,
-          embedUrl: `https://www.youtube.com/embed/${videoId}`,
-          language: 'ar',
-          status: 'active',
-          priority: 0,
-          isActive: true
-        };
-      });
-
-      console.log(`RSS feed returned ${videos.length} videos for channel ${channelId}`);
-      return videos;
-
-    } catch (error) {
-      console.error(`Error fetching RSS feed for channel ${channelId}:`, error.message);
-      return [];
-    }
-  }
-
-  /**
-   * Extract video ID from YouTube URL
-   */
-  private extractVideoIdFromUrl(url: string): string {
-    if (!url) return '';
-    
-    // Handle various YouTube URL formats including shorts
-    const patterns = [
-      /[?&]v=([^&]+)/,           // ?v=videoId
-      /\/watch\?v=([^&]+)/,      // /watch?v=videoId  
-      /youtu\.be\/([^?]+)/,      // youtu.be/videoId
-      /\/embed\/([^?]+)/,        // /embed/videoId
-      /\/v\/([^?]+)/,            // /v/videoId
-      /\/shorts\/([^?]+)/        // /shorts/videoId
-    ];
-    
-    for (const pattern of patterns) {
-      const match = url.match(pattern);
-      if (match && match[1]) {
-        console.log(`Extracted video ID: ${match[1]} from URL: ${url}`);
-        return match[1];
-      }
-    }
-    
-    console.warn(`Could not extract video ID from URL: ${url}`);
-    return '';
-  }
-
-  /**
-   * Extract thumbnail URL from RSS content
-   */
-  private extractThumbnailFromContent(content: string): string | null {
-    if (!content) return null;
-    const match = content.match(/src="([^"]*jpg[^"]*)"/);
-    return match ? match[1] : null;
-  }
-
-  /**
    * Shuffle array using Fisher-Yates algorithm for fair channel exposure
    */
   private shuffleArray<T>(array: T[]): T[] {
@@ -978,8 +722,12 @@ class YouTubeService {
    * Admin method: Add channel to whitelist
    */
   async addChannelToWhitelist(channelData: any, adminUser: string): Promise<void> {
-    // Fetch channel details from Invidious with YouTube API fallback
-    const channelDetails = await this.getChannelInfo(channelData.channelId);
+    if (!this.API_KEY) {
+      throw new Error('YouTube API key not configured');
+    }
+
+    // Fetch channel details from YouTube API
+    const channelDetails = await this.fetchChannelDetails(channelData.channelId);
     
     if (!channelDetails) {
       throw new Error('Channel not found or invalid channel ID');
@@ -1040,42 +788,9 @@ class YouTubeService {
   /**
    * Fetch detailed channel information from YouTube API
    */
-  /**
-   * Get channel info by ID using RSS.app integration and YouTube API fallback
-   */
-  async getChannelInfo(channelId: string): Promise<any> {
+  private async fetchChannelDetails(channelId: string): Promise<any | null> {
     try {
-      // First try to get channel info via RSS feed validation
-      console.log(`Validating channel ${channelId} via RSS feed...`);
-      const recentVideos = await this.fetchChannelVideosFromRSS(channelId, 1);
-      
-      if (recentVideos.length > 0) {
-        const video = recentVideos[0];
-        return {
-          channelId: channelId,
-          name: video.channelName || 'YouTube Channel',
-          nameAr: video.channelName || 'قناة يوتيوب',
-          description: `Channel with recent video: ${video.title}`,
-          avatar: video.thumbnail || '',
-          subscribers: '0', // RSS doesn't provide subscriber count
-          videoCount: '1+', // At least 1 video confirmed
-          channelUrl: `https://www.youtube.com/channel/${channelId}`,
-          status: 'active',
-          priority: 0,
-          isActive: true
-        };
-      }
-    } catch (error) {
-      console.warn(`RSS validation failed for channel ${channelId}:`, error.message);
-    }
-
-    // Fallback to YouTube API for detailed channel info
-    if (!this.API_KEY) {
-      throw new Error('Channel not found via RSS and YouTube API not configured');
-    }
-
-    try {
-      const channelUrl = `https://www.googleapis.com/youtube/v3/channels?` +
+      const channelUrl = `${this.BASE_URL}/channels?` +
         `part=snippet,statistics&` +
         `id=${channelId}&` +
         `key=${this.API_KEY}`;
@@ -1088,40 +803,18 @@ class YouTubeService {
       const data = await response.json();
       
       if (!data.items || data.items.length === 0) {
-        throw new Error('Channel not found');
+        return null;
       }
 
       const channel = data.items[0];
       
       return {
-        channelId: channel.id,
         name: channel.snippet.title,
-        nameAr: channel.snippet.title,
+        nameAr: channel.snippet.title, // For now, same as English
         description: channel.snippet.description || '',
         avatar: channel.snippet.thumbnails?.high?.url || channel.snippet.thumbnails?.medium?.url || '',
         subscribers: this.formatNumber(channel.statistics.subscriberCount || '0'),
-        videoCount: this.formatNumber(channel.statistics.videoCount || '0'),
-        channelUrl: `https://www.youtube.com/channel/${channel.id}`,
-        status: 'active',
-        priority: 0,
-        isActive: true
-      };
-    } catch (error) {
-      console.error('Error fetching channel details from YouTube API:', error);
-      throw error;
-    }
-  }
-
-  private async fetchChannelDetails(channelId: string): Promise<any | null> {
-    try {
-      const details = await this.getChannelInfo(channelId);
-      return {
-        name: details.name,
-        nameAr: details.nameAr,
-        description: details.description,
-        avatar: details.avatar,
-        subscribers: details.subscribers,
-        videoCount: details.videoCount
+        videoCount: this.formatNumber(channel.statistics.videoCount || '0')
       };
     } catch (error) {
       console.error('Error fetching channel details:', error);
