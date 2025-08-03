@@ -41,12 +41,13 @@ interface YouTubeChannel {
 export default function YouTubeManagementPage() {
   const [editingVideo, setEditingVideo] = useState<string | null>(null);
   const [editingChannel, setEditingChannel] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'videos' | 'channels' | 'settings'>('videos');
+  const [activeTab, setActiveTab] = useState<'videos' | 'channels' | 'rss-import' | 'settings'>('videos');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showAddVideoModal, setShowAddVideoModal] = useState(false);
   const [showAddChannelModal, setShowAddChannelModal] = useState(false);
   const [showActionModal, setShowActionModal] = useState(false);
+  const [showImportRSSModal, setShowImportRSSModal] = useState(false);
   const [selectedItemForAction, setSelectedItemForAction] = useState<{
     id: string;
     type: 'video' | 'channel';
@@ -416,6 +417,17 @@ export default function YouTubeManagementPage() {
                 القنوات المميزة ({filteredChannels.length})
               </button>
               <button
+                onClick={() => setActiveTab('rss-import')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'rss-import'
+                    ? 'border-[#EC4E20] text-[#EC4E20]'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                <ExternalLink className="h-4 w-4 inline ml-2" />
+                استيراد RSS
+              </button>
+              <button
                 onClick={() => setActiveTab('settings')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === 'settings'
@@ -732,6 +744,132 @@ export default function YouTubeManagementPage() {
                       <li>الصق الرابط في حقل "Channel URL" أعلاه</li>
                     </ol>
                     <p className="font-medium">✅ الفوائد: مجاني، بلا حدود، فلترة ذكية للمحتوى العربي</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* RSS Import Tab */}
+            {activeTab === 'rss-import' && (
+              <div className="p-6">
+                <div className="max-w-4xl mx-auto space-y-6">
+                  <div className="text-center mb-8">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">استيراد وإدارة RSS Feeds</h2>
+                    <p className="text-gray-600">قم بتحويل ملفات XML المولدة إلى RSS feeds قابلة للاستخدام</p>
+                  </div>
+
+                  {/* Step-by-Step Guide */}
+                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
+                    <h3 className="font-semibold text-blue-900 mb-4 flex items-center">
+                      <ExternalLink className="h-5 w-5 ml-2" />
+                      كيفية استخدام ملفات XML المولدة من نظام YouTube Content
+                    </h3>
+                    
+                    <div className="space-y-4 text-sm text-blue-800">
+                      <div className="bg-white rounded-lg p-4 border border-blue-100">
+                        <h4 className="font-medium mb-2">الخطوة 1: ملفات XML المولدة</h4>
+                        <p className="mb-2">ملفات XML التي ولدتها من تبويب "YouTube Content" هي بالفعل RSS feeds جاهزة للاستخدام تحتوي على:</p>
+                        <ul className="list-disc list-inside space-y-1 text-xs mr-4">
+                          <li>فيديوهات يوتيوب الرائجة مصنفة حسب الدولة</li>
+                          <li>محتوى عربي مفلتر تلقائياً</li>
+                          <li>معلومات كاملة: العنوان، الوصف، المشاهدات، القناة</li>
+                          <li>ترميز UTF-8 للنصوص العربية</li>
+                        </ul>
+                      </div>
+
+                      <div className="bg-white rounded-lg p-4 border border-blue-100">
+                        <h4 className="font-medium mb-2">الخطوة 2: رفع الملفات إلى خدمة استضافة</h4>
+                        <p className="mb-2">لاستخدام هذه الملفات كـ RSS feeds، تحتاج إلى رفعها إلى خدمة استضافة:</p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                          <div className="bg-gray-50 p-3 rounded">
+                            <h5 className="font-medium text-gray-900">خدمات مجانية:</h5>
+                            <ul className="list-disc list-inside mt-1 space-y-1">
+                              <li>GitHub Pages</li>
+                              <li>Netlify</li>
+                              <li>Vercel</li>
+                              <li>Firebase Hosting</li>
+                            </ul>
+                          </div>
+                          <div className="bg-gray-50 p-3 rounded">
+                            <h5 className="font-medium text-gray-900">خدمات مدفوعة:</h5>
+                            <ul className="list-disc list-inside mt-1 space-y-1">
+                              <li>AWS S3</li>
+                              <li>Google Cloud Storage</li>
+                              <li>DigitalOcean Spaces</li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-lg p-4 border border-blue-100">
+                        <h4 className="font-medium mb-2">الخطوة 3: إضافة الـ RSS URLs هنا</h4>
+                        <p className="mb-2">بعد رفع الملفات، ستحصل على روابط مثل:</p>
+                        <div className="bg-gray-100 p-2 rounded text-xs font-mono">
+                          https://your-site.netlify.app/youtube_trending_SA.xml<br/>
+                          https://your-site.netlify.app/youtube_trending_EG.xml
+                        </div>
+                        <p className="mt-2">قم بإضافة هذه الروابط في تبويب "القنوات المميزة" أعلاه</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quick Actions */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-white border border-gray-200 rounded-lg p-6">
+                      <h3 className="font-semibold text-gray-900 mb-4">الإجراءات السريعة</h3>
+                      <div className="space-y-3">
+                        <button
+                          onClick={() => window.open('/admin/youtube-content', '_blank')}
+                          className="w-full flex items-center justify-center px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors"
+                        >
+                          <ExternalLink className="h-4 w-4 ml-2" />
+                          فتح نظام YouTube Content
+                        </button>
+                        <button
+                          onClick={() => setActiveTab('channels')}
+                          className="w-full flex items-center justify-center px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                        >
+                          <Users className="h-4 w-4 ml-2" />
+                          إدارة القنوات المميزة
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="bg-white border border-gray-200 rounded-lg p-6">
+                      <h3 className="font-semibold text-gray-900 mb-4">معلومات مفيدة</h3>
+                      <div className="space-y-2 text-sm text-gray-600">
+                        <div className="flex justify-between">
+                          <span>التحديث التلقائي:</span>
+                          <span className="font-medium text-green-600">كل 5 دقائق</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>المحتوى:</span>
+                          <span className="font-medium">عربي مفلتر</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>التكلفة:</span>
+                          <span className="font-medium text-blue-600">مجاني 100%</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>الترميز:</span>
+                          <span className="font-medium">UTF-8</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Example RSS URLs */}
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <h3 className="font-medium text-yellow-900 mb-2">مثال على RSS URLs جاهزة للاستخدام</h3>
+                    <div className="text-sm text-yellow-800 space-y-2">
+                      <p>إذا رفعت ملفات XML إلى GitHub Pages، ستكون الروابط كالتالي:</p>
+                      <div className="bg-white p-3 rounded border font-mono text-xs space-y-1">
+                        <div>🇸🇦 السعودية: https://username.github.io/feeds/youtube_trending_SA.xml</div>
+                        <div>🇪🇬 مصر: https://username.github.io/feeds/youtube_trending_EG.xml</div>
+                        <div>🇦🇪 الإمارات: https://username.github.io/feeds/youtube_trending_AE.xml</div>
+                      </div>
+                      <p className="font-medium">انسخ هذه الروابط وأضفها كـ "Channel URL" في تبويب القنوات المميزة</p>
+                    </div>
                   </div>
                 </div>
               </div>
