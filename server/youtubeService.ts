@@ -126,8 +126,11 @@ export class YouTubeService {
       return cached.data;
     }
 
-    // Get channels from database
-    const channels = await this.getStoredChannels(20);
+    // Get only featured channels for RSS video fetching
+    const channels = await db.select()
+      .from(youtubeChannels)
+      .where(eq(youtubeChannels.status, 'featured'))
+      .limit(20);
     const allVideos = [];
 
     for (const channel of channels) {
@@ -250,12 +253,12 @@ export class YouTubeService {
   }
 
   /**
-   * Get whitelisted channels
+   * Get whitelisted channels (featured status only)
    */
   private async getWhitelistedChannels(limit: number): Promise<YouTubeChannel[]> {
     const channels = await db.select()
       .from(youtubeChannels)
-      .where(eq(youtubeChannels.status, 'active'))
+      .where(eq(youtubeChannels.status, 'featured'))
       .limit(limit);
     
     return channels;

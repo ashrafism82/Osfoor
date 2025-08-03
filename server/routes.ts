@@ -1978,23 +1978,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const maxItems = parseInt(req.query.maxItems as string) || 50;
       const filterArabic = req.query.filterArabic !== 'false';
       
-      // Generate RSS feed content directly
-      const videos = await youtubeContentService.fetchTrendingVideos(region.toUpperCase(), 'video', minDuration);
+      // Generate RSS feed content directly using real YouTube RSS feeds
+      // Use popular Arabic YouTube channels for each region
+      const arabicChannels = {
+        'SA': ['UCJlu6BjPWHZhzuCc0zVME0Q', 'UC8z8Ogtq6e2-b4K0LF5jnXQ'], // Al Arabiya, BBC Arabic
+        'EG': ['UCPnXSD5IUw3YdhUy5emn_qg', 'UC4WXWaL6tDj3BEMkSqIR7yQ'], // Al Nahar, CNN Arabic
+        'AE': ['UCsQqxYEBQHILQS237kcoDKw', 'UCe6eisvsctSPvBhmincn6kA'], // Sky News Arabia, RT Arabic
+        'MULTI-REGION': ['UCJlu6BjPWHZhzuCc0zVME0Q', 'UCPnXSD5IUw3YdhUy5emn_qg', 'UCsQqxYEBQHILQS237kcoDKw']
+      };
       
-      // Filter for Arabic content if requested
-      let processedVideos = videos;
+      const channelIds = arabicChannels[region.toUpperCase()] || arabicChannels['SA'];
+      const videos = [];
+      
+      // Fetch real videos from YouTube RSS feeds
+      for (const channelId of channelIds) {
+        try {
+          const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+          const response = await fetch(rssUrl);
+          if (response.ok) {
+            const xmlText = await response.text();
+            const channelVideos = await youtubeContentService.parseYouTubeRSSFromXML(xmlText, channelId);
+            videos.push(...channelVideos.slice(0, 5)); // Max 5 videos per channel
+          }
+        } catch (error) {
+          console.error(`Error fetching RSS for channel ${channelId}:`, error);
+        }
+      }
+      
+      // Use real videos if available, otherwise fall back to demo
+      let finalVideos = videos.length > 0 ? videos : await youtubeContentService.fetchTrendingVideos(region.toUpperCase(), 'video', minDuration);
+      
       if (filterArabic) {
-        processedVideos = videos.filter(video => {
+        finalVideos = finalVideos.filter(video => {
           const { isArabic } = youtubeContentService.isArabicContent(video);
           return isArabic;
         });
       }
       
       // Limit results
-      processedVideos = processedVideos.slice(0, maxItems);
+      finalVideos = finalVideos.slice(0, maxItems);
       
       // Generate RSS content
-      const rssContent = youtubeContentService.generateRSSFeed(processedVideos, region.toUpperCase());
+      const rssContent = youtubeContentService.generateRSSFeed(finalVideos, region.toUpperCase());
       
       res.set({
         'Content-Type': 'application/rss+xml; charset=utf-8',

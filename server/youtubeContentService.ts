@@ -242,6 +242,46 @@ class YouTubeContentService {
     }
   }
 
+  /**
+   * Parse YouTube RSS feed from XML text
+   */
+  async parseYouTubeRSSFromXML(xmlText: string, channelId: string): Promise<TrendingVideo[]> {
+    try {
+      const RSS = await import('rss-parser');
+      const parser = new RSS.default();
+      const feed = await parser.parseString(xmlText);
+      
+      const videos: TrendingVideo[] = [];
+      
+      for (const item of feed.items) {
+        const videoId = item['yt:videoId'] || item.link?.split('v=')[1]?.split('&')[0];
+        if (!videoId) continue;
+        
+        videos.push({
+          videoId,
+          title: item.title || '',
+          author: feed.title || 'Unknown Channel',
+          viewCount: 0,
+          likeCount: 0,
+          lengthSeconds: 300, // Default duration
+          publishedText: item.pubDate || 'Unknown',
+          published: new Date(item.pubDate || Date.now()).getTime() / 1000,
+          description: item.contentSnippet || item.content || '',
+          videoThumbnails: [{
+            url: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+            width: 1280,
+            height: 720
+          }]
+        });
+      }
+      
+      return videos;
+    } catch (error) {
+      console.error('Error parsing YouTube RSS XML:', error);
+      return [];
+    }
+  }
+
   calculateArabicRatio(text: string): number {
     if (!text) return 0.0;
 
