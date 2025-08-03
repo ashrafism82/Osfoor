@@ -436,7 +436,7 @@ export default function YouTubeManagementPage() {
               }}
               className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center"
             >
-              <User className="h-4 w-4 ml-2" />
+              <Users className="h-4 w-4 ml-2" />
               تحديث معلومات القنوات
             </button>
           </div>
