@@ -819,7 +819,7 @@ export class YouTubeService {
   }
 
   /**
-   * Update channel metadata from RSS feed
+   * Update channel metadata from RSS feed and YouTube page scraping
    */
   async updateChannelMetadata(channelId: string): Promise<void> {
     try {
@@ -836,22 +836,64 @@ export class YouTubeService {
       const xmlText = await response.text();
       const feed = await this.parser.parseString(xmlText);
       
-      // Extract channel information from RSS feed
+      // Extract basic channel information from RSS feed
       let channelName = feed.title || '';
       let channelDescription = feed.description || '';
       let avatar = '';
+      let subscribers = 'N/A';
+      let videoCount = 'N/A';
       
-      // Try to extract avatar from feed items or author info
-      if (feed.items && feed.items.length > 0) {
-        const firstItem = feed.items[0];
-        if (firstItem.author) {
-          avatar = `https://yt3.ggpht.com/a/default-user=s88-c-k-c0x00ffffff-no-rj`;
-        }
-      }
-      
-      // For now, we'll use RSS data and clean up the channel name
+      // Clean up channel name
       if (channelName.includes(' - ')) {
         channelName = channelName.split(' - ')[0];
+      }
+      
+      // Try to get more detailed metadata by scraping the channel page
+      try {
+        const channelPageUrl = `https://www.youtube.com/channel/${resolvedChannelId}`;
+        console.log(`🔍 Scraping additional metadata from: ${channelPageUrl}`);
+        
+        const pageResponse = await fetch(channelPageUrl, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+          }
+        });
+        
+        if (pageResponse.ok) {
+          const pageHtml = await pageResponse.text();
+          
+          // Extract avatar URL
+          const avatarMatch = pageHtml.match(/"avatar":{"thumbnails":\[{"url":"([^"]+)"/);
+          if (avatarMatch) {
+            avatar = avatarMatch[1];
+          }
+          
+          // Extract subscriber count
+          const subscriberMatch = pageHtml.match(/"subscriberCountText":{"accessibility":{"accessibilityData":{"label":"([^"]+)"/);
+          if (subscriberMatch) {
+            const subText = subscriberMatch[1];
+            // Extract numbers and format from text like "1.2M subscribers"
+            const numberMatch = subText.match(/([0-9.]+[KMB]?)/);
+            if (numberMatch) {
+              subscribers = numberMatch[1];
+            }
+          }
+          
+          // Extract video count from page metadata
+          const videoCountMatch = pageHtml.match(/"videosCountText":{"runs":\[{"text":"([^"]+)"/);
+          if (videoCountMatch) {
+            videoCount = videoCountMatch[1].replace(/[^\d.,KMB]/g, '');
+          }
+          
+          console.log(`📊 Extracted metadata: ${channelName} - ${subscribers} subscribers, ${videoCount} videos`);
+        }
+      } catch (scrapingError) {
+        console.log(`⚠️ Could not scrape additional metadata for ${channelId}, using RSS data only`);
+      }
+      
+      // Fallback avatar if none found
+      if (!avatar) {
+        avatar = `https://yt3.ggpht.com/a/default-user=s88-c-k-c0x00ffffff-no-rj`;
       }
       
       // Update channel with extracted metadata
@@ -859,13 +901,53 @@ export class YouTubeService {
         .set({
           name: channelName || `Channel ${channelId}`,
           description: channelDescription || 'YouTube channel added via RSS',
+          avatar: avatar,
+          subscribers: subscribers,
+          videoCount: videoCount,
           lastUpdated: new Date()
         })
         .where(eq(youtubeChannels.channelId, channelId));
         
-      console.log(`✅ Updated metadata for channel: ${channelName}`);
+      console.log(`✅ Updated complete metadata for channel: ${channelName} (${subscribers} subscribers)`);
     } catch (error) {
       console.error(`❌ Failed to update metadata for channel ${channelId}:`, error);
+    }
+  }
+
+  /**
+   * Update metadata for all channels with missing information
+   */
+  async updateAllChannelMetadata(): Promise<void> {
+    try {
+      console.log('🔄 Starting batch metadata update for all channels...');
+      
+      // Get all active channels
+      const channels = await db.select()
+        .from(youtubeChannels)
+        .where(eq(youtubeChannels.isActive, true));
+      
+      console.log(`📊 Found ${channels.length} active channels to update`);
+      
+      // Update metadata for channels with missing or placeholder data
+      for (const channel of channels) {
+        const needsUpdate = !channel.avatar || 
+                           channel.avatar.includes('placeholder') || 
+                           channel.subscribers === 'N/A' || 
+                           !channel.subscribers;
+        
+        if (needsUpdate) {
+          console.log(`🔄 Updating metadata for: ${channel.name}`);
+          await this.updateChannelMetadata(channel.channelId);
+          // Add small delay to avoid overwhelming YouTube's servers
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        } else {
+          console.log(`✅ Channel ${channel.name} already has complete metadata`);
+        }
+      }
+      
+      console.log('🏁 Batch metadata update completed');
+    } catch (error) {
+      console.error('❌ Error in batch metadata update:', error);
     }
   }
 

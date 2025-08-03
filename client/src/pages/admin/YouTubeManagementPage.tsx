@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, ThumbsUp, Search, Filter, Ban } from "lucide-react";
+import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, ThumbsUp, Search, Filter, Ban, User } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
@@ -388,7 +388,7 @@ export default function YouTubeManagementPage() {
                     refetchChannels();
                     
                     // Show success message with detailed info
-                    const successMsg = `✅ تم تحديث البيانات بنجاح!\n\n📊 النتائج:\n• تم تحديث ${result.results?.successful || 0} قناة\n• فشل في ${result.results?.failed || 0} قناة\n\n📝 ملاحظة: يتم عرض أعداد المشتركين والصور الشخصية للقنوات التي تحتوي على بيانات مخزنة مسبقاً. القنوات الجديدة قد تظهر ببيانات أساسية حتى يتم تحديثها تلقائياً.`;
+                    const successMsg = `✅ تم تحديث المحتوى بنجاح!\n\n📊 النتائج:\n• تم تحديث ${result.results?.successful || 0} قناة\n• فشل في ${result.results?.failed || 0} قناة`;
                     alert(successMsg);
                   } else {
                     console.error('❌ Refresh failed:', response.statusText);
@@ -402,7 +402,42 @@ export default function YouTubeManagementPage() {
               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center"
             >
               <Save className="h-4 w-4 ml-2" />
-              تحديث البيانات
+              تحديث المحتوى
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  console.log('🔄 Starting channel metadata update...');
+                  
+                  // Call the update-all-metadata API endpoint
+                  const response = await fetch('/api/youtube/update-all-metadata', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                    },
+                  });
+                  
+                  if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ Metadata update completed:', result);
+                    
+                    // Refresh the UI data
+                    refetchChannels();
+                    
+                    alert('✅ تم تحديث معلومات القنوات بنجاح!\n\n📊 تم تحديث الصور الشخصية وأعداد المشتركين للقنوات');
+                  } else {
+                    console.error('❌ Metadata update failed:', response.statusText);
+                    alert('فشل في تحديث معلومات القنوات');
+                  }
+                } catch (error) {
+                  console.error('❌ Error during metadata update:', error);
+                  alert('حدث خطأ أثناء تحديث معلومات القنوات');
+                }
+              }}
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center"
+            >
+              <User className="h-4 w-4 ml-2" />
+              تحديث معلومات القنوات
             </button>
           </div>
         </div>

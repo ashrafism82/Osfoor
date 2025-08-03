@@ -1759,6 +1759,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update metadata for all channels
+  app.post("/api/youtube/update-all-metadata", async (req, res) => {
+    try {
+      console.log('🔄 Starting batch metadata update for all channels');
+      await youtubeService.updateAllChannelMetadata();
+      res.json({ message: "All channel metadata updated successfully" });
+    } catch (error) {
+      console.error("Error updating all channel metadata:", error);
+      res.status(500).json({ message: "Failed to update all channel metadata" });
+    }
+  });
+
   // Blacklist video
   app.post("/api/youtube/videos/:videoId/blacklist", async (req, res) => {
     try {
