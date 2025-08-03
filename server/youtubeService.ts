@@ -112,11 +112,12 @@ class YouTubeService {
    */
   async getTrendingChannels(limit: number = 6): Promise<any[]> {
     try {
-      // Get whitelisted channels first
-      const whitelistedChannels = await this.getWhitelistedChannels(limit);
+      // Get whitelisted channels first  
+      const whitelistedChannels = await this.getWhitelistedChannels(limit * 2); // Get more to shuffle
       
       if (whitelistedChannels.length >= limit) {
-        return whitelistedChannels.slice(0, limit);
+        // Shuffle whitelisted channels to ensure fair exposure
+        return this.shuffleArray(whitelistedChannels).slice(0, limit);
       }
       
       // Fetch trending channels from API
@@ -165,13 +166,16 @@ class YouTubeService {
         }
       }
       
-      return combinedChannels.slice(0, limit);
+      // Shuffle channels to ensure fair exposure when displaying fewer than total available
+      const shuffledChannels = this.shuffleArray([...combinedChannels]);
+      return shuffledChannels.slice(0, limit);
     } catch (error) {
       console.error('Error fetching trending channels:', error);
       // Even in error fallback, respect removed channels
       const removedChannels = await this.getRemovedChannels();
       const storedChannels = await this.getStoredChannels(limit * 2);
-      return storedChannels.filter(channel => !removedChannels.includes(channel.channelId)).slice(0, limit);
+      const filteredChannels = storedChannels.filter(channel => !removedChannels.includes(channel.channelId));
+      return this.shuffleArray(filteredChannels).slice(0, limit);
     }
   }
 
@@ -685,6 +689,18 @@ class YouTubeService {
   /**
    * Clear cache for immediate updates
    */
+  /**
+   * Shuffle array using Fisher-Yates algorithm for fair channel exposure
+   */
+  private shuffleArray<T>(array: T[]): T[] {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
   clearCache(): void {
     this.cache.clear();
   }
