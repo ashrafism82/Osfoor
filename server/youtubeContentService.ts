@@ -65,6 +65,9 @@ const INVIDIOUS_INSTANCES = [
 class YouTubeContentService {
   private workingInstance: string | null = null;
   private instanceCache: Map<string, number> = new Map();
+  
+  // Add ARABIC_REGIONS as class property
+  public ARABIC_REGIONS = ARABIC_REGIONS;
 
   async testInstance(instanceUrl: string): Promise<boolean> {
     try {
