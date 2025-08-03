@@ -13,7 +13,7 @@ import {
   youtubeAdminLogs 
 } from '../shared/schema';
 import { eq, desc, and, notInArray, inArray } from 'drizzle-orm';
-import * as Parser from 'rss-parser';
+import Parser from 'rss-parser';
 
 interface YouTubeAPIVideo {
   id: { videoId: string };
@@ -70,6 +70,8 @@ class YouTubeService {
   constructor() {
     this.API_KEY = process.env.YOUTUBE_API_KEY || '';
     console.log('YouTube Service: Using RSS.app filtered feeds with YouTube API fallback');
+    // Clear cache on startup to ensure fresh data
+    this.clearCache();
   }
 
   /**
@@ -248,20 +250,28 @@ class YouTubeService {
       return cached.data;
     }
 
-    // Get channels from database
+    try {
+      // Use RSS.app feeds directly like other methods
+      console.log('Fetching trending videos from RSS.app YouTube feeds...');
+      const videos = await this.fetchFromRSSAppFeeds(limit);
+      
+      if (videos && videos.length > 0) {
+        console.log(`RSS.app feeds returned ${videos.length} trending videos`);
+        this.cache.set(cacheKey, { data: videos, expires: Date.now() + this.CACHE_DURATION });
+        return videos;
+      }
+    } catch (error) {
+      console.error('Error fetching from RSS.app feeds:', error);
+    }
+
+    // Fallback to native RSS feeds if RSS.app fails
     const channels = await this.getStoredChannels(20);
     const allVideos = [];
 
     for (const channel of channels) {
       try {
-        const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channel.channelId}`;
-        const response = await fetch(rssUrl);
-        
-        if (response.ok) {
-          const xmlText = await response.text();
-          const videos = await this.parseYouTubeRSS(xmlText, channel);
-          allVideos.push(...videos.slice(0, 3)); // Max 3 videos per channel
-        }
+        const videos = await this.fetchChannelVideosFromRSS(channel.channelId, 3);
+        allVideos.push(...videos);
       } catch (error) {
         console.error(`Error fetching RSS for channel ${channel.channelId}:`, error);
       }
@@ -301,10 +311,16 @@ class YouTubeService {
             channelId: channel.channelId,
             channelName: channel.name || channel.nameAr || 'Unknown Channel',
             thumbnail: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
+            videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
+            embedUrl: `https://www.youtube.com/embed/${videoId}`,
             publishedAt,
             views: '0', // RSS doesn't provide view count
+            likes: '0',
             duration: '0:00', // RSS doesn't provide duration
+            language: 'ar',
             status: 'active',
+            priority: 0,
+            isActive: true,
             source: 'rss'
           });
         }
@@ -870,6 +886,9 @@ class YouTubeService {
 
       const videos = feed.items.slice(0, limit).map(item => {
         const videoId = this.extractVideoIdFromUrl(item.link);
+        // Ensure proper YouTube URL format
+        const videoUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : item.link;
+        
         return {
           videoId: videoId,
           title: item.title,
@@ -877,12 +896,12 @@ class YouTubeService {
           description: item.contentSnippet || item.content || '',
           thumbnail: this.extractThumbnailFromContent(item.content) || `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
           channelId: channelId,
-          channelName: feed.title || 'YouTube Channel',
+          channelName: feed.title ? feed.title.replace(' - YouTube', '') : 'YouTube Channel',
           publishedAt: new Date(item.pubDate || item.isoDate),
           views: '0', // RSS doesn't provide view count
           likes: '0',
           duration: '0:00', // RSS doesn't provide duration
-          videoUrl: item.link,
+          videoUrl: videoUrl,
           embedUrl: `https://www.youtube.com/embed/${videoId}`,
           language: 'ar',
           status: 'active',
@@ -904,8 +923,28 @@ class YouTubeService {
    * Extract video ID from YouTube URL
    */
   private extractVideoIdFromUrl(url: string): string {
-    const match = url.match(/[?&]v=([^&]+)/) || url.match(/\/watch\?v=([^&]+)/) || url.match(/youtu\.be\/([^?]+)/);
-    return match ? match[1] : '';
+    if (!url) return '';
+    
+    // Handle various YouTube URL formats including shorts
+    const patterns = [
+      /[?&]v=([^&]+)/,           // ?v=videoId
+      /\/watch\?v=([^&]+)/,      // /watch?v=videoId  
+      /youtu\.be\/([^?]+)/,      // youtu.be/videoId
+      /\/embed\/([^?]+)/,        // /embed/videoId
+      /\/v\/([^?]+)/,            // /v/videoId
+      /\/shorts\/([^?]+)/        // /shorts/videoId
+    ];
+    
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match && match[1]) {
+        console.log(`Extracted video ID: ${match[1]} from URL: ${url}`);
+        return match[1];
+      }
+    }
+    
+    console.warn(`Could not extract video ID from URL: ${url}`);
+    return '';
   }
 
   /**

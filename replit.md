@@ -16,6 +16,13 @@ Preferred communication style: Simple, everyday language.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
 ### Recent Bug Fixes & Performance Optimizations (August 2025)
+- **Video Click Functionality Fixed (August 3, 2025)**: Resolved critical issue where YouTube video thumbnails were not clickable due to null videoUrl fields:
+  - Fixed ES module import issue preventing server startup (require → import syntax)
+  - Enhanced video URL extraction to handle YouTube Shorts (/shorts/) format
+  - Updated RSS feed parsing to include proper videoUrl construction using video IDs
+  - Implemented cache clearing on server startup to prevent stale null URL data
+  - Migrated trending videos to use RSS.app feeds ensuring consistent URL formatting
+  - All video cards now properly link to YouTube with format: `https://www.youtube.com/watch?v=${videoId}`
 - **RSS.app Integration for YouTube (August 3, 2025)**: Successfully migrated YouTube content fetching from unreliable Invidious instances to RSS.app filtered YouTube feeds:
   - Implemented native YouTube RSS feed integration using `youtube.com/feeds/videos.xml`
   - Added RSS-based channel validation for new channel additions
