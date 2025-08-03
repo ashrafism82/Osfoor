@@ -1753,8 +1753,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await youtubeService.removeChannel(channelId, reason || 'Admin decision', adminUser || 'admin');
       
-      // Clear cache to ensure removed channels don't appear again
-      youtubeService.clearCache();
+      // Cache is already cleared inside removeChannel method
       
       res.json({ message: "Channel removed successfully" });
     } catch (error) {

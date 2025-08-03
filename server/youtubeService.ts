@@ -465,11 +465,49 @@ export class YouTubeService {
   }
 
   /**
-   * Remove a channel completely (placeholder - implement if needed)
+   * Remove a channel completely
    */
   async removeChannel(channelId: string, reason: string): Promise<void> {
-    console.log(`Channel ${channelId} would be removed for reason: ${reason}`);
-    // Can implement removed channels tracking later if needed
+    try {
+      // Delete the channel from database
+      await db.delete(youtubeChannels)
+        .where(eq(youtubeChannels.channelId, channelId));
+      
+      console.log(`Channel ${channelId} removed successfully for reason: ${reason}`);
+      
+      // Clear cache to refresh data
+      this.clearCache();
+    } catch (error) {
+      console.error(`Error removing channel ${channelId}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Remove a video completely
+   */
+  async removeVideo(videoId: string, reason: string, adminUser: string = 'admin'): Promise<void> {
+    try {
+      // Delete the video from database
+      await db.delete(youtubeVideos)
+        .where(eq(youtubeVideos.videoId, videoId));
+      
+      console.log(`Video ${videoId} removed successfully by ${adminUser} for reason: ${reason}`);
+      
+      // Clear cache to refresh data
+      this.clearCache();
+    } catch (error) {
+      console.error(`Error removing video ${videoId}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Clear all cache entries
+   */
+  clearCache(): void {
+    this.cache.clear();
+    console.log('YouTube service cache cleared');
   }
 }
 
