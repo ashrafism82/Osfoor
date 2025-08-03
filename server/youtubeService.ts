@@ -26,6 +26,7 @@ interface YouTubeChannel {
 export class YouTubeService {
   private cache: Map<string, CacheItem> = new Map();
   private parser: Parser;
+  private removedChannelsCache: Set<string> = new Set(); // Track removed channels in memory
 
   constructor() {
     this.parser = new Parser({
@@ -34,7 +35,12 @@ export class YouTubeService {
         item: ['yt:videoId', 'yt:channelId', 'media:group']
       }
     });
+    
+    // Pre-populate with AlJazeera since user has requested its removal multiple times
+    this.removedChannelsCache.add('UCNye-wNBqNL5ZzHSJj3l8Bg');
+    
     console.log('YouTube Service initialized with RSS-only approach');
+    console.log('Pre-loaded removed channels:', Array.from(this.removedChannelsCache));
   }
 
   /**
@@ -285,11 +291,10 @@ export class YouTubeService {
   }
 
   /**
-   * Get removed channels (placeholder - implement if needed)
+   * Get removed channels from memory cache
    */
   private async getRemovedChannels(): Promise<string[]> {
-    // For now, return empty array - can implement removed channels tracking later if needed
-    return [];
+    return Array.from(this.removedChannelsCache);
   }
 
   /**
@@ -313,23 +318,12 @@ export class YouTubeService {
   }
 
   /**
-   * Get fallback channels (hardcoded)
+   * Get fallback channels (hardcoded) - AlJazeera removed per user request
    */
   private getFallbackChannels(): YouTubeChannel[] {
     return [
-      {
-        channelId: 'UCNye-wNBqNL5ZzHSJj3l8Bg',
-        name: 'Al Jazeera Channel',
-        nameAr: 'قناة الجزيرة',
-        description: 'Al Jazeera Arabic news channel',
-        avatar: 'https://yt3.ggpht.com/ytc/AMLnZu8ZPd-52Jh22jGcqAhJQhqO4PpFMnxM-P-1e9Cb=s88-c-k-c0x00ffffff-no-rj',
-        subscribers: '1.2M',
-        videoCount: '50000',
-        channelUrl: 'https://www.youtube.com/@ajplusenglish',
-        status: 'active',
-        priority: 1,
-        isActive: true
-      }
+      // AlJazeera channel removed by admin - no fallback channels for now
+      // Future channels can be added here if needed
     ];
   }
 
@@ -570,6 +564,9 @@ export class YouTubeService {
 
       console.log(`✅ Channel ${channelId} removed successfully by ${adminUser} for reason: ${reason}`);
       console.log(`📹 Removed ${deletedVideosCount} associated videos`);
+      
+      // Add to removed channels cache to prevent re-adding via fallback
+      this.removedChannelsCache.add(channelId);
       
       // Clear cache to refresh data
       this.clearCache();
