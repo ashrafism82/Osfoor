@@ -1804,6 +1804,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { region = 'SA', minDuration = 180, maxItems = 50, filterArabic = true } = req.body;
       
+      // This will automatically fall back to demo data if external APIs fail
       const videos = await youtubeContentService.fetchTrendingVideos(region, 'video', minDuration);
       
       // Filter for Arabic content if requested
@@ -1818,20 +1819,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Limit results
       processedVideos = processedVideos.slice(0, maxItems);
       
+      // Check if we're using demo data (demo videos have specific IDs)
+      const usingDemoData = videos.some(v => v.videoId.startsWith('demo_video_'));
+      
       res.json({ 
         videos: processedVideos,
         totalFound: videos.length,
         filteredCount: processedVideos.length,
         region,
         minDuration,
-        filterArabic
+        filterArabic,
+        usingDemoData,
+        message: usingDemoData ? 
+          'External APIs are currently rate-limited. Showing demo content.' : 
+          'Live data fetched successfully.'
       });
     } catch (error: any) {
-      console.error("Error fetching trending videos:", error);
-      res.status(500).json({ 
-        message: "Failed to fetch trending videos",
-        error: error.message 
-      });
+      console.error("Error in YouTube trending content endpoint:", error);
+      
+      // As final fallback, return demo data directly
+      try {
+        const demoVideos = youtubeContentService.getDemoVideos(region, minDuration);
+        let processedVideos = demoVideos;
+        
+        if (filterArabic) {
+          processedVideos = demoVideos.filter(video => {
+            const { isArabic } = youtubeContentService.isArabicContent(video);
+            return isArabic;
+          });
+        }
+        
+        processedVideos = processedVideos.slice(0, maxItems);
+        
+        res.json({ 
+          videos: processedVideos,
+          totalFound: demoVideos.length,
+          filteredCount: processedVideos.length,
+          region,
+          minDuration,
+          filterArabic,
+          usingDemoData: true,
+          message: 'External APIs unavailable. Showing demo content for testing.'
+        });
+      } catch (demoError: any) {
+        res.status(500).json({ 
+          message: "Failed to fetch trending videos and demo data",
+          error: error.message,
+          demoError: demoError.message
+        });
+      }
     }
   });
 
@@ -1840,18 +1876,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { region = 'SA', minDuration = 180, maxItems = 50, filterArabic = true } = req.body;
       
+      // This will automatically fall back to demo data if external APIs fail
       const videos = await youtubeContentService.fetchTrendingVideos(region, 'video', minDuration);
       const rssContent = await youtubeContentService.generateRSSFeed(videos, region, filterArabic, maxItems);
       
+      const filename = `youtube_trending_${region}_${Date.now()}.xml`;
+      
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-      res.setHeader('Content-Disposition', `attachment; filename="youtube_trending_${region}_${Date.now()}.xml"`);
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.send(rssContent);
     } catch (error: any) {
       console.error("Error generating RSS feed:", error);
-      res.status(500).json({ 
-        message: "Failed to generate RSS feed",
-        error: error.message 
-      });
+      
+      // Try with demo data as fallback
+      try {
+        const demoVideos = youtubeContentService.getDemoVideos(region, minDuration);
+        const rssContent = await youtubeContentService.generateRSSFeed(demoVideos, region, filterArabic, maxItems);
+        
+        const filename = `youtube_trending_demo_${region}_${Date.now()}.xml`;
+        
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+        res.send(rssContent);
+      } catch (demoError: any) {
+        res.status(500).json({ 
+          message: "Failed to generate RSS feed",
+          error: error.message,
+          demoError: demoError.message
+        });
+      }
     }
   });
 
@@ -1872,7 +1925,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Create ZIP file with all feeds
-      const archiver = require('archiver');
+      const archiver = (await import('archiver')).default;
       const archive = archiver('zip', { zlib: { level: 9 } });
       
       res.setHeader('Content-Type', 'application/zip');

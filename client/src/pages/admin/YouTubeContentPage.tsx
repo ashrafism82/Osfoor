@@ -122,10 +122,19 @@ export function YouTubeContentPage() {
       setVideos(data.videos || []);
       setLastUpdated(new Date());
       
-      toast({
-        title: 'تم جلب الفيديوهات بنجاح',
-        description: `تم العثور على ${data.videos?.length || 0} فيديو من ${ARABIC_REGIONS[selectedRegion]?.name_ar}`,
-      });
+      // Show appropriate message based on data source
+      if (data.usingDemoData) {
+        toast({
+          title: 'تم عرض محتوى تجريبي',
+          description: `${data.message} - تم عرض ${data.videos?.length || 0} فيديو تجريبي`,
+          variant: 'default',
+        });
+      } else {
+        toast({
+          title: 'تم جلب الفيديوهات بنجاح',
+          description: `تم العثور على ${data.videos?.length || 0} فيديو من ${ARABIC_REGIONS[selectedRegion]?.name_ar}`,
+        });
+      }
     } catch (error) {
       console.error('Error fetching trending videos:', error);
       toast({
