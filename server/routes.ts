@@ -1948,6 +1948,146 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Direct RSS feed endpoints - serve the generated feeds directly from Replit
+  app.get('/rss/youtube/trending/:region', async (req, res) => {
+    try {
+      const { region } = req.params;
+      const minDuration = parseInt(req.query.minDuration as string) || 180;
+      const maxItems = parseInt(req.query.maxItems as string) || 50;
+      const filterArabic = req.query.filterArabic !== 'false';
+      
+      // Generate RSS feed content directly
+      const videos = await youtubeContentService.fetchTrendingVideos(region.toUpperCase(), 'video', minDuration);
+      
+      // Filter for Arabic content if requested
+      let processedVideos = videos;
+      if (filterArabic) {
+        processedVideos = videos.filter(video => {
+          const { isArabic } = youtubeContentService.isArabicContent(video);
+          return isArabic;
+        });
+      }
+      
+      // Limit results
+      processedVideos = processedVideos.slice(0, maxItems);
+      
+      // Generate RSS content
+      const rssContent = youtubeContentService.generateRSSFeed(processedVideos, region.toUpperCase());
+      
+      res.set({
+        'Content-Type': 'application/rss+xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=300', // Cache for 5 minutes
+        'Access-Control-Allow-Origin': '*'
+      });
+      
+      res.send(rssContent);
+    } catch (error: any) {
+      console.error('Error serving RSS feed:', error);
+      
+      // Fallback to demo data RSS
+      try {
+        const demoVideos = youtubeContentService.getDemoVideos(req.params.region.toUpperCase(), parseInt(req.query.minDuration as string) || 180);
+        let processedVideos = demoVideos;
+        
+        if (req.query.filterArabic !== 'false') {
+          processedVideos = demoVideos.filter(video => {
+            const { isArabic } = youtubeContentService.isArabicContent(video);
+            return isArabic;
+          });
+        }
+        
+        processedVideos = processedVideos.slice(0, parseInt(req.query.maxItems as string) || 50);
+        const rssContent = youtubeContentService.generateRSSFeed(processedVideos, req.params.region.toUpperCase());
+        
+        res.set({
+          'Content-Type': 'application/rss+xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=60', // Shorter cache for demo data
+          'Access-Control-Allow-Origin': '*'
+        });
+        
+        res.send(rssContent);
+      } catch (demoError: any) {
+        res.status(500).send(`<?xml version="1.0" encoding="UTF-8"?>
+          <rss version="2.0">
+            <channel>
+              <title>RSS Feed Error - ${req.params.region}</title>
+              <description>Error generating RSS feed: ${error.message}</description>
+              <link>https://youtube.com</link>
+              <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+            </channel>
+          </rss>`);
+      }
+    }
+  });
+
+  // Multi-region RSS feed (combines multiple regions)
+  app.get('/rss/youtube/trending/multi-region', async (req, res) => {
+    try {
+      const regions = (req.query.regions as string || 'SA,EG,AE,JO,LB,KW').split(',').map(r => r.trim().toUpperCase());
+      const minDuration = parseInt(req.query.minDuration as string) || 180;
+      const maxItems = parseInt(req.query.maxItems as string) || 10; // Fewer per region for multi-region
+      const filterArabic = req.query.filterArabic !== 'false';
+      
+      // Fetch videos from all regions
+      const allVideos: any[] = [];
+      const regionNames: string[] = [];
+      
+      for (const region of regions.slice(0, 6)) { // Limit to 6 regions max
+        try {
+          const videos = await youtubeContentService.fetchTrendingVideos(region, 'video', minDuration);
+          let processedVideos = videos;
+          
+          if (filterArabic) {
+            processedVideos = videos.filter(video => {
+              const { isArabic } = youtubeContentService.isArabicContent(video);
+              return isArabic;
+            });
+          }
+          
+          // Add region info to each video
+          processedVideos.slice(0, maxItems).forEach(video => {
+            video.sourceRegion = region;
+            video.regionName = youtubeContentService.getRegionName(region);
+          });
+          
+          allVideos.push(...processedVideos.slice(0, maxItems));
+          regionNames.push(youtubeContentService.getRegionName(region));
+        } catch (regionError) {
+          console.warn(`Error fetching videos for region ${region}:`, regionError);
+          // Continue with other regions
+        }
+      }
+      
+      // Shuffle videos to mix regions
+      for (let i = allVideos.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [allVideos[i], allVideos[j]] = [allVideos[j], allVideos[i]];
+      }
+      
+      // Generate combined RSS feed
+      const rssContent = youtubeContentService.generateMultiRegionRSSFeed(allVideos, regionNames);
+      
+      res.set({
+        'Content-Type': 'application/rss+xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=300', // Cache for 5 minutes
+        'Access-Control-Allow-Origin': '*'
+      });
+      
+      res.send(rssContent);
+    } catch (error: any) {
+      console.error('Error serving multi-region RSS feed:', error);
+      res.status(500).send(`<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0">
+          <channel>
+            <title>Multi-Region RSS Feed Error</title>
+            <description>Error generating multi-region RSS feed: ${error.message}</description>
+            <link>https://youtube.com</link>
+            <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+          </channel>
+        </rss>`);
+    }
+  });
+
   // Product Blog API Routes
   const { productBlogService } = await import("./productBlogService");
   const { kitEmailService } = await import("./kitEmailService");

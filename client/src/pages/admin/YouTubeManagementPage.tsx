@@ -754,61 +754,124 @@ export default function YouTubeManagementPage() {
               <div className="p-6">
                 <div className="max-w-4xl mx-auto space-y-6">
                   <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">استيراد وإدارة RSS Feeds</h2>
-                    <p className="text-gray-600">قم بتحويل ملفات XML المولدة إلى RSS feeds قابلة للاستخدام</p>
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">RSS Feeds جاهزة للاستخدام</h2>
+                    <p className="text-gray-600">روابط RSS مباشرة من Replit - لا حاجة لرفع ملفات خارجية</p>
                   </div>
 
-                  {/* Step-by-Step Guide */}
-                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
-                    <h3 className="font-semibold text-blue-900 mb-4 flex items-center">
+                  {/* Direct RSS Feed URLs */}
+                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-6">
+                    <h3 className="font-semibold text-green-900 mb-4 flex items-center">
                       <ExternalLink className="h-5 w-5 ml-2" />
-                      كيفية استخدام ملفات XML المولدة من نظام YouTube Content
+                      RSS Feeds مباشرة من التطبيق - جاهزة للاستخدام فوراً
                     </h3>
                     
-                    <div className="space-y-4 text-sm text-blue-800">
-                      <div className="bg-white rounded-lg p-4 border border-blue-100">
-                        <h4 className="font-medium mb-2">الخطوة 1: ملفات XML المولدة</h4>
-                        <p className="mb-2">ملفات XML التي ولدتها من تبويب "YouTube Content" هي بالفعل RSS feeds جاهزة للاستخدام تحتوي على:</p>
-                        <ul className="list-disc list-inside space-y-1 text-xs mr-4">
-                          <li>فيديوهات يوتيوب الرائجة مصنفة حسب الدولة</li>
-                          <li>محتوى عربي مفلتر تلقائياً</li>
-                          <li>معلومات كاملة: العنوان، الوصف، المشاهدات، القناة</li>
-                          <li>ترميز UTF-8 للنصوص العربية</li>
-                        </ul>
-                      </div>
-
-                      <div className="bg-white rounded-lg p-4 border border-blue-100">
-                        <h4 className="font-medium mb-2">الخطوة 2: رفع الملفات إلى خدمة استضافة</h4>
-                        <p className="mb-2">لاستخدام هذه الملفات كـ RSS feeds، تحتاج إلى رفعها إلى خدمة استضافة:</p>
+                    <div className="space-y-4 text-sm text-green-800">
+                      <div className="bg-white rounded-lg p-4 border border-green-100">
+                        <h4 className="font-medium mb-3">RSS Feeds حسب الدولة</h4>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                          <div className="bg-gray-50 p-3 rounded">
-                            <h5 className="font-medium text-gray-900">خدمات مجانية:</h5>
-                            <ul className="list-disc list-inside mt-1 space-y-1">
-                              <li>GitHub Pages</li>
-                              <li>Netlify</li>
-                              <li>Vercel</li>
-                              <li>Firebase Hosting</li>
-                            </ul>
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                              <span>🇸🇦 السعودية</span>
+                              <button
+                                onClick={() => {
+                                  const url = `${window.location.origin}/rss/youtube/trending/SA`;
+                                  navigator.clipboard.writeText(url);
+                                  alert('تم نسخ الرابط!');
+                                }}
+                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
+                              >
+                                نسخ
+                              </button>
+                            </div>
+                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                              <span>🇪🇬 مصر</span>
+                              <button
+                                onClick={() => {
+                                  const url = `${window.location.origin}/rss/youtube/trending/EG`;
+                                  navigator.clipboard.writeText(url);
+                                  alert('تم نسخ الرابط!');
+                                }}
+                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
+                              >
+                                نسخ
+                              </button>
+                            </div>
+                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                              <span>🇦🇪 الإمارات</span>
+                              <button
+                                onClick={() => {
+                                  const url = `${window.location.origin}/rss/youtube/trending/AE`;
+                                  navigator.clipboard.writeText(url);
+                                  alert('تم نسخ الرابط!');
+                                }}
+                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
+                              >
+                                نسخ
+                              </button>
+                            </div>
                           </div>
-                          <div className="bg-gray-50 p-3 rounded">
-                            <h5 className="font-medium text-gray-900">خدمات مدفوعة:</h5>
-                            <ul className="list-disc list-inside mt-1 space-y-1">
-                              <li>AWS S3</li>
-                              <li>Google Cloud Storage</li>
-                              <li>DigitalOcean Spaces</li>
-                            </ul>
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                              <span>🇯🇴 الأردن</span>
+                              <button
+                                onClick={() => {
+                                  const url = `${window.location.origin}/rss/youtube/trending/JO`;
+                                  navigator.clipboard.writeText(url);
+                                  alert('تم نسخ الرابط!');
+                                }}
+                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
+                              >
+                                نسخ
+                              </button>
+                            </div>
+                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                              <span>🇱🇧 لبنان</span>
+                              <button
+                                onClick={() => {
+                                  const url = `${window.location.origin}/rss/youtube/trending/LB`;
+                                  navigator.clipboard.writeText(url);
+                                  alert('تم نسخ الرابط!');
+                                }}
+                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
+                              >
+                                نسخ
+                              </button>
+                            </div>
+                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                              <span>🇰🇼 الكويت</span>
+                              <button
+                                onClick={() => {
+                                  const url = `${window.location.origin}/rss/youtube/trending/KW`;
+                                  navigator.clipboard.writeText(url);
+                                  alert('تم نسخ الرابط!');
+                                }}
+                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
+                              >
+                                نسخ
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
 
-                      <div className="bg-white rounded-lg p-4 border border-blue-100">
-                        <h4 className="font-medium mb-2">الخطوة 3: إضافة الـ RSS URLs هنا</h4>
-                        <p className="mb-2">بعد رفع الملفات، ستحصل على روابط مثل:</p>
-                        <div className="bg-gray-100 p-2 rounded text-xs font-mono">
-                          https://your-site.netlify.app/youtube_trending_SA.xml<br/>
-                          https://your-site.netlify.app/youtube_trending_EG.xml
+                      <div className="bg-white rounded-lg p-4 border border-green-100">
+                        <h4 className="font-medium mb-3">RSS Feed متعدد المناطق</h4>
+                        <div className="flex items-center justify-between p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded border">
+                          <div>
+                            <span className="font-medium">🌍 جميع الدول العربية</span>
+                            <p className="text-xs text-gray-600 mt-1">محتوى مدمج من 6 دول عربية</p>
+                          </div>
+                          <button
+                            onClick={() => {
+                              const url = `${window.location.origin}/rss/youtube/trending/multi-region`;
+                              navigator.clipboard.writeText(url);
+                              alert('تم نسخ الرابط!');
+                            }}
+                            className="px-3 py-2 bg-purple-600 text-white text-xs rounded hover:bg-purple-700"
+                          >
+                            نسخ الرابط
+                          </button>
                         </div>
-                        <p className="mt-2">قم بإضافة هذه الروابط في تبويب "القنوات المميزة" أعلاه</p>
                       </div>
                     </div>
                   </div>
@@ -816,31 +879,37 @@ export default function YouTubeManagementPage() {
                   {/* Quick Actions */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="bg-white border border-gray-200 rounded-lg p-6">
-                      <h3 className="font-semibold text-gray-900 mb-4">الإجراءات السريعة</h3>
-                      <div className="space-y-3">
-                        <button
-                          onClick={() => window.open('/admin/youtube-content', '_blank')}
-                          className="w-full flex items-center justify-center px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors"
-                        >
-                          <ExternalLink className="h-4 w-4 ml-2" />
-                          فتح نظام YouTube Content
-                        </button>
-                        <button
-                          onClick={() => setActiveTab('channels')}
-                          className="w-full flex items-center justify-center px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-                        >
-                          <Users className="h-4 w-4 ml-2" />
-                          إدارة القنوات المميزة
-                        </button>
+                      <h3 className="font-semibold text-gray-900 mb-4">كيفية الاستخدام</h3>
+                      <div className="space-y-3 text-sm text-gray-600">
+                        <div className="flex items-start space-x-2">
+                          <span className="text-[#EC4E20] font-bold">1.</span>
+                          <p>انقر على "نسخ" بجانب الدولة المطلوبة</p>
+                        </div>
+                        <div className="flex items-start space-x-2">
+                          <span className="text-[#EC4E20] font-bold">2.</span>
+                          <p>انتقل إلى تبويب "القنوات المميزة"</p>
+                        </div>
+                        <div className="flex items-start space-x-2">
+                          <span className="text-[#EC4E20] font-bold">3.</span>
+                          <p>الصق الرابط في حقل "Channel URL"</p>
+                        </div>
+                        <div className="flex items-start space-x-2">
+                          <span className="text-[#EC4E20] font-bold">4.</span>
+                          <p>احفظ وستظهر الفيديوهات الرائجة</p>
+                        </div>
                       </div>
                     </div>
 
                     <div className="bg-white border border-gray-200 rounded-lg p-6">
-                      <h3 className="font-semibold text-gray-900 mb-4">معلومات مفيدة</h3>
+                      <h3 className="font-semibold text-gray-900 mb-4">معلومات النظام</h3>
                       <div className="space-y-2 text-sm text-gray-600">
                         <div className="flex justify-between">
-                          <span>التحديث التلقائي:</span>
-                          <span className="font-medium text-green-600">كل 5 دقائق</span>
+                          <span>المصدر:</span>
+                          <span className="font-medium text-green-600">Replit مباشر</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>التحديث:</span>
+                          <span className="font-medium">تلقائي كل 5 دقائق</span>
                         </div>
                         <div className="flex justify-between">
                           <span>المحتوى:</span>
@@ -851,24 +920,28 @@ export default function YouTubeManagementPage() {
                           <span className="font-medium text-blue-600">مجاني 100%</span>
                         </div>
                         <div className="flex justify-between">
-                          <span>الترميز:</span>
-                          <span className="font-medium">UTF-8</span>
+                          <span>التوافق:</span>
+                          <span className="font-medium">جميع قارئات RSS</span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Example RSS URLs */}
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <h3 className="font-medium text-yellow-900 mb-2">مثال على RSS URLs جاهزة للاستخدام</h3>
-                    <div className="text-sm text-yellow-800 space-y-2">
-                      <p>إذا رفعت ملفات XML إلى GitHub Pages، ستكون الروابط كالتالي:</p>
-                      <div className="bg-white p-3 rounded border font-mono text-xs space-y-1">
-                        <div>🇸🇦 السعودية: https://username.github.io/feeds/youtube_trending_SA.xml</div>
-                        <div>🇪🇬 مصر: https://username.github.io/feeds/youtube_trending_EG.xml</div>
-                        <div>🇦🇪 الإمارات: https://username.github.io/feeds/youtube_trending_AE.xml</div>
+                  {/* Test RSS Feed */}
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h3 className="font-medium text-blue-900 mb-2">اختبار RSS Feed</h3>
+                    <div className="text-sm text-blue-800 space-y-2">
+                      <p>لاختبار RSS feed، انقر على الرابط أدناه لمشاهدة المحتوى مباشرة:</p>
+                      <div className="bg-white p-3 rounded border">
+                        <a 
+                          href="/rss/youtube/trending/SA" 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:text-blue-800 font-mono text-xs break-all"
+                        >
+                          {window.location.origin}/rss/youtube/trending/SA
+                        </a>
                       </div>
-                      <p className="font-medium">انسخ هذه الروابط وأضفها كـ "Channel URL" في تبويب القنوات المميزة</p>
                     </div>
                   </div>
                 </div>

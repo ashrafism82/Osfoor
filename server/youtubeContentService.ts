@@ -503,6 +503,170 @@ class YouTubeContentService {
     
     return feeds;
   }
+
+  // Generate RSS feed from videos array
+  generateRSSFeed(videos: any[], region: string): string {
+    const regionInfo = this.ARABIC_REGIONS[region] || { name: region, name_ar: region };
+    
+    let rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>YouTube Trending - ${regionInfo.name_ar} | ${regionInfo.name}</title>
+    <description>Latest trending YouTube videos in ${regionInfo.name} with Arabic content filtering (3+ minutes)</description>
+    <link>https://youtube.com/feed/trending?gl=${region}</link>
+    <atom:link href="${process.env.REPLIT_URL || 'https://your-app.replit.app'}/rss/youtube/trending/${region}" rel="self" type="application/rss+xml"/>
+    <language>ar</language>
+    <generator>Osfoor YouTube Content System v2.0</generator>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <ttl>5</ttl>
+    <image>
+      <url>https://www.youtube.com/s/desktop/12d6b690/img/favicon_144x144.png</url>
+      <title>YouTube Trending - ${regionInfo.name_ar}</title>
+      <link>https://youtube.com</link>
+    </image>
+`;
+
+    videos.forEach(video => {
+      const title = this.escapeXml(video.title || 'Untitled');
+      const author = this.escapeXml(video.author || 'Unknown');
+      const description = this.escapeXml(video.description || '');
+      const thumbnail = video.videoThumbnails && video.videoThumbnails.length > 0 
+        ? video.videoThumbnails[0].url 
+        : `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
+      
+      const duration = this.formatDuration(video.lengthSeconds || 0);
+      const views = video.viewCount ? video.viewCount.toLocaleString() : 'غير محدد';
+      const likes = video.likeCount ? video.likeCount.toLocaleString() : 'غير محدد';
+      const publishedText = video.publishedText || 'حديث';
+      
+      rss += `
+    <item>
+      <title><![CDATA[${title}]]></title>
+      <link>https://youtube.com/watch?v=${video.videoId}</link>
+      <description><![CDATA[
+        <p><strong>القناة:</strong> ${author}</p>
+        <p><strong>المدة:</strong> ${duration}</p>
+        <p><strong>المشاهدات:</strong> ${views}</p>
+        <p><strong>الإعجابات:</strong> ${likes}</p>
+        <p><strong>تاريخ النشر:</strong> ${publishedText}</p>
+        <hr/>
+        <p>${description.substring(0, 300)}${description.length > 300 ? '...' : ''}</p>
+        <br/>
+        <img src="${thumbnail}" alt="Video Thumbnail" style="max-width: 320px; height: auto;"/>
+      ]]></description>
+      <author>${author}</author>
+      <category>YouTube Trending</category>
+      <category>Region: ${region}</category>
+      <enclosure url="${thumbnail}" type="image/jpeg"/>
+      <guid isPermaLink="false">yt:video:${video.videoId}:${region}</guid>
+      <pubDate>${new Date().toUTCString()}</pubDate>
+    </item>`;
+    });
+
+    rss += `
+  </channel>
+</rss>`;
+
+    return rss;
+  }
+
+  // Generate multi-region RSS feed
+  generateMultiRegionRSSFeed(allVideos: any[], regionNames: string[]): string {
+    const regionsText = regionNames.join(', ');
+    
+    let rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>YouTube Trending - Multi-Region Arabic Content</title>
+    <description>Combined trending YouTube videos from multiple Arabic regions: ${regionsText}</description>
+    <link>https://youtube.com</link>
+    <atom:link href="${process.env.REPLIT_URL || 'https://your-app.replit.app'}/rss/youtube/trending/multi-region" rel="self" type="application/rss+xml"/>
+    <language>ar</language>
+    <generator>Osfoor YouTube Content System v2.0</generator>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <ttl>5</ttl>
+    <image>
+      <url>https://www.youtube.com/s/desktop/12d6b690/img/favicon_144x144.png</url>
+      <title>YouTube Trending - Multi-Region</title>
+      <link>https://youtube.com</link>
+    </image>
+`;
+
+    allVideos.forEach(video => {
+      const title = this.escapeXml(video.title || 'Untitled');
+      const author = this.escapeXml(video.author || 'Unknown');
+      const description = this.escapeXml(video.description || '');
+      const thumbnail = video.videoThumbnails && video.videoThumbnails.length > 0 
+        ? video.videoThumbnails[0].url 
+        : `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
+      
+      const duration = this.formatDuration(video.lengthSeconds || 0);
+      const views = video.viewCount ? video.viewCount.toLocaleString() : 'غير محدد';
+      const likes = video.likeCount ? video.likeCount.toLocaleString() : 'غير محدد';
+      const publishedText = video.publishedText || 'حديث';
+      const sourceRegion = video.sourceRegion || 'Unknown';
+      const regionName = video.regionName || sourceRegion;
+      
+      rss += `
+    <item>
+      <title><![CDATA[${title} [${regionName}]]]></title>
+      <link>https://youtube.com/watch?v=${video.videoId}</link>
+      <description><![CDATA[
+        <p><strong>المنطقة:</strong> ${regionName} (${sourceRegion})</p>
+        <p><strong>القناة:</strong> ${author}</p>
+        <p><strong>المدة:</strong> ${duration}</p>
+        <p><strong>المشاهدات:</strong> ${views}</p>
+        <p><strong>الإعجابات:</strong> ${likes}</p>
+        <p><strong>تاريخ النشر:</strong> ${publishedText}</p>
+        <hr/>
+        <p>${description.substring(0, 250)}${description.length > 250 ? '...' : ''}</p>
+        <br/>
+        <img src="${thumbnail}" alt="Video Thumbnail" style="max-width: 320px; height: auto;"/>
+      ]]></description>
+      <author>${author}</author>
+      <category>YouTube Trending</category>
+      <category>Multi-Region</category>
+      <category>Region: ${sourceRegion}</category>
+      <enclosure url="${thumbnail}" type="image/jpeg"/>
+      <guid isPermaLink="false">yt:video:${video.videoId}:multi:${sourceRegion}</guid>
+      <pubDate>${new Date().toUTCString()}</pubDate>
+    </item>`;
+    });
+
+    rss += `
+  </channel>
+</rss>`;
+
+    return rss;
+  }
+
+  // Get region name in Arabic
+  getRegionName(region: string): string {
+    return this.ARABIC_REGIONS[region]?.name_ar || region;
+  }
+
+  // Helper method to escape XML content
+  private escapeXml(unsafe: string): string {
+    return unsafe
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // Helper method to format duration
+  private formatDuration(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainingSeconds = seconds % 60;
+    
+    if (hours > 0) {
+      return `${hours}:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    } else {
+      return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+    }
+  }
 }
 
 // Export singleton instance
