@@ -103,7 +103,14 @@ export default function YouTubeManagementPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(channelData),
       });
-      if (!response.ok) throw new Error('Failed to add channel');
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        if (response.status === 409) {
+          throw new Error('Channel already exists in the system');
+        }
+        throw new Error(errorData.message || 'Failed to add channel');
+      }
       return response.json();
     },
     onSuccess: () => {

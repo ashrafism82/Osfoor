@@ -1709,6 +1709,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Channel added successfully", channelData });
     } catch (error) {
       console.error("Error adding channel:", error);
+      
+      // Handle duplicate channel error specifically
+      if (error.code === '23505' && error.constraint === 'youtube_channels_channel_id_unique') {
+        return res.status(409).json({ 
+          message: "Channel already exists in the system", 
+          channelId: actualChannelId 
+        });
+      }
+      
       res.status(500).json({ message: "Failed to add channel", error: error.message });
     }
   });
