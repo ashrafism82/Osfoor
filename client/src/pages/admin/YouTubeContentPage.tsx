@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { AdminDashboard } from '@/components/admin/AdminDashboard';
 import { 
   Play, 
   RefreshCw, 
@@ -68,6 +69,14 @@ const ARABIC_REGIONS: Record<string, RegionInfo> = {
 };
 
 export function YouTubeContentPage() {
+  return (
+    <AdminDashboard>
+      <YouTubeContentPageContent />
+    </AdminDashboard>
+  );
+}
+
+function YouTubeContentPageContent() {
   const [selectedRegion, setSelectedRegion] = useState<string>('SA');
   const [minDuration, setMinDuration] = useState<number>(180);
   const [maxItems, setMaxItems] = useState<number>(50);
