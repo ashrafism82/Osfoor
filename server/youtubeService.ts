@@ -478,40 +478,53 @@ export class YouTubeService {
         }
       }
       
-      // Method 2: Try scraping channel page for channel ID
-      try {
-        const channelPageUrl = `https://www.youtube.com/@${identifier}`;
-        console.log(`🔍 Method 2 - Trying to scrape channel page: ${channelPageUrl}`);
-        
-        const pageResponse = await fetch(channelPageUrl);
-        if (pageResponse.ok) {
-          const pageHtml = await pageResponse.text();
+      // Method 2: Try multiple URL formats for scraping
+      const urlsToTry = [
+        `https://www.youtube.com/@${identifier}`,
+        `https://www.youtube.com/c/${identifier}`,
+        `https://www.youtube.com/user/${identifier}`
+      ];
+      
+      for (const url of urlsToTry) {
+        try {
+          console.log(`🔍 Method 2 - Trying to scrape: ${url}`);
           
-          // Look for channel ID in various patterns in the HTML
-          const patterns = [
-            /"channelId":"(UC[a-zA-Z0-9_-]{22})"/,
-            /channel\/(UC[a-zA-Z0-9_-]{22})/,
-            /"externalId":"(UC[a-zA-Z0-9_-]{22})"/,
-            /data-channel-external-id="(UC[a-zA-Z0-9_-]{22})"/
-          ];
+          const pageResponse = await fetch(url, {
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            }
+          });
           
-          for (const pattern of patterns) {
-            const match = pageHtml.match(pattern);
-            if (match && match[1]) {
-              console.log(`✅ Method 2 - Found channel ID in page: ${match[1]}`);
-              
-              // Verify the found channel ID works with RSS
-              const verifyUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${match[1]}`;
-              const verifyResponse = await fetch(verifyUrl);
-              if (verifyResponse.ok) {
-                console.log(`✅ Method 2 - Verified channel ID ${match[1]} works with RSS`);
-                return match[1];
+          if (pageResponse.ok) {
+            const pageHtml = await pageResponse.text();
+            
+            // Look for channel ID in various patterns in the HTML
+            const patterns = [
+              /"channelId":"(UC[a-zA-Z0-9_-]{22})"/,
+              /channel\/(UC[a-zA-Z0-9_-]{22})/,
+              /"externalId":"(UC[a-zA-Z0-9_-]{22})"/,
+              /data-channel-external-id="(UC[a-zA-Z0-9_-]{22})"/,
+              /"browseId":"(UC[a-zA-Z0-9_-]{22})"/
+            ];
+            
+            for (const pattern of patterns) {
+              const match = pageHtml.match(pattern);
+              if (match && match[1]) {
+                console.log(`✅ Method 2 - Found channel ID in ${url}: ${match[1]}`);
+                
+                // Verify the found channel ID works with RSS
+                const verifyUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${match[1]}`;
+                const verifyResponse = await fetch(verifyUrl);
+                if (verifyResponse.ok) {
+                  console.log(`✅ Method 2 - Verified channel ID ${match[1]} works with RSS`);
+                  return match[1];
+                }
               }
             }
           }
+        } catch (scrapeError) {
+          console.log(`⚠️ Method 2 failed for ${url}: ${scrapeError.message}`);
         }
-      } catch (scrapeError) {
-        console.log(`⚠️ Method 2 failed: ${scrapeError.message}`);
       }
       
       // Method 3: For @username format, try without @
