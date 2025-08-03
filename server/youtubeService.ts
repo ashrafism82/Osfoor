@@ -250,21 +250,10 @@ class YouTubeService {
       return cached.data;
     }
 
-    try {
-      // Use RSS.app feeds directly like other methods
-      console.log('Fetching trending videos from RSS.app YouTube feeds...');
-      const videos = await this.fetchFromRSSAppFeeds(limit);
-      
-      if (videos && videos.length > 0) {
-        console.log(`RSS.app feeds returned ${videos.length} trending videos`);
-        this.cache.set(cacheKey, { data: videos, expires: Date.now() + this.CACHE_DURATION });
-        return videos;
-      }
-    } catch (error) {
-      console.error('Error fetching from RSS.app feeds:', error);
-    }
+    // Note: RSS.app feeds are not currently configured
+    // This system uses native YouTube RSS feeds as the primary source
 
-    // Fallback to native RSS feeds if RSS.app fails
+    // Use native YouTube RSS feeds as primary source
     const channels = await this.getStoredChannels(20);
     const allVideos = [];
 
