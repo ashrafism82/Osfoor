@@ -35,7 +35,7 @@ import AdminMainPage from "@/pages/admin/AdminMainPage";
 import UsersManagementPage from "@/pages/admin/UsersManagementPage";
 import ArabicNewsManagementPage from "@/pages/admin/ArabicNewsManagementPage";
 import YouTubeManagementPage from "@/pages/admin/YouTubeManagementPage";
-import { YouTubeContentPage } from "@/pages/admin/YouTubeContentPage";
+
 import SimpleTwitterManagementPage from "@/pages/admin/SimpleTwitterManagementPage";
 import AnalyticsPage from "@/pages/admin/AnalyticsPage";
 import NewCategoriesManagementPage from "@/pages/admin/NewCategoriesManagementPage";
@@ -204,7 +204,7 @@ function Router() {
       <Route path="/admin/navigation" component={NavigationManagementPage} />
 
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
-      <Route path="/admin/youtube-content" component={YouTubeContentPage} />
+
       <Route path="/admin/youtube-management" component={YouTubeManagementPage} />
       <Route path="/admin/twitter-management" component={SimpleTwitterManagementPage} />
       <Route path="/admin/analytics" component={AnalyticsPage} />
