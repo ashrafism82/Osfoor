@@ -329,7 +329,15 @@ export class YouTubeService {
         const feedId = channelUrl.split('/feeds/')[1].replace('.xml', '');
         channelId = `rss_app_${feedId}`;
         rssUrl = channelUrl;
-      } else {
+      }
+      // Check if it's our Replit RSS feed URL
+      else if (channelUrl.includes('/rss/youtube/trending/')) {
+        // For Replit RSS feeds, generate a unique channel ID
+        const feedPath = channelUrl.split('/rss/youtube/trending/')[1];
+        channelId = `replit_rss_${feedPath.replace('/', '_')}`;
+        rssUrl = channelUrl;
+      }
+      else {
         // Extract channel ID from YouTube URL
         channelId = this.extractChannelIdFromUrl(channelUrl);
         if (!channelId) {
@@ -347,15 +355,37 @@ export class YouTubeService {
         throw new Error('Channel already exists');
       }
 
-      // For RSS.app feeds, use feed URL directly
+      // For RSS feeds, use feed URL directly
       let channelData;
       if (rssUrl) {
+        // Handle different types of RSS feeds
+        let name, nameAr, description;
+        
+        if (channelId.startsWith('replit_rss_')) {
+          const region = channelId.replace('replit_rss_', '').replace('_', '/');
+          if (region === 'multi-region') {
+            name = 'YouTube Trending Multi-Region';
+            nameAr = 'يوتيوب الرائج - متعدد المناطق';
+            description = 'Combined trending YouTube videos from multiple Arabic regions';
+          } else {
+            const regionCode = region.toUpperCase();
+            const regionInfo = this.getRegionInfo(regionCode);
+            name = `YouTube Trending - ${regionInfo.name}`;
+            nameAr = `يوتيوب الرائج - ${regionInfo.name_ar}`;
+            description = `Trending YouTube videos from ${regionInfo.name}`;
+          }
+        } else {
+          name = `RSS Feed ${channelId.replace('rss_app_', '')}`;
+          nameAr = `RSS Feed ${channelId.replace('rss_app_', '')}`;
+          description = 'Custom RSS.app feed';
+        }
+        
         channelData = {
           channelId,
-          name: `RSS Feed ${channelId.replace('rss_app_', '')}`,
-          nameAr: `RSS Feed ${channelId.replace('rss_app_', '')}`,
-          description: 'Custom RSS.app feed',
-          avatar: 'https://via.placeholder.com/88x88',
+          name,
+          nameAr,
+          description,
+          avatar: 'https://www.youtube.com/s/desktop/12d6b690/img/favicon_144x144.png',
           subscribers: 'N/A',
           videoCount: 'N/A',
           channelUrl: rssUrl,
@@ -508,6 +538,38 @@ export class YouTubeService {
   clearCache(): void {
     this.cache.clear();
     console.log('YouTube service cache cleared');
+  }
+
+  /**
+   * Get region information for Arabic countries
+   */
+  getRegionInfo(regionCode: string): { name: string; name_ar: string } {
+    const regions: Record<string, { name: string; name_ar: string }> = {
+      'SA': { name: 'Saudi Arabia', name_ar: 'المملكة العربية السعودية' },
+      'EG': { name: 'Egypt', name_ar: 'مصر' },
+      'AE': { name: 'United Arab Emirates', name_ar: 'الإمارات العربية المتحدة' },
+      'JO': { name: 'Jordan', name_ar: 'الأردن' },
+      'LB': { name: 'Lebanon', name_ar: 'لبنان' },
+      'KW': { name: 'Kuwait', name_ar: 'الكويت' },
+      'QA': { name: 'Qatar', name_ar: 'قطر' },
+      'BH': { name: 'Bahrain', name_ar: 'البحرين' },
+      'OM': { name: 'Oman', name_ar: 'عمان' },
+      'IQ': { name: 'Iraq', name_ar: 'العراق' },
+      'YE': { name: 'Yemen', name_ar: 'اليمن' },
+      'SY': { name: 'Syria', name_ar: 'سوريا' },
+      'MA': { name: 'Morocco', name_ar: 'المغرب' },
+      'DZ': { name: 'Algeria', name_ar: 'الجزائر' },
+      'TN': { name: 'Tunisia', name_ar: 'تونس' },
+      'SD': { name: 'Sudan', name_ar: 'السودان' },
+      'SO': { name: 'Somalia', name_ar: 'الصومال' },
+      'LY': { name: 'Libya', name_ar: 'ليبيا' },
+      'DJ': { name: 'Djibouti', name_ar: 'جيبوتي' },
+      'MR': { name: 'Mauritania', name_ar: 'موريتانيا' },
+      'KM': { name: 'Comoros', name_ar: 'جزر القمر' },
+      'PS': { name: 'Palestine', name_ar: 'فلسطين' }
+    };
+    
+    return regions[regionCode] || { name: regionCode, name_ar: regionCode };
   }
 }
 
