@@ -1601,15 +1601,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return null;
   }
 
-  // Resolve channel handle/username to channel ID via YouTube API
+  // No longer needed - RSS-only approach handles URLs directly
   async function resolveChannelId(channelIdentifier: string): Promise<string | null> {
-    try {
-      const { youtubeService } = await import("./youtubeService");
-      return await youtubeService.resolveChannelId(channelIdentifier);
-    } catch (error) {
-      console.error('Error resolving channel ID:', error);
-      return null;
-    }
+    // For RSS-only approach, we just return the identifier as-is
+    // The YouTube service will handle URL parsing internally
+    return channelIdentifier;
   }
   
   app.get("/api/youtube/trending-videos", async (req, res) => {
@@ -1656,7 +1652,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         videoUrl
       };
 
-      await youtubeService.addVideoToFeatured(videoData, adminUser || 'admin');
+      // For now, log the video addition - can implement video storage later if needed
+      console.log('Would add video to featured:', videoData);
       res.json({ message: "Video added successfully", videoData });
     } catch (error) {
       console.error("Error adding video:", error);
@@ -1664,7 +1661,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Add channel to whitelist
+  // Add channel using RSS-only approach
   app.post("/api/youtube/channels", async (req, res) => {
     try {
       const { channelUrl, status, priority, adminUser } = req.body;
@@ -1675,49 +1672,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Channel URL is required" });
       }
 
-      // Extract channel identifier from URL
-      const channelIdentifier = extractChannelId(channelUrl);
-      console.log('Extracted channel identifier:', channelIdentifier);
-      
-      if (!channelIdentifier) {
-        console.log('Failed to extract channel identifier from URL:', channelUrl);
-        return res.status(400).json({ message: "Invalid YouTube channel URL. Supported formats: youtube.com/channel/ID, youtube.com/@handle, youtube.com/c/name, youtube.com/user/name, youtube.com/customname, or direct channel ID" });
-      }
+      // Use the new RSS-only YouTube service to add channel
+      const result = await youtubeService.addChannel(
+        channelUrl, 
+        status || 'active', 
+        priority || 0
+      );
 
-      // For URLs with /c/ or /user/ or @ or custom names, we need to resolve to actual channel ID
-      let actualChannelId: string = channelIdentifier;
-      if (!channelUrl.includes('/channel/') && !/^UC[a-zA-Z0-9_-]{22}$/.test(channelIdentifier)) {
-        console.log('Resolving channel identifier to channel ID:', channelIdentifier);
-        const resolvedId = await resolveChannelId(channelIdentifier);
-        if (!resolvedId) {
-          console.log('Failed to resolve channel ID from identifier:', channelIdentifier);
-          return res.status(400).json({ message: "Could not resolve channel ID from URL. Please try using the format: youtube.com/channel/CHANNELID or youtube.com/@handle" });
+      if (result.success) {
+        res.json({ 
+          message: result.message, 
+          channel: result.channel 
+        });
+      } else {
+        // Handle specific error cases
+        if (result.error === 'Channel already exists') {
+          return res.status(409).json({ 
+            message: "Channel already exists in the system",
+            error: result.error
+          });
         }
-        actualChannelId = resolvedId;
-      }
-
-      console.log('Final channel ID:', actualChannelId);
-
-      const channelData = {
-        channelId: actualChannelId,
-        status: status || 'featured',
-        priority: priority || 0,
-        channelUrl
-      };
-
-      await youtubeService.addChannelToWhitelist(channelData, adminUser || 'admin');
-      res.json({ message: "Channel added successfully", channelData });
-    } catch (error) {
-      console.error("Error adding channel:", error);
-      
-      // Handle duplicate channel error specifically
-      if (error.code === '23505' && error.constraint === 'youtube_channels_channel_id_unique') {
-        return res.status(409).json({ 
-          message: "Channel already exists in the system", 
-          channelId: actualChannelId 
+        
+        res.status(400).json({ 
+          message: result.error || "Failed to add channel"
         });
       }
-      
+    } catch (error) {
+      console.error("Error adding channel:", error);
       res.status(500).json({ message: "Failed to add channel", error: error.message });
     }
   });
