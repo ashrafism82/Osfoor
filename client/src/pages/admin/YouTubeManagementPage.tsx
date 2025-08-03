@@ -41,7 +41,7 @@ interface YouTubeChannel {
 export default function YouTubeManagementPage() {
 
   const [editingChannel, setEditingChannel] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'channels' | 'rss-import' | 'settings'>('channels');
+  const [activeTab, setActiveTab] = useState<'videos' | 'channels' | 'rss-import' | 'settings'>('videos');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   // Videos are now fetched directly from channels - no manual video management needed
@@ -459,7 +459,17 @@ export default function YouTubeManagementPage() {
         <div className="bg-white rounded-lg shadow-sm">
           <div className="border-b border-gray-200">
             <nav className="flex space-x-8 space-x-reverse px-6">
-
+              <button
+                onClick={() => setActiveTab('videos')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'videos'
+                    ? 'border-[#EC4E20] text-[#EC4E20]'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                <Play className="h-4 w-4 inline ml-2" />
+                الفيديوهات المميزة ({filteredVideos.length})
+              </button>
               <button
                 onClick={() => setActiveTab('channels')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
@@ -496,18 +506,14 @@ export default function YouTubeManagementPage() {
           </div>
 
           <div className="p-6">
-            {/* Videos tab removed - content now fetched directly from channels */}
-            {false && (
+            {/* Featured Videos from RSS feeds */}
+            {activeTab === 'videos' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold">الفيديوهات الرائجة</h2>
-                  <button
-                    onClick={() => {/* Video management removed */}}
-                    className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
-                  >
-                    <Plus className="h-4 w-4 ml-2" />
-                    إضافة فيديو مميز
-                  </button>
+                  <div className="text-sm text-gray-600">
+                    يتم جلب الفيديوهات تلقائياً من القنوات المميزة
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
