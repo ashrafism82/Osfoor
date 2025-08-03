@@ -56,7 +56,7 @@ export default function YouTubeManagementPage() {
 
   const queryClient = useQueryClient();
 
-  // Fetch trending videos from our YouTube API
+  // Fetch trending videos from RSS feeds (no API costs)
   const { data: trendingVideos = [], isLoading: videosLoading, refetch: refetchVideos } = useQuery({
     queryKey: ['/api/youtube/trending-videos'],
     queryFn: async () => {
@@ -67,7 +67,7 @@ export default function YouTubeManagementPage() {
     refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
   });
 
-  // Fetch trending channels from our YouTube API
+  // Fetch trending channels from RSS feeds (no API costs)
   const { data: trendingChannels = [], isLoading: channelsLoading, refetch: refetchChannels } = useQuery({
     queryKey: ['/api/youtube/trending-channels'],
     queryFn: async () => {
@@ -423,7 +423,7 @@ export default function YouTubeManagementPage() {
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                إعدادات API
+                إعدادات RSS
               </button>
             </nav>
           </div>
@@ -655,7 +655,7 @@ export default function YouTubeManagementPage() {
 
             {activeTab === 'settings' && (
               <div className="space-y-6">
-                <h2 className="text-lg font-semibold">إعدادات YouTube API</h2>
+                <h2 className="text-lg font-semibold">إعدادات RSS Feeds</h2>
                 
                 <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                   <div className="flex items-center">
@@ -664,10 +664,10 @@ export default function YouTubeManagementPage() {
                     </div>
                     <div className="mr-3">
                       <p className="text-sm font-medium text-green-800">
-                        YouTube API متصل بنجاح
+                        RSS Feeds نشطة بنجاح
                       </p>
                       <p className="text-xs text-green-600 mt-1">
-                        يتم جلب المحتوى العربي الرائج تلقائياً كل 15 دقيقة
+                        يتم جلب المحتوى من RSS feeds مجاناً كل 15 دقيقة - لا توجد تكاليف API
                       </p>
                     </div>
                   </div>
@@ -716,6 +716,22 @@ export default function YouTubeManagementPage() {
                         </span>
                       </div>
                     </div>
+                  </div>
+                </div>
+
+                {/* RSS.app Integration Guide */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h3 className="font-medium text-blue-900 mb-2">إضافة RSS.app Feeds المخصصة</h3>
+                  <div className="text-sm text-blue-800 space-y-2">
+                    <p>لإضافة RSS feeds مخصصة من RSS.app:</p>
+                    <ol className="list-decimal list-inside space-y-1 mr-4">
+                      <li>انتقل إلى موقع <code className="bg-blue-100 px-1 rounded">rss.app</code></li>
+                      <li>أنشئ RSS feed مخصص لقناة يوتيوب</li>
+                      <li>أضف فلاتر: لغة عربية، كلمات مفتاحية</li>
+                      <li>انسخ رابط RSS.xml المُولد</li>
+                      <li>الصق الرابط في حقل "Channel URL" أعلاه</li>
+                    </ol>
+                    <p className="font-medium">✅ الفوائد: مجاني، بلا حدود، فلترة ذكية للمحتوى العربي</p>
                   </div>
                 </div>
               </div>
