@@ -54,15 +54,72 @@ interface YouTubeAPIChannel {
 
 class YouTubeService {
   private readonly API_KEY: string;
-  private readonly BASE_URL = 'https://www.googleapis.com/youtube/v3';
+  private readonly INVIDIOUS_INSTANCES = [
+    'https://yewtu.be',
+    'https://invidious.nerdvpn.de', 
+    'https://invidious.f5.si',
+    'https://inv.nadeko.net',
+    'https://invidious.slipfox.xyz'
+  ];
+  private currentInstanceIndex = 0;
   private cache: Map<string, { data: any; expires: number }> = new Map();
   private readonly CACHE_DURATION = 3 * 60 * 60 * 1000; // 3 hours
 
   constructor() {
     this.API_KEY = process.env.YOUTUBE_API_KEY || '';
-    if (!this.API_KEY) {
-      console.warn('YouTube API key not configured. YouTube functionality will be limited.');
+    console.log('YouTube Service: Using Invidious instances with YouTube API fallback');
+  }
+
+  /**
+   * Get current Invidious instance with rotation for failover
+   */
+  private getCurrentInstance(): string {
+    return this.INVIDIOUS_INSTANCES[this.currentInstanceIndex];
+  }
+
+  /**
+   * Rotate to next Invidious instance on failure
+   */
+  private rotateInstance(): void {
+    this.currentInstanceIndex = (this.currentInstanceIndex + 1) % this.INVIDIOUS_INSTANCES.length;
+    console.log(`Rotated to Invidious instance: ${this.getCurrentInstance()}`);
+  }
+
+  /**
+   * Make API request to Invidious with failover
+   */
+  private async makeInvidiousRequest(endpoint: string, params: Record<string, any> = {}): Promise<any> {
+    const searchParams = new URLSearchParams(params).toString();
+    const url = `${this.getCurrentInstance()}/api/v1${endpoint}${searchParams ? '?' + searchParams : ''}`;
+    
+    let attempts = 0;
+    const maxAttempts = this.INVIDIOUS_INSTANCES.length;
+
+    while (attempts < maxAttempts) {
+      try {
+        console.log(`Invidious request attempt ${attempts + 1}: ${url}`);
+        const response = await fetch(url, {
+          timeout: 10000,
+          headers: {
+            'User-Agent': 'Osfoor-News-Aggregator/1.0'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        console.log(`Invidious request successful: ${url}`);
+        return data;
+      } catch (error) {
+        console.warn(`Invidious instance ${this.getCurrentInstance()} failed:`, error.message);
+        this.rotateInstance();
+        attempts++;
+      }
     }
+
+    throw new Error('All Invidious instances failed');
   }
 
   /**
@@ -268,35 +325,125 @@ class YouTubeService {
   /**
    * Fetch trending videos from YouTube API (fallback method)
    */
+  /**
+   * Fetch trending videos from Invidious with YouTube API fallback
+   */
   private async fetchTrendingFromAPI(limit: number): Promise<any[]> {
-    if (!this.API_KEY) {
-      console.log('YouTube API not configured, using RSS method instead');
-      return this.fetchTrendingFromRSS(limit);
-    }
-
     const cacheKey = `trending_videos_${limit}`;
     const cached = this.cache.get(cacheKey);
     if (cached && Date.now() < cached.expires) {
       return cached.data;
     }
 
-    // Arabic search terms focused on news, culture, and educational content
-    const arabicSearchTerms = [
-      'أخبار عربية',
-      'أخبار الشرق الأوسط',
-      'وثائقي عربي',
-      'تقارير إخبارية',
-      'برامج إخبارية',
-      'مقابلات سياسية'
-    ];
+    try {
+      // First try Invidious trending
+      console.log('Fetching trending videos from Invidious...');
+      let allVideos = [];
 
+      // Get trending videos from Invidious
+      const trendingData = await this.makeInvidiousRequest('/trending', { 
+        region: 'SA' // Saudi Arabia for Arabic content
+      });
+
+      if (trendingData && Array.isArray(trendingData)) {
+        const invidiousVideos = trendingData.slice(0, limit * 2).map(video => ({
+          videoId: video.videoId,
+          title: video.title,
+          titleAr: video.title,
+          description: video.description || '',
+          thumbnail: video.videoThumbnails?.[0]?.url || '',
+          channelId: video.authorId,
+          channelName: video.author,
+          publishedAt: new Date(video.published * 1000),
+          views: video.viewCount?.toString() || '0',
+          likes: '0',
+          duration: this.formatDuration(`PT${video.lengthSeconds}S`),
+          videoUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+          embedUrl: `https://www.youtube.com/embed/${video.videoId}`,
+          language: 'ar',
+          status: 'active',
+          priority: 0,
+          isActive: true
+        }));
+        allVideos.push(...invidiousVideos);
+      }
+
+      // Also search for Arabic content
+      const arabicSearchTerms = ['أخبار عربية', 'أخبار الشرق الأوسط', 'وثائقي عربي'];
+      
+      for (const searchTerm of arabicSearchTerms.slice(0, 2)) {
+        try {
+          const searchData = await this.makeInvidiousRequest('/search', {
+            q: searchTerm,
+            type: 'video',
+            sort_by: 'date',
+            page: 1
+          });
+
+          if (searchData && Array.isArray(searchData)) {
+            const searchVideos = searchData.slice(0, 5).map(video => ({
+              videoId: video.videoId,
+              title: video.title,
+              titleAr: video.title,
+              description: video.description || '',
+              thumbnail: video.videoThumbnails?.[0]?.url || '',
+              channelId: video.authorId,
+              channelName: video.author,
+              publishedAt: new Date(video.published * 1000),
+              views: video.viewCount?.toString() || '0',
+              likes: '0',
+              duration: this.formatDuration(`PT${video.lengthSeconds}S`),
+              videoUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+              embedUrl: `https://www.youtube.com/embed/${video.videoId}`,
+              language: 'ar',
+              status: 'active',
+              priority: 0,
+              isActive: true
+            }));
+            allVideos.push(...searchVideos);
+          }
+        } catch (error) {
+          console.warn(`Invidious search failed for "${searchTerm}":`, error.message);
+        }
+      }
+
+      // Remove duplicates and filter
+      const uniqueVideos = allVideos.filter((video, index, self) => 
+        index === self.findIndex(v => v.videoId === video.videoId)
+      );
+      
+      const filteredVideos = uniqueVideos
+        .filter(video => !this.isMusicVideo(video))
+        .slice(0, limit);
+
+      console.log(`Invidious returned ${filteredVideos.length} trending videos`);
+      this.cache.set(cacheKey, { data: filteredVideos, expires: Date.now() + this.CACHE_DURATION });
+      return filteredVideos;
+
+    } catch (error) {
+      console.error('Invidious trending fetch failed, trying YouTube API fallback:', error.message);
+      
+      // Fallback to YouTube API if available
+      if (this.API_KEY) {
+        return this.fetchTrendingFromYouTubeAPI(limit);
+      } else {
+        console.log('No YouTube API key available, using RSS method');
+        return this.fetchTrendingFromRSS(limit);
+      }
+    }
+  }
+
+  /**
+   * YouTube API fallback method
+   */
+  private async fetchTrendingFromYouTubeAPI(limit: number): Promise<any[]> {
+    const arabicSearchTerms = ['أخبار عربية', 'أخبار الشرق الأوسط', 'وثائقي عربي'];
     let allVideos = [];
     const videosPerSearch = Math.ceil((limit * 3) / arabicSearchTerms.length);
     
-    // Fetch from multiple search terms to get enough diverse content
     for (const searchTerm of arabicSearchTerms.slice(0, 3)) {
       try {
-        const searchUrl = `${this.BASE_URL}/search?` +
+        const searchUrl = `https://www.googleapis.com/youtube/v3/search?` +
           `part=snippet&type=video&maxResults=${videosPerSearch}&` +
           `q=${encodeURIComponent(searchTerm)}&` +
           `regionCode=SA&relevanceLanguage=ar&` +
@@ -310,45 +457,94 @@ class YouTubeService {
           allVideos.push(...videos);
         }
       } catch (error) {
-        console.error(`Error fetching videos for term ${searchTerm}:`, error);
+        console.error(`YouTube API error for term ${searchTerm}:`, error);
       }
     }
     
-    // Remove duplicates based on videoId
     const uniqueVideos = allVideos.filter((video, index, self) => 
       index === self.findIndex(v => v.videoId === video.videoId)
     );
     
-    // Filter out music videos and limit to requested amount
-    const filteredVideos = uniqueVideos
+    return uniqueVideos
       .filter(video => !this.isMusicVideo(video))
       .slice(0, limit);
-    
-    this.cache.set(cacheKey, { data: filteredVideos, expires: Date.now() + this.CACHE_DURATION });
-    return filteredVideos;
   }
 
   /**
    * Fetch trending channels from YouTube API
    */
+  /**
+   * Fetch trending channels from Invidious with YouTube API fallback
+   */
   private async fetchTrendingChannelsFromAPI(limit: number): Promise<any[]> {
-    if (!this.API_KEY) {
-      throw new Error('YouTube API key not configured');
-    }
+    try {
+      console.log('Fetching trending channels from Invidious...');
+      
+      // Popular Arabic channels (using verified channel IDs)
+      const arabicChannelIds = [
+        'UCelk6aHijZq-GJBBB9YpReA', // BBC Arabic
+        'UCYfdidRxbB8Qhf0Nx7ioOYw', // YouTube News
+        'UCfBhakKVyGWSluiCHSoDlrQ', // Al Jazeera Arabic
+        'UCpUkCnZSGWlSjgOJbfC6_aw', // Al Arabiya
+        'UC-yS9J2qBUU4c23lR8RbDNQ', // Sky News Arabic
+        'UCHCNc_dC3KTigHlUPiA3j4A', // Al Ghad TV
+        'UCCOqrp9HTQOWKRDx9z2nojA', // Jordan TV
+        'UCH5ej8EvTXNZXbKxSDZUJOQ', // Dubai TV
+      ];
 
-    // Popular Arabic channels (using verified channel IDs)
+      const channels = [];
+
+      // Fetch each channel from Invidious
+      for (const channelId of arabicChannelIds.slice(0, limit)) {
+        try {
+          const channelData = await this.makeInvidiousRequest(`/channels/${channelId}`);
+          
+          if (channelData) {
+            channels.push({
+              channelId: channelId,
+              name: channelData.author,
+              nameAr: channelData.author,
+              description: channelData.description || '',
+              avatar: channelData.authorThumbnails?.[0]?.url || '',
+              subscribers: this.formatNumber(channelData.subCount?.toString() || '0'),
+              videoCount: this.formatNumber(channelData.totalViews?.toString() || '0'),
+              channelUrl: `https://www.youtube.com/channel/${channelId}`,
+              status: 'active',
+              priority: 0,
+              isActive: true
+            });
+          }
+        } catch (error) {
+          console.warn(`Failed to fetch channel ${channelId} from Invidious:`, error.message);
+        }
+      }
+
+      console.log(`Invidious returned ${channels.length} channels out of ${arabicChannelIds.length} requested`);
+      return channels;
+
+    } catch (error) {
+      console.error('Invidious channels fetch failed, trying YouTube API fallback:', error.message);
+      
+      // Fallback to YouTube API if available
+      if (this.API_KEY) {
+        return this.fetchTrendingChannelsFromYouTubeAPI(limit);
+      } else {
+        throw new Error('No API sources available for channel data');
+      }
+    }
+  }
+
+  /**
+   * YouTube API fallback for channels
+   */
+  private async fetchTrendingChannelsFromYouTubeAPI(limit: number): Promise<any[]> {
     const arabicChannelIds = [
-      'UCelk6aHijZq-GJBBB9YpReA', // BBC Arabic (verified working)
-      'UCYfdidRxbB8Qhf0Nx7ioOYw', // YouTube News (verified working)
-      'UCfBhakKVyGWSluiCHSoDlrQ', // Al Jazeera Arabic
-      'UCpUkCnZSGWlSjgOJbfC6_aw', // Al Arabiya
-      'UC-yS9J2qBUU4c23lR8RbDNQ', // Sky News Arabic
-      'UCHCNc_dC3KTigHlUPiA3j4A', // Al Ghad TV
-      'UCCOqrp9HTQOWKRDx9z2nojA', // Jordan TV
-      'UCH5ej8EvTXNZXbKxSDZUJOQ', // Dubai TV
+      'UCelk6aHijZq-GJBBB9YpReA', 'UCYfdidRxbB8Qhf0Nx7ioOYw', 'UCfBhakKVyGWSluiCHSoDlrQ',
+      'UCpUkCnZSGWlSjgOJbfC6_aw', 'UC-yS9J2qBUU4c23lR8RbDNQ', 'UCHCNc_dC3KTigHlUPiA3j4A',
+      'UCCOqrp9HTQOWKRDx9z2nojA', 'UCH5ej8EvTXNZXbKxSDZUJOQ'
     ];
 
-    const channelUrl = `${this.BASE_URL}/channels?` +
+    const channelUrl = `https://www.googleapis.com/youtube/v3/channels?` +
       `part=snippet,statistics&` +
       `id=${arabicChannelIds.join(',')}&` +
       `key=${this.API_KEY}`;
@@ -360,9 +556,6 @@ class YouTubeService {
 
     const data = await response.json();
     console.log(`YouTube API returned ${data.items?.length || 0} channels out of ${arabicChannelIds.length} requested`);
-    if (data.items?.length < arabicChannelIds.length) {
-      console.log('Some channel IDs may be invalid or unavailable');
-    }
     return this.formatChannelData(data.items || []);
   }
 
@@ -722,12 +915,8 @@ class YouTubeService {
    * Admin method: Add channel to whitelist
    */
   async addChannelToWhitelist(channelData: any, adminUser: string): Promise<void> {
-    if (!this.API_KEY) {
-      throw new Error('YouTube API key not configured');
-    }
-
-    // Fetch channel details from YouTube API
-    const channelDetails = await this.fetchChannelDetails(channelData.channelId);
+    // Fetch channel details from Invidious with YouTube API fallback
+    const channelDetails = await this.getChannelInfo(channelData.channelId);
     
     if (!channelDetails) {
       throw new Error('Channel not found or invalid channel ID');
@@ -788,9 +977,41 @@ class YouTubeService {
   /**
    * Fetch detailed channel information from YouTube API
    */
-  private async fetchChannelDetails(channelId: string): Promise<any | null> {
+  /**
+   * Get channel info by ID from Invidious with YouTube API fallback
+   */
+  async getChannelInfo(channelId: string): Promise<any> {
     try {
-      const channelUrl = `${this.BASE_URL}/channels?` +
+      // First try Invidious
+      console.log(`Fetching channel info for ${channelId} from Invidious...`);
+      const channelData = await this.makeInvidiousRequest(`/channels/${channelId}`);
+      
+      if (channelData) {
+        return {
+          channelId: channelId,
+          name: channelData.author,
+          nameAr: channelData.author,
+          description: channelData.description || '',
+          avatar: channelData.authorThumbnails?.[0]?.url || '',
+          subscribers: this.formatNumber(channelData.subCount?.toString() || '0'),
+          videoCount: this.formatNumber(channelData.totalViews?.toString() || '0'),
+          channelUrl: `https://www.youtube.com/channel/${channelId}`,
+          status: 'active',
+          priority: 0,
+          isActive: true
+        };
+      }
+    } catch (error) {
+      console.warn(`Invidious channel fetch failed for ${channelId}:`, error.message);
+    }
+
+    // Fallback to YouTube API
+    if (!this.API_KEY) {
+      throw new Error('Channel not found via Invidious and YouTube API not configured');
+    }
+
+    try {
+      const channelUrl = `https://www.googleapis.com/youtube/v3/channels?` +
         `part=snippet,statistics&` +
         `id=${channelId}&` +
         `key=${this.API_KEY}`;
@@ -803,18 +1024,40 @@ class YouTubeService {
       const data = await response.json();
       
       if (!data.items || data.items.length === 0) {
-        return null;
+        throw new Error('Channel not found');
       }
 
       const channel = data.items[0];
       
       return {
+        channelId: channel.id,
         name: channel.snippet.title,
-        nameAr: channel.snippet.title, // For now, same as English
+        nameAr: channel.snippet.title,
         description: channel.snippet.description || '',
         avatar: channel.snippet.thumbnails?.high?.url || channel.snippet.thumbnails?.medium?.url || '',
         subscribers: this.formatNumber(channel.statistics.subscriberCount || '0'),
-        videoCount: this.formatNumber(channel.statistics.videoCount || '0')
+        videoCount: this.formatNumber(channel.statistics.videoCount || '0'),
+        channelUrl: `https://www.youtube.com/channel/${channel.id}`,
+        status: 'active',
+        priority: 0,
+        isActive: true
+      };
+    } catch (error) {
+      console.error('Error fetching channel details from YouTube API:', error);
+      throw error;
+    }
+  }
+
+  private async fetchChannelDetails(channelId: string): Promise<any | null> {
+    try {
+      const details = await this.getChannelInfo(channelId);
+      return {
+        name: details.name,
+        nameAr: details.nameAr,
+        description: details.description,
+        avatar: details.avatar,
+        subscribers: details.subscribers,
+        videoCount: details.videoCount
       };
     } catch (error) {
       console.error('Error fetching channel details:', error);
