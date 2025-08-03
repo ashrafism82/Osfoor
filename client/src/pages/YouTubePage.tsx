@@ -77,9 +77,6 @@ export default function YouTubePage() {
             <p className="text-lg mb-2">
               أضف <span className="font-bold bg-white bg-opacity-20 px-2 py-1 rounded">#osfoor</span> في وصف الفيديو الخاص بك
             </p>
-            <p className="text-sm opacity-90">
-              سنقوم بمراجعة المحتوى المميز الذي يحمل هذا الهاشتاج وإضافته للصفحة
-            </p>
           </div>
         </section>
 
