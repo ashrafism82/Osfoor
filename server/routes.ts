@@ -1796,6 +1796,105 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // YouTube Content API Routes
+  const { youtubeContentService } = await import("./youtubeContentService");
+  
+  // Fetch trending videos from Invidious
+  app.post("/api/youtube/trending-content", async (req, res) => {
+    try {
+      const { region = 'SA', minDuration = 180, maxItems = 50, filterArabic = true } = req.body;
+      
+      const videos = await youtubeContentService.fetchTrendingVideos(region, 'video', minDuration);
+      
+      // Filter for Arabic content if requested
+      let processedVideos = videos;
+      if (filterArabic) {
+        processedVideos = videos.filter(video => {
+          const { isArabic } = youtubeContentService.isArabicContent(video);
+          return isArabic;
+        });
+      }
+      
+      // Limit results
+      processedVideos = processedVideos.slice(0, maxItems);
+      
+      res.json({ 
+        videos: processedVideos,
+        totalFound: videos.length,
+        filteredCount: processedVideos.length,
+        region,
+        minDuration,
+        filterArabic
+      });
+    } catch (error: any) {
+      console.error("Error fetching trending videos:", error);
+      res.status(500).json({ 
+        message: "Failed to fetch trending videos",
+        error: error.message 
+      });
+    }
+  });
+
+  // Generate RSS feed for single region
+  app.post("/api/youtube/generate-rss", async (req, res) => {
+    try {
+      const { region = 'SA', minDuration = 180, maxItems = 50, filterArabic = true } = req.body;
+      
+      const videos = await youtubeContentService.fetchTrendingVideos(region, 'video', minDuration);
+      const rssContent = await youtubeContentService.generateRSSFeed(videos, region, filterArabic, maxItems);
+      
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="youtube_trending_${region}_${Date.now()}.xml"`);
+      res.send(rssContent);
+    } catch (error: any) {
+      console.error("Error generating RSS feed:", error);
+      res.status(500).json({ 
+        message: "Failed to generate RSS feed",
+        error: error.message 
+      });
+    }
+  });
+
+  // Generate multi-region RSS feeds (returns ZIP)
+  app.post("/api/youtube/generate-multi-rss", async (req, res) => {
+    try {
+      const { 
+        regions = ['SA', 'EG', 'AE', 'JO', 'LB', 'KW'], 
+        minDuration = 180, 
+        maxItems = 25, 
+        filterArabic = true 
+      } = req.body;
+      
+      const feeds = await youtubeContentService.generateMultiRegionFeeds(regions, minDuration, maxItems, filterArabic);
+      
+      if (Object.keys(feeds).length === 0) {
+        return res.status(404).json({ message: "No feeds generated successfully" });
+      }
+      
+      // Create ZIP file with all feeds
+      const archiver = require('archiver');
+      const archive = archiver('zip', { zlib: { level: 9 } });
+      
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('Content-Disposition', `attachment; filename="youtube_trending_multi_region_${Date.now()}.zip"`);
+      
+      archive.pipe(res);
+      
+      // Add each RSS feed to the archive
+      Object.entries(feeds).forEach(([region, rssContent]) => {
+        archive.append(rssContent, { name: `youtube_trending_${region}.xml` });
+      });
+      
+      await archive.finalize();
+    } catch (error: any) {
+      console.error("Error generating multi-region RSS feeds:", error);
+      res.status(500).json({ 
+        message: "Failed to generate multi-region RSS feeds",
+        error: error.message 
+      });
+    }
+  });
+
   // Product Blog API Routes
   const { productBlogService } = await import("./productBlogService");
   const { kitEmailService } = await import("./kitEmailService");

@@ -85,6 +85,11 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       path: '/admin/youtube'
     },
     {
+      icon: MonitorSpeaker,
+      label: 'محتوى يوتيوب',
+      path: '/admin/youtube-content'
+    },
+    {
       icon: Twitter,
       label: 'تويتر',
       path: '/admin/twitter-management'
@@ -96,7 +101,7 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       path: '/admin/contact-messages'
     },
     {
-      icon: MonitorSpeaker,
+      icon: Sliders,
       label: 'إدارة الإعلانات',
       path: '/admin/ads-new'
     },

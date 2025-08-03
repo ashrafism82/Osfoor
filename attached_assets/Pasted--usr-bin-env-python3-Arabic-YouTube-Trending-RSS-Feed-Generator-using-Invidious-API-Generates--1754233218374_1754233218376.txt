@@ -1,0 +1,665 @@
+#!/usr/bin/env python3
+"""
+Arabic YouTube Trending RSS Feed Generator using Invidious API
+Generates RSS feeds for trending YouTube videos in Arabic-speaking regions
+with minimum duration filtering (3+ minutes)
+"""
+
+import requests
+import json
+from datetime import datetime, timedelta
+from feedgen.feed import FeedGenerator
+import time
+import logging
+from typing import List, Dict, Optional, Tuple
+import sys
+import os
+from urllib.parse import urlparse
+import argparse
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO, 
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+class ArabicTrendingRSSGenerator:
+    """Generate RSS feeds for Arabic YouTube trending videos using Invidious"""
+    
+    # Arabic region codes and their names (22 Arab League members)
+    ARABIC_REGIONS = {
+        'SA': {'name': 'Saudi Arabia', 'name_ar': 'المملكة العربية السعودية'},
+        'EG': {'name': 'Egypt', 'name_ar': 'مصر'},
+        'AE': {'name': 'United Arab Emirates', 'name_ar': 'الإمارات العربية المتحدة'},
+        'JO': {'name': 'Jordan', 'name_ar': 'الأردن'},
+        'LB': {'name': 'Lebanon', 'name_ar': 'لبنان'},
+        'KW': {'name': 'Kuwait', 'name_ar': 'الكويت'},
+        'QA': {'name': 'Qatar', 'name_ar': 'قطر'},
+        'BH': {'name': 'Bahrain', 'name_ar': 'البحرين'},
+        'OM': {'name': 'Oman', 'name_ar': 'عمان'},
+        'IQ': {'name': 'Iraq', 'name_ar': 'العراق'},
+        'YE': {'name': 'Yemen', 'name_ar': 'اليمن'},
+        'SY': {'name': 'Syria', 'name_ar': 'سوريا'},
+        'MA': {'name': 'Morocco', 'name_ar': 'المغرب'},
+        'DZ': {'name': 'Algeria', 'name_ar': 'الجزائر'},
+        'TN': {'name': 'Tunisia', 'name_ar': 'تونس'},
+        'SD': {'name': 'Sudan', 'name_ar': 'السودان'},
+        'SO': {'name': 'Somalia', 'name_ar': 'الصومال'},
+        'LY': {'name': 'Libya', 'name_ar': 'ليبيا'},
+        'DJ': {'name': 'Djibouti', 'name_ar': 'جيبوتي'},
+        'MR': {'name': 'Mauritania', 'name_ar': 'موريتانيا'},
+        'KM': {'name': 'Comoros', 'name_ar': 'جزر القمر'},
+        'PS': {'name': 'Palestine', 'name_ar': 'فلسطين'}
+    }
+    
+    # Public Invidious instances (add more as backups)
+    INVIDIOUS_INSTANCES = [
+        "https://invidious.io",
+        "https://invidious.snopyta.org",
+        "https://yewtu.be",
+        "https://invidious.kavin.rocks",
+        "https://vid.puffyan.us",
+    ]
+    
+    def __init__(self, instance_url: str = None, min_duration_seconds: int = 180):
+        """
+        Initialize the RSS generator
+        
+        Args:
+            instance_url: Invidious instance URL (if None, will try multiple instances)
+            min_duration_seconds: Minimum video duration in seconds (default: 180 = 3 minutes)
+        """
+        self.instance_url = instance_url
+        self.min_duration_seconds = min_duration_seconds
+        self.session = requests.Session()
+        self.session.headers.update({
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            'Accept': 'application/json',
+            'Accept-Language': 'ar,en;q=0.9'
+        })
+        
+        # Test instance availability if provided
+        if instance_url:
+            self._test_instance(instance_url)
+    
+    def _test_instance(self, instance_url: str) -> bool:
+        """Test if an Invidious instance is accessible"""
+        try:
+            response = self.session.get(f"{instance_url}/api/v1/stats", timeout=5)
+            return response.status_code == 200
+        except:
+            return False
+    
+    def _get_working_instance(self) -> str:
+        """Find a working Invidious instance"""
+        if self.instance_url and self._test_instance(self.instance_url):
+            return self.instance_url
+        
+        logger.info("Finding working Invidious instance...")
+        for instance in self.INVIDIOUS_INSTANCES:
+            if self._test_instance(instance):
+                logger.info(f"Using instance: {instance}")
+                return instance
+        
+        raise Exception("No working Invidious instances found")
+    
+    def fetch_trending_videos(self, region: str = 'SA', video_type: str = 'video') -> List[Dict]:
+        """
+        Fetch trending videos from Invidious API with duration filtering
+        
+        Args:
+            region: Country code (e.g., 'SA' for Saudi Arabia)
+            video_type: Type of content ('video', 'music', 'gaming', 'movies')
+            
+        Returns:
+            List of video dictionaries (filtered by duration)
+        """
+        instance = self._get_working_instance()
+        url = f"{instance}/api/v1/trending"
+        params = {
+            'region': region,
+            'type': video_type
+        }
+        
+        try:
+            logger.info(f"Fetching trending videos for region: {region} (min duration: {self.min_duration_seconds}s)")
+            response = self.session.get(url, params=params, timeout=30)
+            response.raise_for_status()
+            
+            videos = response.json()
+            logger.info(f"Fetched {len(videos)} total trending videos")
+            
+            # Filter by duration
+            filtered_videos = []
+            short_videos_count = 0
+            
+            for video in videos:
+                duration = video.get('lengthSeconds', 0)
+                if duration >= self.min_duration_seconds:
+                    filtered_videos.append(video)
+                else:
+                    short_videos_count += 1
+                    logger.debug(f"Filtered out short video: '{video.get('title', 'Unknown')}' ({duration}s)")
+            
+            logger.info(f"Filtered to {len(filtered_videos)} videos (removed {short_videos_count} videos < {self.min_duration_seconds}s)")
+            return filtered_videos
+            
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Error fetching trending videos: {e}")
+            return []
+    
+    def is_arabic_content(self, video: Dict, confidence_threshold: float = 0.3) -> Tuple[bool, float]:
+        """
+        Check if video content is likely in Arabic with confidence score
+        
+        Args:
+            video: Video dictionary from Invidious API
+            confidence_threshold: Minimum confidence score (0-1) to consider as Arabic
+            
+        Returns:
+            Tuple of (is_arabic, confidence_score)
+        """
+        confidence = 0.0
+        
+        # Check title for Arabic characters
+        title = video.get('title', '')
+        title_arabic_ratio = self._calculate_arabic_ratio(title)
+        if title_arabic_ratio > 0:
+            confidence += title_arabic_ratio * 0.5  # Title is most important
+        
+        # Check description
+        description = video.get('description', '')
+        desc_arabic_ratio = self._calculate_arabic_ratio(description[:200])  # Check first 200 chars
+        if desc_arabic_ratio > 0:
+            confidence += desc_arabic_ratio * 0.3
+        
+        # Check channel name
+        author = video.get('author', '')
+        author_arabic_ratio = self._calculate_arabic_ratio(author)
+        if author_arabic_ratio > 0:
+            confidence += author_arabic_ratio * 0.2
+        
+        # Bonus for Arabic keywords in channel name
+        arabic_channel_indicators = ['عربي', 'العربية', 'قناة', 'تلفزيون', 'إذاعة', 'صوت', 'نيوز', 'الإخبارية']
+        if any(indicator in author for indicator in arabic_channel_indicators):
+            confidence += 0.2
+        
+        # Check for English channel names that often have Arabic content
+        english_arabic_channels = [
+            'mbc', 'rotana', 'alarabiya', 'aljazeera', 'arabic', 'arab', 
+            'sudan', 'somali', 'libya', 'mauritania', 'djibouti', 'comoros',
+            'mogadishu', 'khartoum', 'tripoli', 'nouakchott', 'moroni'
+        ]
+        if any(indicator in author.lower() for indicator in english_arabic_channels):
+            confidence += 0.15
+        
+        return confidence >= confidence_threshold, min(confidence, 1.0)
+    
+    def _calculate_arabic_ratio(self, text: str) -> float:
+        """Calculate the ratio of Arabic characters in text"""
+        if not text:
+            return 0.0
+        
+        arabic_chars = 0
+        total_chars = 0
+        
+        arabic_ranges = [
+            (0x0600, 0x06FF),  # Arabic
+            (0x0750, 0x077F),  # Arabic Supplement
+            (0x08A0, 0x08FF),  # Arabic Extended-A
+            (0xFB50, 0xFDFF),  # Arabic Presentation Forms-A
+            (0xFE70, 0xFEFF),  # Arabic Presentation Forms-B
+        ]
+        
+        for char in text:
+            if char.isalpha():  # Only count alphabetic characters
+                total_chars += 1
+                for start, end in arabic_ranges:
+                    if start <= ord(char) <= end:
+                        arabic_chars += 1
+                        break
+        
+        return arabic_chars / total_chars if total_chars > 0 else 0.0
+    
+    def generate_rss_feed(self, videos: List[Dict], region: str = 'SA', 
+                         filter_arabic: bool = True, max_items: int = 50) -> str:
+        """
+        Generate RSS feed from video list
+        
+        Args:
+            videos: List of video dictionaries
+            region: Region code for the feed
+            filter_arabic: Whether to filter for Arabic content only
+            max_items: Maximum number of items in the feed
+            
+        Returns:
+            RSS feed as XML string
+        """
+        # Create feed generator
+        fg = FeedGenerator()
+        
+        # Set feed metadata
+        region_info = self.ARABIC_REGIONS.get(region, {'name': region, 'name_ar': region})
+        fg.title(f'YouTube Trending Videos - {region_info["name"]} | {region_info["name_ar"]}')
+        fg.description(f'Latest trending YouTube videos in {region_info["name"]} (3+ minutes)')
+        fg.link(href=f'https://youtube.com/feed/trending?gl={region}', rel='alternate')
+        fg.language('ar')
+        fg.generator('ArabicTrendingRSS/2.0')
+        
+        # Add logo and metadata
+        fg.logo('https://www.youtube.com/s/desktop/12d6b690/img/favicon_144x144.png')
+        fg.lastBuildDate(datetime.utcnow())
+        
+        # Add custom namespace for duration
+        fg.register_extension('duration', 'http://example.com/duration', 
+                            {'minutes': None, 'seconds': None})
+        
+        # Filter and process videos
+        processed_videos = []
+        arabic_confidence_scores = []
+        
+        for video in videos:
+            if filter_arabic:
+                is_arabic, confidence = self.is_arabic_content(video)
+                if is_arabic:
+                    processed_videos.append(video)
+                    arabic_confidence_scores.append(confidence)
+                    logger.debug(f"Arabic content ({confidence:.2f}): {video.get('title', '')[:50]}...")
+            else:
+                processed_videos.append(video)
+        
+        if filter_arabic:
+            logger.info(f"Arabic content filter: {len(processed_videos)}/{len(videos)} videos " +
+                       f"(avg confidence: {sum(arabic_confidence_scores)/len(arabic_confidence_scores):.2f})" 
+                       if arabic_confidence_scores else "")
+        
+        # Limit items
+        processed_videos = processed_videos[:max_items]
+        
+        # Add videos to feed
+        for idx, video in enumerate(processed_videos):
+            try:
+                fe = fg.add_entry()
+                
+                # Basic metadata with RTL support
+                title = video.get('title', 'Untitled')
+                fe.title(title)
+                fe.link(href=f"https://youtube.com/watch?v={video.get('videoId', '')}")
+                
+                # Author/channel
+                author_name = video.get('author', 'Unknown')
+                fe.author({'name': author_name})
+                
+                # Rich description
+                description = self._build_description(video)
+                fe.description(description)
+                
+                # Published date
+                published = video.get('published')
+                if published:
+                    if isinstance(published, int):
+                        fe.published(datetime.fromtimestamp(published))
+                    else:
+                        # Try to parse relative time
+                        published_text = video.get('publishedText', '')
+                        fe.pubDate(published_text)
+                
+                # Thumbnail
+                if 'videoThumbnails' in video and video['videoThumbnails']:
+                    # Get highest quality thumbnail
+                    thumbnails = sorted(video['videoThumbnails'], 
+                                      key=lambda x: x.get('width', 0) * x.get('height', 0), 
+                                      reverse=True)
+                    if thumbnails:
+                        fe.enclosure(thumbnails[0]['url'], 0, 'image/jpeg')
+                
+                # Categories and tags
+                fe.category(term='YouTube Trending')
+                fe.category(term=f'Region: {region}')
+                if video.get('type'):
+                    fe.category(term=video['type'])
+                
+                # Duration as custom element
+                duration_seconds = video.get('lengthSeconds', 0)
+                if duration_seconds:
+                    fe.category(term=f'Duration: {self._format_duration(duration_seconds)}')
+                
+                # GUID
+                fe.guid(f"yt:video:{video.get('videoId', '')}:{region}", permalink=False)
+                
+            except Exception as e:
+                logger.error(f"Error adding video to feed: {e}")
+                continue
+        
+        # Generate RSS with proper encoding
+        return fg.rss_str(pretty=True).decode('utf-8')
+    
+    def _build_description(self, video: Dict) -> str:
+        """Build a rich description for the RSS item with Arabic support"""
+        parts = []
+        
+        # Add CDATA wrapper for Arabic text
+        desc_text = video.get('description', '')
+        if desc_text:
+            # Truncate long descriptions
+            if len(desc_text) > 500:
+                desc_text = desc_text[:497] + '...'
+            parts.append(f"<![CDATA[{desc_text}]]>")
+        
+        # Stats section
+        stats = []
+        if video.get('viewCount'):
+            views = video['viewCount']
+            stats.append(f"👁 {views:,} مشاهدة")
+        
+        if video.get('likeCount'):
+            likes = video['likeCount']
+            stats.append(f"👍 {likes:,} إعجاب")
+        
+        duration_seconds = video.get('lengthSeconds', 0)
+        if duration_seconds:
+            duration = self._format_duration(duration_seconds)
+            stats.append(f"⏱ {duration}")
+        
+        if stats:
+            stats_text = ' | '.join(stats)
+            parts.append(f"\n\n<![CDATA[{stats_text}]]>")
+        
+        # Channel info
+        if video.get('author'):
+            parts.append(f"\n\n<![CDATA[📺 القناة: {video['author']}]]>")
+        
+        # Video ID for reference
+        if video.get('videoId'):
+            parts.append(f"\n\n<![CDATA[🔗 Video ID: {video['videoId']}]]>")
+        
+        return '\n'.join(parts)
+    
+    def _format_duration(self, seconds: int) -> str:
+        """Format duration in seconds to human readable format (Arabic)"""
+        hours = seconds // 3600
+        minutes = (seconds % 3600) // 60
+        seconds = seconds % 60
+        
+        if hours > 0:
+            return f"{hours}:{minutes:02d}:{seconds:02d}"
+        else:
+            return f"{minutes}:{seconds:02d}"
+    
+    def save_feed(self, rss_content: str, filename: str):
+        """Save RSS feed to file with proper UTF-8 encoding"""
+        # Ensure directory exists
+        os.makedirs(os.path.dirname(os.path.abspath(filename)), exist_ok=True)
+        
+        with open(filename, 'w', encoding='utf-8') as f:
+            # Add XML declaration with UTF-8 encoding
+            if not rss_content.startswith('<?xml'):
+                f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
+            f.write(rss_content)
+        
+        logger.info(f"RSS feed saved to {filename}")
+    
+    def generate_multi_region_feeds(self, regions: Optional[List[str]] = None,
+                                   output_dir: str = './feeds',
+                                   filter_arabic: bool = True):
+        """
+        Generate RSS feeds for multiple Arabic regions
+        """
+        os.makedirs(output_dir, exist_ok=True)
+        
+        if regions is None:
+            regions = list(self.ARABIC_REGIONS.keys())
+        
+        successful_feeds = 0
+        failed_feeds = 0
+        
+        for region in regions:
+            try:
+                logger.info(f"\n{'='*50}")
+                logger.info(f"Processing region: {region} - {self.ARABIC_REGIONS[region]['name']}")
+                
+                videos = self.fetch_trending_videos(region)
+                
+                if not videos:
+                    logger.warning(f"No videos found for region {region}")
+                    failed_feeds += 1
+                    continue
+                
+                rss_content = self.generate_rss_feed(videos, region, filter_arabic)
+                
+                filename = os.path.join(output_dir, f'youtube_trending_{region.lower()}.xml')
+                self.save_feed(rss_content, filename)
+                successful_feeds += 1
+                
+                # Rate limiting
+                time.sleep(3)
+                
+            except Exception as e:
+                logger.error(f"Error processing region {region}: {e}")
+                failed_feeds += 1
+                continue
+        
+        logger.info(f"\n{'='*50}")
+        logger.info(f"Feed generation complete: {successful_feeds} successful, {failed_feeds} failed")
+    
+    def generate_combined_feed(self, regions: List[str], output_file: str,
+                              filter_arabic: bool = True, feed_title: str = None):
+        """
+        Generate a combined RSS feed from multiple regions
+        """
+        logger.info(f"Generating combined feed for regions: {', '.join(regions)}")
+        
+        all_videos = []
+        videos_by_region = {}
+        
+        # Collect videos from all regions
+        for region in regions:
+            try:
+                videos = self.fetch_trending_videos(region)
+                if videos:
+                    videos_by_region[region] = len(videos)
+                    # Add region info to each video
+                    for video in videos:
+                        video['_source_region'] = region
+                    all_videos.extend(videos)
+                time.sleep(2)
+            except Exception as e:
+                logger.error(f"Error fetching from region {region}: {e}")
+        
+        # Log statistics
+        logger.info(f"Collected {len(all_videos)} total videos from {len(videos_by_region)} regions")
+        for region, count in videos_by_region.items():
+            logger.info(f"  - {region}: {count} videos")
+        
+        # Remove duplicates by video ID, keeping the first occurrence
+        seen_ids = set()
+        unique_videos = []
+        duplicates = 0
+        
+        for video in all_videos:
+            video_id = video.get('videoId')
+            if video_id and video_id not in seen_ids:
+                seen_ids.add(video_id)
+                unique_videos.append(video)
+            else:
+                duplicates += 1
+        
+        logger.info(f"Removed {duplicates} duplicate videos")
+        
+        # Sort by view count (most viewed first)
+        sorted_videos = sorted(unique_videos, 
+                             key=lambda x: x.get('viewCount', 0), 
+                             reverse=True)
+        
+        # Generate combined feed
+        if not feed_title:
+            feed_title = f"Combined Arabic Trending ({', '.join(regions)})"
+        
+        # Create a special feed generator for combined feed
+        fg = FeedGenerator()
+        fg.title(feed_title)
+        fg.description(f'Combined trending YouTube videos from: {", ".join(regions)} (3+ minutes)')
+        fg.link(href='https://youtube.com/feed/trending', rel='alternate')
+        fg.language('ar')
+        fg.lastBuildDate(datetime.utcnow())
+        
+        # Process videos (limit to top 100)
+        for video in sorted_videos[:100]:
+            if filter_arabic:
+                is_arabic, confidence = self.is_arabic_content(video)
+                if not is_arabic:
+                    continue
+            
+            try:
+                fe = fg.add_entry()
+                
+                # Add region prefix to title
+                source_region = video.get('_source_region', '??')
+                title = f"[{source_region}] {video.get('title', 'Untitled')}"
+                fe.title(title)
+                
+                fe.link(href=f"https://youtube.com/watch?v={video.get('videoId', '')}")
+                fe.author({'name': video.get('author', 'Unknown')})
+                fe.description(self._build_description(video))
+                
+                if video.get('published') and isinstance(video['published'], int):
+                    fe.published(datetime.fromtimestamp(video['published']))
+                
+                fe.guid(f"yt:video:{video.get('videoId', '')}:combined", permalink=False)
+                
+            except Exception as e:
+                logger.error(f"Error adding video to combined feed: {e}")
+        
+        # Save combined feed
+        rss_content = fg.rss_str(pretty=True).decode('utf-8')
+        self.save_feed(rss_content, output_file)
+        logger.info(f"Combined feed saved to {output_file}")
+
+
+def main():
+    """Main function with CLI arguments"""
+    parser = argparse.ArgumentParser(
+        description='Generate RSS feeds for Arabic YouTube trending videos',
+        epilog='''
+Regional Groups:
+  GCC: Saudi Arabia, UAE, Kuwait, Qatar, Bahrain, Oman
+  Maghreb: Morocco, Algeria, Tunisia, Libya, Mauritania
+  African Arab: Sudan, Somalia, Djibouti, Comoros, Egypt + Maghreb
+  Levant: Syria, Lebanon, Jordan, Palestine
+  
+Examples:
+  %(prog)s --all-arab                    # All 22 Arab countries
+  %(prog)s --gcc-only --combined         # GCC countries with combined feed
+  %(prog)s --regions SD SO DJ KM         # Specific African countries
+  %(prog)s --maghreb-only --min-duration 300  # Maghreb with 5min minimum
+        ''',
+        formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        '--regions', 
+        nargs='+', 
+        default=['SA', 'EG', 'AE'],
+        help='Region codes to process (default: SA EG AE)'
+    )
+    parser.add_argument(
+        '--min-duration', 
+        type=int, 
+        default=180,
+        help='Minimum video duration in seconds (default: 180 = 3 minutes)'
+    )
+    parser.add_argument(
+        '--output-dir', 
+        default='./feeds',
+        help='Output directory for RSS feeds (default: ./feeds)'
+    )
+    parser.add_argument(
+        '--no-arabic-filter', 
+        action='store_true',
+        help='Disable Arabic content filtering'
+    )
+    parser.add_argument(
+        '--instance', 
+        help='Specific Invidious instance URL to use'
+    )
+    parser.add_argument(
+        '--combined', 
+        action='store_true',
+        help='Generate a combined feed from all regions'
+    )
+    parser.add_argument(
+        '--gcc-only', 
+        action='store_true',
+        help='Process only GCC countries'
+    )
+    parser.add_argument(
+        '--maghreb-only', 
+        action='store_true',
+        help='Process only Maghreb countries (North Africa)'
+    )
+    parser.add_argument(
+        '--african-only', 
+        action='store_true',
+        help='Process only African Arab countries'
+    )
+    parser.add_argument(
+        '--all-arab', 
+        action='store_true',
+        help='Process all 22 Arab League countries'
+    )
+    
+    args = parser.parse_args()
+    
+    # Regional groupings
+    gcc_countries = ['SA', 'AE', 'KW', 'QA', 'BH', 'OM']
+    maghreb_countries = ['MA', 'DZ', 'TN', 'LY', 'MR']
+    african_arab_countries = ['SD', 'SO', 'DJ', 'KM', 'MR', 'LY', 'TN', 'DZ', 'MA', 'EG']
+    levant_countries = ['SY', 'LB', 'JO', 'PS']
+    
+    # Override regions based on grouping flags
+    if args.all_arab:
+        args.regions = list(ArabicTrendingRSSGenerator.ARABIC_REGIONS.keys())
+        logger.info("Processing all 22 Arab League countries")
+    elif args.gcc_only:
+        args.regions = gcc_countries
+        logger.info("Processing GCC countries only")
+    elif args.maghreb_only:
+        args.regions = maghreb_countries
+        logger.info("Processing Maghreb countries only")
+    elif args.african_only:
+        args.regions = african_arab_countries
+        logger.info("Processing African Arab countries only")
+    
+    # Initialize generator
+    generator = ArabicTrendingRSSGenerator(
+        instance_url=args.instance,
+        min_duration_seconds=args.min_duration
+    )
+    
+    # Generate individual feeds
+    logger.info(f"Starting RSS feed generation...")
+    logger.info(f"Minimum duration: {args.min_duration} seconds")
+    logger.info(f"Arabic filter: {'Enabled' if not args.no_arabic_filter else 'Disabled'}")
+    
+    generator.generate_multi_region_feeds(
+        regions=args.regions,
+        output_dir=args.output_dir,
+        filter_arabic=not args.no_arabic_filter
+    )
+    
+    # Generate combined feed if requested
+    if args.combined:
+        combined_file = os.path.join(args.output_dir, 'combined_arabic_trending.xml')
+        generator.generate_combined_feed(
+            regions=args.regions,
+            output_file=combined_file,
+            filter_arabic=not args.no_arabic_filter,
+            feed_title="Combined Arabic YouTube Trending (3+ min)"
+        )
+    
+    logger.info("\nFeed generation complete!")
+    logger.info(f"RSS feeds saved in: {os.path.abspath(args.output_dir)}")
+
+
+if __name__ == "__main__":
+    main()
