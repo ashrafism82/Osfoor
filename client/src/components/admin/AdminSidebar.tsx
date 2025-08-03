@@ -84,11 +84,7 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
       label: 'اليوتيوب',
       path: '/admin/youtube'
     },
-    {
-      icon: MonitorSpeaker,
-      label: 'محتوى يوتيوب',
-      path: '/admin/youtube-content'
-    },
+
     {
       icon: Twitter,
       label: 'تويتر',
