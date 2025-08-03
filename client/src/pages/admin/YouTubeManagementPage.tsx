@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, ThumbsUp, Search, Filter, Ban, User } from "lucide-react";
+import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, ThumbsUp, Search, Filter, Ban } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
@@ -195,9 +195,15 @@ export default function YouTubeManagementPage() {
         console.log('✅ Channel removed successfully');
       }
       
-      // Force cache invalidation and refetch
+      // Force immediate cache invalidation and data refresh
       queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-channels'] });
-      queryClient.refetchQueries({ queryKey: ['/api/youtube/trending-channels'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-videos'] });
+      
+      // Wait a moment and then refetch to ensure fresh data
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ['/api/youtube/trending-channels'] });
+        queryClient.refetchQueries({ queryKey: ['/api/youtube/trending-videos'] });
+      }, 100);
     },
     onError: (error) => {
       console.error('❌ Error removing channel:', error);

@@ -650,10 +650,12 @@ export class YouTubeService {
    */
   async removeChannel(channelId: string, reason: string, adminUser: string = 'admin'): Promise<void> {
     try {
+      console.log(`🗑️ Starting removal process for channel: ${channelId}`);
+      
       // Check if channel exists first
       const exists = await this.channelExists(channelId);
       if (!exists) {
-        console.log(`Channel ${channelId} not found in database - may have been already removed`);
+        console.log(`⚠️ Channel ${channelId} not found in database - may have been already removed`);
         // Still clear cache in case of stale data
         this.clearCache();
         return;
@@ -665,33 +667,33 @@ export class YouTubeService {
         .where(eq(youtubeVideos.channelId, channelId));
       
       const deletedVideosCount = videosToDelete.length;
+      console.log(`📹 Found ${deletedVideosCount} videos to delete for channel ${channelId}`);
       
-      await db.delete(youtubeVideos)
-        .where(eq(youtubeVideos.channelId, channelId));
+      if (deletedVideosCount > 0) {
+        await db.delete(youtubeVideos)
+          .where(eq(youtubeVideos.channelId, channelId));
+        console.log(`✅ Deleted ${deletedVideosCount} videos for channel ${channelId}`);
+      }
       
       // Remove the channel from database
-      await db.delete(youtubeChannels)
-        .where(eq(youtubeChannels.channelId, channelId));
+      const deletedChannels = await db.delete(youtubeChannels)
+        .where(eq(youtubeChannels.channelId, channelId))
+        .returning();
       
-      // Remove from blacklist if exists (we'll add blacklist table support later)
-      // await db.delete(youtubeChannelBlacklist).where(eq(youtubeChannelBlacklist.channelId, channelId));
-
-      // Add to permanently removed channels to prevent re-adding (we'll add this table later)
-      // await db.insert(youtubeRemovedChannels).values({
-      //   channelId,
-      //   reason,
-      //   removedBy: adminUser,
-      //   isActive: true
-      // }).onConflictDoNothing();
-
-      console.log(`✅ Channel ${channelId} removed successfully by ${adminUser} for reason: ${reason}`);
-      console.log(`📹 Removed ${deletedVideosCount} associated videos`);
+      if (deletedChannels.length > 0) {
+        console.log(`✅ Channel ${channelId} removed successfully by ${adminUser} for reason: ${reason}`);
+        console.log(`📋 Removed channel: ${deletedChannels[0].name || 'Unknown'}`);
+      } else {
+        console.log(`⚠️ No channel found to delete with ID: ${channelId}`);
+      }
       
       // Add to removed channels cache to prevent re-adding via fallback
       this.removedChannelsCache.add(channelId);
       
       // Clear cache to refresh data
       this.clearCache();
+      
+      console.log(`🔄 Cache cleared after removing channel ${channelId}`);
     } catch (error) {
       console.error(`❌ Error removing channel ${channelId}:`, error);
       throw error;
