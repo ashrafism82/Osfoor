@@ -472,3 +472,6 @@ export class YouTubeService {
     // Can implement removed channels tracking later if needed
   }
 }
+
+// Export a singleton instance
+export const youtubeService = new YouTubeService();
