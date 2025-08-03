@@ -75,7 +75,7 @@ export default function YouTubePage() {
               <h2 className="text-xl font-bold">هل تريد أن يظهر محتواك هنا؟</h2>
             </div>
             <p className="text-lg mb-2">
-              أضف <span className="font-bold bg-white bg-opacity-20 px-2 py-1 rounded">#osfoor</span> في وصف الفيديو الخاص بك
+              أضف <span className="font-bold bg-white bg-opacity-20 px-2 py-1 rounded">#عصفور</span> في وصف الفيديو الخاص بك
             </p>
           </div>
         </section>
