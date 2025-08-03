@@ -39,12 +39,12 @@ interface YouTubeChannel {
 }
 
 export default function YouTubeManagementPage() {
-  const [editingVideo, setEditingVideo] = useState<string | null>(null);
+
   const [editingChannel, setEditingChannel] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'videos' | 'channels' | 'rss-import' | 'settings'>('videos');
+  const [activeTab, setActiveTab] = useState<'channels' | 'rss-import' | 'settings'>('channels');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [showAddVideoModal, setShowAddVideoModal] = useState(false);
+  // Videos are now fetched directly from channels - no manual video management needed
   const [showAddChannelModal, setShowAddChannelModal] = useState(false);
   const [showActionModal, setShowActionModal] = useState(false);
   const [showImportRSSModal, setShowImportRSSModal] = useState(false);
@@ -79,22 +79,7 @@ export default function YouTubeManagementPage() {
     refetchInterval: 10 * 60 * 1000, // Refetch every 10 minutes
   });
 
-  // Add video mutation
-  const addVideoMutation = useMutation({
-    mutationFn: async (videoData: any) => {
-      const response = await fetch('/api/youtube/videos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(videoData),
-      });
-      if (!response.ok) throw new Error('Failed to add video');
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-videos'] });
-      setShowAddVideoModal(false);
-    },
-  });
+  // Videos are now fetched directly from channels - no manual video management
 
   // Add channel mutation
   const addChannelMutation = useMutation({
@@ -247,16 +232,7 @@ export default function YouTubeManagementPage() {
     return matchesSearch && matchesStatus;
   });
 
-  const handleAddVideo = async (formData: FormData) => {
-    const videoData = {
-      videoUrl: formData.get('videoUrl'),
-      status: formData.get('status') || 'featured',
-      priority: parseInt(formData.get('priority') as string) || 0,
-      adminUser: 'admin'
-    };
-    
-    await addVideoMutation.mutateAsync(videoData);
-  };
+  // Video management removed - videos are now fetched directly from channels
 
   const handleAddChannel = async (formData: FormData) => {
     const channelData = {
@@ -456,7 +432,7 @@ export default function YouTubeManagementPage() {
                 <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <input
                   type="text"
-                  placeholder="البحث في الفيديوهات والقنوات..."
+                  placeholder="البحث في القنوات..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
@@ -483,17 +459,7 @@ export default function YouTubeManagementPage() {
         <div className="bg-white rounded-lg shadow-sm">
           <div className="border-b border-gray-200">
             <nav className="flex space-x-8 space-x-reverse px-6">
-              <button
-                onClick={() => setActiveTab('videos')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'videos'
-                    ? 'border-[#EC4E20] text-[#EC4E20]'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                <Play className="h-4 w-4 inline ml-2" />
-                الفيديوهات الرائجة ({filteredVideos.length})
-              </button>
+
               <button
                 onClick={() => setActiveTab('channels')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
@@ -530,12 +496,13 @@ export default function YouTubeManagementPage() {
           </div>
 
           <div className="p-6">
-            {activeTab === 'videos' && (
+            {/* Videos tab removed - content now fetched directly from channels */}
+            {false && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold">الفيديوهات الرائجة</h2>
                   <button
-                    onClick={() => setShowAddVideoModal(true)}
+                    onClick={() => {/* Video management removed */}}
                     className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors flex items-center"
                   >
                     <Plus className="h-4 w-4 ml-2" />
@@ -779,20 +746,18 @@ export default function YouTubeManagementPage() {
                     <h3 className="font-medium text-gray-900 mb-2">إحصائيات الفيديوهات</h3>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
-                        <span>إجمالي الفيديوهات:</span>
+                        <span>الفيديوهات المجلبة:</span>
                         <span className="font-medium">{trendingVideos.length}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>فيديوهات نشطة:</span>
+                        <span>آخر تحديث:</span>
                         <span className="font-medium text-green-600">
-                          {trendingVideos.filter((v: YouTubeVideo) => v.status === 'active').length}
+                          {new Date().toLocaleTimeString('ar-SA')}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span>فيديوهات مميزة:</span>
-                        <span className="font-medium text-yellow-600">
-                          {trendingVideos.filter((v: YouTubeVideo) => v.status === 'featured').length}
-                        </span>
+                        <span>المصدر:</span>
+                        <span className="font-medium text-blue-600">RSS مباشر</span>
                       </div>
                     </div>
                   </div>
@@ -820,19 +785,19 @@ export default function YouTubeManagementPage() {
                   </div>
                 </div>
 
-                {/* RSS.app Integration Guide */}
+                {/* Direct RSS Integration Guide */}
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <h3 className="font-medium text-blue-900 mb-2">إضافة RSS.app Feeds المخصصة</h3>
+                  <h3 className="font-medium text-blue-900 mb-2">نظام RSS المباشر</h3>
                   <div className="text-sm text-blue-800 space-y-2">
-                    <p>لإضافة RSS feeds مخصصة من RSS.app:</p>
-                    <ol className="list-decimal list-inside space-y-1 mr-4">
-                      <li>انتقل إلى موقع <code className="bg-blue-100 px-1 rounded">rss.app</code></li>
-                      <li>أنشئ RSS feed مخصص لقناة يوتيوب</li>
-                      <li>أضف فلاتر: لغة عربية، كلمات مفتاحية</li>
-                      <li>انسخ رابط RSS.xml المُولد</li>
-                      <li>الصق الرابط في حقل "Channel URL" أعلاه</li>
-                    </ol>
-                    <p className="font-medium">✅ الفوائد: مجاني، بلا حدود، فلترة ذكية للمحتوى العربي</p>
+                    <p>المزايا الجديدة للنظام المحدث:</p>
+                    <ul className="list-disc list-inside space-y-1 mr-4">
+                      <li>جلب المحتوى مباشرة من RSS feeds كل قناة</li>
+                      <li>لا حاجة لـ YouTube API أو Invidious API</li>
+                      <li>محتوى حقيقي ومحدث تلقائياً</li>
+                      <li>فلترة تلقائية للفيديوهات القصيرة (أقل من 3 دقائق)</li>
+                      <li>دعم كامل للمحتوى العربي</li>
+                    </ul>
+                    <p className="font-medium">✅ نظام محسن: موثوق، سريع، ومجاني بالكامل</p>
                   </div>
                 </div>
               </div>
@@ -843,123 +808,55 @@ export default function YouTubeManagementPage() {
               <div className="p-6">
                 <div className="max-w-4xl mx-auto space-y-6">
                   <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">RSS Feeds جاهزة للاستخدام</h2>
-                    <p className="text-gray-600">روابط RSS مباشرة من Replit - لا حاجة لرفع ملفات خارجية</p>
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">RSS مبني على القنوات المضافة</h2>
+                    <p className="text-gray-600">الفيديوهات تُجلب مباشرة من القنوات المُدرجة - بدون APIs خارجية</p>
                   </div>
 
                   {/* Direct RSS Feed URLs */}
                   <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-6">
                     <h3 className="font-semibold text-green-900 mb-4 flex items-center">
                       <ExternalLink className="h-5 w-5 ml-2" />
-                      RSS Feeds مباشرة من التطبيق - جاهزة للاستخدام فوراً
+                      نظام RSS الجديد - مبني على القنوات المضافة
                     </h3>
                     
                     <div className="space-y-4 text-sm text-green-800">
                       <div className="bg-white rounded-lg p-4 border border-green-100">
-                        <h4 className="font-medium mb-3">RSS Feeds حسب الدولة</h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                              <span>🇸🇦 السعودية</span>
-                              <button
-                                onClick={() => {
-                                  const url = `${window.location.origin}/rss/youtube/trending/SA`;
-                                  navigator.clipboard.writeText(url);
-                                  alert('تم نسخ الرابط!');
-                                }}
-                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
-                              >
-                                نسخ
-                              </button>
-                            </div>
-                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                              <span>🇪🇬 مصر</span>
-                              <button
-                                onClick={() => {
-                                  const url = `${window.location.origin}/rss/youtube/trending/EG`;
-                                  navigator.clipboard.writeText(url);
-                                  alert('تم نسخ الرابط!');
-                                }}
-                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
-                              >
-                                نسخ
-                              </button>
-                            </div>
-                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                              <span>🇦🇪 الإمارات</span>
-                              <button
-                                onClick={() => {
-                                  const url = `${window.location.origin}/rss/youtube/trending/AE`;
-                                  navigator.clipboard.writeText(url);
-                                  alert('تم نسخ الرابط!');
-                                }}
-                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
-                              >
-                                نسخ
-                              </button>
-                            </div>
+                        <h4 className="font-medium mb-3">كيف يعمل النظام الجديد</h4>
+                        <div className="space-y-3 text-sm">
+                          <div className="flex items-center space-x-3 space-x-reverse">
+                            <div className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center text-xs font-bold">1</div>
+                            <span>أضف قنوات يوتيوب عربية من تبويب "القنوات المميزة"</span>
                           </div>
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                              <span>🇯🇴 الأردن</span>
-                              <button
-                                onClick={() => {
-                                  const url = `${window.location.origin}/rss/youtube/trending/JO`;
-                                  navigator.clipboard.writeText(url);
-                                  alert('تم نسخ الرابط!');
-                                }}
-                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
-                              >
-                                نسخ
-                              </button>
-                            </div>
-                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                              <span>🇱🇧 لبنان</span>
-                              <button
-                                onClick={() => {
-                                  const url = `${window.location.origin}/rss/youtube/trending/LB`;
-                                  navigator.clipboard.writeText(url);
-                                  alert('تم نسخ الرابط!');
-                                }}
-                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
-                              >
-                                نسخ
-                              </button>
-                            </div>
-                            <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                              <span>🇰🇼 الكويت</span>
-                              <button
-                                onClick={() => {
-                                  const url = `${window.location.origin}/rss/youtube/trending/KW`;
-                                  navigator.clipboard.writeText(url);
-                                  alert('تم نسخ الرابط!');
-                                }}
-                                className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
-                              >
-                                نسخ
-                              </button>
-                            </div>
+                          <div className="flex items-center space-x-3 space-x-reverse">
+                            <div className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center text-xs font-bold">2</div>
+                            <span>النظام يجلب الفيديوهات مباشرة من RSS كل قناة</span>
+                          </div>
+                          <div className="flex items-center space-x-3 space-x-reverse">
+                            <div className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center text-xs font-bold">3</div>
+                            <span>لا حاجة لـ YouTube API أو Invidious API</span>
+                          </div>
+                          <div className="flex items-center space-x-3 space-x-reverse">
+                            <div className="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center text-xs font-bold">4</div>
+                            <span>محتوى حقيقي ومحدث كل 15 دقيقة</span>
                           </div>
                         </div>
                       </div>
 
                       <div className="bg-white rounded-lg p-4 border border-green-100">
-                        <h4 className="font-medium mb-3">RSS Feed متعدد المناطق</h4>
-                        <div className="flex items-center justify-between p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded border">
-                          <div>
-                            <span className="font-medium">🌍 جميع الدول العربية</span>
-                            <p className="text-xs text-gray-600 mt-1">محتوى مدمج من 6 دول عربية</p>
-                          </div>
-                          <button
-                            onClick={() => {
-                              const url = `${window.location.origin}/rss/youtube/trending/multi-region`;
-                              navigator.clipboard.writeText(url);
-                              alert('تم نسخ الرابط!');
-                            }}
-                            className="px-3 py-2 bg-purple-600 text-white text-xs rounded hover:bg-purple-700"
-                          >
-                            نسخ الرابط
-                          </button>
+                        <h4 className="font-medium mb-3">القنوات المضافة حالياً</h4>
+                        <div className="space-y-2">
+                          {trendingChannels.filter((c: YouTubeChannel) => c.status === 'featured').slice(0, 5).map((channel: YouTubeChannel) => (
+                            <div key={channel.channelId} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                              <div className="flex items-center space-x-2 space-x-reverse">
+                                <img src={channel.avatar} alt={channel.name} className="w-6 h-6 rounded-full" />
+                                <span className="text-sm">{channel.nameAr || channel.name}</span>
+                              </div>
+                              <span className="text-xs text-green-600 font-medium">✓ نشطة</span>
+                            </div>
+                          ))}
+                          {trendingChannels.filter((c: YouTubeChannel) => c.status === 'featured').length === 0 && (
+                            <p className="text-sm text-gray-500 text-center py-2">لا توجد قنوات مميزة - أضف قنوات من التبويب أعلاه</p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -968,23 +865,23 @@ export default function YouTubeManagementPage() {
                   {/* Quick Actions */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="bg-white border border-gray-200 rounded-lg p-6">
-                      <h3 className="font-semibold text-gray-900 mb-4">كيفية الاستخدام</h3>
+                      <h3 className="font-semibold text-gray-900 mb-4">إضافة قنوات جديدة</h3>
                       <div className="space-y-3 text-sm text-gray-600">
                         <div className="flex items-start space-x-2">
                           <span className="text-[#EC4E20] font-bold">1.</span>
-                          <p>انقر على "نسخ" بجانب الدولة المطلوبة</p>
-                        </div>
-                        <div className="flex items-start space-x-2">
-                          <span className="text-[#EC4E20] font-bold">2.</span>
                           <p>انتقل إلى تبويب "القنوات المميزة"</p>
                         </div>
                         <div className="flex items-start space-x-2">
+                          <span className="text-[#EC4E20] font-bold">2.</span>
+                          <p>انقر "إضافة قناة مميزة"</p>
+                        </div>
+                        <div className="flex items-start space-x-2">
                           <span className="text-[#EC4E20] font-bold">3.</span>
-                          <p>الصق الرابط في حقل "Channel URL"</p>
+                          <p>أدخل رابط قناة اليوتيوب العربية</p>
                         </div>
                         <div className="flex items-start space-x-2">
                           <span className="text-[#EC4E20] font-bold">4.</span>
-                          <p>احفظ وستظهر الفيديوهات الرائجة</p>
+                          <p>غيّر الحالة إلى "مميز" لتظهر في الصفحة الرئيسية</p>
                         </div>
                       </div>
                     </div>
@@ -994,42 +891,42 @@ export default function YouTubeManagementPage() {
                       <div className="space-y-2 text-sm text-gray-600">
                         <div className="flex justify-between">
                           <span>المصدر:</span>
-                          <span className="font-medium text-green-600">Replit مباشر</span>
+                          <span className="font-medium text-green-600">YouTube RSS مباشر</span>
                         </div>
                         <div className="flex justify-between">
                           <span>التحديث:</span>
-                          <span className="font-medium">تلقائي كل 5 دقائق</span>
+                          <span className="font-medium">تلقائي كل 15 دقيقة</span>
                         </div>
                         <div className="flex justify-between">
-                          <span>المحتوى:</span>
-                          <span className="font-medium">عربي مفلتر</span>
+                          <span>القنوات النشطة:</span>
+                          <span className="font-medium">{trendingChannels.filter((c: YouTubeChannel) => c.status === 'featured').length} قناة</span>
                         </div>
                         <div className="flex justify-between">
                           <span>التكلفة:</span>
                           <span className="font-medium text-blue-600">مجاني 100%</span>
                         </div>
                         <div className="flex justify-between">
-                          <span>التوافق:</span>
-                          <span className="font-medium">جميع قارئات RSS</span>
+                          <span>APIs:</span>
+                          <span className="font-medium text-green-600">بدون اعتماد خارجي</span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Test RSS Feed */}
+                  {/* Channel Status */}
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h3 className="font-medium text-blue-900 mb-2">اختبار RSS Feed</h3>
+                    <h3 className="font-medium text-blue-900 mb-2">حالة النظام</h3>
                     <div className="text-sm text-blue-800 space-y-2">
-                      <p>لاختبار RSS feed، انقر على الرابط أدناه لمشاهدة المحتوى مباشرة:</p>
-                      <div className="bg-white p-3 rounded border">
-                        <a 
-                          href="/rss/youtube/trending/SA" 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 font-mono text-xs break-all"
-                        >
-                          {window.location.origin}/rss/youtube/trending/SA
-                        </a>
+                      <p>النظام يجلب الفيديوهات مباشرة من RSS feeds للقنوات المضافة:</p>
+                      <div className="grid grid-cols-2 gap-4 mt-3">
+                        <div className="bg-white p-2 rounded text-center">
+                          <div className="font-bold text-lg text-green-600">{trendingChannels.length}</div>
+                          <div className="text-xs text-gray-600">إجمالي القنوات</div>
+                        </div>
+                        <div className="bg-white p-2 rounded text-center">
+                          <div className="font-bold text-lg text-blue-600">{trendingChannels.filter((c: YouTubeChannel) => c.status === 'featured').length}</div>
+                          <div className="text-xs text-gray-600">قنوات مميزة</div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1039,87 +936,7 @@ export default function YouTubeManagementPage() {
           </div>
         </div>
 
-        {/* Add Video Modal */}
-        {showAddVideoModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-md">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold">إضافة فيديو مميز</h3>
-                <button
-                  onClick={() => setShowAddVideoModal(false)}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              
-              <form onSubmit={(e) => {
-                e.preventDefault();
-                const formData = new FormData(e.target as HTMLFormElement);
-                handleAddVideo(formData);
-              }}>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      رابط الفيديو
-                    </label>
-                    <input
-                      type="url"
-                      name="videoUrl"
-                      required
-                      placeholder="https://youtube.com/watch?v=..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      الحالة
-                    </label>
-                    <select
-                      name="status"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-                    >
-                      <option value="featured">مميز</option>
-                      <option value="active">نشط</option>
-                    </select>
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      الأولوية (0-100)
-                    </label>
-                    <input
-                      type="number"
-                      name="priority"
-                      min="0"
-                      max="100"
-                      defaultValue="0"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-                    />
-                  </div>
-                </div>
-                
-                <div className="flex space-x-3 space-x-reverse mt-6">
-                  <button
-                    type="submit"
-                    disabled={addVideoMutation.isPending}
-                    className="flex-1 px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#FF9505] transition-colors disabled:opacity-50"
-                  >
-                    {addVideoMutation.isPending ? 'جاري الإضافة...' : 'إضافة الفيديو'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddVideoModal(false)}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors"
-                  >
-                    إلغاء
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
+        {/* Video management modal removed - videos are now fetched directly from channels */}
 
         {/* Add Channel Modal */}
         {showAddChannelModal && (
