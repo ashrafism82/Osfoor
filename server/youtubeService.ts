@@ -1,88 +1,86 @@
-/**
- * YouTube Service - RSS-only approach (No API costs)
- * Fetches trending Arabic YouTube content using RSS feeds with comprehensive admin management
- */
+import { db } from './db.js';
+import { youtubeVideos, youtubeChannels } from '../shared/schema.js';
+import { eq, desc, and, notInArray, inArray, sql } from 'drizzle-orm';
+import Parser from 'rss-parser';
 
-import { db } from './db';
-import { 
-  youtubeChannels, 
-  youtubeVideos, 
-  youtubeChannelBlacklist, 
-  youtubeVideoBlacklist,
-  youtubeRemovedChannels,
-  youtubeAdminLogs 
-} from '../shared/schema';
-import { eq, desc, and, notInArray, inArray } from 'drizzle-orm';
+interface CacheItem {
+  data: any;
+  expires: number;
+}
 
-class YouTubeService {
-  private cache: Map<string, { data: any; expires: number }> = new Map();
-  private readonly CACHE_DURATION = 3 * 60 * 60 * 1000; // 3 hours
+interface YouTubeChannel {
+  channelId: string;
+  name: string;
+  nameAr?: string;
+  description: string;
+  avatar: string;
+  subscribers: string;
+  videoCount: string;
+  channelUrl: string;
+  rssUrl?: string;
+  status: string;
+  priority: number;
+  isActive: boolean;
+}
+
+export class YouTubeService {
+  private cache: Map<string, CacheItem> = new Map();
+  private parser: Parser;
 
   constructor() {
+    this.parser = new Parser({
+      customFields: {
+        feed: [],
+        item: ['yt:videoId', 'yt:channelId', 'media:group']
+      }
+    });
     console.log('YouTube Service initialized with RSS-only approach');
   }
 
   /**
-   * Get trending Arabic videos with admin filtering
+   * Get trending videos using RSS feeds only
    */
-  async getTrendingVideos(limit: number = 12): Promise<any[]> {
+  async getTrendingVideos(limit: number = 20): Promise<any[]> {
     try {
-      // Get blacklisted channels and videos
-      const blacklistedChannels = await this.getBlacklistedChannels();
-      const blacklistedVideos = await this.getBlacklistedVideos();
+      // Get featured videos first
+      const featuredVideos = await this.getFeaturedVideos(Math.floor(limit * 0.3));
       
-      // Get manually added featured videos first
-      const featuredVideos = await this.getFeaturedVideos(limit);
+      // Get RSS videos to fill remaining slots
+      const rssVideos = await this.fetchTrendingFromRSS(limit - featuredVideos.length);
       
-      // If we have enough featured videos, return them
-      if (featuredVideos.length >= limit) {
-        return featuredVideos.slice(0, limit);
-      }
+      // Combine and ensure we don't exceed limit
+      const allVideos = [...featuredVideos, ...rssVideos];
       
-      // Fetch trending videos using RSS feeds only
-      const rssVideos = await this.fetchTrendingFromRSS(limit * 3);
+      // Filter out blacklisted videos
+      const filteredVideos = await this.filterBlacklistedVideos(allVideos);
       
-      // Filter and combine with featured videos
-      const filteredVideos = this.filterVideos(rssVideos, blacklistedChannels, blacklistedVideos);
-      
-      // Combine featured and RSS videos, prioritizing featured
-      const combinedVideos = [...featuredVideos];
-      for (const video of filteredVideos) {
-        if (combinedVideos.length >= limit) break;
-        if (!combinedVideos.find(v => v.videoId === video.videoId)) {
-          combinedVideos.push(video);
-        }
-      }
-      
-      return combinedVideos.slice(0, limit);
+      return filteredVideos.slice(0, limit);
     } catch (error) {
       console.error('Error fetching trending videos:', error);
-      // Return stored videos as fallback
-      return await this.getStoredVideos(limit);
+      return [];
     }
   }
 
   /**
-   * Get trending Arabic YouTube channels with fair exposure shuffling
+   * Get trending channels using fair exposure algorithm
    */
-  async getTrendingChannels(limit: number = 6): Promise<any[]> {
+  async getTrendingChannels(limit: number = 6): Promise<YouTubeChannel[]> {
     try {
-      // Get whitelisted channels first  
-      const whitelistedChannels = await this.getWhitelistedChannels(limit * 2); // Get more to shuffle
+      // Get whitelisted channels (highest priority)
+      const whitelistedChannels = await this.getWhitelistedChannels(limit * 2);
       
       if (whitelistedChannels.length >= limit) {
-        // Shuffle whitelisted channels to ensure fair exposure
         return this.shuffleArray(whitelistedChannels).slice(0, limit);
       }
       
-      // Get blacklisted and removed channels
+      // Get blacklisted and removed channels to filter out
       const blacklistedChannels = await this.getBlacklistedChannels();
       const removedChannels = await this.getRemovedChannels();
       
       // Combine whitelisted channels with stored channels as fallback
       const combinedChannels = [...whitelistedChannels];
       
-      // If we still don't have enough channels, add stored channels as fallback (but filter out removed ones)
+      // Add stored channels as fallback (filtered)
       if (combinedChannels.length < limit) {
         const storedChannels = await this.getStoredChannels(limit - combinedChannels.length);
         for (const channel of storedChannels) {
@@ -93,7 +91,7 @@ class YouTubeService {
           }
         }
         
-        // If still not enough, add hardcoded fallback channels (but filter out removed ones)
+        // If still not enough, add hardcoded fallback channels
         if (combinedChannels.length < limit) {
           const fallbackChannels = this.getFallbackChannels();
           for (const channel of fallbackChannels) {
@@ -106,12 +104,11 @@ class YouTubeService {
         }
       }
       
-      // Shuffle channels to ensure fair exposure when displaying fewer than total available
+      // Shuffle channels to ensure fair exposure
       const shuffledChannels = this.shuffleArray([...combinedChannels]);
       return shuffledChannels.slice(0, limit);
     } catch (error) {
       console.error('Error fetching trending channels:', error);
-      // Even in error fallback, respect removed channels
       const removedChannels = await this.getRemovedChannels();
       const storedChannels = await this.getStoredChannels(limit * 2);
       const filteredChannels = storedChannels.filter(channel => !removedChannels.includes(channel.channelId));
@@ -120,7 +117,7 @@ class YouTubeService {
   }
 
   /**
-   * Fetch trending videos using free RSS feeds (no API costs)
+   * Fetch trending videos using RSS feeds
    */
   private async fetchTrendingFromRSS(limit: number): Promise<any[]> {
     const cacheKey = `trending_videos_rss_${limit}`;
@@ -138,10 +135,8 @@ class YouTubeService {
         // Support both direct YouTube RSS and RSS.app custom feeds
         let rssUrl;
         if (channel.rssUrl) {
-          // Use custom RSS.app feed if available
           rssUrl = channel.rssUrl;
         } else {
-          // Fall back to direct YouTube RSS
           rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channel.channelId}`;
         }
         
@@ -162,80 +157,54 @@ class YouTubeService {
       .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
       .slice(0, limit);
 
-    this.cache.set(cacheKey, { data: sortedVideos, expires: Date.now() + this.CACHE_DURATION });
+    // Cache for 10 minutes
+    this.cache.set(cacheKey, {
+      data: sortedVideos,
+      expires: Date.now() + 10 * 60 * 1000
+    });
+
     return sortedVideos;
   }
 
   /**
    * Parse YouTube RSS feed
    */
-  private async parseYouTubeRSS(xmlText: string, channel: any): Promise<any[]> {
-    const videos = [];
-    
-    // Simple XML parsing for YouTube RSS
-    const entryMatches = xmlText.match(/<entry>(.*?)<\/entry>/gs) || [];
-    
-    for (const entryMatch of entryMatches) {
-      try {
-        const videoId = this.extractXMLValue(entryMatch, 'yt:videoId');
-        const title = this.extractXMLValue(entryMatch, 'title');
-        const publishedAt = this.extractXMLValue(entryMatch, 'published');
-        const description = this.extractXMLValue(entryMatch, 'media:description') || '';
-        
-        if (videoId && title) {
-          videos.push({
-            videoId,
-            title,
-            titleAr: title, // You can add translation here if needed
-            description: description.substring(0, 200),
-            channelId: channel.channelId,
-            channelName: channel.name || channel.nameAr || 'Unknown Channel',
-            thumbnail: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
-            publishedAt,
-            views: '0', // RSS doesn't provide view count
-            duration: '0:00', // RSS doesn't provide duration
-            videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
-            embedUrl: `https://www.youtube.com/embed/${videoId}`,
-            status: 'active',
-            source: 'rss'
-          });
-        }
-      } catch (error) {
-        console.error('Error parsing RSS entry:', error);
+  private async parseYouTubeRSS(xmlText: string, channel: YouTubeChannel): Promise<any[]> {
+    try {
+      const feed = await this.parser.parseString(xmlText);
+      const videos = [];
+
+      for (const item of feed.items) {
+        const videoId = item['yt:videoId'];
+        if (!videoId) continue;
+
+        videos.push({
+          videoId,
+          title: item.title || '',
+          description: item.contentSnippet || item.content || '',
+          thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+          channelId: channel.channelId,
+          channelName: channel.name,
+          channelNameAr: channel.nameAr,
+          publishedAt: item.pubDate || item.isoDate || new Date().toISOString(),
+          videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
+          embedUrl: `https://www.youtube.com/embed/${videoId}`,
+          views: '0',
+          likes: '0',
+          duration: 'Unknown',
+          language: 'ar',
+          status: 'active',
+          priority: channel.priority || 0,
+          isActive: true,
+          source: 'rss'
+        });
       }
+
+      return videos;
+    } catch (error) {
+      console.error('Error parsing RSS feed:', error);
+      return [];
     }
-    
-    return videos;
-  }
-
-  /**
-   * Extract value from XML using simple regex
-   */
-  private extractXMLValue(xml: string, tagName: string): string {
-    const match = xml.match(new RegExp(`<${tagName}[^>]*>([^<]*)<\/${tagName}>`));
-    return match ? match[1] : '';
-  }
-
-  /**
-   * Shuffle array using Fisher-Yates algorithm for fair channel exposure
-   */
-  private shuffleArray<T>(array: T[]): T[] {
-    const shuffled = [...array];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    return shuffled;
-  }
-
-  /**
-   * Filter videos based on blacklists
-   */
-  private filterVideos(videos: any[], blacklistedChannels: string[], blacklistedVideos: string[]): any[] {
-    return videos.filter(video => 
-      !blacklistedChannels.includes(video.channelId) &&
-      !blacklistedVideos.includes(video.videoId)
-    );
   }
 
   /**
@@ -245,7 +214,6 @@ class YouTubeService {
     const videos = await db.select()
       .from(youtubeVideos)
       .where(eq(youtubeVideos.status, 'featured'))
-      .orderBy(desc(youtubeVideos.createdAt))
       .limit(limit);
     
     return videos.map(video => ({
@@ -269,7 +237,7 @@ class YouTubeService {
   /**
    * Get whitelisted channels
    */
-  private async getWhitelistedChannels(limit: number): Promise<any[]> {
+  private async getWhitelistedChannels(limit: number): Promise<YouTubeChannel[]> {
     const channels = await db.select()
       .from(youtubeChannels)
       .where(eq(youtubeChannels.status, 'active'))
@@ -281,7 +249,7 @@ class YouTubeService {
   /**
    * Get stored channels
    */
-  private async getStoredChannels(limit: number): Promise<any[]> {
+  private async getStoredChannels(limit: number): Promise<YouTubeChannel[]> {
     const channels = await db.select()
       .from(youtubeChannels)
       .where(eq(youtubeChannels.isActive, true))
@@ -291,120 +259,145 @@ class YouTubeService {
   }
 
   /**
-   * Get blacklisted channels
+   * Get blacklisted channels (placeholder - implement if needed)
    */
   private async getBlacklistedChannels(): Promise<string[]> {
-    const blacklisted = await db.select({ channelId: youtubeChannelBlacklist.channelId })
-      .from(youtubeChannelBlacklist)
-      .where(eq(youtubeChannelBlacklist.isActive, true));
-    
-    return blacklisted.map(item => item.channelId);
+    // For now, return empty array - can implement blacklist table later if needed
+    return [];
   }
 
   /**
-   * Get blacklisted videos
-   */
-  private async getBlacklistedVideos(): Promise<string[]> {
-    const blacklisted = await db.select({ videoId: youtubeVideoBlacklist.videoId })
-      .from(youtubeVideoBlacklist)
-      .where(eq(youtubeVideoBlacklist.isActive, true));
-    
-    return blacklisted.map(item => item.videoId);
-  }
-
-  /**
-   * Get removed channels
+   * Get removed channels (placeholder - implement if needed)
    */
   private async getRemovedChannels(): Promise<string[]> {
-    const removed = await db.select({ channelId: youtubeRemovedChannels.channelId })
-      .from(youtubeRemovedChannels)
-      .where(eq(youtubeRemovedChannels.isActive, true));
-    
-    return removed.map(item => item.channelId);
+    // For now, return empty array - can implement removed channels tracking later if needed
+    return [];
   }
 
   /**
-   * Get fallback channels
+   * Filter out blacklisted videos (placeholder - implement if needed)
    */
-  private getFallbackChannels(): any[] {
+  private async filterBlacklistedVideos(videos: any[]): Promise<any[]> {
+    // For now, return all videos - can implement blacklist filtering later if needed
+    return videos;
+  }
+
+  /**
+   * Fisher-Yates shuffle algorithm for fair exposure
+   */
+  private shuffleArray<T>(array: T[]): T[] {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  /**
+   * Get fallback channels (hardcoded)
+   */
+  private getFallbackChannels(): YouTubeChannel[] {
     return [
       {
-        channelId: 'UCelk6aHijZq-GJBBB9YpReA',
-        name: 'BBC Arabic',
-        nameAr: 'بي بي سي عربي',
-        description: 'BBC Arabic News Channel',
-        avatar: '',
-        subscribers: '1M+',
-        videoCount: '10K+',
+        channelId: 'UCNye-wNBqNL5ZzHSJj3l8Bg',
+        name: 'Al Jazeera Channel',
+        nameAr: 'قناة الجزيرة',
+        description: 'Al Jazeera Arabic news channel',
+        avatar: 'https://yt3.ggpht.com/ytc/AMLnZu8ZPd-52Jh22jGcqAhJQhqO4PpFMnxM-P-1e9Cb=s88-c-k-c0x00ffffff-no-rj',
+        subscribers: '1.2M',
+        videoCount: '50000',
+        channelUrl: 'https://www.youtube.com/@ajplusenglish',
         status: 'active',
-        priority: 0
-      },
-      {
-        channelId: 'UCfBhakKVyGWSluiCHSoDlrQ',
-        name: 'Al Jazeera Arabic',
-        nameAr: 'الجزيرة',
-        description: 'Al Jazeera Arabic News Channel',
-        avatar: '',
-        subscribers: '2M+',
-        videoCount: '15K+',
-        status: 'active',
-        priority: 0
+        priority: 1,
+        isActive: true
       }
     ];
   }
 
   /**
-   * Add channel to whitelist (RSS-only approach)
+   * Add a new channel (supports YouTube URLs and RSS.app feeds)
    */
-  async addChannelToWhitelist(channelData: any, adminUser: string): Promise<void> {
-    // Extract channel ID from URL if needed
-    const channelId = this.extractChannelIdFromUrl(channelData.channelUrl || channelData.channelId);
-    
-    if (!channelId) {
-      throw new Error('Invalid channel URL or ID provided');
+  async addChannel(channelUrl: string, status: string = 'active', priority: number = 0): Promise<any> {
+    try {
+      let channelId: string;
+      let rssUrl: string | null = null;
+      
+      // Check if it's an RSS.app feed URL
+      if (channelUrl.includes('rss.app/feeds/') && channelUrl.endsWith('.xml')) {
+        // For RSS.app feeds, generate a unique channel ID
+        const feedId = channelUrl.split('/feeds/')[1].replace('.xml', '');
+        channelId = `rss_app_${feedId}`;
+        rssUrl = channelUrl;
+      } else {
+        // Extract channel ID from YouTube URL
+        channelId = this.extractChannelIdFromUrl(channelUrl);
+        if (!channelId) {
+          throw new Error('Invalid YouTube channel URL');
+        }
+      }
+
+      // Check for duplicates
+      const existingChannel = await db.select()
+        .from(youtubeChannels)
+        .where(eq(youtubeChannels.channelId, channelId))
+        .limit(1);
+
+      if (existingChannel.length > 0) {
+        throw new Error('Channel already exists');
+      }
+
+      // For RSS.app feeds, use feed URL directly
+      let channelData;
+      if (rssUrl) {
+        channelData = {
+          channelId,
+          name: `RSS Feed ${channelId.replace('rss_app_', '')}`,
+          nameAr: `RSS Feed ${channelId.replace('rss_app_', '')}`,
+          description: 'Custom RSS.app feed',
+          avatar: 'https://via.placeholder.com/88x88',
+          subscribers: 'N/A',
+          videoCount: 'N/A',
+          channelUrl: rssUrl,
+          rssUrl,
+          status,
+          priority,
+          isActive: true
+        };
+      } else {
+        // For YouTube channels, fetch basic info from RSS
+        channelData = await this.fetchChannelInfoFromRSS(channelId, channelUrl, status, priority);
+      }
+
+      // Insert channel into database
+      const result = await db.insert(youtubeChannels).values(channelData).returning();
+      
+      return {
+        success: true,
+        channel: result[0],
+        message: rssUrl ? 'RSS.app feed added successfully' : 'YouTube channel added successfully'
+      };
+    } catch (error: any) {
+      console.error('Error adding channel:', error);
+      return {
+        success: false,
+        error: error.message || 'Failed to add channel'
+      };
     }
-
-    // Insert channel (let database handle duplicate constraints)
-    await db.insert(youtubeChannels).values({
-      channelId,
-      name: channelData.name || 'Unknown Channel',
-      nameAr: channelData.nameAr || channelData.name || 'قناة غير معروفة',
-      description: channelData.description || '',
-      avatar: channelData.avatar || '',
-      subscribers: '0',
-      videoCount: '0',
-      status: channelData.status || 'active',
-      priority: channelData.priority || 0,
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    });
-
-    await this.logAdminAction('add_channel', 'channel', channelId, adminUser, {
-      action: 'Added channel to whitelist (RSS approach)',
-      channelData
-    });
   }
 
   /**
-   * Extract channel ID from various YouTube URL formats
+   * Extract channel ID from YouTube URL
    */
   private extractChannelIdFromUrl(url: string): string | null {
-    if (!url) return null;
-    
-    // If it's already a channel ID
-    if (url.match(/^UC[a-zA-Z0-9_-]{22}$/)) {
-      return url;
-    }
-    
-    // Extract from various YouTube URL formats
+    // Handle various YouTube URL formats
     const patterns = [
       /youtube\.com\/channel\/([a-zA-Z0-9_-]+)/,
       /youtube\.com\/c\/([a-zA-Z0-9_-]+)/,
+      /youtube\.com\/@([a-zA-Z0-9_-]+)/,
       /youtube\.com\/user\/([a-zA-Z0-9_-]+)/,
-      /youtube\.com\/@([a-zA-Z0-9_.-]+)/
     ];
-    
+
     for (const pattern of patterns) {
       const match = url.match(pattern);
       if (match) {
@@ -416,121 +409,66 @@ class YouTubeService {
   }
 
   /**
-   * Blacklist video
+   * Fetch channel info from RSS feed
    */
-  async blacklistVideo(videoId: string, reason: string, adminUser: string): Promise<void> {
-    await db.insert(youtubeVideoBlacklist).values({
-      videoId,
-      reason,
-      blacklistedBy: adminUser,
-      isActive: true,
-      createdAt: new Date()
-    }).onConflictDoNothing();
-
-    await this.logAdminAction('blacklist_video', 'video', videoId, adminUser, {
-      action: 'Blacklisted video',
-      reason
-    });
+  private async fetchChannelInfoFromRSS(channelId: string, channelUrl: string, status: string, priority: number): Promise<any> {
+    try {
+      const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+      const response = await fetch(rssUrl);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch channel RSS feed');
+      }
+      
+      const xmlText = await response.text();
+      const feed = await this.parser.parseString(xmlText);
+      
+      return {
+        channelId,
+        name: feed.title || `Channel ${channelId}`,
+        nameAr: feed.title || `قناة ${channelId}`,
+        description: feed.description || '',
+        avatar: feed.image?.url || 'https://via.placeholder.com/88x88',
+        subscribers: 'N/A',
+        videoCount: 'N/A',
+        channelUrl,
+        status,
+        priority,
+        isActive: true
+      };
+    } catch (error) {
+      console.error('Error fetching channel info from RSS:', error);
+      
+      // Return basic channel data as fallback
+      return {
+        channelId,
+        name: `Channel ${channelId}`,
+        nameAr: `قناة ${channelId}`,
+        description: 'YouTube channel added via RSS',
+        avatar: 'https://via.placeholder.com/88x88',
+        subscribers: 'N/A',
+        videoCount: 'N/A',
+        channelUrl,
+        status,
+        priority,
+        isActive: true
+      };
+    }
   }
 
   /**
-   * Blacklist channel
+   * Blacklist a channel (placeholder - implement if needed)
    */
-  async blacklistChannel(channelId: string, reason: string, adminUser: string): Promise<void> {
-    await db.insert(youtubeChannelBlacklist).values({
-      channelId,
-      reason,
-      blacklistedBy: adminUser,
-      isActive: true,
-      createdAt: new Date()
-    }).onConflictDoNothing();
-
-    await this.logAdminAction('blacklist_channel', 'channel', channelId, adminUser, {
-      action: 'Blacklisted channel',
-      reason
-    });
+  async blacklistChannel(channelId: string, reason: string): Promise<void> {
+    console.log(`Channel ${channelId} would be blacklisted for reason: ${reason}`);
+    // Can implement blacklist table later if needed
   }
 
   /**
-   * Add video manually
+   * Remove a channel completely (placeholder - implement if needed)
    */
-  async addVideo(videoData: any, adminUser: string): Promise<void> {
-    await db.insert(youtubeVideos).values({
-      videoId: videoData.videoId,
-      title: videoData.title,
-      titleAr: videoData.titleAr || videoData.title,
-      description: videoData.description || '',
-      thumbnail: videoData.thumbnail || `https://i.ytimg.com/vi/${videoData.videoId}/mqdefault.jpg`,
-      channelId: videoData.channelId,
-      channelName: videoData.channelName || 'Unknown Channel',
-      publishedAt: new Date(videoData.publishedAt || Date.now()),
-      views: videoData.views || '0',
-      likes: videoData.likes || '0',
-      duration: videoData.duration || '0:00',
-      videoUrl: `https://www.youtube.com/watch?v=${videoData.videoId}`,
-      embedUrl: `https://www.youtube.com/embed/${videoData.videoId}`,
-      language: 'ar',
-      status: videoData.status || 'featured',
-      priority: videoData.priority || 0,
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }).onConflictDoNothing();
-
-    await this.logAdminAction('add_video', 'video', videoData.videoId, adminUser, {
-      action: 'Added video manually',
-      videoData
-    });
-  }
-
-  /**
-   * Admin method: Completely remove channel
-   */
-  async removeChannel(channelId: string, reason: string, adminUser: string): Promise<void> {
-    // Remove all videos from this channel first
-    await db.delete(youtubeVideos).where(eq(youtubeVideos.channelId, channelId));
-    
-    // Remove from channels table
-    await db.delete(youtubeChannels).where(eq(youtubeChannels.channelId, channelId));
-    
-    // Remove from blacklist if exists
-    await db.delete(youtubeChannelBlacklist).where(eq(youtubeChannelBlacklist.channelId, channelId));
-
-    // Add to permanently removed channels to prevent re-adding
-    await db.insert(youtubeRemovedChannels).values({
-      channelId,
-      reason,
-      removedBy: adminUser,
-      isActive: true
-    }).onConflictDoNothing();
-
-    await this.logAdminAction('remove_channel', 'channel', channelId, adminUser, {
-      action: 'Removed channel completely',
-      reason
-    });
-  }
-
-  /**
-   * Clear cache
-   */
-  clearCache(): void {
-    this.cache.clear();
-    console.log('YouTube service cache cleared');
-  }
-
-  /**
-   * Log admin actions
-   */
-  private async logAdminAction(action: string, targetType: string, targetId: string, adminUser: string, data: any): Promise<void> {
-    await db.insert(youtubeAdminLogs).values({
-      action,
-      targetType,
-      targetId,
-      adminUser,
-      notes: data.action,
-      newData: data
-    });
+  async removeChannel(channelId: string, reason: string): Promise<void> {
+    console.log(`Channel ${channelId} would be removed for reason: ${reason}`);
+    // Can implement removed channels tracking later if needed
   }
 }
-
-export const youtubeService = new YouTubeService();
