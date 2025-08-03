@@ -16,6 +16,13 @@ Preferred communication style: Simple, everyday language.
 - **Modular Design**: Service-based architecture for maintainability and extensibility.
 
 ### Recent Bug Fixes & Performance Optimizations (August 2025)
+- **YouTube Channel Removal System Fix (August 3, 2025)**: Resolved critical issue where removed channels were automatically re-added by fallback system:
+  - Removed AlJazeera from hardcoded fallback channels list in YouTubeService
+  - Implemented proper removed channels tracking with in-memory cache system
+  - Added pre-population of removed channels cache on service initialization
+  - Enhanced removal API with existence validation and detailed logging
+  - Fixed root cause where getFallbackChannels() was bypassing removal decisions
+  - Channel removals now persist permanently without automatic re-addition
 - **Direct RSS Feed Serving from Replit (August 3, 2025)**: Implemented complete self-contained RSS feed system eliminating external hosting requirements:
   - Created direct RSS endpoints: `/rss/youtube/trending/{region}` for country-specific feeds
   - Added multi-region RSS endpoint: `/rss/youtube/trending/multi-region` combining multiple Arabic countries
