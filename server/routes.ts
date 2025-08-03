@@ -1773,14 +1773,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { channelId } = req.params;
       const { reason, adminUser } = req.body;
       
+      console.log(`🗑️ Channel removal request: ${channelId} by ${adminUser || 'admin'} for reason: ${reason || 'Admin decision'}`);
+      
+      // Check if channel exists first
+      const channelExists = await youtubeService.channelExists(channelId);
+      
+      if (!channelExists) {
+        console.log(`⚠️ Channel ${channelId} not found - may have been already removed`);
+        res.json({ 
+          message: "Channel not found - may have been already removed",
+          alreadyRemoved: true 
+        });
+        return;
+      }
+
       await youtubeService.removeChannel(channelId, reason || 'Admin decision', adminUser || 'admin');
       
-      // Cache is already cleared inside removeChannel method
-      
-      res.json({ message: "Channel removed successfully" });
+      res.json({ message: "Channel removed successfully", channelId });
     } catch (error) {
-      console.error("Error removing channel:", error);
-      res.status(500).json({ message: "Failed to remove channel" });
+      console.error("❌ Error removing channel:", error);
+      res.status(500).json({ message: "Failed to remove channel", error: error.message });
     }
   });
 

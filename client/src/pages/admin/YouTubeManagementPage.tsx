@@ -171,17 +171,37 @@ export default function YouTubeManagementPage() {
   // Remove channel mutation
   const removeChannelMutation = useMutation({
     mutationFn: async ({ channelId, reason }: { channelId: string; reason: string }) => {
+      console.log(`🗑️ Attempting to remove channel: ${channelId}`);
       const response = await fetch(`/api/youtube/channels/${channelId}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason, adminUser: 'admin' }),
       });
-      if (!response.ok) throw new Error('Failed to remove channel');
-      return response.json();
+      
+      const result = await response.json();
+      
+      if (!response.ok) {
+        console.error('Failed to remove channel:', result);
+        throw new Error(result.message || 'Failed to remove channel');
+      }
+      
+      console.log('✅ Channel removal response:', result);
+      return result;
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
+      if (result.alreadyRemoved) {
+        console.log('⚠️ Channel was already removed');
+      } else {
+        console.log('✅ Channel removed successfully');
+      }
+      
+      // Force cache invalidation and refetch
       queryClient.invalidateQueries({ queryKey: ['/api/youtube/trending-channels'] });
+      queryClient.refetchQueries({ queryKey: ['/api/youtube/trending-channels'] });
     },
+    onError: (error) => {
+      console.error('❌ Error removing channel:', error);
+    }
   });
 
   const formatViews = (views: string) => {

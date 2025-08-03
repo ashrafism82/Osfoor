@@ -513,20 +513,68 @@ export class YouTubeService {
   }
 
   /**
+   * Check if a channel exists in the database
+   */
+  async channelExists(channelId: string): Promise<boolean> {
+    try {
+      const channel = await db.select()
+        .from(youtubeChannels)
+        .where(eq(youtubeChannels.channelId, channelId))
+        .limit(1);
+      
+      return channel.length > 0;
+    } catch (error) {
+      console.error(`Error checking if channel ${channelId} exists:`, error);
+      return false;
+    }
+  }
+
+  /**
    * Remove a channel completely
    */
-  async removeChannel(channelId: string, reason: string): Promise<void> {
+  async removeChannel(channelId: string, reason: string, adminUser: string = 'admin'): Promise<void> {
     try {
-      // Delete the channel from database
+      // Check if channel exists first
+      const exists = await this.channelExists(channelId);
+      if (!exists) {
+        console.log(`Channel ${channelId} not found in database - may have been already removed`);
+        // Still clear cache in case of stale data
+        this.clearCache();
+        return;
+      }
+
+      // First, remove all videos from this channel
+      const videosToDelete = await db.select()
+        .from(youtubeVideos)
+        .where(eq(youtubeVideos.channelId, channelId));
+      
+      const deletedVideosCount = videosToDelete.length;
+      
+      await db.delete(youtubeVideos)
+        .where(eq(youtubeVideos.channelId, channelId));
+      
+      // Remove the channel from database
       await db.delete(youtubeChannels)
         .where(eq(youtubeChannels.channelId, channelId));
       
-      console.log(`Channel ${channelId} removed successfully for reason: ${reason}`);
+      // Remove from blacklist if exists (we'll add blacklist table support later)
+      // await db.delete(youtubeChannelBlacklist).where(eq(youtubeChannelBlacklist.channelId, channelId));
+
+      // Add to permanently removed channels to prevent re-adding (we'll add this table later)
+      // await db.insert(youtubeRemovedChannels).values({
+      //   channelId,
+      //   reason,
+      //   removedBy: adminUser,
+      //   isActive: true
+      // }).onConflictDoNothing();
+
+      console.log(`✅ Channel ${channelId} removed successfully by ${adminUser} for reason: ${reason}`);
+      console.log(`📹 Removed ${deletedVideosCount} associated videos`);
       
       // Clear cache to refresh data
       this.clearCache();
     } catch (error) {
-      console.error(`Error removing channel ${channelId}:`, error);
+      console.error(`❌ Error removing channel ${channelId}:`, error);
       throw error;
     }
   }
