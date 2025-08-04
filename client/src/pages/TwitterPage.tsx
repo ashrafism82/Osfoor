@@ -114,7 +114,7 @@ export default function TwitterPage() {
             <div className="flex items-center justify-center gap-2">
               <Lightbulb className="h-5 w-5 text-[#EC4E20]" />
               <p className="text-gray-600">
-                لعرض محتواك هنا، أضف <span className="font-bold text-[#EC4E20] bg-orange-50 px-2 py-1 rounded" dir="ltr">#عصفور</span> في وصف التغريدة
+                لعرض محتواك هنا، أضف <span className="font-bold text-[#EC4E20] bg-orange-50 px-2 py-1 rounded" dir="ltr">#osfoor_news</span> في وصف التغريدة
               </p>
             </div>
           </div>
