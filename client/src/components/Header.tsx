@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Search, Menu, ChevronDown, Globe, X, Sun, Moon, Youtube } from "lucide-react";
-import { SiX } from "react-icons/si";
+import { Search, Menu, ChevronDown, Globe, X, Sun, Moon } from "lucide-react";
+import { SiX, SiYoutube } from "react-icons/si";
 import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -160,7 +160,7 @@ export function Header({}: HeaderProps) {
                       rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
                     >
                       {/* Special icons for YouTube and Twitter */}
-                      {item.slug === 'youtube' && <Youtube className="h-4 w-4 mr-1" />}
+                      {item.slug === 'youtube' && <SiYoutube className="h-4 w-4 mr-1" />}
                       {item.slug === 'twitter' && <SiX className="h-4 w-4 mr-1" />}
                       
                       {/* Show text only for items that don't have special icons */}
@@ -286,7 +286,7 @@ export function Header({}: HeaderProps) {
                         rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
                       >
                         {/* Special icons for YouTube and Twitter in mobile */}
-                        {item.slug === 'youtube' && <Youtube className="h-4 w-4 mr-2" />}
+                        {item.slug === 'youtube' && <SiYoutube className="h-4 w-4 mr-2" />}
                         {item.slug === 'twitter' && <SiX className="h-4 w-4 mr-2" />}
                         
                         {/* Show text for all items in mobile menu */}
