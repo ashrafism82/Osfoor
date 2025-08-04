@@ -65,7 +65,7 @@ Preferred communication style: Simple, everyday language.
 - **Claude API (claude-sonnet-4-20250514)**: AI-based contextual translation.
 
 ### External Services & APIs
-- **SendGrid**: Email delivery service.
+- **SendGrid**: Email delivery service using latest @sendgrid/mail v8+ API with enhanced error handling and domain verification.
 - **Google Analytics**: User behavior tracking.
 - **Social Media APIs**: YouTube (via RSS) and Twitter for content integration.
 - **Kit (formerly ConvertKit)**: Email marketing platform integration.

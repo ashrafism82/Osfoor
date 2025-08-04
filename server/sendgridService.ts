@@ -1,9 +1,9 @@
 /**
- * SendGrid Email Service
+ * SendGrid Email Service - Updated for 2025 API v3
  * Handles transactional emails for contact forms, notifications, and system alerts
  */
 
-import { MailService } from '@sendgrid/mail';
+import sgMail from '@sendgrid/mail';
 
 interface EmailParams {
   to: string;
@@ -23,7 +23,6 @@ interface ContactFormNotification {
 }
 
 class SendGridService {
-  private mailService: MailService | null = null;
   private isConfigured: boolean = false;
 
   constructor() {
@@ -32,8 +31,8 @@ class SendGridService {
       return;
     }
 
-    this.mailService = new MailService();
-    this.mailService.setApiKey(process.env.SENDGRID_API_KEY);
+    // Set API key using the updated method
+    sgMail.setApiKey(process.env.SENDGRID_API_KEY);
     this.isConfigured = true;
     
     console.log('SendGrid configured successfully for transactional emails');
@@ -46,7 +45,7 @@ class SendGridService {
     adminEmail: string,
     formData: ContactFormNotification
   ): Promise<boolean> {
-    if (!this.isConfigured || !this.mailService) {
+    if (!this.isConfigured) {
       console.error('SendGrid not configured - cannot send contact form notification');
       return false;
     }
@@ -59,26 +58,49 @@ class SendGridService {
       const emailHtml = this.generateContactFormHTML(formData);
       const emailText = this.generateContactFormText(formData);
 
-      await this.mailService.send({
+      const msg = {
         to: adminEmail,
-        from: 'admin@osfoor.news', // Change this to a verified email in your SendGrid account
+        from: 'admin@osfoor.news', // Must be verified in SendGrid
         subject: emailSubject,
         text: emailText,
         html: emailHtml,
         replyTo: formData.email
-      });
+      };
+
+      await sgMail.send(msg);
 
       console.log(`Contact form notification sent to ${adminEmail} for ${formData.name}`);
       return true;
     } catch (error: any) {
       console.error('SendGrid contact form notification error:', error);
       
-      if (error.code === 403) {
-        console.error('❌ SendGrid Domain Verification Required:');
-        console.error('   1. Go to https://app.sendgrid.com/');
-        console.error('   2. Settings → Sender Authentication');
-        console.error('   3. Verify domain "osfoor.news" or email "admin@osfoor.news"');
-        console.error('   4. Update the "from" email in sendgridService.ts to a verified address');
+      // Enhanced error handling for different error types
+      if (error.response) {
+        const { statusCode, body } = error.response;
+        
+        switch (statusCode) {
+          case 401:
+            console.error('❌ SendGrid Authentication Error: Invalid API key');
+            break;
+          case 403:
+            console.error('❌ SendGrid Domain Verification Required:');
+            console.error('   1. Go to https://app.sendgrid.com/');
+            console.error('   2. Settings → Sender Authentication');
+            console.error('   3. Verify domain "osfoor.news" or email "admin@osfoor.news"');
+            console.error('   4. Ensure sender email is verified');
+            break;
+          case 413:
+            console.error('❌ SendGrid Error: Email content too large');
+            break;
+          case 429:
+            console.error('❌ SendGrid Rate Limit: Too many requests');
+            if (error.response.headers['retry-after']) {
+              console.error(`   Retry after: ${error.response.headers['retry-after']} seconds`);
+            }
+            break;
+          default:
+            console.error(`❌ SendGrid Error ${statusCode}:`, body);
+        }
       }
       
       return false;
@@ -89,24 +111,31 @@ class SendGridService {
    * Send generic email
    */
   async sendEmail(params: EmailParams): Promise<boolean> {
-    if (!this.isConfigured || !this.mailService) {
+    if (!this.isConfigured) {
       console.error('SendGrid not configured - cannot send email');
       return false;
     }
 
     try {
-      await this.mailService.send({
+      const msg = {
         to: params.to,
         from: params.from,
         subject: params.subject,
         text: params.text,
         html: params.html,
-      });
+      };
+
+      await sgMail.send(msg);
       
       console.log(`Email sent successfully to ${params.to}`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('SendGrid email error:', error);
+      
+      if (error.response) {
+        console.error(`SendGrid Error ${error.response.statusCode}:`, error.response.body);
+      }
+      
       return false;
     }
   }
