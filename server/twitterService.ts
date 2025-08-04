@@ -683,10 +683,10 @@ export class TwitterService {
         try {
           const username = profile.handle.replace('@', '');
           
-          // Generate sample tweets for demonstration (in production, you'd use RSS.app feeds)
-          const sampleTweets = await this.generateSampleTweets(profile);
+          // Fetch tweets from RSS.app feeds (authentic data only)
+          const tweets = await this.fetchTweetsFromRSSFeeds(profile);
           
-          for (const tweet of sampleTweets) {
+          for (const tweet of tweets) {
             try {
               // Check if tweet already exists
               const existingTweet = await db.select()
@@ -726,42 +726,12 @@ export class TwitterService {
   }
 
   /**
-   * Generate sample tweets for demonstration (replace with RSS.app integration)
+   * Fetch tweets from RSS.app feeds (placeholder for actual RSS integration)
    */
-  private async generateSampleTweets(profile: any): Promise<any[]> {
-    const tweets = [];
-    const tweetCount = Math.floor(Math.random() * 3) + 1; // 1-3 tweets per profile
-    
-    const sampleContents = [
-      'مرحباً بكم في منصة عصفور للأخبار العربية 🌟',
-      'تطوير جديد في تقنيات الذكاء الاصطناعي يغير المشهد التقني',
-      'أخبار مهمة من الشرق الأوسط اليوم #عصفور',
-      'تحديث جديد على منصات التواصل الاجتماعي',
-      'نصائح مفيدة للاستفادة من التكنولوجيا الحديثة'
-    ];
-    
-    for (let i = 0; i < tweetCount; i++) {
-      const tweetId = `${Date.now()}_${profile.id}_${i}`;
-      const content = sampleContents[Math.floor(Math.random() * sampleContents.length)];
-      
-      tweets.push({
-        tweetId,
-        username: profile.username,
-        handle: profile.handle,
-        content,
-        likeCount: Math.floor(Math.random() * 100) + 1,
-        retweetCount: Math.floor(Math.random() * 50) + 1,
-        replyCount: Math.floor(Math.random() * 20) + 1,
-        publishedAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-        tweetUrl: `https://x.com/${profile.username}/status/${tweetId}`,
-        hashtags: content.includes('#عصفور') ? ['#عصفور'] : [],
-        language: 'ar',
-        status: 'active',
-        isActive: true
-      });
-    }
-    
-    return tweets;
+  private async fetchTweetsFromRSSFeeds(profile: any): Promise<any[]> {
+    // In production, this would fetch from RSS.app feeds for Twitter accounts
+    // For now, return empty array as we only work with authentic data
+    return [];
   }
 
   /**
