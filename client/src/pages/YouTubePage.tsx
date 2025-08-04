@@ -11,7 +11,7 @@ export default function YouTubePage() {
   
   // Fetch trending videos from our YouTube API
   const { data: trendingVideos = [], isLoading: videosLoading } = useQuery({
-    queryKey: ['/api/youtube/trending-videos'],
+    queryKey: ['/api/youtube/trending-videos', 'page', 12],
     queryFn: async () => {
       const response = await fetch('/api/youtube/trending-videos?limit=12');
       if (!response.ok) throw new Error('Failed to fetch trending videos');

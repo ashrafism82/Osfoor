@@ -106,7 +106,7 @@ export function AdminControlledNewsFixed() {
 
   // YouTube and Twitter content - optimized for faster loading
   const { data: youtubeTrending = [] } = useQuery({
-    queryKey: ['/api/youtube/trending-videos'],
+    queryKey: ['/api/youtube/trending-videos', 'homepage', 3],
     queryFn: async () => {
       try {
         const response = await fetch('/api/youtube/trending-videos?limit=3'); // Reduced limit for faster loading
