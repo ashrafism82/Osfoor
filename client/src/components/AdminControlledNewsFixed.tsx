@@ -561,8 +561,20 @@ export function AdminControlledNewsFixed() {
               >
                 <div className="flex gap-2">
                   <div className="flex-shrink-0">
-                    <div className="w-6 h-6 bg-gray-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                      {tweet.username.charAt(0)}
+                    <div className="w-6 h-6 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                      <img 
+                        src={tweet.avatar || `https://unavatar.io/twitter/${tweet.username}`}
+                        alt={`${tweet.username} avatar`}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = 'none';
+                          target.nextElementSibling!.style.display = 'flex';
+                        }}
+                      />
+                      <div className="w-full h-full bg-gray-500 rounded-full flex items-center justify-center text-white text-xs font-bold hidden">
+                        {tweet.username.charAt(0)}
+                      </div>
                     </div>
                   </div>
                   <div className="flex-1 min-w-0">
