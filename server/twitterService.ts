@@ -227,7 +227,7 @@ export class TwitterService {
         location: profile.location || undefined,
         website: profile.website || undefined,
         joinedDate: profile.joinedDate || undefined,
-        status: profile.status,
+        status: profile.status || 'active',
         priority: profile.priority,
         isActive: profile.isActive || false
       }));
@@ -340,7 +340,7 @@ export class TwitterService {
         location: profile.location || undefined,
         website: profile.website || undefined,
         joinedDate: profile.joinedDate || undefined,
-        status: profile.status,
+        status: profile.status || 'active',
         priority: profile.priority,
         isActive: profile.isActive || false
       }));
