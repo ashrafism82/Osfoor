@@ -594,7 +594,7 @@ export class TwitterService {
   /**
    * Clear cache
    */
-  private clearCache(): void {
+  public clearCache(): void {
     this.cache.clear();
   }
 }

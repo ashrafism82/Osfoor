@@ -523,7 +523,7 @@ export default function TwitterManagementPage() {
                           <span className="font-medium">{tweet.username}</span>
                           <span className="text-gray-500">{tweet.handle}</span>
                           <span className="text-xs text-gray-400">
-                            {new Date(tweet.publishedAt).toLocaleDateString('ar')}
+                            {tweet.publishedAt ? new Date(tweet.publishedAt).toLocaleDateString('ar') : 'غير محدد'}
                           </span>
                         </div>
                         <p className="text-gray-900 mb-2">{tweet.content}</p>
@@ -545,7 +545,7 @@ export default function TwitterManagementPage() {
                       
                       <div className="flex items-center gap-2">
                         <select
-                          value={tweet.status}
+                          value={tweet.status || 'active'}
                           onChange={(e) => {
                             // Handle tweet status update
                             console.log('Update tweet status:', tweet.tweetId, e.target.value);
@@ -663,7 +663,7 @@ export default function TwitterManagementPage() {
                         {editingProfile === profile.handle ? (
                           <>
                             <select
-                              defaultValue={profile.status}
+                              defaultValue={profile.status || 'active'}
                               className="text-sm border border-gray-300 rounded px-2 py-1 flex-1 mr-2"
                               onChange={(e) => {
                                 updateProfileStatusMutation.mutate({
