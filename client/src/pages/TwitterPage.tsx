@@ -244,6 +244,7 @@ export default function TwitterPage() {
                           <span 
                             key={index}
                             className="text-[#EC4E20] bg-orange-50 px-2 py-1 rounded text-sm font-medium"
+                            dir="ltr"
                           >
                             {hashtag}
                           </span>
