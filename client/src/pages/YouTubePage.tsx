@@ -156,9 +156,7 @@ export default function YouTubePage() {
                       </div>
                     </a>
                   </div>
-                  <div className="absolute bottom-2 right-2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
-                    {video.duration}
-                  </div>
+
                   {video.status === 'featured' && (
                     <div className="absolute top-2 right-2 bg-[#EC4E20] text-white text-xs px-2 py-1 rounded">
                       مميز
