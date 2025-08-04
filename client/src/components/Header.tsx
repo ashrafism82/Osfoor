@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Menu, ChevronDown, ChevronRight, Globe, X, Sun, Moon } from "lucide-react";
+import { Search, Menu, ChevronDown, ChevronRight, X, Sun, Moon } from "lucide-react";
 import { SiX, SiYoutube } from "react-icons/si";
 import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
@@ -122,7 +122,6 @@ export function Header({}: HeaderProps) {
                   return (
                     <div key={item.id} className="relative group">
                       <button className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium flex items-center">
-                        {item.nameAr === 'الدول' ? <Globe className="h-4 w-4 mr-2" /> : null}
                         {item.nameAr}
                         <ChevronDown className="mr-1 h-4 w-4" />
                       </button>
