@@ -371,14 +371,14 @@ export default function TwitterManagementPage() {
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
             <SiX className="h-6 w-6 text-[#EC4E20]" />
-            إدارة X
+            إدارة اكس
           </h1>
           <button
             onClick={() => setShowAddProfileModal(true)}
             className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[#EC4E20] hover:bg-[#d63916] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#EC4E20]"
           >
             <Plus className="h-4 w-4 ml-2" />
-            إضافة حساب X
+            إضافة حساب اكس
           </button>
         </div>
 
@@ -580,7 +580,7 @@ export default function TwitterManagementPage() {
               <div className="mb-4">
                 <h2 className="text-lg font-semibold">الحسابات المميزة</h2>
                 <p className="text-sm text-gray-600 mt-1">
-                  إدارة حسابات X المضافة وضبط حالتها
+                  إدارة حسابات اكس المضافة وضبط حالتها
                 </p>
               </div>
 
@@ -810,7 +810,7 @@ export default function TwitterManagementPage() {
                 <div className="space-y-2 text-sm text-gray-600">
                   <div className="flex items-start space-x-2">
                     <span className="text-[#EC4E20] font-bold">•</span>
-                    <p>RSS.app يوفر feeds مخصصة لمحتوى X معين</p>
+                    <p>RSS.app يوفر feeds مخصصة لمحتوى اكس معين</p>
                   </div>
                   <div className="flex items-start space-x-2">
                     <span className="text-[#EC4E20] font-bold">•</span>
@@ -832,7 +832,7 @@ export default function TwitterManagementPage() {
           {/* System Information Tab */}
           {activeTab === 'system-info' && (
             <div className="space-y-6">
-              <h2 className="text-lg font-semibold">إعدادات X</h2>
+              <h2 className="text-lg font-semibold">إعدادات اكس</h2>
               
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                 <div className="flex items-center">
@@ -841,7 +841,7 @@ export default function TwitterManagementPage() {
                   </div>
                   <div className="mr-3">
                     <p className="text-sm font-medium text-green-800">
-                      نظام X نشط بنجاح
+                      نظام اكس نشط بنجاح
                     </p>
                     <p className="text-xs text-green-600 mt-1">
                       يتم جلب المحتوى من RSS feeds والحسابات المضافة مجاناً
@@ -914,7 +914,7 @@ export default function TwitterManagementPage() {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-semibold">إضافة حساب X</h3>
+                <h3 className="text-lg font-semibold">إضافة حساب اكس</h3>
                 <button
                   onClick={() => setShowAddProfileModal(false)}
                   className="text-gray-400 hover:text-gray-600"

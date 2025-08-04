@@ -87,7 +87,7 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
 
     {
       icon: SiX,
-      label: 'X',
+      label: 'اكس',
       path: '/admin/twitter-management'
     },
 
