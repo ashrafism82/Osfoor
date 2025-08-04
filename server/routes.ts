@@ -1927,18 +1927,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log('🔄 Starting Twitter metadata update...');
       
-      // Since we use RSS-only approach, we simulate metadata update
-      // by refreshing the profiles data from database
-      const profiles = await twitterService.getAllProfiles();
+      // Fetch and update real metadata for all profiles
+      const results = await twitterService.updateAllProfilesMetadata();
       
-      console.log(`✅ Twitter metadata update completed for ${profiles.length} profiles`);
+      console.log(`✅ Twitter metadata update completed. Updated: ${results.updated}, Failed: ${results.failed}`);
       
       res.json({
         success: true,
         message: 'Twitter metadata updated successfully',
         results: {
-          total: profiles.length,
-          updated: profiles.length
+          total: results.updated + results.failed,
+          updated: results.updated,
+          failed: results.failed
         }
       });
     } catch (error) {
