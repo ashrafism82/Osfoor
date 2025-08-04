@@ -1,49 +1,12 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, Heart, Search, Filter, Ban, Info } from "lucide-react";
+import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, Heart, Search, Filter, Ban, Info, RefreshCw } from "lucide-react";
 import { SiX } from "react-icons/si";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
+import type { TwitterProfile, TwitterTweet } from "@shared/schema";
 
-interface TwitterProfile {
-  id: number;
-  username: string;
-  handle: string;
-  displayName: string;
-  bio?: string;
-  bioAr?: string;
-  avatar?: string;
-  followersCount?: string;
-  followingCount?: string;
-  tweetsCount?: string;
-  verified?: boolean;
-  profileUrl?: string;
-  location?: string;
-  website?: string;
-  status: string;
-  priority: number;
-  isActive: boolean;
-}
 
-interface TwitterTweet {
-  tweetId: string;
-  username: string;
-  handle: string;
-  content: string;
-  contentAr?: string;
-  hasMedia: boolean;
-  mediaUrls?: string[];
-  retweetCount: number;
-  likeCount: number;
-  replyCount: number;
-  publishedAt: string;
-  tweetUrl?: string;
-  isRetweet: boolean;
-  language: string;
-  status: string;
-  hashtags?: string[];
-  mentions?: string[];
-}
 
 export default function TwitterManagementPage() {
 
@@ -75,7 +38,7 @@ export default function TwitterManagementPage() {
   });
 
   // Filter profiles based on search and status
-  const filteredProfiles = profiles.filter((profile: TwitterProfile) => {
+  const filteredProfiles = (profiles as TwitterProfile[]).filter((profile: TwitterProfile) => {
     const matchesSearch = profile.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          profile.handle.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          (profile.displayName && profile.displayName.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -84,7 +47,7 @@ export default function TwitterManagementPage() {
   });
 
   // Filter tweets based on search and status
-  const filteredTweets = tweets.filter((tweet: TwitterTweet) => {
+  const filteredTweets = (tweets as TwitterTweet[]).filter((tweet: TwitterTweet) => {
     const matchesSearch = tweet.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          tweet.handle.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          tweet.username.toLowerCase().includes(searchTerm.toLowerCase());
@@ -369,17 +332,96 @@ export default function TwitterManagementPage() {
     <AdminDashboard>
       <div className="space-y-6">
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-            <SiX className="h-6 w-6 text-[#EC4E20]" />
-            إدارة اكس
-          </h1>
-          <button
-            onClick={() => setShowAddProfileModal(true)}
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[#EC4E20] hover:bg-[#d63916] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#EC4E20]"
-          >
-            <Plus className="h-4 w-4 ml-2" />
-            إضافة حساب اكس
-          </button>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+              <SiX className="h-6 w-6 text-[#EC4E20]" />
+              إدارة اكس
+            </h1>
+            <p className="text-sm text-gray-600 mt-1">إدارة المحتوى العربي الرائج والحسابات المميزة</p>
+          </div>
+          <div className="flex space-x-3 space-x-reverse">
+            <button
+              onClick={() => window.open('/category/اكس', '_blank')}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center"
+            >
+              <Eye className="h-4 w-4 ml-2" />
+              معاينة الصفحة
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  console.log('🔄 Starting X data refresh...');
+                  
+                  const response = await fetch('/api/twitter/refresh-all', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                    },
+                  });
+                  
+                  if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ Refresh completed:', result);
+                    
+                    queryClient.invalidateQueries({ queryKey: ['/api/twitter/tweets'] });
+                    queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
+                    
+                    alert('✅ تم تحديث المحتوى بنجاح!');
+                  } else {
+                    console.error('❌ Refresh failed:', response.statusText);
+                    alert('فشل في تحديث البيانات');
+                  }
+                } catch (error) {
+                  console.error('❌ Error during refresh:', error);
+                  alert('حدث خطأ أثناء تحديث البيانات');
+                }
+              }}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center"
+            >
+              <RefreshCw className="h-4 w-4 ml-2" />
+              تحديث المحتوى
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  console.log('🔄 Starting profile metadata update...');
+                  
+                  const response = await fetch('/api/twitter/update-all-metadata', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                    },
+                  });
+                  
+                  if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ Metadata update completed:', result);
+                    
+                    queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
+                    
+                    alert('✅ تم تحديث معلومات الحسابات بنجاح!\n\n📊 تم تحديث الصور الشخصية وأعداد المتابعين للحسابات');
+                  } else {
+                    console.error('❌ Metadata update failed:', response.statusText);
+                    alert('فشل في تحديث معلومات الحسابات');
+                  }
+                } catch (error) {
+                  console.error('❌ Error during metadata update:', error);
+                  alert('حدث خطأ أثناء تحديث معلومات الحسابات');
+                }
+              }}
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center"
+            >
+              <Users className="h-4 w-4 ml-2" />
+              تحديث معلومات الحسابات
+            </button>
+            <button
+              onClick={() => setShowAddProfileModal(true)}
+              className="px-4 py-2 bg-[#EC4E20] text-white rounded-lg hover:bg-[#d63916] transition-colors flex items-center"
+            >
+              <Plus className="h-4 w-4 ml-2" />
+              إضافة حساب اكس
+            </button>
+          </div>
         </div>
 
         {/* Navigation Tabs */}
@@ -589,12 +631,18 @@ export default function TwitterManagementPage() {
                   <div key={profile.handle} className="border border-gray-200 rounded-lg overflow-hidden">
                     <div className="p-4">
                       <div className="flex items-center space-x-4 mb-3">
-                        {profile.avatar && (
+                        {profile.avatar ? (
                           <img
                             src={profile.avatar}
                             alt={profile.username}
-                            className="w-12 h-12 rounded-full"
+                            className="w-12 h-12 rounded-full object-cover"
                           />
+                        ) : (
+                          <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center">
+                            <span className="text-gray-600 text-sm font-medium">
+                              {profile.username?.charAt(0).toUpperCase() || 'U'}
+                            </span>
+                          </div>
                         )}
                         <div>
                           <h3 className="font-medium text-gray-900">{profile.displayName}</h3>
@@ -856,18 +904,18 @@ export default function TwitterManagementPage() {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span>المجموع:</span>
-                      <span className="font-medium">{tweets.length}</span>
+                      <span className="font-medium">{(tweets as TwitterTweet[]).length}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>المميزة:</span>
                       <span className="font-medium text-[#EC4E20]">
-                        {tweets.filter((t: TwitterTweet) => t.status === 'featured').length}
+                        {(tweets as TwitterTweet[]).filter((t: TwitterTweet) => t.status === 'featured').length}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span>النشطة:</span>
                       <span className="font-medium text-green-600">
-                        {tweets.filter((t: TwitterTweet) => t.status === 'active').length}
+                        {(tweets as TwitterTweet[]).filter((t: TwitterTweet) => t.status === 'active').length}
                       </span>
                     </div>
                   </div>
@@ -878,18 +926,18 @@ export default function TwitterManagementPage() {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span>المجموع:</span>
-                      <span className="font-medium">{profiles.length}</span>
+                      <span className="font-medium">{(profiles as TwitterProfile[]).length}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>المميزة:</span>
                       <span className="font-medium text-[#EC4E20]">
-                        {profiles.filter((p: TwitterProfile) => p.status === 'featured').length}
+                        {(profiles as TwitterProfile[]).filter((p: TwitterProfile) => p.status === 'featured').length}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span>النشطة:</span>
                       <span className="font-medium text-green-600">
-                        {profiles.filter((p: TwitterProfile) => p.status === 'active').length}
+                        {(profiles as TwitterProfile[]).filter((p: TwitterProfile) => p.status === 'active').length}
                       </span>
                     </div>
                   </div>
