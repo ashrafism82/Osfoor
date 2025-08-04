@@ -236,22 +236,7 @@ export default function TwitterPage() {
                     </p>
                   </div>
 
-                  {/* Hashtags */}
-                  {tweet.hashtags && tweet.hashtags.length > 0 && (
-                    <div className="mb-4">
-                      <div className="flex flex-wrap gap-2">
-                        {tweet.hashtags.map((hashtag, index) => (
-                          <span 
-                            key={index}
-                            className="text-[#EC4E20] bg-orange-50 px-2 py-1 rounded text-sm font-medium"
-                            dir="ltr"
-                          >
-                            {hashtag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  
 
                   {/* Engagement Stats */}
                   <div className="flex items-center justify-between text-sm text-gray-500 pt-4 border-t border-gray-100">
