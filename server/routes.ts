@@ -3582,7 +3582,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { sendGridService } = await import('./sendgridService');
       const isAdvertiser = validatedData.category === 'إعلان';
       
-      sendGridService.sendContactFormNotification('admin@osfoor.com', {
+      sendGridService.sendContactFormNotification('hala@osfoor.news', {
         name: validatedData.name,
         email: validatedData.email,
         subject: validatedData.subject,
