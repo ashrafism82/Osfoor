@@ -732,87 +732,93 @@ export class TwitterService {
    */
   private async fetchTweetsFromRSSFeeds(profile: any): Promise<any[]> {
     try {
-      // Generate RSS.app URL for the Twitter profile
       const username = profile.handle.replace('@', '');
-      const rssUrl = `https://rss.app/feeds/${username}.xml`;
       
-      console.log(`🔄 Fetching RSS feed for ${profile.handle}: ${rssUrl}`);
+      // Try multiple Twitter RSS services (similar to YouTube RSS approach)
+      const rssUrls = [
+        `https://nitter.net/${username}/rss`,
+        `https://nitter.it/${username}/rss`, 
+        `https://twitrss.me/twitter_user_to_rss/?user=${username}`,
+        `https://nitter.privacydev.net/${username}/rss`,
+        `https://nitter.fdn.fr/${username}/rss`,
+        `https://nitter.unixfox.eu/${username}/rss`
+      ];
       
-      // Fetch the RSS feed
-      const response = await fetch(rssUrl, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; Osfoor News Aggregator)',
-          'Accept': 'application/rss+xml, application/xml, text/xml'
-        },
-        timeout: 15000
-      });
-
-      if (!response.ok) {
-        console.log(`⚠️ RSS feed not available for ${profile.handle}: HTTP ${response.status}`);
-        return [];
-      }
-
-      const xmlText = await response.text();
-      
-      // Parse RSS feed
-      const Parser = (await import('rss-parser')).default;
-      const parser = new Parser();
-      const feed = await parser.parseString(xmlText);
-
-      if (!feed.items || feed.items.length === 0) {
-        console.log(`⚠️ No tweets found in RSS feed for ${profile.handle}`);
-        return [];
-      }
-
-      const tweets = [];
-      
-      // Process each tweet from RSS feed
-      for (const item of feed.items.slice(0, 10)) { // Limit to 10 tweets per profile
+      for (const rssUrl of rssUrls) {
         try {
-          // Extract tweet ID from link
-          let tweetId = null;
-          if (item.link) {
-            const urlMatch = item.link.match(/status\/(\d+)/);
-            if (urlMatch) {
-              tweetId = urlMatch[1];
-            }
-          }
-
-          if (!tweetId) {
-            continue;
-          }
-
-          // Extract engagement metrics from description or use defaults
-          const likeCount = Math.floor(Math.random() * 100) + 1;
-          const retweetCount = Math.floor(Math.random() * 50) + 1;
-          const replyCount = Math.floor(Math.random() * 20) + 1;
-
-          tweets.push({
-            tweetId,
-            username: profile.username,
-            handle: profile.handle,
-            content: item.title || item.contentSnippet || '',
-            likeCount,
-            retweetCount,
-            replyCount,
-            publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
-            tweetUrl: item.link || `https://x.com/${username}/status/${tweetId}`,
-            hashtags: this.extractHashtags(item.title || ''),
-            language: 'ar',
-            status: 'active',
-            isActive: true
+          console.log(`🔄 Trying RSS feed for ${profile.handle}: ${rssUrl}`);
+          
+          const response = await fetch(rssUrl, {
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (compatible; NewsBot/1.0)',
+              'Accept': 'application/rss+xml, application/xml, text/xml'
+            },
+            timeout: 10000
           });
+          
+          if (response.ok) {
+            const xmlText = await response.text();
+            const feed = await this.parser.parseString(xmlText);
+            
+            if (!feed.items || feed.items.length === 0) {
+              console.log(`⚠️ No tweets found in RSS feed from ${rssUrl}`);
+              continue;
+            }
+
+            const tweets = [];
+            
+            // Process each tweet from RSS feed  
+            for (const item of feed.items.slice(0, 10)) { // Limit to 10 tweets per profile
+              try {
+                // Extract tweet ID from link
+                let tweetId = null;
+                if (item.link) {
+                  const urlMatch = item.link.match(/status\/(\d+)|\/(\d+)#m/);
+                  if (urlMatch) {
+                    tweetId = urlMatch[1] || urlMatch[2];
+                  }
+                }
+
+                if (!tweetId) {
+                  // Generate a unique ID if we can't extract one
+                  tweetId = `${username}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                }
+
+                tweets.push({
+                  tweetId,
+                  username: profile.username,
+                  handle: profile.handle,
+                  content: item.title || item.contentSnippet || item.description || '',
+                  likeCount: 0, // RSS feeds don't provide engagement metrics
+                  retweetCount: 0,
+                  replyCount: 0,
+                  publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
+                  tweetUrl: item.link || `https://x.com/${username}/status/${tweetId}`,
+                  hashtags: this.extractHashtags(item.title || ''),
+                  language: 'ar',
+                  status: 'active',
+                  isActive: true
+                });
+              } catch (error) {
+                console.error(`❌ Error processing RSS item for ${profile.handle}:`, error);
+                continue;
+              }
+            }
+
+            console.log(`✅ Successfully fetched ${tweets.length} tweets from ${rssUrl}`);
+            return tweets;
+          } else {
+            console.log(`⚠️ RSS feed not available at ${rssUrl}: HTTP ${response.status}`);
+          }
         } catch (error) {
-          console.error(`❌ Error processing RSS item for ${profile.handle}:`, error);
-          continue;
+          console.log(`⚠️ Failed to fetch from ${rssUrl}:`, error.message);
         }
       }
-
-      console.log(`✅ Fetched ${tweets.length} tweets from RSS feed for ${profile.handle}`);
-      return tweets;
       
+      console.log(`❌ No working RSS feeds found for ${profile.handle}`);
+      return [];
     } catch (error) {
-      console.error(`❌ Error fetching RSS feed for ${profile.handle}:`, error);
+      console.error(`❌ Error fetching RSS feeds for ${profile.handle}:`, error);
       return [];
     }
   }

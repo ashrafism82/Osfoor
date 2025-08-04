@@ -39,7 +39,7 @@ Preferred communication style: Simple, everyday language.
 - **News Aggregation**: Automated RSS feed parsing, content extraction, and intelligent content classification, including error handling and rate limiting. Uses direct YouTube RSS parsing, eliminating reliance on external APIs.
 - **LiveArabia Protocol**: AI-based contextual English-to-Arabic translation service for foreign news sources, including paywall detection.
 - **Content Management System (CMS)**: Comprehensive administration for news categories, subcategories, RSS feeds, product blogs (CRUD for posts, categories, tags), and advertisement management (banners, native ads with targeting, scheduling, analytics). Includes full category creation and deletion with cascade cleanup.
-- **Social Media Integration**: Aggregation of trending Arabic YouTube content and Twitter monitoring, without YouTube API dependency. YouTube admin panel uses accurate "System Info" tab reflecting automated RSS fetching instead of misleading import/settings tabs.
+- **Social Media Integration**: Aggregation of trending Arabic YouTube content and Twitter monitoring, without API dependencies. Both YouTube and Twitter use direct RSS feed fetching (YouTube RSS feeds and Nitter instances respectively). Admin panels provide accurate system information reflecting automated RSS fetching.
 - **Content Creator Feature Request**: Hashtag-based system (#عصفور) for content creators to request featuring in the platform.
 - **Multilingual Support**: Full RTL layout, automated translation, and bilingual content support.
 - **Weighted Round-Robin with Temporal Decay**: Algorithm for news display, balancing feed weights, article freshness, and source diversity.
