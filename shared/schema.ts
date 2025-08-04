@@ -155,6 +155,26 @@ export const contactMessages = pgTable("contact_messages", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const adminSettings = pgTable("admin_settings", {
+  id: serial("id").primaryKey(),
+  siteName: varchar("site_name", { length: 200 }).default("عصفور"),
+  siteDescription: text("site_description").default("موقع إخباري شامل للعالم العربي"),
+  defaultLanguage: varchar("default_language", { length: 5 }).default("ar"),
+  timezone: varchar("timezone", { length: 50 }).default("Asia/Riyadh"),
+  adminEmail: varchar("admin_email", { length: 255 }).default("admin@osfoor.com"),
+  smtpHost: varchar("smtp_host", { length: 255 }),
+  smtpPort: varchar("smtp_port", { length: 10 }).default("587"),
+  smtpUsername: varchar("smtp_username", { length: 255 }),
+  smtpPassword: varchar("smtp_password", { length: 255 }),
+  enableSSL: boolean("enable_ssl").default(true),
+  enableAnalytics: boolean("enable_analytics").default(true),
+  analyticsCode: text("analytics_code"),
+  cacheEnabled: boolean("cache_enabled").default(true),
+  cacheDuration: varchar("cache_duration", { length: 20 }).default("3600"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   email: true,
@@ -857,6 +877,23 @@ export const insertContactMessageSchema = createInsertSchema(contactMessages).pi
   category: true,
 });
 
+export const insertAdminSettingsSchema = createInsertSchema(adminSettings).pick({
+  siteName: true,
+  siteDescription: true,
+  defaultLanguage: true,
+  timezone: true,
+  adminEmail: true,
+  smtpHost: true,
+  smtpPort: true,
+  smtpUsername: true,
+  smtpPassword: true,
+  enableSSL: true,
+  enableAnalytics: true,
+  analyticsCode: true,
+  cacheEnabled: true,
+  cacheDuration: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
@@ -873,6 +910,8 @@ export type InsertCountry = z.infer<typeof insertCountrySchema>;
 export type InsertNewsItem = z.infer<typeof insertNewsItemSchema>;
 export type InsertPageSettings = z.infer<typeof insertPageSettingsSchema>;
 export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
+export type AdminSettings = typeof adminSettings.$inferSelect;
+export type InsertAdminSettings = z.infer<typeof insertAdminSettingsSchema>;
 
 // Ad Management Tables
 export const adBanners = pgTable("ad_banners", {

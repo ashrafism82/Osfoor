@@ -1,14 +1,17 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Save, Globe, Shield, Bell, Database, Mail } from "lucide-react";
-import { useState } from "react";
+import { Save, Globe, Shield, Bell, Database, Mail, CheckCircle, XCircle, AlertTriangle } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "../../lib/queryClient";
 
 export default function AdminSettingsPage() {
+  const queryClient = useQueryClient();
   const [settings, setSettings] = useState({
     siteName: "عصفور",
     siteDescription: "موقع إخباري شامل للعالم العربي",
     defaultLanguage: "ar",
     timezone: "Asia/Riyadh",
-    enableNotifications: true,
+    adminEmail: "admin@osfoor.com",
     smtpHost: "",
     smtpPort: "587",
     smtpUsername: "",
@@ -20,9 +23,53 @@ export default function AdminSettingsPage() {
     cacheDuration: "3600"
   });
 
+  // Fetch current settings
+  const { data: currentSettings, isLoading } = useQuery({
+    queryKey: ['/api/admin/settings'],
+    queryFn: () => fetch('/api/admin/settings').then(res => res.json())
+  });
+
+  // Update settings mutation
+  const updateSettings = useMutation({
+    mutationFn: (data: any) => apiRequest('/api/admin/settings', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+      headers: { 'Content-Type': 'application/json' }
+    }),
+    onSuccess: () => {
+      alert('تم حفظ الإعدادات بنجاح');
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/settings'] });
+    },
+    onError: (error) => {
+      console.error('Error updating settings:', error);
+      alert('حدث خطأ في حفظ الإعدادات');
+    }
+  });
+
+  // Load settings when data is fetched
+  useEffect(() => {
+    if (currentSettings && !isLoading) {
+      setSettings({
+        siteName: currentSettings.siteName || "عصفور",
+        siteDescription: currentSettings.siteDescription || "موقع إخباري شامل للعالم العربي",
+        defaultLanguage: currentSettings.defaultLanguage || "ar",
+        timezone: currentSettings.timezone || "Asia/Riyadh",
+        adminEmail: currentSettings.adminEmail || "admin@osfoor.com",
+        smtpHost: currentSettings.smtpHost || "",
+        smtpPort: currentSettings.smtpPort || "587",
+        smtpUsername: currentSettings.smtpUsername || "",
+        smtpPassword: currentSettings.smtpPassword || "",
+        enableSSL: currentSettings.enableSSL !== false,
+        enableAnalytics: currentSettings.enableAnalytics !== false,
+        analyticsCode: currentSettings.analyticsCode || "",
+        cacheEnabled: currentSettings.cacheEnabled !== false,
+        cacheDuration: currentSettings.cacheDuration || "3600"
+      });
+    }
+  }, [currentSettings, isLoading]);
+
   const handleSave = () => {
-    console.log('Saving settings:', settings);
-    alert('تم حفظ الإعدادات بنجاح');
+    updateSettings.mutate(settings);
   };
 
   return (
@@ -57,6 +104,18 @@ export default function AdminSettingsPage() {
                   onChange={(e) => setSettings({...settings, siteName: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">البريد الإلكتروني للإدارة</label>
+                <input
+                  type="email"
+                  value={settings.adminEmail}
+                  onChange={(e) => setSettings({...settings, adminEmail: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                  placeholder="admin@osfoor.com"
+                />
+                <p className="text-sm text-gray-500 mt-1">يتم إرسال رسائل نموذج الاتصال إلى هذا البريد</p>
               </div>
               
               <div>
@@ -101,9 +160,37 @@ export default function AdminSettingsPage() {
 
           {/* Email Settings */}
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <div className="flex items-center mb-4">
-              <Mail className="h-5 w-5 text-[#EC4E20] ml-2" />
-              <h2 className="text-lg font-semibold text-gray-900">إعدادات البريد الإلكتروني</h2>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center">
+                <Mail className="h-5 w-5 text-[#EC4E20] ml-2" />
+                <h2 className="text-lg font-semibold text-gray-900">إعدادات البريد الإلكتروني</h2>
+              </div>
+              
+              {/* SendGrid Status Indicator */}
+              <div className="flex items-center space-x-2 space-x-reverse">
+                <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                <span className="text-sm text-yellow-600">يتطلب تحقق النطاق</span>
+              </div>
+            </div>
+
+            {/* SendGrid Setup Guide */}
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+              <div className="flex items-start">
+                <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5 ml-2 flex-shrink-0" />
+                <div className="flex-1">
+                  <h3 className="text-sm font-medium text-yellow-800 mb-2">إعداد SendGrid مطلوب</h3>
+                  <div className="text-sm text-yellow-700 space-y-1">
+                    <p>لتفعيل إرسال رسائل نموذج الاتصال، يجب تحقق نطاق SendGrid:</p>
+                    <ol className="list-decimal list-inside space-y-1 mt-2">
+                      <li>انتقل إلى <a href="https://app.sendgrid.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">SendGrid Dashboard</a></li>
+                      <li>اذهب إلى Settings → Sender Authentication</li>
+                      <li>أضف نطاق "osfoor.com" أو تحقق من البريد "admin@osfoor.com"</li>
+                      <li>اتبع تعليمات التحقق من SendGrid</li>
+                    </ol>
+                    <p className="mt-2 text-xs">الحالة الحالية: SendGrid API مُكوَّن، يحتاج تحقق النطاق فقط</p>
+                  </div>
+                </div>
+              </div>
             </div>
             
             <div className="space-y-4">

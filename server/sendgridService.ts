@@ -46,7 +46,7 @@ class SendGridService {
     adminEmail: string,
     formData: ContactFormNotification
   ): Promise<boolean> {
-    if (!this.isConfigured) {
+    if (!this.isConfigured || !this.mailService) {
       console.error('SendGrid not configured - cannot send contact form notification');
       return false;
     }
@@ -61,7 +61,7 @@ class SendGridService {
 
       await this.mailService.send({
         to: adminEmail,
-        from: 'noreply@osfoor.com', // You'll need to verify this domain in SendGrid
+        from: 'admin@osfoor.com', // Change this to a verified email in your SendGrid account
         subject: emailSubject,
         text: emailText,
         html: emailHtml,
@@ -70,8 +70,17 @@ class SendGridService {
 
       console.log(`Contact form notification sent to ${adminEmail} for ${formData.name}`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('SendGrid contact form notification error:', error);
+      
+      if (error.code === 403) {
+        console.error('❌ SendGrid Domain Verification Required:');
+        console.error('   1. Go to https://app.sendgrid.com/');
+        console.error('   2. Settings → Sender Authentication');
+        console.error('   3. Verify domain "osfoor.com" or email "admin@osfoor.com"');
+        console.error('   4. Update the "from" email in sendgridService.ts to a verified address');
+      }
+      
       return false;
     }
   }
@@ -80,7 +89,7 @@ class SendGridService {
    * Send generic email
    */
   async sendEmail(params: EmailParams): Promise<boolean> {
-    if (!this.isConfigured) {
+    if (!this.isConfigured || !this.mailService) {
       console.error('SendGrid not configured - cannot send email');
       return false;
     }
@@ -165,7 +174,7 @@ class SendGridService {
                  style="background-color: ${headerColor}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block; margin: 0 10px;">
                 الرد على الرسالة
               </a>
-              <a href="${process.env.FRONTEND_URL || 'https://osfoor.com'}/admin/contact-messages" 
+              <a href="/admin/contact-messages" 
                  style="background-color: #64748b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block; margin: 0 10px;">
                 إدارة الرسائل
               </a>
@@ -215,7 +224,7 @@ ${formData.message}
    * Test SendGrid configuration
    */
   async testConfiguration(testEmail: string): Promise<boolean> {
-    if (!this.isConfigured) {
+    if (!this.isConfigured || !this.mailService) {
       return false;
     }
 

@@ -3575,7 +3575,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const validatedData = contactMessageSchema.parse(req.body);
       
+      // Save to database
       const message = await storage.createContactMessage(validatedData);
+      
+      // Send email notification to admin (fire and forget)
+      const { sendGridService } = await import('./sendgridService');
+      const isAdvertiser = validatedData.category === 'إعلان';
+      
+      sendGridService.sendContactFormNotification('admin@osfoor.com', {
+        name: validatedData.name,
+        email: validatedData.email,
+        subject: validatedData.subject,
+        message: validatedData.message,
+        category: validatedData.category,
+        isAdvertiser
+      }).catch(error => {
+        console.error('Failed to send contact form notification:', error);
+        // Don't fail the request if email fails - the message is still saved
+      });
+      
       res.status(201).json(message);
     } catch (error) {
       console.error("Error creating contact message:", error);
@@ -3649,6 +3667,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting contact message:", error);
       res.status(500).json({ message: "Failed to delete contact message" });
+    }
+  });
+
+  // Admin settings routes
+  app.get("/api/admin/settings", async (req, res) => {
+    try {
+      const settings = await storage.getAdminSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching admin settings:", error);
+      res.status(500).json({ message: "Failed to fetch admin settings" });
+    }
+  });
+
+  app.put("/api/admin/settings", async (req, res) => {
+    try {
+      const { insertAdminSettingsSchema } = await import("@shared/schema");
+      const validatedData = insertAdminSettingsSchema.parse(req.body);
+      
+      const updatedSettings = await storage.updateAdminSettings(validatedData);
+      res.json(updatedSettings);
+    } catch (error) {
+      console.error("Error updating admin settings:", error);
+      res.status(500).json({ message: "Failed to update admin settings" });
     }
   });
 

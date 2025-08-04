@@ -7,6 +7,7 @@ import {
   newsItems,
   pageSettings,
   contactMessages,
+  adminSettings,
   nativeAds,
   experiments,
   navigationItems,
@@ -27,6 +28,8 @@ import {
   type InsertPageSettings,
   type ContactMessage,
   type InsertContactMessage,
+  type AdminSettings,
+  type InsertAdminSettings,
   type NativeAd,
   type InsertNativeAd,
   adBanners,
@@ -120,8 +123,12 @@ export interface IStorage {
   createContactMessage(contactMessage: InsertContactMessage): Promise<ContactMessage>;
   updateContactMessageStatus(id: number, status: string, adminNotes?: string): Promise<ContactMessage>;
   markContactMessageAsResolved(id: number, isResolved: boolean): Promise<ContactMessage>;
-  
+  bulkDeleteContactMessages(ids: number[]): Promise<number>;
+  deleteContactMessage(id: number): Promise<boolean>;
 
+  // Admin settings operations
+  getAdminSettings(): Promise<AdminSettings>;
+  updateAdminSettings(settings: Partial<InsertAdminSettings>): Promise<AdminSettings>;
 
   // Ad Management operations
   getAdBanners(): Promise<AdBanner[]>;
@@ -923,6 +930,32 @@ class DatabaseStorage implements IStorage {
       .returning({ id: contactMessages.id });
     
     return result.length;
+  }
+
+  // Admin settings operations
+  async getAdminSettings(): Promise<AdminSettings> {
+    const [settings] = await db.select().from(adminSettings).limit(1);
+    
+    if (!settings) {
+      // Create default settings if none exist
+      const [defaultSettings] = await db.insert(adminSettings)
+        .values({})
+        .returning();
+      return defaultSettings;
+    }
+    
+    return settings;
+  }
+
+  async updateAdminSettings(updates: Partial<InsertAdminSettings>): Promise<AdminSettings> {
+    const currentSettings = await this.getAdminSettings();
+    
+    const [updated] = await db.update(adminSettings)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(adminSettings.id, currentSettings.id))
+      .returning();
+    
+    return updated;
   }
 
   async deleteOldArticles(cutoffDate: Date): Promise<number> {
