@@ -546,9 +546,7 @@ export function AdminControlledNewsFixed() {
             <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
               <SiX className="w-5 h-5 text-[#EC4E20]" />
             </div>
-            <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
-              X
-            </h3>
+            <h3 className="font-semibold text-gray-900 dark:text-white text-lg">اكس</h3>
           </div>
           
           <div className="space-y-3">
