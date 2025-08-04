@@ -1,6 +1,6 @@
 import { db } from './db.js';
 import { twitterProfiles, twitterTweets } from '../shared/schema.js';
-import { eq, desc, and, sql } from 'drizzle-orm';
+import { eq, desc, and, or, sql } from 'drizzle-orm';
 import Parser from 'rss-parser';
 
 interface CacheItem {
@@ -74,7 +74,10 @@ export class TwitterService {
       const tweets = await db.select()
         .from(twitterTweets)
         .where(and(
-          eq(twitterTweets.status, 'featured'),
+          or(
+            eq(twitterTweets.status, 'featured'),
+            eq(twitterTweets.status, 'active')
+          ),
           eq(twitterTweets.isActive, true)
         ))
         .orderBy(desc(twitterTweets.publishedAt))
