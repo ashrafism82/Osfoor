@@ -1,4 +1,5 @@
-import { Twitter, Facebook, Instagram, Youtube, Lightbulb } from "lucide-react";
+import { Facebook, Instagram, Youtube, Lightbulb } from "lucide-react";
+import { SiX } from "react-icons/si";
 import osfoorFooterLogo from "@assets/osfoor_footer.png";
 import { trackEvent } from "@/lib/analytics";
 
@@ -28,7 +29,7 @@ export function Footer() {
               </div>
               <div className="flex space-x-3 space-x-reverse pt-[0px] pb-[0px] mt-[100px] mb-[100px]">
                 <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'twitter')} className="text-gray-300 hover:text-[#FF9505]">
-                  <Twitter className="h-5 w-5" />
+                  <SiX className="h-5 w-5" />
                 </a>
                 <a href="#" onClick={() => trackEvent('social_media_click', 'footer', 'facebook')} className="text-gray-300 hover:text-[#FF9505]">
                   <Facebook className="h-5 w-5" />
