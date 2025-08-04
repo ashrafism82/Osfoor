@@ -128,8 +128,18 @@ export default function TwitterPage() {
               <div key={profile.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="p-6 text-center">
                   <div className="mb-4">
-                    <div className="w-20 h-20 rounded-full mx-auto bg-gray-200 flex items-center justify-center border-3 border-gray-100 shadow-lg">
-                      <span className="text-gray-600 font-medium text-xl">
+                    <div className="w-20 h-20 rounded-full mx-auto bg-gray-200 overflow-hidden flex items-center justify-center border-3 border-gray-100 shadow-lg">
+                      <img 
+                        src={profile.avatar || `https://unavatar.io/twitter/${profile.username}`}
+                        alt={`${profile.username} avatar`}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = 'none';
+                          target.nextElementSibling!.style.display = 'flex';
+                        }}
+                      />
+                      <span className="text-gray-600 font-medium text-xl hidden">
                         {profile.username.charAt(0).toUpperCase()}
                       </span>
                     </div>
@@ -181,8 +191,18 @@ export default function TwitterPage() {
                   {/* Profile Header */}
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center space-x-3 space-x-reverse">
-                      <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
-                        <span className="text-gray-600 font-medium">
+                      <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                        <img 
+                          src={tweet.avatar || `https://unavatar.io/twitter/${tweet.username}`}
+                          alt={`${tweet.username} avatar`}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                            target.nextElementSibling!.style.display = 'flex';
+                          }}
+                        />
+                        <span className="text-gray-600 font-medium hidden">
                           {tweet.username.charAt(0).toUpperCase()}
                         </span>
                       </div>

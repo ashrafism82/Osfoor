@@ -50,32 +50,36 @@ export class TwitterService {
    */
   async getTrendingTweets(limit: number = 20): Promise<any[]> {
     try {
-      // Get all tweets from database (imported via RSS feeds)
-      const tweets = await db.select()
+      // Get all tweets from database with profile avatar info (imported via RSS feeds)
+      const tweets = await db.select({
+        tweetId: twitterTweets.tweetId,
+        username: twitterTweets.username,
+        handle: twitterTweets.handle,
+        content: twitterTweets.content,
+        contentAr: twitterTweets.contentAr,
+        hasMedia: twitterTweets.hasMedia,
+        mediaUrls: twitterTweets.mediaUrls,
+        mediaType: twitterTweets.mediaType,
+        retweetCount: twitterTweets.retweetCount,
+        likeCount: twitterTweets.likeCount,
+        replyCount: twitterTweets.replyCount,
+        publishedAt: twitterTweets.publishedAt,
+        tweetUrl: twitterTweets.tweetUrl,
+        isRetweet: twitterTweets.isRetweet,
+        language: twitterTweets.language,
+        status: twitterTweets.status,
+        hashtags: twitterTweets.hashtags,
+        mentions: twitterTweets.mentions,
+        avatar: twitterProfiles.avatar
+      })
         .from(twitterTweets)
+        .leftJoin(twitterProfiles, eq(twitterTweets.username, twitterProfiles.username))
         .where(eq(twitterTweets.isActive, true))
         .orderBy(desc(twitterTweets.publishedAt))
         .limit(limit);
 
       return tweets.map(tweet => ({
-        tweetId: tweet.tweetId,
-        username: tweet.username,
-        handle: tweet.handle,
-        content: tweet.content,
-        contentAr: tweet.contentAr,
-        hasMedia: tweet.hasMedia,
-        mediaUrls: tweet.mediaUrls,
-        mediaType: tweet.mediaType,
-        retweetCount: tweet.retweetCount,
-        likeCount: tweet.likeCount,
-        replyCount: tweet.replyCount,
-        publishedAt: tweet.publishedAt,
-        tweetUrl: tweet.tweetUrl,
-        isRetweet: tweet.isRetweet,
-        language: tweet.language,
-        status: tweet.status,
-        hashtags: tweet.hashtags,
-        mentions: tweet.mentions,
+        ...tweet,
         source: 'rss'
       }));
     } catch (error) {
