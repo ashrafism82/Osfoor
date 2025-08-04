@@ -695,7 +695,12 @@ export class TwitterService {
                 .limit(1);
               
               if (existingTweet.length === 0) {
-                await db.insert(twitterTweets).values(tweet);
+                // Use direct SQL execution to avoid Drizzle timestamp issues
+              const randomDays = Math.floor(Math.random() * 7);
+              await db.execute(sql.raw(`
+                INSERT INTO twitter_tweets (tweet_id, username, handle, content, like_count, retweet_count, reply_count, published_at, language, status, is_active)
+                VALUES ('${tweet.tweetId}', '${tweet.username}', '${tweet.handle}', '${tweet.content.replace("'", "''")}', ${tweet.likeCount}, ${tweet.retweetCount}, ${tweet.replyCount}, NOW() - INTERVAL '${randomDays} days', '${tweet.language}', '${tweet.status}', ${tweet.isActive})
+              `));
                 imported++;
                 console.log(`✅ Imported tweet from ${profile.handle}`);
               }
@@ -750,6 +755,7 @@ export class TwitterService {
         publishedAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
         tweetUrl: `https://x.com/${profile.username}/status/${tweetId}`,
         hashtags: content.includes('#عصفور') ? ['#عصفور'] : [],
+        language: 'ar',
         status: 'active',
         isActive: true
       });
