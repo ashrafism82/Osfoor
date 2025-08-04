@@ -60,7 +60,7 @@ class SendGridService {
 
       const msg = {
         to: adminEmail,
-        from: 'admin@osfoor.news', // Must be verified in SendGrid
+        from: 'hala@osfoor.news', // Must be verified in SendGrid
         subject: emailSubject,
         text: emailText,
         html: emailHtml,
@@ -86,7 +86,7 @@ class SendGridService {
             console.error('❌ SendGrid Domain Verification Required:');
             console.error('   1. Go to https://app.sendgrid.com/');
             console.error('   2. Settings → Sender Authentication');
-            console.error('   3. Verify domain "osfoor.news" or email "admin@osfoor.news"');
+            console.error('   3. Verify domain "osfoor.news" or email "hala@osfoor.news"');
             console.error('   4. Ensure sender email is verified');
             break;
           case 413:

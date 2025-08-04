@@ -161,7 +161,7 @@ export const adminSettings = pgTable("admin_settings", {
   siteDescription: text("site_description").default("موقع إخباري شامل للعالم العربي"),
   defaultLanguage: varchar("default_language", { length: 5 }).default("ar"),
   timezone: varchar("timezone", { length: 50 }).default("Asia/Riyadh"),
-  adminEmail: varchar("admin_email", { length: 255 }).default("admin@osfoor.news"),
+  adminEmail: varchar("admin_email", { length: 255 }).default("hala@osfoor.news"),
   smtpHost: varchar("smtp_host", { length: 255 }),
   smtpPort: varchar("smtp_port", { length: 10 }).default("587"),
   smtpUsername: varchar("smtp_username", { length: 255 }),

@@ -11,7 +11,7 @@ export default function AdminSettingsPage() {
     siteDescription: "موقع إخباري شامل للعالم العربي",
     defaultLanguage: "ar",
     timezone: "Asia/Riyadh",
-    adminEmail: "admin@osfoor.news",
+    adminEmail: "hala@osfoor.news",
     smtpHost: "",
     smtpPort: "587",
     smtpUsername: "",
@@ -54,7 +54,7 @@ export default function AdminSettingsPage() {
         siteDescription: currentSettings.siteDescription || "موقع إخباري شامل للعالم العربي",
         defaultLanguage: currentSettings.defaultLanguage || "ar",
         timezone: currentSettings.timezone || "Asia/Riyadh",
-        adminEmail: currentSettings.adminEmail || "admin@osfoor.news",
+        adminEmail: currentSettings.adminEmail || "hala@osfoor.news",
         smtpHost: currentSettings.smtpHost || "",
         smtpPort: currentSettings.smtpPort || "587",
         smtpUsername: currentSettings.smtpUsername || "",
@@ -113,7 +113,7 @@ export default function AdminSettingsPage() {
                   value={settings.adminEmail}
                   onChange={(e) => setSettings({...settings, adminEmail: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
-                  placeholder="admin@osfoor.news"
+                  placeholder="hala@osfoor.news"
                 />
                 <p className="text-sm text-gray-500 mt-1">يتم إرسال رسائل نموذج الاتصال إلى هذا البريد</p>
               </div>
@@ -184,7 +184,7 @@ export default function AdminSettingsPage() {
                     <ol className="list-decimal list-inside space-y-1 mt-2">
                       <li>انتقل إلى <a href="https://app.sendgrid.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">SendGrid Dashboard</a></li>
                       <li>اذهب إلى Settings → Sender Authentication</li>
-                      <li>أضف نطاق "osfoor.news" أو تحقق من البريد "admin@osfoor.news"</li>
+                      <li>أضف نطاق "osfoor.news" أو تحقق من البريد "hala@osfoor.news"</li>
                       <li>اتبع تعليمات التحقق من SendGrid</li>
                     </ol>
                     <p className="mt-2 text-xs">الحالة الحالية: SendGrid API مُكوَّن، يحتاج تحقق النطاق فقط</p>
