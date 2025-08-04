@@ -31,11 +31,20 @@ export default function AdminSettingsPage() {
 
   // Update settings mutation
   const updateSettings = useMutation({
-    mutationFn: (data: any) => apiRequest('/api/admin/settings', {
-      method: 'PUT',
-      body: JSON.stringify(data),
-      headers: { 'Content-Type': 'application/json' }
-    }),
+    mutationFn: async (data: any) => {
+      const response = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+      
+      return response.json();
+    },
     onSuccess: () => {
       alert('تم حفظ الإعدادات بنجاح');
       queryClient.invalidateQueries({ queryKey: ['/api/admin/settings'] });

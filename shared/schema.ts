@@ -889,6 +889,7 @@ export const insertAdminSettingsSchema = createInsertSchema(adminSettings).pick(
   smtpUsername: true,
   smtpPassword: true,
   enableSSL: true,
+  sendgridVerified: true,
   enableAnalytics: true,
   analyticsCode: true,
   cacheEnabled: true,
