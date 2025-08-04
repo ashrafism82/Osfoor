@@ -100,17 +100,9 @@ export default function YouTubePage() {
                     />
                   </div>
                   
-                  <h3 className="font-bold text-gray-900 text-lg mb-2">
+                  <h3 className="font-bold text-gray-900 text-lg mb-4">
                     {channel.nameAr || channel.name}
                   </h3>
-                  
-                  <div className="flex items-center justify-center text-sm text-gray-600 mb-4 space-x-4 space-x-reverse">
-                    <span className="flex items-center">
-                      <Users className="h-4 w-4 ml-1" />
-                      {channel.subscribers}
-                    </span>
-                    <span>{channel.videoCount} فيديو</span>
-                  </div>
                   
                   <a
                     href={channel.channelUrl}
