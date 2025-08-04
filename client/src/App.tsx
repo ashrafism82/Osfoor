@@ -36,7 +36,7 @@ import UsersManagementPage from "@/pages/admin/UsersManagementPage";
 import ArabicNewsManagementPage from "@/pages/admin/ArabicNewsManagementPage";
 import YouTubeManagementPage from "@/pages/admin/YouTubeManagementPage";
 
-import SimpleTwitterManagementPage from "@/pages/admin/SimpleTwitterManagementPage";
+import TwitterManagementPage from "@/pages/admin/TwitterManagementPage";
 import AnalyticsPage from "@/pages/admin/AnalyticsPage";
 import NewCategoriesManagementPage from "@/pages/admin/NewCategoriesManagementPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
@@ -181,7 +181,6 @@ function Router() {
       <Route path="/settings" component={UserSettingsPage} />
       <Route path="/profile" component={ProfilePage} />
       <Route path="/contact" component={ContactUsPage} />
-      <Route path="/admin/twitter" component={SimpleTwitterManagementPage} />
       <Route path="/privacy" component={PrivacyPolicyPage} />
       <Route path="/terms" component={TermsOfServicePage} />
       <Route path="/advertisers" component={AdvertisersPage} />
@@ -204,9 +203,10 @@ function Router() {
       <Route path="/admin/navigation" component={NavigationManagementPage} />
 
       <Route path="/admin/youtube" component={YouTubeManagementPage} />
+      <Route path="/admin/twitter" component={TwitterManagementPage} />
 
       <Route path="/admin/youtube-management" component={YouTubeManagementPage} />
-      <Route path="/admin/twitter-management" component={SimpleTwitterManagementPage} />
+      <Route path="/admin/twitter-management" component={TwitterManagementPage} />
       <Route path="/admin/analytics" component={AnalyticsPage} />
       <Route path="/admin/categories" component={NewCategoriesManagementPage} />
       <Route path="/admin/countries" component={CountriesManagementPage} />

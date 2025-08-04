@@ -1,0 +1,445 @@
+import { db } from './db.js';
+import { twitterProfiles, twitterTweets } from '../shared/schema.js';
+import { eq, desc, and, sql } from 'drizzle-orm';
+import Parser from 'rss-parser';
+
+interface CacheItem {
+  data: any;
+  expires: number;
+}
+
+interface TwitterProfile {
+  id?: number;
+  username: string;
+  handle: string;
+  displayName?: string;
+  bio?: string;
+  bioAr?: string;
+  avatar?: string;
+  headerImage?: string;
+  followersCount?: string;
+  followingCount?: string;
+  tweetsCount?: string;
+  verified?: boolean;
+  profileUrl?: string;
+  location?: string;
+  website?: string;
+  joinedDate?: string;
+  status: string;
+  priority: number;
+  isActive: boolean;
+}
+
+export class TwitterService {
+  private cache: Map<string, CacheItem> = new Map();
+  private parser: Parser;
+
+  constructor() {
+    this.parser = new Parser({
+      customFields: {
+        feed: [],
+        item: ['dc:creator', 'content:encoded']
+      }
+    });
+    
+    console.log('Twitter Service initialized with RSS-only approach');
+  }
+
+  /**
+   * Get trending tweets using featured profiles and RSS feeds
+   */
+  async getTrendingTweets(limit: number = 20): Promise<any[]> {
+    try {
+      // Get featured tweets first
+      const featuredTweets = await this.getFeaturedTweets(Math.floor(limit * 0.3));
+      
+      // Get RSS tweets to fill remaining slots
+      const rssTweets = await this.fetchTweetsFromRSS(limit - featuredTweets.length);
+      
+      // Combine and ensure we don't exceed limit
+      const allTweets = [...featuredTweets, ...rssTweets];
+      
+      return allTweets.slice(0, limit);
+    } catch (error) {
+      console.error('Error fetching trending tweets:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get featured tweets from database
+   */
+  private async getFeaturedTweets(limit: number): Promise<any[]> {
+    try {
+      const tweets = await db.select()
+        .from(twitterTweets)
+        .where(and(
+          eq(twitterTweets.status, 'featured'),
+          eq(twitterTweets.isActive, true)
+        ))
+        .orderBy(desc(twitterTweets.publishedAt))
+        .limit(limit);
+
+      return tweets.map(tweet => ({
+        tweetId: tweet.tweetId,
+        username: tweet.username,
+        handle: tweet.handle,
+        content: tweet.content,
+        contentAr: tweet.contentAr,
+        hasMedia: tweet.hasMedia,
+        mediaUrls: tweet.mediaUrls,
+        mediaType: tweet.mediaType,
+        retweetCount: tweet.retweetCount,
+        likeCount: tweet.likeCount,
+        replyCount: tweet.replyCount,
+        publishedAt: tweet.publishedAt,
+        tweetUrl: tweet.tweetUrl,
+        isRetweet: tweet.isRetweet,
+        language: tweet.language,
+        status: tweet.status,
+        hashtags: tweet.hashtags,
+        mentions: tweet.mentions,
+        source: 'featured'
+      }));
+    } catch (error) {
+      console.error('Error fetching featured tweets:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Fetch tweets from RSS feeds of featured profiles
+   */
+  private async fetchTweetsFromRSS(limit: number): Promise<any[]> {
+    const cacheKey = `trending_tweets_rss_${limit}`;
+    const cached = this.cache.get(cacheKey);
+    if (cached && Date.now() < cached.expires) {
+      return cached.data;
+    }
+
+    // Get only featured profiles for RSS tweet fetching
+    const profiles = await db.select()
+      .from(twitterProfiles)
+      .where(eq(twitterProfiles.status, 'featured'))
+      .limit(20);
+    
+    const allTweets = [];
+
+    for (const profile of profiles) {
+      try {
+        // Since we can't access Twitter API directly, we'll simulate with stored tweets
+        // In a real implementation, this would fetch from RSS.app Twitter feeds
+        const profileTweets = await db.select()
+          .from(twitterTweets)
+          .where(and(
+            eq(twitterTweets.handle, profile.handle),
+            eq(twitterTweets.isActive, true)
+          ))
+          .orderBy(desc(twitterTweets.publishedAt))
+          .limit(3); // Max 3 tweets per profile
+
+        allTweets.push(...profileTweets.map(tweet => ({
+          tweetId: tweet.tweetId,
+          username: tweet.username,
+          handle: tweet.handle,
+          content: tweet.content,
+          contentAr: tweet.contentAr,
+          hasMedia: tweet.hasMedia,
+          mediaUrls: tweet.mediaUrls,
+          mediaType: tweet.mediaType,
+          retweetCount: tweet.retweetCount,
+          likeCount: tweet.likeCount,
+          replyCount: tweet.replyCount,
+          publishedAt: tweet.publishedAt,
+          tweetUrl: tweet.tweetUrl,
+          isRetweet: tweet.isRetweet,
+          language: tweet.language,
+          status: tweet.status,
+          hashtags: tweet.hashtags,
+          mentions: tweet.mentions,
+          source: 'rss'
+        })));
+      } catch (error) {
+        console.error(`Error fetching tweets for profile ${profile.handle}:`, error);
+      }
+    }
+
+    // Sort by publish date
+    const sortedTweets = allTweets
+      .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+      .slice(0, limit);
+
+    // Cache for 10 minutes
+    this.cache.set(cacheKey, {
+      data: sortedTweets,
+      expires: Date.now() + 10 * 60 * 1000
+    });
+
+    return sortedTweets;
+  }
+
+  /**
+   * Get trending profiles using fair exposure algorithm
+   */
+  async getTrendingProfiles(limit: number = 6): Promise<TwitterProfile[]> {
+    try {
+      // Get featured profiles (highest priority)
+      const featured = await db.select()
+        .from(twitterProfiles)
+        .where(and(
+          eq(twitterProfiles.status, 'featured'),
+          eq(twitterProfiles.isActive, true)
+        ))
+        .orderBy(desc(twitterProfiles.priority))
+        .limit(Math.floor(limit * 0.7));
+
+      // Get active profiles to fill remaining slots
+      const remaining = limit - featured.length;
+      const active = remaining > 0 ? await db.select()
+        .from(twitterProfiles)
+        .where(and(
+          eq(twitterProfiles.status, 'active'),
+          eq(twitterProfiles.isActive, true)
+        ))
+        .orderBy(sql`RANDOM()`)
+        .limit(remaining) : [];
+
+      const allProfiles = [...featured, ...active];
+      
+      return allProfiles.map(profile => ({
+        id: profile.id,
+        username: profile.username,
+        handle: profile.handle,
+        displayName: profile.displayName || profile.username,
+        bio: profile.bio,
+        bioAr: profile.bioAr,
+        avatar: profile.avatar,
+        headerImage: profile.headerImage,
+        followersCount: profile.followersCount || '0',
+        followingCount: profile.followingCount || '0',
+        tweetsCount: profile.tweetsCount || '0',
+        verified: profile.verified || false,
+        profileUrl: profile.profileUrl,
+        location: profile.location,
+        website: profile.website,
+        joinedDate: profile.joinedDate,
+        status: profile.status,
+        priority: profile.priority,
+        isActive: profile.isActive
+      }));
+    } catch (error) {
+      console.error('Error fetching trending profiles:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Add a new Twitter profile
+   */
+  async addProfile(
+    profileUrl: string, 
+    status: string = 'active', 
+    priority: number = 0
+  ): Promise<{ success: boolean; profile?: any; error?: string; message?: string }> {
+    try {
+      // Extract handle from Twitter URL
+      const handle = this.extractHandleFromUrl(profileUrl);
+      if (!handle) {
+        throw new Error('Invalid Twitter profile URL');
+      }
+
+      // Check if profile already exists
+      const existingProfile = await db.select()
+        .from(twitterProfiles)
+        .where(eq(twitterProfiles.handle, handle))
+        .limit(1);
+
+      if (existingProfile.length > 0) {
+        throw new Error('Profile already exists');
+      }
+
+      // Create profile data (simplified since we can't access Twitter API)
+      const profileData = {
+        username: handle.replace('@', ''),
+        handle: handle,
+        displayName: handle.replace('@', ''),
+        bio: 'Twitter profile added via admin',
+        bioAr: 'حساب تويتر تمت إضافته عبر الإدارة',
+        avatar: 'https://abs.twimg.com/sticky/default_profile_images/default_profile.png',
+        profileUrl: profileUrl,
+        status,
+        priority,
+        isActive: true
+      };
+
+      // Insert profile into database
+      const result = await db.insert(twitterProfiles).values(profileData).returning();
+      
+      return {
+        success: true,
+        profile: result[0],
+        message: 'Twitter profile added successfully'
+      };
+    } catch (error: any) {
+      console.error('Error adding profile:', error);
+      return {
+        success: false,
+        error: error.message || 'Failed to add profile'
+      };
+    }
+  }
+
+  /**
+   * Extract handle from Twitter URL
+   */
+  private extractHandleFromUrl(url: string): string | null {
+    // Handle various Twitter URL formats
+    const patterns = [
+      /twitter\.com\/([a-zA-Z0-9_]+)/,
+      /x\.com\/([a-zA-Z0-9_]+)/,
+      /^@?([a-zA-Z0-9_]+)$/ // Direct handle
+    ];
+
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match) {
+        return '@' + match[1];
+      }
+    }
+    
+    return null;
+  }
+
+  /**
+   * Get all profiles for admin management
+   */
+  async getAllProfiles(): Promise<TwitterProfile[]> {
+    try {
+      const profiles = await db.select()
+        .from(twitterProfiles)
+        .orderBy(desc(twitterProfiles.priority), desc(twitterProfiles.dateAdded));
+
+      return profiles.map(profile => ({
+        id: profile.id,
+        username: profile.username,
+        handle: profile.handle,
+        displayName: profile.displayName || profile.username,
+        bio: profile.bio,
+        bioAr: profile.bioAr,
+        avatar: profile.avatar,
+        headerImage: profile.headerImage,
+        followersCount: profile.followersCount || '0',
+        followingCount: profile.followingCount || '0',
+        tweetsCount: profile.tweetsCount || '0',
+        verified: profile.verified || false,
+        profileUrl: profile.profileUrl,
+        location: profile.location,
+        website: profile.website,
+        joinedDate: profile.joinedDate,
+        status: profile.status,
+        priority: profile.priority,
+        isActive: profile.isActive
+      }));
+    } catch (error) {
+      console.error('Error fetching all profiles:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Update profile status
+   */
+  async updateProfileStatus(handle: string, status: string): Promise<boolean> {
+    try {
+      await db.update(twitterProfiles)
+        .set({ status, lastUpdated: new Date() })
+        .where(eq(twitterProfiles.handle, handle));
+      
+      this.clearCache();
+      return true;
+    } catch (error) {
+      console.error('Error updating profile status:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Delete profile
+   */
+  async deleteProfile(handle: string): Promise<boolean> {
+    try {
+      await db.delete(twitterProfiles)
+        .where(eq(twitterProfiles.handle, handle));
+      
+      this.clearCache();
+      return true;
+    } catch (error) {
+      console.error('Error deleting profile:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Get tweet by ID - check if tweet exists in database
+   */
+  async getTweetById(tweetId: string): Promise<any | null> {
+    try {
+      const result = await db.select()
+        .from(twitterTweets)
+        .where(eq(twitterTweets.tweetId, tweetId))
+        .limit(1);
+      
+      return result.length > 0 ? result[0] : null;
+    } catch (error) {
+      console.error(`Error fetching tweet ${tweetId}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Save imported tweet from RSS feed
+   */
+  async saveImportedTweet(tweetData: any): Promise<void> {
+    try {
+      await db.insert(twitterTweets).values({
+        tweetId: tweetData.tweetId,
+        username: tweetData.username,
+        handle: tweetData.handle,
+        content: tweetData.content,
+        contentAr: tweetData.contentAr,
+        hasMedia: tweetData.hasMedia || false,
+        mediaUrls: tweetData.mediaUrls || [],
+        mediaType: tweetData.mediaType,
+        retweetCount: parseInt(tweetData.retweetCount) || 0,
+        likeCount: parseInt(tweetData.likeCount) || 0,
+        replyCount: parseInt(tweetData.replyCount) || 0,
+        quoteCount: parseInt(tweetData.quoteCount) || 0,
+        publishedAt: new Date(tweetData.publishedAt),
+        tweetUrl: tweetData.tweetUrl,
+        isRetweet: tweetData.isRetweet || false,
+        language: tweetData.language || 'ar',
+        status: tweetData.status || 'active',
+        priority: tweetData.priority || 0,
+        manualAdd: true,
+        isActive: tweetData.isActive !== false,
+        hashtags: tweetData.hashtags || [],
+        mentions: tweetData.mentions || []
+      });
+      
+      console.log(`✅ Saved imported tweet: ${tweetData.content?.substring(0, 50)}...`);
+    } catch (error) {
+      console.error(`Error saving imported tweet ${tweetData.tweetId}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Clear cache
+   */
+  private clearCache(): void {
+    this.cache.clear();
+  }
+}
+
+// Export a singleton instance
+export const twitterService = new TwitterService();

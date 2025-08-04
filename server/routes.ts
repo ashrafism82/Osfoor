@@ -1476,13 +1476,326 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Twitter API routes
+  const { twitterService } = await import("./twitterService");
+  
+  app.get("/api/twitter/trending-tweets", async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+      const tweets = await twitterService.getTrendingTweets(limit);
+      res.json(tweets);
+    } catch (error) {
+      console.error("Error fetching Twitter tweets:", error);
+      res.status(500).json({ message: "Failed to fetch tweets" });
+    }
+  });
+
+  app.get("/api/twitter/trending-profiles", async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 6;
+      const profiles = await twitterService.getTrendingProfiles(limit);
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error fetching Twitter profiles:", error);
+      res.status(500).json({ message: "Failed to fetch profiles" });
+    }
+  });
+
+  // Admin routes for Twitter management
+  app.get("/api/twitter/profiles", async (req, res) => {
+    try {
+      const profiles = await twitterService.getAllProfiles();
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error fetching all profiles:", error);
+      res.status(500).json({ message: "Failed to fetch profiles" });
+    }
+  });
+
   app.get("/api/twitter/tweets", async (req, res) => {
     try {
-      // Return empty array for now - Twitter API will be implemented later
-      res.json([]);
+      // For admin management - get all tweets
+      const tweets = await twitterService.getTrendingTweets(100); // Get more for admin
+      res.json(tweets);
     } catch (error) {
       console.error("Error fetching tweets:", error);
       res.status(500).json({ message: "Failed to fetch tweets" });
+    }
+  });
+
+  // Add Twitter profile
+  app.post("/api/twitter/profiles", async (req, res) => {
+    try {
+      const { profileUrl, status, priority, adminUser } = req.body;
+      
+      if (!profileUrl) {
+        return res.status(400).json({ message: "Profile URL is required" });
+      }
+
+      const result = await twitterService.addProfile(
+        profileUrl, 
+        status || 'active', 
+        priority || 0
+      );
+
+      if (result.success) {
+        res.json({ 
+          message: result.message, 
+          profile: result.profile 
+        });
+      } else {
+        res.status(400).json({ 
+          message: result.error || "Failed to add profile"
+        });
+      }
+    } catch (error) {
+      console.error("Error adding Twitter profile:", error);
+      res.status(500).json({ message: "Failed to add profile", error: error.message });
+    }
+  });
+
+  // Update profile status
+  app.patch("/api/twitter/profiles/:handle/status", async (req, res) => {
+    try {
+      const { handle } = req.params;
+      const { status } = req.body;
+      
+      const success = await twitterService.updateProfileStatus(handle, status);
+      
+      if (success) {
+        res.json({ message: "Profile status updated successfully" });
+      } else {
+        res.status(400).json({ message: "Failed to update profile status" });
+      }
+    } catch (error) {
+      console.error("Error updating profile status:", error);
+      res.status(500).json({ message: "Failed to update profile status" });
+    }
+  });
+
+  // Delete profile
+  app.delete("/api/twitter/profiles/:handle", async (req, res) => {
+    try {
+      const { handle } = req.params;
+      
+      const success = await twitterService.deleteProfile(handle);
+      
+      if (success) {
+        res.json({ message: "Profile deleted successfully" });
+      } else {
+        res.status(400).json({ message: "Failed to delete profile" });
+      }
+    } catch (error) {
+      console.error("Error deleting profile:", error);
+      res.status(500).json({ message: "Failed to delete profile" });
+    }
+  });
+
+  // RSS Import functionality for Twitter
+  app.post("/api/twitter/import-rss", async (req, res) => {
+    try {
+      const { rssUrl, status } = req.body;
+      
+      if (!rssUrl) {
+        return res.status(400).json({ message: "RSS URL is required" });
+      }
+
+      // Validate RSS.app URL
+      if (!rssUrl.includes('rss.app')) {
+        return res.status(400).json({ message: "Only RSS.app feeds are supported" });
+      }
+
+      console.log(`📥 Starting Twitter RSS import from: ${rssUrl}`);
+      
+      // Fetch and parse the RSS feed
+      const response = await fetch(rssUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; Osfoor News Aggregator)',
+          'Accept': 'application/rss+xml, application/xml, text/xml'
+        }
+      });
+
+      if (!response.ok) {
+        return res.status(400).json({ 
+          message: `Failed to fetch RSS feed: HTTP ${response.status}` 
+        });
+      }
+
+      const xmlText = await response.text();
+      
+      // Use RSS parser to parse the feed
+      const Parser = (await import('rss-parser')).default;
+      const parser = new Parser();
+      const feed = await parser.parseString(xmlText);
+
+      if (!feed.items || feed.items.length === 0) {
+        return res.status(400).json({ 
+          message: "No tweets found in the RSS feed" 
+        });
+      }
+
+      let importedCount = 0;
+      let skippedCount = 0;
+      const importedTweets = [];
+
+      // Process each tweet from the RSS feed
+      for (const item of feed.items.slice(0, 20)) { // Limit to 20 tweets per import
+        try {
+          // Extract tweet ID from the link
+          let tweetId = null;
+          if (item.link) {
+            const urlMatch = item.link.match(/status\/(\d+)/);
+            if (urlMatch) {
+              tweetId = urlMatch[1];
+            }
+          }
+
+          if (!tweetId) {
+            console.log(`Skipping item - no tweet ID found: ${item.title}`);
+            skippedCount++;
+            continue;
+          }
+
+          // Check if tweet already exists in our system
+          const existingTweet = await twitterService.getTweetById(tweetId);
+          if (existingTweet) {
+            console.log(`Tweet already exists: ${item.title}`);
+            skippedCount++;
+            continue;
+          }
+
+          // Extract handle and username from author or link
+          let handle = '@imported';
+          let username = 'Imported User';
+          
+          if (item.creator || item['dc:creator']) {
+            const creator = item.creator || item['dc:creator'];
+            handle = creator.startsWith('@') ? creator : `@${creator}`;
+            username = creator.replace('@', '');
+          } else if (item.link) {
+            const handleMatch = item.link.match(/twitter\.com\/([^\/]+)/);
+            if (handleMatch) {
+              username = handleMatch[1];
+              handle = `@${username}`;
+            }
+          }
+
+          // Create tweet data object
+          const tweetData = {
+            tweetId,
+            username,
+            handle,
+            content: item.title || item.contentSnippet || '',
+            contentAr: null, // Will be translated if needed
+            hasMedia: false,
+            mediaUrls: [],
+            mediaType: null,
+            retweetCount: 0,
+            likeCount: 0,
+            replyCount: 0,
+            quoteCount: 0,
+            publishedAt: item.pubDate || item.isoDate || new Date().toISOString(),
+            tweetUrl: item.link,
+            isRetweet: false,
+            language: 'ar', // Default to Arabic
+            status: status || 'active',
+            priority: 0,
+            isActive: true,
+            hashtags: [],
+            mentions: []
+          };
+
+          // Extract hashtags from content
+          const hashtagMatches = tweetData.content.match(/#\w+/g);
+          if (hashtagMatches) {
+            tweetData.hashtags = hashtagMatches;
+          }
+
+          // Save the tweet to the database
+          await twitterService.saveImportedTweet(tweetData);
+          importedTweets.push(tweetData);
+          importedCount++;
+
+          console.log(`✅ Imported tweet: ${item.title}`);
+          
+        } catch (error) {
+          console.error(`Error processing tweet: ${item.title}`, error);
+          skippedCount++;
+        }
+      }
+
+      res.json({
+        message: `Twitter RSS import completed: ${importedCount} tweets imported, ${skippedCount} skipped`,
+        imported: importedCount,
+        skipped: skippedCount,
+        feedTitle: feed.title,
+        feedDescription: feed.description,
+        importedTweets: importedTweets.slice(0, 5) // Return first 5 for preview
+      });
+
+    } catch (error) {
+      console.error("Error importing Twitter RSS feed:", error);
+      res.status(500).json({ 
+        message: "Failed to import RSS feed", 
+        error: error.message 
+      });
+    }
+  });
+
+  // Admin Twitter stats route
+  app.get("/api/admin/twitter/stats", async (req, res) => {
+    try {
+      const profiles = await twitterService.getAllProfiles();
+      const tweets = await twitterService.getTrendingTweets(100);
+      
+      const stats = {
+        totalTweets: tweets.length,
+        featuredTweets: tweets.filter(t => t.status === 'featured').length,
+        activeTweets: tweets.filter(t => t.status === 'active').length,
+        totalProfiles: profiles.length,
+        featuredProfiles: profiles.filter(p => p.status === 'featured').length,
+        activeProfiles: profiles.filter(p => p.status === 'active').length
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching Twitter stats:", error);
+      res.status(500).json({ message: "Failed to fetch Twitter stats" });
+    }
+  });
+
+  // Admin Twitter hashtags route
+  app.get("/api/admin/twitter/hashtags", async (req, res) => {
+    try {
+      // For now, extract hashtags from tweets
+      const tweets = await twitterService.getTrendingTweets(100);
+      const hashtagMap = new Map();
+      
+      tweets.forEach(tweet => {
+        if (tweet.hashtags && tweet.hashtags.length > 0) {
+          tweet.hashtags.forEach(hashtag => {
+            const tag = hashtag.replace('#', '');
+            if (hashtagMap.has(tag)) {
+              hashtagMap.set(tag, hashtagMap.get(tag) + 1);
+            } else {
+              hashtagMap.set(tag, 1);
+            }
+          });
+        }
+      });
+
+      const hashtags = Array.from(hashtagMap.entries())
+        .map(([tag, count]) => ({
+          hashtag: tag,
+          count,
+          trending: count > 2 // Simple trending logic
+        }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 20);
+      
+      res.json(hashtags);
+    } catch (error) {
+      console.error("Error fetching Twitter hashtags:", error);
+      res.status(500).json({ message: "Failed to fetch hashtags" });
     }
   });
 

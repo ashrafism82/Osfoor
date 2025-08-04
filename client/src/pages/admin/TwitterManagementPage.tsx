@@ -1,1041 +1,748 @@
-import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Progress } from '@/components/ui/progress';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { 
-  Users, 
-  MessageSquare, 
-  Hash, 
-  TrendingUp, 
-  Settings, 
-  BarChart3,
-  Plus,
-  Edit,
-  Trash2,
-  Eye,
-  EyeOff,
-  Star,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
-  RefreshCw,
-  Download,
-  Upload,
-  Filter,
-  Search,
-  Calendar,
-  Globe,
-  Shield
-} from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { AdminDashboard } from '@/components/admin/AdminDashboard';
+import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, Heart, Search, Filter, Ban, Info } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { LoadingSpinner } from "../../components/LoadingSpinner";
 
 interface TwitterProfile {
   id: number;
   username: string;
   handle: string;
   displayName: string;
-  bio: string;
-  bioAr: string;
-  avatar: string;
-  followersCount: string;
-  followingCount: string;
-  tweetsCount: string;
-  verified: boolean;
-  location: string;
-  trendingScore: number;
-  engagementRate: number;
-  arabicContentScore: number;
-  isFeatured: boolean;
-  isActive: boolean;
+  bio?: string;
+  bioAr?: string;
+  avatar?: string;
+  followersCount?: string;
+  followingCount?: string;
+  tweetsCount?: string;
+  verified?: boolean;
+  profileUrl?: string;
+  location?: string;
+  website?: string;
   status: string;
-  priority: string;
-  region: string;
-  categoryTags: string[];
-  adminNotes: string;
-  moderationStatus: string;
-  createdAt: string;
-  updatedAt: string;
+  priority: number;
+  isActive: boolean;
 }
 
 interface TwitterTweet {
-  id: number;
   tweetId: string;
   username: string;
   handle: string;
   content: string;
-  contentAr: string;
+  contentAr?: string;
   hasMedia: boolean;
-  mediaUrls: string[];
-  mediaType: string;
+  mediaUrls?: string[];
   retweetCount: number;
   likeCount: number;
   replyCount: number;
-  quoteCount: number;
   publishedAt: string;
-  tweetUrl: string;
+  tweetUrl?: string;
+  isRetweet: boolean;
   language: string;
-  sentiment: string;
-  trendingScore: number;
-  engagementScore: number;
-  hashtags: string[];
-  mentions: string[];
-  isTrending: boolean;
-  isActive: boolean;
   status: string;
-  priority: string;
-  moderationStatus: string;
-  adminNotes: string;
-  arabicRelevance: number;
+  hashtags?: string[];
+  mentions?: string[];
 }
 
-interface TwitterHashtag {
-  id: number;
-  hashtag: string;
-  hashtagAr: string;
-  description: string;
-  descriptionAr: string;
-  tweetCount: number;
-  trendingScore: number;
-  category: string;
-  categoryAr: string;
-  status: string;
-  isTrending: boolean;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+export default function TwitterManagementPage() {
 
-interface TwitterStats {
-  profiles: {
-    total: number;
-    active: number;
-    featured: number;
-    pending: number;
-    blocked: number;
-  };
-  tweets: {
-    total: number;
-    active: number;
-    trending: number;
-    pending: number;
-    approved: number;
-    rejected: number;
-  };
-  hashtags: {
-    total: number;
-    trending: number;
-    activeToday: number;
-    blocked: number;
-  };
-  engagement: {
-    avgLikes: number;
-    avgRetweets: number;
-    avgReplies: number;
-    totalEngagement: number;
-  };
-}
-
-const TwitterManagementPage = () => {
-  const [activeTab, setActiveTab] = useState('overview');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [filterRegion, setFilterRegion] = useState('all');
-  const [selectedProfile, setSelectedProfile] = useState<TwitterProfile | null>(null);
-  const [selectedTweet, setSelectedTweet] = useState<TwitterTweet | null>(null);
-  const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
-  const [isTweetDialogOpen, setIsTweetDialogOpen] = useState(false);
-
-  const { toast } = useToast();
+  const [editingProfile, setEditingProfile] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'tweets' | 'profiles' | 'rss-import' | 'system-info'>('tweets');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [showAddProfileModal, setShowAddProfileModal] = useState(false);
+  
   const queryClient = useQueryClient();
 
-  // Fetch Twitter statistics
-  const { data: twitterStats, isLoading: loadingStats } = useQuery({
-    queryKey: ['/api/admin/twitter/stats'],
+  // Fetch all profiles for admin management
+  const { data: profiles = [], isLoading: profilesLoading } = useQuery({
+    queryKey: ['/api/twitter/profiles'],
     refetchInterval: 30000,
   });
 
-  // Fetch Twitter profiles
-  const { data: profiles, isLoading: loadingProfiles } = useQuery({
-    queryKey: ['/api/admin/twitter/profiles', { search: searchQuery, status: filterStatus, region: filterRegion }],
-    refetchInterval: 60000,
+  // Fetch all tweets for admin management
+  const { data: tweets = [], isLoading: tweetsLoading } = useQuery({
+    queryKey: ['/api/twitter/tweets'],
+    refetchInterval: 30000,
   });
 
-  // Fetch Twitter tweets
-  const { data: tweets, isLoading: loadingTweets } = useQuery({
-    queryKey: ['/api/admin/twitter/tweets', { search: searchQuery, status: filterStatus }],
-    refetchInterval: 60000,
+  // Filter profiles based on search and status
+  const filteredProfiles = profiles.filter((profile: TwitterProfile) => {
+    const matchesSearch = profile.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         profile.handle.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (profile.displayName && profile.displayName.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesStatus = statusFilter === 'all' || profile.status === statusFilter;
+    return matchesSearch && matchesStatus;
   });
 
-  // Fetch Twitter hashtags
-  const { data: hashtags, isLoading: loadingHashtags } = useQuery({
-    queryKey: ['/api/admin/twitter/hashtags', { search: searchQuery, status: filterStatus }],
-    refetchInterval: 60000,
+  // Filter tweets based on search and status
+  const filteredTweets = tweets.filter((tweet: TwitterTweet) => {
+    const matchesSearch = tweet.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         tweet.handle.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         tweet.username.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || tweet.status === statusFilter;
+    return matchesSearch && matchesStatus;
   });
 
-  // Profile management mutations
-  const updateProfileMutation = useMutation({
-    mutationFn: async (data: { id: number; updates: Partial<TwitterProfile> }) => {
-      const response = await fetch(`/api/admin/twitter/profiles/${data.id}`, {
+  // Profile status update mutation
+  const updateProfileStatusMutation = useMutation({
+    mutationFn: async ({ handle, status }: { handle: string; status: string }) => {
+      const response = await fetch(`/api/twitter/profiles/${handle}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data.updates),
+        body: JSON.stringify({ status }),
       });
-      if (!response.ok) throw new Error('Failed to update profile');
+      if (!response.ok) throw new Error('Failed to update profile status');
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/profiles'] });
-      toast({ title: "تم تحديث الحساب بنجاح", variant: "default" });
-      setIsProfileDialogOpen(false);
-    },
-    onError: () => {
-      toast({ title: "فشل في تحديث الحساب", variant: "destructive" });
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
     },
   });
 
-  // Tweet management mutations
-  const updateTweetMutation = useMutation({
-    mutationFn: async (data: { id: number; updates: Partial<TwitterTweet> }) => {
-      const response = await fetch(`/api/admin/twitter/tweets/${data.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data.updates),
+  // Profile deletion mutation
+  const deleteProfileMutation = useMutation({
+    mutationFn: async (handle: string) => {
+      const response = await fetch(`/api/twitter/profiles/${handle}`, {
+        method: 'DELETE',
       });
-      if (!response.ok) throw new Error('Failed to update tweet');
+      if (!response.ok) throw new Error('Failed to delete profile');
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/tweets'] });
-      toast({ title: "تم تحديث التغريدة بنجاح", variant: "default" });
-      setIsTweetDialogOpen(false);
-    },
-    onError: () => {
-      toast({ title: "فشل في تحديث التغريدة", variant: "destructive" });
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
     },
   });
 
-  // Hashtag management mutations
-  const updateHashtagMutation = useMutation({
-    mutationFn: async (data: { id: number; updates: Partial<TwitterHashtag> }) => {
-      const response = await fetch(`/api/admin/twitter/hashtags/${data.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data.updates),
-      });
-      if (!response.ok) throw new Error('Failed to update hashtag');
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/hashtags'] });
-      toast({ title: "تم تحديث الهاشتاغ بنجاح", variant: "default" });
-    },
-    onError: () => {
-      toast({ title: "فشل في تحديث الهاشتاغ", variant: "destructive" });
-    },
-  });
-
-  // Bulk operations
-  const bulkApproveMutation = useMutation({
-    mutationFn: async (data: { type: 'profiles' | 'tweets' | 'hashtags'; ids: number[] }) => {
-      const response = await fetch(`/api/admin/twitter/${data.type}/bulk-approve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: data.ids }),
-      });
-      if (!response.ok) throw new Error('Failed to bulk approve');
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter'] });
-      toast({ title: "تم الموافقة على العناصر المحددة", variant: "default" });
-    },
-  });
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'approved': return 'bg-green-100 text-green-800';
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'rejected': return 'bg-red-100 text-red-800';
-      case 'featured': return 'bg-blue-100 text-blue-800';
-      case 'trending': return 'bg-purple-100 text-purple-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'high': return 'text-red-600';
-      case 'medium': return 'text-yellow-600';
-      case 'low': return 'text-green-600';
-      default: return 'text-gray-600';
-    }
-  };
-
-  const formatNumber = (num: number) => {
-    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-    return num.toString();
-  };
+  if (profilesLoading || tweetsLoading) {
+    return (
+      <AdminDashboard>
+        <div className="flex justify-center items-center h-64">
+          <LoadingSpinner />
+        </div>
+      </AdminDashboard>
+    );
+  }
 
   return (
     <AdminDashboard>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">إدارة تويتر</h1>
-          <div className="flex items-center gap-4">
-            <Button variant="outline" size="sm">
-              <Download className="w-4 h-4 mr-2" />
-              تصدير البيانات
-            </Button>
-            <Button variant="outline" size="sm">
-              <Upload className="w-4 h-4 mr-2" />
-              استيراد البيانات
-            </Button>
-            <Button size="sm">
-              <RefreshCw className="w-4 h-4 mr-2" />
-              تحديث البيانات
-            </Button>
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-gray-900">إدارة تويتر</h1>
+          <button
+            onClick={() => setShowAddProfileModal(true)}
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[#EC4E20] hover:bg-[#d63916] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#EC4E20]"
+          >
+            <Plus className="h-4 w-4 ml-2" />
+            إضافة حساب تويتر
+          </button>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="border-b border-gray-200">
+          <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+            <button
+              onClick={() => setActiveTab('tweets')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'tweets'
+                  ? 'border-[#EC4E20] text-[#EC4E20]'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <Play className="h-4 w-4 inline ml-2" />
+              التغريدات المميزة ({filteredTweets.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('profiles')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'profiles'
+                  ? 'border-[#EC4E20] text-[#EC4E20]'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <Users className="h-4 w-4 inline ml-2" />
+              الحسابات المميزة ({filteredProfiles.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('rss-import')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'rss-import'
+                  ? 'border-[#EC4E20] text-[#EC4E20]'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <ExternalLink className="h-4 w-4 inline ml-2" />
+              استيراد RSS
+            </button>
+            <button
+              onClick={() => setActiveTab('system-info')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'system-info'
+                  ? 'border-[#EC4E20] text-[#EC4E20]'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <Info className="h-4 w-4 inline ml-2" />
+              معلومات النظام
+            </button>
+          </nav>
+        </div>
+
+        {/* Search and Filter Controls */}
+        <div className="flex gap-4 items-center">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <input
+              type="text"
+              placeholder={activeTab === 'tweets' ? "البحث في التغريدات..." : "البحث في الحسابات..."}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-gray-400" />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+            >
+              <option value="all">جميع الحالات</option>
+              <option value="featured">مميز</option>
+              <option value="active">نشط</option>
+              <option value="blacklisted">محظور</option>
+            </select>
           </div>
         </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
-          <TabsTrigger value="overview">نظرة عامة</TabsTrigger>
-          <TabsTrigger value="profiles">الحسابات</TabsTrigger>
-          <TabsTrigger value="tweets">التغريدات</TabsTrigger>
-          <TabsTrigger value="hashtags">الهاشتاغات</TabsTrigger>
-          <TabsTrigger value="analytics">التحليلات</TabsTrigger>
-          <TabsTrigger value="settings">الإعدادات</TabsTrigger>
-        </TabsList>
-
-        {/* Overview Tab */}
-        <TabsContent value="overview">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">إجمالي الحسابات</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{formatNumber(twitterStats?.profiles.total || 0)}</div>
-                <p className="text-xs text-muted-foreground">
-                  المميزة: {formatNumber(twitterStats?.profiles.featured || 0)}
+        {/* Tab Content */}
+        <div className="bg-white rounded-lg shadow">
+          
+          {/* Tweets Tab */}
+          {activeTab === 'tweets' && (
+            <div className="p-6">
+              <div className="mb-4">
+                <h2 className="text-lg font-semibold">التغريدات المميزة</h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  إدارة التغريدات من الحسابات المضافة وضبط حالتها
                 </p>
-                <Progress 
-                  value={(twitterStats?.profiles.active / twitterStats?.profiles.total) * 100 || 0} 
-                  className="mt-2"
-                />
-              </CardContent>
-            </Card>
+              </div>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">إجمالي التغريدات</CardTitle>
-                <MessageSquare className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{formatNumber(twitterStats?.tweets.total || 0)}</div>
-                <p className="text-xs text-muted-foreground">
-                  الرائجة: {formatNumber(twitterStats?.tweets.trending || 0)}
-                </p>
-                <Progress 
-                  value={(twitterStats?.tweets.approved / twitterStats?.tweets.total) * 100 || 0} 
-                  className="mt-2"
-                />
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">الهاشتاغات النشطة</CardTitle>
-                <Hash className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{formatNumber(twitterStats?.hashtags.trending || 0)}</div>
-                <p className="text-xs text-muted-foreground">
-                  اليوم: {formatNumber(twitterStats?.hashtags.activeToday || 0)}
-                </p>
-                <Progress 
-                  value={(twitterStats?.hashtags.trending / twitterStats?.hashtags.total) * 100 || 0} 
-                  className="mt-2"
-                />
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">إجمالي التفاعل</CardTitle>
-                <TrendingUp className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{formatNumber(twitterStats?.engagement.totalEngagement || 0)}</div>
-                <p className="text-xs text-muted-foreground">
-                  متوسط الإعجابات: {formatNumber(twitterStats?.engagement.avgLikes || 0)}
-                </p>
-                <Progress value={75} className="mt-2" />
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Recent Activity */}
-          <Card>
-            <CardHeader>
-              <CardTitle>النشاط الأخير</CardTitle>
-            </CardHeader>
-            <CardContent>
               <div className="space-y-4">
-                <div className="flex items-center gap-4 p-3 bg-blue-50 rounded-lg">
-                  <CheckCircle className="w-5 h-5 text-blue-600" />
-                  <div className="flex-1">
-                    <p className="font-medium">تم الموافقة على 15 تغريدة جديدة</p>
-                    <p className="text-sm text-gray-500">منذ 5 دقائق</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg">
-                  <Star className="w-5 h-5 text-green-600" />
-                  <div className="flex-1">
-                    <p className="font-medium">تم إضافة 3 حسابات مميزة جديدة</p>
-                    <p className="text-sm text-gray-500">منذ 10 دقائق</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 p-3 bg-yellow-50 rounded-lg">
-                  <AlertTriangle className="w-5 h-5 text-yellow-600" />
-                  <div className="flex-1">
-                    <p className="font-medium">5 هاشتاغات في انتظار المراجعة</p>
-                    <p className="text-sm text-gray-500">منذ 15 دقيقة</p>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Profiles Tab */}
-        <TabsContent value="profiles">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>إدارة الحسابات</CardTitle>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <Search className="w-4 h-4" />
-                    <Input
-                      placeholder="البحث في الحسابات..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-64"
-                    />
-                  </div>
-                  <Select value={filterStatus} onValueChange={setFilterStatus}>
-                    <SelectTrigger className="w-40">
-                      <SelectValue placeholder="الحالة" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">جميع الحالات</SelectItem>
-                      <SelectItem value="featured">مميز</SelectItem>
-                      <SelectItem value="active">نشط</SelectItem>
-                      <SelectItem value="pending">في الانتظار</SelectItem>
-                      <SelectItem value="blocked">محظور</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Select value={filterRegion} onValueChange={setFilterRegion}>
-                    <SelectTrigger className="w-40">
-                      <SelectValue placeholder="المنطقة" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">جميع المناطق</SelectItem>
-                      <SelectItem value="gulf">الخليج</SelectItem>
-                      <SelectItem value="levant">الشام</SelectItem>
-                      <SelectItem value="north-africa">شمال أفريقيا</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {loadingProfiles ? (
-                <div className="text-center py-8">
-                  <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2" />
-                  <p>جاري التحميل...</p>
-                </div>
-              ) : (
-                <ScrollArea className="h-[600px]">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>الحساب</TableHead>
-                        <TableHead>المتابعون</TableHead>
-                        <TableHead>النقاط</TableHead>
-                        <TableHead>الحالة</TableHead>
-                        <TableHead>الأولوية</TableHead>
-                        <TableHead>المنطقة</TableHead>
-                        <TableHead>الإجراءات</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {profiles?.map((profile: TwitterProfile) => (
-                        <TableRow key={profile.id}>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <Avatar className="w-10 h-10">
-                                <AvatarImage src={profile.avatar} />
-                                <AvatarFallback>{profile.username[0]}</AvatarFallback>
-                              </Avatar>
-                              <div>
-                                <div className="flex items-center gap-2">
-                                  <span className="font-medium">{profile.displayName}</span>
-                                  {profile.verified && (
-                                    <Badge variant="secondary" className="text-xs">✓</Badge>
-                                  )}
-                                </div>
-                                <span className="text-sm text-gray-500">{profile.handle}</span>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>{profile.followersCount}</TableCell>
-                          <TableCell>
-                            <div className="text-sm">
-                              <div>رواج: {parseFloat(profile.trendingScore).toFixed(1)}</div>
-                              <div>تفاعل: {parseFloat(profile.engagementRate).toFixed(1)}%</div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge className={getStatusColor(profile.status)}>
-                              {profile.status === 'featured' ? 'مميز' :
-                               profile.status === 'active' ? 'نشط' :
-                               profile.status === 'pending' ? 'في الانتظار' : 'محظور'}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <span className={getPriorityColor(profile.priority)}>
-                              {profile.priority === 'high' ? 'عالية' :
-                               profile.priority === 'medium' ? 'متوسطة' : 'منخفضة'}
+                {filteredTweets.map((tweet: TwitterTweet) => (
+                  <div key={tweet.tweetId} className="border border-gray-200 rounded-lg p-4">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="font-medium">{tweet.username}</span>
+                          <span className="text-gray-500">{tweet.handle}</span>
+                          <span className="text-xs text-gray-400">
+                            {new Date(tweet.publishedAt).toLocaleDateString('ar')}
+                          </span>
+                        </div>
+                        <p className="text-gray-900 mb-2">{tweet.content}</p>
+                        
+                        <div className="flex items-center gap-4 text-sm text-gray-500">
+                          <span className="flex items-center gap-1">
+                            <Heart className="h-4 w-4" />
+                            {tweet.likeCount}
+                          </span>
+                          <span>{tweet.retweetCount} إعادة تغريد</span>
+                          <span>{tweet.replyCount} رد</span>
+                          {tweet.hashtags && tweet.hashtags.length > 0 && (
+                            <span className="text-[#EC4E20]">
+                              {tweet.hashtags.join(' ')}
                             </span>
-                          </TableCell>
-                          <TableCell>{profile.region || 'غير محدد'}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setSelectedProfile(profile);
-                                  setIsProfileDialogOpen(true);
-                                }}
-                              >
-                                <Edit className="w-4 h-4" />
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  updateProfileMutation.mutate({
-                                    id: profile.id,
-                                    updates: { isActive: !profile.isActive }
-                                  });
-                                }}
-                              >
-                                {profile.isActive ? 
-                                  <EyeOff className="w-4 h-4" /> : 
-                                  <Eye className="w-4 h-4" />
-                                }
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </ScrollArea>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Tweets Tab */}
-        <TabsContent value="tweets">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>إدارة التغريدات</CardTitle>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <Search className="w-4 h-4" />
-                    <Input
-                      placeholder="البحث في التغريدات..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-64"
-                    />
-                  </div>
-                  <Select value={filterStatus} onValueChange={setFilterStatus}>
-                    <SelectTrigger className="w-40">
-                      <SelectValue placeholder="الحالة" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">جميع الحالات</SelectItem>
-                      <SelectItem value="approved">موافق عليها</SelectItem>
-                      <SelectItem value="pending">في الانتظار</SelectItem>
-                      <SelectItem value="trending">رائجة</SelectItem>
-                      <SelectItem value="rejected">مرفوضة</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => bulkApproveMutation.mutate({ type: 'tweets', ids: [] })}
-                  >
-                    موافقة جماعية
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {loadingTweets ? (
-                <div className="text-center py-8">
-                  <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2" />
-                  <p>جاري التحميل...</p>
-                </div>
-              ) : (
-                <ScrollArea className="h-[600px]">
-                  <div className="space-y-4">
-                    {tweets?.map((tweet: TwitterTweet) => (
-                      <Card key={tweet.id} className="hover:shadow-md transition-shadow">
-                        <CardContent className="p-4">
-                          <div className="flex items-start gap-3">
-                            <Avatar className="w-10 h-10">
-                              <AvatarFallback>{tweet.username[0]}</AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-2">
-                                <span className="font-semibold">{tweet.username}</span>
-                                <span className="text-gray-500">{tweet.handle}</span>
-                                <Badge className={getStatusColor(tweet.moderationStatus)}>
-                                  {tweet.moderationStatus === 'approved' ? 'موافق عليها' :
-                                   tweet.moderationStatus === 'pending' ? 'في الانتظار' : 'مرفوضة'}
-                                </Badge>
-                                {tweet.isTrending && (
-                                  <Badge className="bg-purple-100 text-purple-800">رائجة</Badge>
-                                )}
-                              </div>
-                              
-                              <p className="text-gray-900 mb-3 line-clamp-3">{tweet.content}</p>
-                              
-                              <div className="flex items-center justify-between text-sm">
-                                <div className="flex items-center gap-4">
-                                  <span>{formatNumber(tweet.replyCount)} رد</span>
-                                  <span>{formatNumber(tweet.retweetCount)} إعادة تغريد</span>
-                                  <span>{formatNumber(tweet.likeCount)} إعجاب</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Badge variant="outline">
-                                    رواج: {parseFloat(tweet.trendingScore).toFixed(1)}
-                                  </Badge>
-                                  <Badge variant="outline">
-                                    تفاعل: {parseFloat(tweet.engagementScore).toFixed(1)}
-                                  </Badge>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                      setSelectedTweet(tweet);
-                                      setIsTweetDialogOpen(true);
-                                    }}
-                                  >
-                                    <Edit className="w-4 h-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                </ScrollArea>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Hashtags Tab */}
-        <TabsContent value="hashtags">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>إدارة الهاشتاغات</CardTitle>
-                <div className="flex items-center gap-4">
-                  <Button variant="outline" size="sm">
-                    <Plus className="w-4 h-4 mr-2" />
-                    إضافة هاشتاغ
-                  </Button>
-                  <Button variant="outline" size="sm">
-                    <Shield className="w-4 h-4 mr-2" />
-                    إدارة القائمة السوداء
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {hashtags?.map((hashtag: TwitterHashtag) => (
-                  <Card key={hashtag.id} className="hover:shadow-md transition-shadow">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="font-bold text-blue-600 text-lg">{hashtag.hashtag}</span>
-                        <Badge className={getStatusColor(hashtag.status)}>
-                          {hashtag.status === 'trending' ? 'رائج' : 'نشط'}
-                        </Badge>
-                      </div>
-                      
-                      <p className="text-sm text-gray-600 mb-3">
-                        {hashtag.descriptionAr || hashtag.description}
-                      </p>
-                      
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <div className="text-gray-500">عدد التغريدات</div>
-                          <div className="font-bold">{formatNumber(hashtag.tweetCount)}</div>
-                        </div>
-                        <div>
-                          <div className="text-gray-500">نقاط الرواج</div>
-                          <div className="font-bold text-blue-600">
-                            {parseFloat(hashtag.trendingScore).toFixed(1)}
-                          </div>
+                          )}
                         </div>
                       </div>
                       
-                      <div className="flex items-center justify-between mt-4">
-                        <span className="text-xs text-gray-500">
-                          {hashtag.categoryAr || hashtag.category}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <Switch
-                            checked={hashtag.isActive}
-                            onCheckedChange={(checked) => {
-                              updateHashtagMutation.mutate({
-                                id: hashtag.id,
-                                updates: { isActive: checked }
-                              });
-                            }}
-                          />
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              updateHashtagMutation.mutate({
-                                id: hashtag.id,
-                                updates: { isTrending: !hashtag.isTrending }
-                              });
-                            }}
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={tweet.status}
+                          onChange={(e) => {
+                            // Handle tweet status update
+                            console.log('Update tweet status:', tweet.tweetId, e.target.value);
+                          }}
+                          className="text-sm border border-gray-300 rounded px-2 py-1"
+                        >
+                          <option value="active">نشط</option>
+                          <option value="featured">مميز</option>
+                          <option value="blacklisted">محظور</option>
+                        </select>
+                        
+                        {tweet.tweetUrl && (
+                          <a
+                            href={tweet.tweetUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-gray-400 hover:text-gray-600"
                           >
-                            {hashtag.isTrending ? 'إلغاء الرواج' : 'جعله رائج'}
-                          </Button>
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {tweet.status === 'featured' && (
+                      <div className="mt-2">
+                        <span className="inline-block bg-[#EC4E20] text-white text-xs px-2 py-1 rounded">
+                          تغريدة مميزة
+                        </span>
+                      </div>
+                    )}
+                    {tweet.status === 'blacklisted' && (
+                      <div className="mt-2">
+                        <span className="inline-block bg-red-600 text-white text-xs px-2 py-1 rounded">
+                          تغريدة محظورة
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                {filteredTweets.length === 0 && (
+                  <div className="text-center py-12">
+                    <Play className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد تغريدات</h3>
+                    <p className="text-gray-600">لم يتم العثور على تغريدات تطابق البحث</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Profiles Tab */}
+          {activeTab === 'profiles' && (
+            <div className="p-6">
+              <div className="mb-4">
+                <h2 className="text-lg font-semibold">الحسابات المميزة</h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  إدارة حسابات تويتر المضافة وضبط حالتها
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredProfiles.map((profile: TwitterProfile) => (
+                  <div key={profile.handle} className="border border-gray-200 rounded-lg overflow-hidden">
+                    <div className="p-4">
+                      <div className="flex items-center space-x-4 mb-3">
+                        {profile.avatar && (
+                          <img
+                            src={profile.avatar}
+                            alt={profile.username}
+                            className="w-12 h-12 rounded-full"
+                          />
+                        )}
+                        <div>
+                          <h3 className="font-medium text-gray-900">{profile.displayName}</h3>
+                          <p className="text-sm text-gray-500">{profile.handle}</p>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
+                      
+                      {profile.bio && (
+                        <p className="text-sm text-gray-600 mb-3 line-clamp-2">{profile.bio}</p>
+                      )}
+                      
+                      <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+                        <span>{profile.followersCount} متابع</span>
+                        <span>{profile.tweetsCount} تغريدة</span>
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
+                        {editingProfile === profile.handle ? (
+                          <>
+                            <select
+                              defaultValue={profile.status}
+                              className="text-sm border border-gray-300 rounded px-2 py-1 flex-1 mr-2"
+                              onChange={(e) => {
+                                updateProfileStatusMutation.mutate({
+                                  handle: profile.handle,
+                                  status: e.target.value
+                                });
+                                setEditingProfile(null);
+                              }}
+                            >
+                              <option value="active">نشط</option>
+                              <option value="featured">مميز</option>
+                              <option value="blacklisted">محظور</option>
+                            </select>
+                            <button
+                              onClick={() => setEditingProfile(null)}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => setEditingProfile(profile.handle)}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </button>
+                            {profile.profileUrl && (
+                              <a
+                                href={profile.profileUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-gray-400 hover:text-gray-600"
+                              >
+                                <ExternalLink className="h-4 w-4" />
+                              </a>
+                            )}
+                            <button
+                              onClick={() => {
+                                if (confirm('هل أنت متأكد من حذف هذا الحساب؟')) {
+                                  deleteProfileMutation.mutate(profile.handle);
+                                }
+                              }}
+                              className="text-red-400 hover:text-red-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                      
+                      {profile.status === 'featured' && (
+                        <div className="mt-2 text-center">
+                          <span className="inline-block bg-[#EC4E20] text-white text-xs px-2 py-1 rounded">
+                            حساب مميز
+                          </span>
+                        </div>
+                      )}
+                      {profile.status === 'blacklisted' && (
+                        <div className="mt-2 text-center">
+                          <span className="inline-block bg-red-600 text-white text-xs px-2 py-1 rounded">
+                            حساب محظور
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 ))}
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
 
-        {/* Analytics Tab */}
-        <TabsContent value="analytics">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>أداء المحتوى</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span>التغريدات الأكثر تفاعلاً</span>
-                    <span className="font-bold">2.3M</span>
-                  </div>
-                  <Progress value={85} />
-                  
-                  <div className="flex justify-between items-center">
-                    <span>الحسابات الأكثر نشاطاً</span>
-                    <span className="font-bold">1.8M</span>
-                  </div>
-                  <Progress value={72} />
-                  
-                  <div className="flex justify-between items-center">
-                    <span>الهاشتاغات الرائجة</span>
-                    <span className="font-bold">956K</span>
-                  </div>
-                  <Progress value={68} />
+              {filteredProfiles.length === 0 && (
+                <div className="text-center py-12">
+                  <Users className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد حسابات</h3>
+                  <p className="text-gray-600">لم يتم العثور على حسابات تطابق البحث</p>
                 </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>التوزيع الجغرافي</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span>السعودية</span>
-                    <span className="font-bold">35%</span>
-                  </div>
-                  <Progress value={35} />
-                  
-                  <div className="flex justify-between items-center">
-                    <span>مصر</span>
-                    <span className="font-bold">28%</span>
-                  </div>
-                  <Progress value={28} />
-                  
-                  <div className="flex justify-between items-center">
-                    <span>الإمارات</span>
-                    <span className="font-bold">15%</span>
-                  </div>
-                  <Progress value={15} />
-                  
-                  <div className="flex justify-between items-center">
-                    <span>أخرى</span>
-                    <span className="font-bold">22%</span>
-                  </div>
-                  <Progress value={22} />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Settings Tab */}
-        <TabsContent value="settings">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>إعدادات الجمع</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <Label>تحديث تلقائي للتغريدات</Label>
-                  <Switch defaultChecked />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label>تحليل المشاعر التلقائي</Label>
-                  <Switch defaultChecked />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label>ترجمة المحتوى الإنجليزي</Label>
-                  <Switch />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label>إشعارات المحتوى الحساس</Label>
-                  <Switch defaultChecked />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>إعدادات الفلترة</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label>الحد الأدنى للمتابعين</Label>
-                  <Input type="number" defaultValue="1000" className="mt-1" />
-                </div>
-                <div>
-                  <Label>الحد الأدنى لنقاط التفاعل</Label>
-                  <Input type="number" defaultValue="5.0" className="mt-1" />
-                </div>
-                <div>
-                  <Label>البلدان المستهدفة</Label>
-                  <Textarea 
-                    placeholder="السعودية، مصر، الإمارات..." 
-                    className="mt-1"
-                  />
-                </div>
-                <div>
-                  <Label>الكلمات المحظورة</Label>
-                  <Textarea 
-                    placeholder="قائمة الكلمات المحظورة..." 
-                    className="mt-1"
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-      </Tabs>
-
-      {/* Profile Edit Dialog */}
-      <Dialog open={isProfileDialogOpen} onOpenChange={setIsProfileDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>تعديل الحساب</DialogTitle>
-          </DialogHeader>
-          {selectedProfile && (
-            <div className="space-y-4">
-              <div>
-                <Label>الحالة</Label>
-                <Select 
-                  defaultValue={selectedProfile.status}
-                  onValueChange={(value) => setSelectedProfile({...selectedProfile, status: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="featured">مميز</SelectItem>
-                    <SelectItem value="active">نشط</SelectItem>
-                    <SelectItem value="pending">في الانتظار</SelectItem>
-                    <SelectItem value="blocked">محظور</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div>
-                <Label>الأولوية</Label>
-                <Select 
-                  defaultValue={selectedProfile.priority}
-                  onValueChange={(value) => setSelectedProfile({...selectedProfile, priority: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="high">عالية</SelectItem>
-                    <SelectItem value="medium">متوسطة</SelectItem>
-                    <SelectItem value="low">منخفضة</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div>
-                <Label>ملاحظات إدارية</Label>
-                <Textarea 
-                  defaultValue={selectedProfile.adminNotes}
-                  onChange={(e) => setSelectedProfile({...selectedProfile, adminNotes: e.target.value})}
-                />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <Label>مميز</Label>
-                <Switch 
-                  checked={selectedProfile.isFeatured}
-                  onCheckedChange={(checked) => setSelectedProfile({...selectedProfile, isFeatured: checked})}
-                />
-              </div>
-              
-              <Button 
-                onClick={() => updateProfileMutation.mutate({
-                  id: selectedProfile.id,
-                  updates: {
-                    status: selectedProfile.status,
-                    priority: selectedProfile.priority,
-                    adminNotes: selectedProfile.adminNotes,
-                    isFeatured: selectedProfile.isFeatured
-                  }
-                })}
-                className="w-full"
-              >
-                حفظ التغييرات
-              </Button>
+              )}
             </div>
           )}
-        </DialogContent>
-      </Dialog>
 
-      {/* Tweet Edit Dialog */}
-      <Dialog open={isTweetDialogOpen} onOpenChange={setIsTweetDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>تعديل التغريدة</DialogTitle>
-          </DialogHeader>
-          {selectedTweet && (
-            <div className="space-y-4">
-              <div>
-                <Label>حالة المراجعة</Label>
-                <Select 
-                  defaultValue={selectedTweet.moderationStatus}
-                  onValueChange={(value) => setSelectedTweet({...selectedTweet, moderationStatus: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="approved">موافق عليها</SelectItem>
-                    <SelectItem value="pending">في الانتظار</SelectItem>
-                    <SelectItem value="rejected">مرفوضة</SelectItem>
-                  </SelectContent>
-                </Select>
+          {/* RSS Import Tab */}
+          {activeTab === 'rss-import' && (
+            <div className="space-y-6">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                <h2 className="text-lg font-semibold text-blue-900 mb-4">
+                  📥 استيراد تغريدات من RSS.app
+                </h2>
+                <div className="text-sm text-blue-800 space-y-3">
+                  <p>أضف رابط RSS.app لاستيراد تغريدات مميزة مباشرة إلى النظام.</p>
+                  <div className="bg-white p-4 rounded border border-blue-300">
+                    <h3 className="font-medium mb-2">كيفية الاستيراد:</h3>
+                    <div className="space-y-2 text-right">
+                      <div>✅ أضف رابط RSS.app الخاص بالتغريدات</div>
+                      <div>✅ النظام سيجلب التغريدات المحددة فوراً</div>
+                      <div>✅ يمكن تعيين حالة التغريدات (مميزة، نشطة، مخفية)</div>
+                      <div>✅ سيتم حفظ التغريدات في قاعدة البيانات</div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              
-              <div>
-                <Label>الأولوية</Label>
-                <Select 
-                  defaultValue={selectedTweet.priority}
-                  onValueChange={(value) => setSelectedTweet({...selectedTweet, priority: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="high">عالية</SelectItem>
-                    <SelectItem value="medium">متوسطة</SelectItem>
-                    <SelectItem value="low">منخفضة</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div>
-                <Label>ملاحظات إدارية</Label>
-                <Textarea 
-                  defaultValue={selectedTweet.adminNotes}
-                  onChange={(e) => setSelectedTweet({...selectedTweet, adminNotes: e.target.value})}
-                />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <Label>رائجة</Label>
-                <Switch 
-                  checked={selectedTweet.isTrending}
-                  onCheckedChange={(checked) => setSelectedTweet({...selectedTweet, isTrending: checked})}
-                />
-              </div>
-              
-              <Button 
-                onClick={() => updateTweetMutation.mutate({
-                  id: selectedTweet.id,
-                  updates: {
-                    moderationStatus: selectedTweet.moderationStatus,
-                    priority: selectedTweet.priority,
-                    adminNotes: selectedTweet.adminNotes,
-                    isTrending: selectedTweet.isTrending
+
+              <div className="bg-white border border-gray-200 rounded-lg p-6">
+                <h3 className="text-lg font-semibold mb-4">إضافة RSS Feed جديد</h3>
+                
+                <form onSubmit={async (e) => {
+                  e.preventDefault();
+                  const formData = new FormData(e.target as HTMLFormElement);
+                  const rssUrl = formData.get('rssUrl') as string;
+                  const status = formData.get('status') as string;
+                  
+                  try {
+                    console.log('Starting Twitter RSS import:', { rssUrl, status });
+                    
+                    const response = await fetch('/api/twitter/import-rss', {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                      },
+                      body: JSON.stringify({ rssUrl, status }),
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                      alert(`✅ ${result.message}`);
+                      console.log('Import result:', result);
+                    } else {
+                      alert(`❌ Error: ${result.message}`);
+                    }
+                  } catch (error) {
+                    console.error('Import error:', error);
+                    alert('❌ Failed to import RSS feed');
                   }
-                })}
-                className="w-full"
-              >
-                حفظ التغييرات
-              </Button>
+                  
+                  // Reset form
+                  (e.target as HTMLFormElement).reset();
+                }}>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        رابط RSS.app
+                      </label>
+                      <input
+                        type="url"
+                        name="rssUrl"
+                        required
+                        placeholder="https://rss.app/feeds/..."
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">
+                        أدخل رابط RSS feed من rss.app للتغريدات المراد استيرادها
+                      </p>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        حالة التغريدات المستوردة
+                      </label>
+                      <select
+                        name="status"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                        defaultValue="active"
+                      >
+                        <option value="featured">مميزة</option>
+                        <option value="active">نشطة</option>
+                        <option value="blacklisted">مخفية</option>
+                      </select>
+                    </div>
+                    
+                    <button
+                      type="submit"
+                      className="w-full bg-[#EC4E20] text-white py-2 px-4 rounded-lg hover:bg-[#d63916] transition-colors"
+                    >
+                      استيراد التغريدات
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                <h3 className="font-medium text-gray-900 mb-3">معلومات مهمة</h3>
+                <div className="space-y-2 text-sm text-gray-600">
+                  <div className="flex items-start space-x-2">
+                    <span className="text-[#EC4E20] font-bold">•</span>
+                    <p>RSS.app يوفر feeds مخصصة لمحتوى تويتر معين</p>
+                  </div>
+                  <div className="flex items-start space-x-2">
+                    <span className="text-[#EC4E20] font-bold">•</span>
+                    <p>يمكن استيراد تغريدات من حسابات محددة أو هاشتاغات</p>
+                  </div>
+                  <div className="flex items-start space-x-2">
+                    <span className="text-[#EC4E20] font-bold">•</span>
+                    <p>التغريدات المستوردة ستظهر في تبويب "التغريدات المميزة"</p>
+                  </div>
+                  <div className="flex items-start space-x-2">
+                    <span className="text-[#EC4E20] font-bold">•</span>
+                    <p>يمكن تغيير حالة التغريدات لاحقاً من تبويب التغريدات</p>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+
+          {/* System Information Tab */}
+          {activeTab === 'system-info' && (
+            <div className="space-y-6">
+              <h2 className="text-lg font-semibold">إعدادات تويتر</h2>
+              
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  </div>
+                  <div className="mr-3">
+                    <p className="text-sm font-medium text-green-800">
+                      نظام تويتر نشط بنجاح
+                    </p>
+                    <p className="text-xs text-green-600 mt-1">
+                      يتم جلب المحتوى من RSS feeds والحسابات المضافة مجاناً
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <h3 className="font-medium text-gray-900 mb-2">إحصائيات التغريدات</h3>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span>المجموع:</span>
+                      <span className="font-medium">{tweets.length}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>المميزة:</span>
+                      <span className="font-medium text-[#EC4E20]">
+                        {tweets.filter((t: TwitterTweet) => t.status === 'featured').length}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>النشطة:</span>
+                      <span className="font-medium text-green-600">
+                        {tweets.filter((t: TwitterTweet) => t.status === 'active').length}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <h3 className="font-medium text-gray-900 mb-2">إحصائيات الحسابات</h3>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span>المجموع:</span>
+                      <span className="font-medium">{profiles.length}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>المميزة:</span>
+                      <span className="font-medium text-[#EC4E20]">
+                        {profiles.filter((p: TwitterProfile) => p.status === 'featured').length}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>النشطة:</span>
+                      <span className="font-medium text-green-600">
+                        {profiles.filter((p: TwitterProfile) => p.status === 'active').length}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                <h3 className="font-medium text-yellow-800 mb-2">💡 نصائح للمحتوى</h3>
+                <div className="space-y-2 text-sm text-yellow-700">
+                  <p>• استخدم <span className="bg-gray-200 text-[#EC4E20] px-1 rounded font-mono">#عصفور</span> في تغريداتك لطلب عرضها في المنصة</p>
+                  <p>• الحسابات المميزة تظهر تغريداتها بأولوية أعلى</p>
+                  <p>• يمكن استيراد تغريدات إضافية عبر RSS.app feeds</p>
+                  <p>• النظام يدعم التغريدات العربية والإنجليزية</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Add Profile Modal */}
+        {showAddProfileModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold">إضافة حساب تويتر</h3>
+                <button
+                  onClick={() => setShowAddProfileModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-6 w-6" />
+                </button>
+              </div>
+              
+              <form onSubmit={async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target as HTMLFormElement);
+                const profileUrl = formData.get('profileUrl') as string;
+                const status = formData.get('status') as string;
+                const priority = parseInt(formData.get('priority') as string) || 0;
+                
+                try {
+                  const response = await fetch('/api/twitter/profiles', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ profileUrl, status, priority }),
+                  });
+                  
+                  const result = await response.json();
+                  
+                  if (response.ok) {
+                    queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
+                    setShowAddProfileModal(false);
+                    alert('تم إضافة الحساب بنجاح!');
+                  } else {
+                    alert(`خطأ: ${result.message}`);
+                  }
+                } catch (error) {
+                  alert('فشل في إضافة الحساب');
+                }
+              }}>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      رابط الحساب
+                    </label>
+                    <input
+                      type="text"
+                      name="profileUrl"
+                      required
+                      placeholder="https://twitter.com/username أو @username"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الحالة
+                    </label>
+                    <select
+                      name="status"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                      defaultValue="active"
+                    >
+                      <option value="active">نشط</option>
+                      <option value="featured">مميز</option>
+                      <option value="blacklisted">محظور</option>
+                    </select>
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      الأولوية
+                    </label>
+                    <input
+                      type="number"
+                      name="priority"
+                      min="0"
+                      max="100"
+                      defaultValue="0"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                    />
+                  </div>
+                  
+                  <div className="flex gap-3 pt-4">
+                    <button
+                      type="submit"
+                      className="flex-1 bg-[#EC4E20] text-white py-2 px-4 rounded-lg hover:bg-[#d63916] transition-colors"
+                    >
+                      إضافة
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowAddProfileModal(false)}
+                      className="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-400 transition-colors"
+                    >
+                      إلغاء
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </AdminDashboard>
   );
-};
-
-export default TwitterManagementPage;
+}
