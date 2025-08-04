@@ -146,11 +146,7 @@ export default function TwitterPage() {
                     </span>
                   </div>
 
-                  {profile.bio && (
-                    <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                      {profile.bioAr || profile.bio}
-                    </p>
-                  )}
+                  
 
                   {profile.profileUrl && (
                     <a 
