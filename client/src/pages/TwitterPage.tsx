@@ -145,7 +145,7 @@ export default function TwitterPage() {
                     </div>
                   </div>
                   
-                  <h3 className="font-bold text-gray-900 text-lg mb-2">
+                  <h3 className="font-bold text-gray-900 text-lg mb-2" dir="ltr">
                     {profile.handle || `@${profile.username}`}
                   </h3>
                   
@@ -208,7 +208,7 @@ export default function TwitterPage() {
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-semibold text-gray-900">{tweet.handle || `@${tweet.username}`}</h3>
+                          <h3 className="font-semibold text-gray-900" dir="ltr">{tweet.handle || `@${tweet.username}`}</h3>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-500">
                           <Calendar className="h-4 w-4" />
