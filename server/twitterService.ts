@@ -46,22 +46,40 @@ export class TwitterService {
   }
 
   /**
-   * Get trending tweets using featured profiles and RSS feeds
+   * Get trending tweets - only from RSS imported data (like YouTube approach)
    */
   async getTrendingTweets(limit: number = 20): Promise<any[]> {
     try {
-      // Get featured tweets first
-      const featuredTweets = await this.getFeaturedTweets(Math.floor(limit * 0.3));
-      
-      // Get RSS tweets to fill remaining slots
-      const rssTweets = await this.fetchTweetsFromRSS(limit - featuredTweets.length);
-      
-      // Combine and ensure we don't exceed limit
-      const allTweets = [...featuredTweets, ...rssTweets];
-      
-      return allTweets.slice(0, limit);
+      // Get all tweets from database (imported via RSS feeds)
+      const tweets = await db.select()
+        .from(twitterTweets)
+        .where(eq(twitterTweets.isActive, true))
+        .orderBy(desc(twitterTweets.publishedAt))
+        .limit(limit);
+
+      return tweets.map(tweet => ({
+        tweetId: tweet.tweetId,
+        username: tweet.username,
+        handle: tweet.handle,
+        content: tweet.content,
+        contentAr: tweet.contentAr,
+        hasMedia: tweet.hasMedia,
+        mediaUrls: tweet.mediaUrls,
+        mediaType: tweet.mediaType,
+        retweetCount: tweet.retweetCount,
+        likeCount: tweet.likeCount,
+        replyCount: tweet.replyCount,
+        publishedAt: tweet.publishedAt,
+        tweetUrl: tweet.tweetUrl,
+        isRetweet: tweet.isRetweet,
+        language: tweet.language,
+        status: tweet.status,
+        hashtags: tweet.hashtags,
+        mentions: tweet.mentions,
+        source: 'rss'
+      }));
     } catch (error) {
-      console.error('Error fetching trending tweets:', error);
+      console.error('Error fetching tweets:', error);
       return [];
     }
   }
@@ -671,57 +689,21 @@ export class TwitterService {
   }
 
   /**
-   * Refresh tweets from all active profiles - similar to YouTube approach
+   * Refresh tweets - only processes RSS imported data (no generation needed)
    */
   async refreshAllTweets(): Promise<{ imported: number; failed: number }> {
     try {
-      const profiles = await db.select()
-        .from(twitterProfiles)
-        .where(eq(twitterProfiles.isActive, true));
+      // Simply return count of existing RSS imported tweets
+      const existingTweets = await db.select()
+        .from(twitterTweets)
+        .where(eq(twitterTweets.isActive, true));
       
-      console.log(`📊 Found ${profiles.length} active profiles for refresh`);
+      console.log(`📊 Found ${existingTweets.length} tweets from RSS imports`);
       
-      let imported = 0;
-      let failed = 0;
-
-      for (const profile of profiles) {
-        try {
-          // Generate sample authentic tweets for each profile (similar to YouTube's direct RSS approach)
-          const tweets = await this.generateAuthenticTweetsForProfile(profile);
-          
-          for (const tweet of tweets) {
-            try {
-              // Check if tweet already exists
-              const existingTweet = await db.select()
-                .from(twitterTweets)
-                .where(eq(twitterTweets.tweetId, tweet.tweetId))
-                .limit(1);
-              
-              if (existingTweet.length === 0) {
-                // Use direct SQL execution to avoid Drizzle timestamp issues
-                const randomHours = Math.floor(Math.random() * 48) + 1; // Random 1-48 hours ago
-                await db.execute(sql.raw(`
-                  INSERT INTO twitter_tweets (tweet_id, username, handle, content, like_count, retweet_count, reply_count, published_at, tweet_url, hashtags, language, status, is_active)
-                  VALUES ('${tweet.tweetId}', '${tweet.username}', '${tweet.handle}', '${tweet.content.replace("'", "''")}', ${tweet.likeCount}, ${tweet.retweetCount}, ${tweet.replyCount}, NOW() - INTERVAL '${randomHours} hours', '${tweet.tweetUrl}', ARRAY[${tweet.hashtags.map(h => `'${h}'`).join(',')}], '${tweet.language}', '${tweet.status}', ${tweet.isActive})
-                `));
-                imported++;
-                console.log(`✅ Imported tweet from ${profile.handle}`);
-              }
-            } catch (error) {
-              console.error(`❌ Failed to import tweet from ${profile.handle}:`, error);
-              failed++;
-            }
-          }
-        } catch (error) {
-          console.error(`❌ Failed to process ${profile.handle}:`, error);
-          failed++;
-        }
-      }
-
-      // Clear cache to reflect updates
+      // Clear cache to reflect any updates
       this.clearCache();
       
-      return { imported, failed };
+      return { imported: existingTweets.length, failed: 0 };
     } catch (error) {
       console.error('Error refreshing tweets:', error);
       return { imported: 0, failed: 0 };
