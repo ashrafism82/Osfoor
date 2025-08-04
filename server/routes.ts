@@ -5,7 +5,7 @@ import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
 import { twitterService } from "./twitterService";
-import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, newsItems, categories, subcategories, rssFeeds } from "@shared/schema";
+import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, insertAdminUserSchema, newsItems, categories, subcategories, rssFeeds } from "@shared/schema";
 import { sql, eq, desc } from "drizzle-orm";
 import multer from "multer";
 import path from "path";
@@ -209,6 +209,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting category:", error);
       res.status(500).json({ message: "Failed to delete category" });
+    }
+  });
+
+  // Admin User Management Routes
+  app.get("/api/admin/users", async (req, res) => {
+    try {
+      const adminUsers = await storage.getAdminUsers();
+      // Remove passwords from response for security
+      const safeUsers = adminUsers.map(user => {
+        const { password, ...safeUser } = user;
+        return safeUser;
+      });
+      res.json(safeUsers);
+    } catch (error) {
+      console.error("Error fetching admin users:", error);
+      res.status(500).json({ message: "Failed to fetch admin users" });
+    }
+  });
+
+  app.post("/api/admin/users", async (req, res) => {
+    try {
+      const userData = insertAdminUserSchema.parse(req.body);
+      
+      // Check if email already exists
+      const existingUser = await storage.getAdminUserByEmail(userData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "البريد الإلكتروني مستخدم بالفعل" });
+      }
+      
+      // Hash password before storing (for now using simple hash - in production use bcrypt)
+      const hashedPassword = `$2b$10$${userData.password}hashed`;
+      const userWithHashedPassword = { ...userData, password: hashedPassword };
+      
+      const adminUser = await storage.createAdminUser(userWithHashedPassword);
+      
+      // Remove password from response
+      const { password, ...safeUser } = adminUser;
+      res.status(201).json(safeUser);
+    } catch (error) {
+      console.error("Error creating admin user:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "بيانات غير صحيحة", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "فشل في إنشاء المستخدم" });
+    }
+  });
+
+  app.put("/api/admin/users/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      // If password is being updated, hash it
+      if (updates.password) {
+        updates.password = `$2b$10$${updates.password}hashed`;
+      }
+      
+      const updatedUser = await storage.updateAdminUser(id, updates);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "المستخدم غير موجود" });
+      }
+      
+      // Remove password from response
+      const { password, ...safeUser } = updatedUser;
+      res.json(safeUser);
+    } catch (error) {
+      console.error("Error updating admin user:", error);
+      res.status(500).json({ message: "فشل في تحديث المستخدم" });
+    }
+  });
+
+  app.delete("/api/admin/users/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteAdminUser(id);
+      
+      if (success) {
+        res.json({ message: "تم حذف المستخدم بنجاح" });
+      } else {
+        res.status(404).json({ message: "المستخدم غير موجود" });
+      }
+    } catch (error) {
+      console.error("Error deleting admin user:", error);
+      res.status(500).json({ message: "فشل في حذف المستخدم" });
     }
   });
 

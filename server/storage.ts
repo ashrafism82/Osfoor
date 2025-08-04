@@ -1,5 +1,6 @@
 import {
   users,
+  adminUsers,
   categories,
   subcategories,
   rssFeeds,
@@ -14,6 +15,8 @@ import {
   pageTemplates,
   type User,
   type InsertUser,
+  type AdminUser,
+  type InsertAdminUser,
   type Category,
   type InsertCategory,
   type Subcategory,
@@ -53,6 +56,14 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Admin User operations
+  getAdminUsers(): Promise<AdminUser[]>;
+  getAdminUser(id: number): Promise<AdminUser | undefined>;
+  getAdminUserByEmail(email: string): Promise<AdminUser | undefined>;
+  createAdminUser(adminUser: InsertAdminUser): Promise<AdminUser>;
+  updateAdminUser(id: number, updates: Partial<InsertAdminUser>): Promise<AdminUser | undefined>;
+  deleteAdminUser(id: number): Promise<boolean>;
   
   // Category operations
   getCategories(): Promise<Category[]>;
@@ -267,6 +278,40 @@ class DatabaseStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  // Admin User operations
+  async getAdminUsers(): Promise<AdminUser[]> {
+    return await db.select().from(adminUsers).orderBy(asc(adminUsers.createdAt));
+  }
+
+  async getAdminUser(id: number): Promise<AdminUser | undefined> {
+    const [adminUser] = await db.select().from(adminUsers).where(eq(adminUsers.id, id));
+    return adminUser || undefined;
+  }
+
+  async getAdminUserByEmail(email: string): Promise<AdminUser | undefined> {
+    const [adminUser] = await db.select().from(adminUsers).where(eq(adminUsers.email, email));
+    return adminUser || undefined;
+  }
+
+  async createAdminUser(insertAdminUser: InsertAdminUser): Promise<AdminUser> {
+    const [adminUser] = await db.insert(adminUsers).values(insertAdminUser).returning();
+    return adminUser;
+  }
+
+  async updateAdminUser(id: number, updates: Partial<InsertAdminUser>): Promise<AdminUser | undefined> {
+    const updateData = { ...updates, updatedAt: new Date() };
+    const [adminUser] = await db.update(adminUsers)
+      .set(updateData)
+      .where(eq(adminUsers.id, id))
+      .returning();
+    return adminUser || undefined;
+  }
+
+  async deleteAdminUser(id: number): Promise<boolean> {
+    const result = await db.delete(adminUsers).where(eq(adminUsers.id, id));
+    return (result.rowCount || 0) > 0;
   }
 
   // Category operations

@@ -29,6 +29,20 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Admin Users Table with Role-Based Access Control
+export const adminUsers = pgTable("admin_users", {
+  id: serial("id").primaryKey(),
+  fullName: varchar("full_name", { length: 200 }).notNull(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
+  password: text("password").notNull(),
+  role: varchar("role", { length: 50 }).notNull(), // manager, editor, ad_executive, social_media_specialist, support_specialist
+  gender: varchar("gender", { length: 10 }).notNull(), // male, female
+  isActive: boolean("is_active").default(true),
+  lastLogin: timestamp("last_login"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
@@ -180,6 +194,15 @@ export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   email: true,
   password: true,
+});
+
+export const insertAdminUserSchema = createInsertSchema(adminUsers).pick({
+  fullName: true,
+  email: true,
+  password: true,
+  role: true,
+  gender: true,
+  isActive: true,
 });
 
 export const insertCategorySchema = createInsertSchema(categories).pick({
@@ -669,6 +692,10 @@ export const insertBlogPostTagSchema = createInsertSchema(blogPostTags).pick({
   postId: true,
   tagId: true,
 });
+
+// Admin User Type definitions
+export type AdminUser = typeof adminUsers.$inferSelect;
+export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
 
 // Type definitions
 export type EmailSubscription = typeof emailSubscriptions.$inferSelect;

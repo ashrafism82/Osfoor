@@ -58,7 +58,7 @@ import { ProductBlogManagementPage } from "@/pages/admin/ProductBlogManagementPa
 import { ExperimentsManagementPage } from "@/pages/admin/ExperimentsManagementPage";
 import ExperimentsPage from "@/pages/ExperimentsPage";
 import AdvertisersPage from "@/pages/AdvertisersPage";
-import TimelineVisualizationPage from "@/pages/TimelineVisualizationPage";
+// Timeline functionality removed per user request
 import { NavigationManagementPage } from "@/pages/admin/NavigationManagementPage";
 
 function Router() {
@@ -198,9 +198,7 @@ function Router() {
       <Route path="/experiments" component={ExperimentsPage} />
       <Route path="/تجارب" component={ExperimentsPage} />
       
-      {/* Timeline Visualization Page */}
-      <Route path="/timeline" component={TimelineVisualizationPage} />
-      <Route path="/الجدول-الزمني" component={TimelineVisualizationPage} />
+      {/* Timeline functionality removed per user request */}
       
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
