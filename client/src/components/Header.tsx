@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Menu, ChevronDown, Globe, X, Sun, Moon } from "lucide-react";
+import { Search, Menu, ChevronDown, ChevronRight, Globe, X, Sun, Moon } from "lucide-react";
 import { SiX, SiYoutube } from "react-icons/si";
 import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
@@ -31,6 +31,7 @@ export function Header({}: HeaderProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [expandedMobileMenus, setExpandedMobileMenus] = useState<Set<number>>(new Set());
   const { theme, setTheme, actualTheme } = useTheme();
 
   // Fetch navigation items from the pages management system
@@ -38,6 +39,18 @@ export function Header({}: HeaderProps) {
     queryKey: ['/api/navigation/tree'],
     staleTime: 30000,
   });
+
+  const toggleMobileMenu = (menuId: number) => {
+    setExpandedMobileMenus(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(menuId)) {
+        newSet.delete(menuId);
+      } else {
+        newSet.add(menuId);
+      }
+      return newSet;
+    });
+  };
 
 
 
@@ -250,12 +263,22 @@ export function Header({}: HeaderProps) {
                       child.parentId === item.id && child.isActive
                     ).sort((a, b) => a.sortOrder - b.sortOrder);
                     
+                    const isExpanded = expandedMobileMenus.has(item.id);
+                    
                     return (
                       <div key={item.id} className="space-y-1">
-                        <div className="text-[#EC4E20] px-3 py-2 text-base font-medium border-b border-gray-200 dark:border-gray-700">
-                          {item.nameAr}
-                        </div>
-                        {children.map(child => (
+                        <button
+                          onClick={() => toggleMobileMenu(item.id)}
+                          className="w-full text-left text-[#EC4E20] px-3 py-2 text-base font-medium border-b border-gray-200 dark:border-gray-700 flex items-center justify-between"
+                        >
+                          <span>{item.nameAr}</span>
+                          {isExpanded ? (
+                            <ChevronDown className="h-4 w-4" />
+                          ) : (
+                            <ChevronRight className="h-4 w-4" />
+                          )}
+                        </button>
+                        {isExpanded && children.map(child => (
                           <a
                             key={child.id}
                             href={child.path || '#'}
