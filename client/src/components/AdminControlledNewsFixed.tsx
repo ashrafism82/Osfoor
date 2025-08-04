@@ -481,7 +481,6 @@ export function AdminControlledNewsFixed() {
           </div>
         );
       })}
-      
       {/* YouTube Card */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
         <div className="p-6">
@@ -489,9 +488,7 @@ export function AdminControlledNewsFixed() {
             <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
               <SiYoutube className="w-5 h-5 text-[#EC4E20]" />
             </div>
-            <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
-              YouTube
-            </h3>
+            <h3 className="font-semibold text-gray-900 dark:text-white text-lg">يوتيوب</h3>
           </div>
           
           <div className="grid grid-cols-2 gap-2">
@@ -542,7 +539,6 @@ export function AdminControlledNewsFixed() {
           </div>
         </div>
       </div>
-
       {/* X (Twitter) Card */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
         <div className="p-6">
