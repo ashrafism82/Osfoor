@@ -8,7 +8,6 @@ import {
   Globe,
   MonitorSpeaker,
   Youtube,
-  Twitter,
   Sliders,
   Menu,
   X,
@@ -18,6 +17,7 @@ import {
   Navigation,
   FolderOpen
 } from 'lucide-react';
+import { SiX } from 'react-icons/si';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 
@@ -86,8 +86,8 @@ export function AdminSidebar({ onToggle }: AdminSidebarProps) {
     },
 
     {
-      icon: Twitter,
-      label: 'تويتر',
+      icon: SiX,
+      label: 'X',
       path: '/admin/twitter-management'
     },
 
