@@ -2,7 +2,7 @@ import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 
 import { useState } from "react";
-import { Play, Users, Eye, ThumbsUp, Clock, ExternalLink, Calendar, Lightbulb } from "lucide-react";
+import { Play, Users, Eye, ThumbsUp, Clock, ExternalLink, Calendar, Lightbulb, Youtube } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 
@@ -63,7 +63,10 @@ export default function YouTubePage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Title */}
         <section className="mb-8">
-          <h1 className="text-3xl font-bold text-[#EC4E20] mb-2">يوتيوب عربي</h1>
+          <h1 className="text-3xl font-bold text-[#EC4E20] mb-2 flex items-center">
+            <Youtube className="h-8 w-8 mr-2" />
+            عربي
+          </h1>
           <p className="text-gray-600">اكتشف أحدث المحتوى العربي الرائج على يوتيوب</p>
         </section>
 
