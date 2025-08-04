@@ -286,11 +286,11 @@ export function Header({}: HeaderProps) {
                         rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
                       >
                         {/* Special icons for YouTube and Twitter in mobile */}
-                        {item.slug === 'youtube' && <SiYoutube className="h-4 w-4 mr-2" />}
-                        {item.slug === 'twitter' && <SiX className="h-4 w-4 mr-2" />}
+                        {item.slug === 'youtube' && <SiYoutube className="h-4 w-4" />}
+                        {item.slug === 'twitter' && <SiX className="h-4 w-4" />}
                         
-                        {/* Show text for all items in mobile menu */}
-                        {item.nameAr}
+                        {/* Show text for all items in mobile menu except YouTube and Twitter */}
+                        {item.slug !== 'youtube' && item.slug !== 'twitter' && item.nameAr}
                       </a>
                     );
                   }
