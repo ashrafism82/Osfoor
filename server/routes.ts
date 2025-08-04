@@ -3546,6 +3546,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Contact Messages API Routes
+  
+  // Get all contact messages
+  app.get("/api/contact-messages", async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 50;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
+      
+      const messages = await storage.getContactMessages(limit, offset);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching contact messages:", error);
+      res.status(500).json({ message: "Failed to fetch contact messages" });
+    }
+  });
+
+  // Submit a new contact message
+  app.post("/api/contact-messages", async (req, res) => {
+    try {
+      const contactMessageSchema = z.object({
+        name: z.string().min(1),
+        email: z.string().email(),
+        subject: z.string().min(1),
+        message: z.string().min(1),
+        category: z.string().default('general')
+      });
+
+      const validatedData = contactMessageSchema.parse(req.body);
+      
+      const message = await storage.createContactMessage(validatedData);
+      res.status(201).json(message);
+    } catch (error) {
+      console.error("Error creating contact message:", error);
+      res.status(500).json({ message: "Failed to create contact message" });
+    }
+  });
+
+  // Update contact message status
+  app.put("/api/contact-messages/:id/status", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status, adminNotes } = req.body;
+      
+      const updatedMessage = await storage.updateContactMessageStatus(id, status, adminNotes);
+      res.json(updatedMessage);
+    } catch (error) {
+      console.error("Error updating contact message status:", error);
+      res.status(500).json({ message: "Failed to update contact message status" });
+    }
+  });
+
+  // Mark contact message as resolved/unresolved
+  app.put("/api/contact-messages/:id/resolved", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { isResolved } = req.body;
+      
+      const updatedMessage = await storage.markContactMessageAsResolved(id, isResolved);
+      res.json(updatedMessage);
+    } catch (error) {
+      console.error("Error updating contact message resolved status:", error);
+      res.status(500).json({ message: "Failed to update resolved status" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
