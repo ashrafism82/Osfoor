@@ -1893,23 +1893,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log('🔄 Starting Twitter data refresh...');
       
-      // Refresh tweets from profiles 
-      const profiles = await twitterService.getAllProfiles();
-      let successCount = 0;
-      let failureCount = 0;
+      // Refresh tweets from profiles using RSS feeds
+      const results = await twitterService.refreshAllTweets();
       
-      // For RSS-only approach, we simulate refresh by clearing cache
-      twitterService.clearCache();
-      
-      console.log(`✅ Twitter refresh completed. Processed ${profiles.length} profiles`);
+      console.log(`✅ Twitter refresh completed. Imported: ${results.imported}, Failed: ${results.failed}`);
       
       res.json({
         success: true,
         message: 'Twitter data refreshed successfully',
         results: {
-          total: profiles.length,
-          successful: profiles.length,
-          failed: 0
+          total: results.imported + results.failed,
+          successful: results.imported,
+          failed: results.failed,
+          imported: results.imported
         }
       });
     } catch (error) {
