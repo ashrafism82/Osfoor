@@ -96,24 +96,69 @@ export default function AdvertisersPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Here you would typically send the data to your backend
-    console.log('Contact form submitted:', formData);
-    
-    toast({
-      title: "تم إرسال الطلب بنجاح",
-      description: "سنتواصل معك خلال 24 ساعة لمناقشة احتياجاتك الإعلانية",
-    });
-    
-    // Reset form
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      company: '',
-      adType: '',
-      message: '',
-      budget: ''
-    });
+    try {
+      // Create comprehensive message for advertisers
+      const advertisingMessage = `
+طلب إعلان جديد:
+
+الشركة: ${formData.company}
+الهاتف: ${formData.phone}
+نوع الإعلان: ${formData.adType}
+الميزانية: ${formData.budget}
+
+تفاصيل إضافية:
+${formData.message}
+      `.trim();
+
+      const contactData = {
+        name: formData.name,
+        email: formData.email,
+        subject: `طلب إعلان - ${formData.company || formData.name}`,
+        message: advertisingMessage,
+        category: 'إعلان'
+      };
+
+      const response = await fetch('/api/contact-messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(contactData),
+      });
+
+      if (response.ok) {
+        toast({
+          title: "تم إرسال الطلب بنجاح",
+          description: "سنتواصل معك خلال 24 ساعة لمناقشة احتياجاتك الإعلانية",
+        });
+        
+        // Reset form
+        setFormData({
+          name: '',
+          email: '',
+          phone: '',
+          company: '',
+          adType: '',
+          message: '',
+          budget: ''
+        });
+      } else {
+        const error = await response.json();
+        toast({
+          title: "خطأ في الإرسال",
+          description: "حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.",
+          variant: "destructive"
+        });
+        console.error('Error submitting advertising form:', error);
+      }
+    } catch (error) {
+      toast({
+        title: "خطأ في الاتصال",
+        description: "حدث خطأ أثناء إرسال الطلب. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.",
+        variant: "destructive"
+      });
+      console.error('Error submitting advertising form:', error);
+    }
   };
 
   const AdOptionCard = ({ option }: { option: typeof adOptions[0] }) => (
