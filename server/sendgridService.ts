@@ -61,7 +61,7 @@ class SendGridService {
 
       await this.mailService.send({
         to: adminEmail,
-        from: 'admin@osfoor.com', // Change this to a verified email in your SendGrid account
+        from: 'admin@osfoor.news', // Change this to a verified email in your SendGrid account
         subject: emailSubject,
         text: emailText,
         html: emailHtml,
@@ -77,7 +77,7 @@ class SendGridService {
         console.error('❌ SendGrid Domain Verification Required:');
         console.error('   1. Go to https://app.sendgrid.com/');
         console.error('   2. Settings → Sender Authentication');
-        console.error('   3. Verify domain "osfoor.com" or email "admin@osfoor.com"');
+        console.error('   3. Verify domain "osfoor.news" or email "admin@osfoor.news"');
         console.error('   4. Update the "from" email in sendgridService.ts to a verified address');
       }
       
