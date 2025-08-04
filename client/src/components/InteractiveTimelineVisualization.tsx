@@ -44,7 +44,8 @@ const InteractiveTimelineVisualization: React.FC = () => {
       
       const response = await fetch(`/api/analytics/timeline?${params}`);
       if (!response.ok) throw new Error('Failed to fetch timeline data');
-      return response.json() as TimelineData[];
+      const data = await response.json();
+      return data as TimelineData[];
     }
   });
 
@@ -206,7 +207,7 @@ const InteractiveTimelineVisualization: React.FC = () => {
 
               {/* Tooltip on hover */}
               <div className="opacity-0 group-hover:opacity-100 absolute bottom-full mb-2 p-2 bg-gray-900 text-white text-xs rounded shadow-lg transition-opacity z-10">
-                <div>التاريخ: {format(parseISO(dayData.date), 'dd MMMM yyyy', { locale: ar })}</div>
+                <div>التاريخ: {format(parseISO(dayData.date), 'dd MMMM yyyy')}</div>
                 <div>إجمالي المقالات: {dayData.articles.length}</div>
                 <div>المشاهدات: {dayData.totalViews.toLocaleString('ar')}</div>
               </div>
@@ -221,7 +222,7 @@ const InteractiveTimelineVisualization: React.FC = () => {
           <div className="flex items-center gap-2 mb-4">
             <Calendar className="w-5 h-5 text-orange-500" />
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-              تفاصيل {format(parseISO(selectedDateData.date), 'dd MMMM yyyy', { locale: ar })}
+              تفاصيل {format(parseISO(selectedDateData.date), 'dd MMMM yyyy')}
             </h3>
           </div>
 

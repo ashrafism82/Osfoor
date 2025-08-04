@@ -3546,6 +3546,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Timeline analytics endpoint
+  app.get("/api/analytics/timeline", async (req, res) => {
+    try {
+      const { days = '7', language, category } = req.query;
+      const daysCount = parseInt(days as string, 10);
+      
+      // Get news items for the specified period
+      const allNews = await storage.getNewsItems(5000, 0);
+      const now = new Date();
+      const startDate = new Date(now.getTime() - daysCount * 24 * 60 * 60 * 1000);
+      
+      // Filter articles by date range
+      const filteredNews = allNews.filter(article => {
+        const articleDate = new Date(article.createdAt || '');
+        return articleDate >= startDate;
+      });
+      
+      // Group articles by date
+      const timelineData = [];
+      for (let i = 0; i < daysCount; i++) {
+        const currentDate = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+        const dateStr = currentDate.toISOString().split('T')[0];
+        const dayStart = new Date(currentDate.setHours(0, 0, 0, 0));
+        const dayEnd = new Date(currentDate.setHours(23, 59, 59, 999));
+        
+        const dayArticles = filteredNews.filter(article => {
+          const articleDate = new Date(article.createdAt || '');
+          return articleDate >= dayStart && articleDate <= dayEnd;
+        });
+        
+        const arabicCount = dayArticles.filter(a => !a.isTranslated && a.originalLanguage === 'ar').length;
+        const englishCount = dayArticles.filter(a => !a.isTranslated && a.originalLanguage === 'en').length;
+        const translatedCount = dayArticles.filter(a => a.isTranslated).length;
+        const totalViews = dayArticles.reduce((sum, a) => sum + (a.views || 0), 0);
+        
+        timelineData.push({
+          date: dateStr,
+          articles: dayArticles.map(a => ({
+            id: a.id,
+            title: a.title,
+            publishedAt: a.publishedAt,
+            source: a.source || 'Unknown',
+            category: a.categoryName || 'عام',
+            language: a.originalLanguage || 'ar',
+            isTranslated: a.isTranslated || false,
+            originalLanguage: a.originalLanguage,
+            viewCount: a.views || 0,
+            engagementScore: Math.random() * 100 // Mock engagement score
+          })),
+          arabicCount,
+          englishCount,
+          translatedCount,
+          totalViews
+        });
+      }
+      
+      res.json(timelineData.reverse()); // Return chronological order
+    } catch (error) {
+      console.error("Error fetching timeline analytics:", error);
+      res.status(500).json({ message: "Failed to fetch timeline analytics" });
+    }
+  });
+
   // Contact Messages API Routes
   
   // Get all contact messages
