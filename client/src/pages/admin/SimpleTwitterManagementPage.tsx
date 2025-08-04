@@ -53,7 +53,7 @@ export default function SimpleTwitterManagementPage() {
   };
 
   const handlePreviewPage = () => {
-    window.open('/twitter', '_blank');
+    window.open('/x', '_blank');
   };
 
   return (

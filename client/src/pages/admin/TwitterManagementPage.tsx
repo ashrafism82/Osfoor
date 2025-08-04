@@ -341,7 +341,7 @@ export default function TwitterManagementPage() {
           </div>
           <div className="flex space-x-3 space-x-reverse">
             <button
-              onClick={() => window.open('/category/اكس', '_blank')}
+              onClick={() => window.open('/x', '_blank')}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center"
             >
               <Eye className="h-4 w-4 ml-2" />
