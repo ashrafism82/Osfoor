@@ -909,6 +909,22 @@ class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  async deleteContactMessage(id: number): Promise<boolean> {
+    const result = await db.delete(contactMessages)
+      .where(eq(contactMessages.id, id))
+      .returning({ id: contactMessages.id });
+    
+    return result.length > 0;
+  }
+
+  async bulkDeleteContactMessages(ids: number[]): Promise<number> {
+    const result = await db.delete(contactMessages)
+      .where(inArray(contactMessages.id, ids))
+      .returning({ id: contactMessages.id });
+    
+    return result.length;
+  }
+
   async deleteOldArticles(cutoffDate: Date): Promise<number> {
     const result = await db.delete(newsItems)
       .where(sql`${newsItems.publishedAt} < ${cutoffDate}`)

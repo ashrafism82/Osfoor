@@ -3611,6 +3611,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bulk delete contact messages - MUST come before single delete route
+  app.delete("/api/contact-messages/bulk", async (req, res) => {
+    try {
+      const { ids } = req.body;
+      
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ message: "Invalid or empty ids array" });
+      }
+      
+      const deletedCount = await storage.bulkDeleteContactMessages(ids);
+      res.json({ 
+        message: `Successfully deleted ${deletedCount} contact messages`,
+        deletedCount 
+      });
+    } catch (error) {
+      console.error("Error bulk deleting contact messages:", error);
+      res.status(500).json({ message: "Failed to bulk delete contact messages" });
+    }
+  });
+
+  // Delete a single contact message
+  app.delete("/api/contact-messages/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid message ID" });
+      }
+      
+      const success = await storage.deleteContactMessage(id);
+      if (!success) {
+        return res.status(404).json({ message: "Contact message not found" });
+      }
+      
+      res.json({ message: "Contact message deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting contact message:", error);
+      res.status(500).json({ message: "Failed to delete contact message" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

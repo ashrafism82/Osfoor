@@ -9,7 +9,9 @@ import {
   CheckCircle, 
   Clock,
   Search,
-  Filter
+  Filter,
+  Trash2,
+  X
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -33,9 +35,11 @@ export default function ContactMessagesPage() {
   const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedMessages, setSelectedMessages] = useState<number[]>([]);
+  const [isSelectAllChecked, setIsSelectAllChecked] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: messages = [], isLoading } = useQuery({
+  const { data: messages = [], isLoading } = useQuery<ContactMessage[]>({
     queryKey: ['/api/contact-messages'],
   });
 
@@ -78,7 +82,75 @@ export default function ContactMessagesPage() {
     }
   });
 
-  const filteredMessages = messages.filter((message: ContactMessage) => {
+  const deleteMessageMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/contact-messages/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete message');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/contact-messages'] });
+      setSelectedMessage(null);
+    }
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: async (ids: number[]) => {
+      const response = await fetch('/api/contact-messages/bulk', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ids }),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to bulk delete messages');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/contact-messages'] });
+      setSelectedMessages([]);
+      setIsSelectAllChecked(false);
+    }
+  });
+
+  // Checkbox selection handlers
+  const handleSelectMessage = (messageId: number) => {
+    setSelectedMessages(prev => 
+      prev.includes(messageId) 
+        ? prev.filter(id => id !== messageId)
+        : [...prev, messageId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (isSelectAllChecked) {
+      setSelectedMessages([]);
+      setIsSelectAllChecked(false);
+    } else {
+      setSelectedMessages(filteredMessages.map((msg: ContactMessage) => msg.id));
+      setIsSelectAllChecked(true);
+    }
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedMessages.length > 0 && window.confirm(`هل أنت متأكد من حذف ${selectedMessages.length} رسالة؟`)) {
+      bulkDeleteMutation.mutate(selectedMessages);
+    }
+  };
+
+  const handleDeleteMessage = (id: number) => {
+    if (window.confirm('هل أنت متأكد من حذف هذه الرسالة؟')) {
+      deleteMessageMutation.mutate(id);
+    }
+  };
+
+  const filteredMessages = (messages as ContactMessage[]).filter((message: ContactMessage) => {
     const matchesStatus = filterStatus === "all" || message.status === filterStatus;
     const matchesSearch = !searchQuery || 
       message.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -146,18 +218,31 @@ export default function ContactMessagesPage() {
             </div>
           </div>
           
-          <div className="flex items-center gap-2">
-            <Filter className="h-5 w-5 text-gray-400" />
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
-            >
-              <option value="all">جميع الحالات</option>
-              <option value="unread">غير مقروءة</option>
-              <option value="read">مقروءة</option>
-              <option value="replied">تم الرد</option>
-            </select>
+          <div className="flex items-center gap-4">
+            {selectedMessages.length > 0 && (
+              <button
+                onClick={handleBulkDelete}
+                disabled={bulkDeleteMutation.isPending}
+                className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+              >
+                <Trash2 className="h-4 w-4" />
+                حذف المحدد ({selectedMessages.length})
+              </button>
+            )}
+            
+            <div className="flex items-center gap-2">
+              <Filter className="h-5 w-5 text-gray-400" />
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#EC4E20]"
+              >
+                <option value="all">جميع الحالات</option>
+                <option value="unread">غير مقروءة</option>
+                <option value="read">مقروءة</option>
+                <option value="replied">تم الرد</option>
+              </select>
+            </div>
           </div>
         </div>
         </div>
@@ -168,6 +253,14 @@ export default function ContactMessagesPage() {
           <table className="w-full">
             <thead className="bg-gray-50">
               <tr>
+                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <input
+                    type="checkbox"
+                    checked={isSelectAllChecked}
+                    onChange={handleSelectAll}
+                    className="w-4 h-4 text-[#EC4E20] border-gray-300 rounded focus:ring-[#EC4E20]"
+                  />
+                </th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                   المرسل
                 </th>
@@ -190,7 +283,15 @@ export default function ContactMessagesPage() {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredMessages.map((message: ContactMessage) => (
-                <tr key={message.id} className="hover:bg-gray-50">
+                <tr key={message.id} className={`hover:bg-gray-50 ${selectedMessages.includes(message.id) ? 'bg-blue-50' : ''}`}>
+                  <td className="px-6 py-4 text-center">
+                    <input
+                      type="checkbox"
+                      checked={selectedMessages.includes(message.id)}
+                      onChange={() => handleSelectMessage(message.id)}
+                      className="w-4 h-4 text-[#EC4E20] border-gray-300 rounded focus:ring-[#EC4E20]"
+                    />
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <div className="flex-shrink-0">
@@ -231,6 +332,7 @@ export default function ContactMessagesPage() {
                       <button
                         onClick={() => setSelectedMessage(message)}
                         className="text-[#EC4E20] hover:text-[#FF9505] transition-colors"
+                        title="عرض التفاصيل"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
@@ -243,6 +345,14 @@ export default function ContactMessagesPage() {
                           <CheckCircle className="h-4 w-4" />
                         </button>
                       )}
+                      <button
+                        onClick={() => handleDeleteMessage(message.id)}
+                        disabled={deleteMessageMutation.isPending}
+                        className="text-red-600 hover:text-red-700 transition-colors disabled:opacity-50"
+                        title="حذف الرسالة"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
                     </div>
                   </td>
                 </tr>
