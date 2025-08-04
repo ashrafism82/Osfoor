@@ -1,5 +1,6 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
 import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, Heart, Search, Filter, Ban, Info } from "lucide-react";
+import { SiX } from "react-icons/si";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
@@ -368,13 +369,16 @@ export default function TwitterManagementPage() {
     <AdminDashboard>
       <div className="space-y-6">
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-900">إدارة تويتر</h1>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+            <SiX className="h-6 w-6 text-[#EC4E20]" />
+            إدارة X
+          </h1>
           <button
             onClick={() => setShowAddProfileModal(true)}
             className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[#EC4E20] hover:bg-[#d63916] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#EC4E20]"
           >
             <Plus className="h-4 w-4 ml-2" />
-            إضافة حساب تويتر
+            إضافة حساب X
           </button>
         </div>
 
@@ -576,7 +580,7 @@ export default function TwitterManagementPage() {
               <div className="mb-4">
                 <h2 className="text-lg font-semibold">الحسابات المميزة</h2>
                 <p className="text-sm text-gray-600 mt-1">
-                  إدارة حسابات تويتر المضافة وضبط حالتها
+                  إدارة حسابات X المضافة وضبط حالتها
                 </p>
               </div>
 
@@ -806,7 +810,7 @@ export default function TwitterManagementPage() {
                 <div className="space-y-2 text-sm text-gray-600">
                   <div className="flex items-start space-x-2">
                     <span className="text-[#EC4E20] font-bold">•</span>
-                    <p>RSS.app يوفر feeds مخصصة لمحتوى تويتر معين</p>
+                    <p>RSS.app يوفر feeds مخصصة لمحتوى X معين</p>
                   </div>
                   <div className="flex items-start space-x-2">
                     <span className="text-[#EC4E20] font-bold">•</span>
@@ -828,7 +832,7 @@ export default function TwitterManagementPage() {
           {/* System Information Tab */}
           {activeTab === 'system-info' && (
             <div className="space-y-6">
-              <h2 className="text-lg font-semibold">إعدادات تويتر</h2>
+              <h2 className="text-lg font-semibold">إعدادات X</h2>
               
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                 <div className="flex items-center">
@@ -837,7 +841,7 @@ export default function TwitterManagementPage() {
                   </div>
                   <div className="mr-3">
                     <p className="text-sm font-medium text-green-800">
-                      نظام تويتر نشط بنجاح
+                      نظام X نشط بنجاح
                     </p>
                     <p className="text-xs text-green-600 mt-1">
                       يتم جلب المحتوى من RSS feeds والحسابات المضافة مجاناً
@@ -910,7 +914,7 @@ export default function TwitterManagementPage() {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-semibold">إضافة حساب تويتر</h3>
+                <h3 className="text-lg font-semibold">إضافة حساب X</h3>
                 <button
                   onClick={() => setShowAddProfileModal(false)}
                   className="text-gray-400 hover:text-gray-600"
@@ -955,7 +959,7 @@ export default function TwitterManagementPage() {
                       type="text"
                       name="profileUrl"
                       required
-                      placeholder="https://twitter.com/username أو @username"
+                      placeholder="https://x.com/username أو @username"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
                     />
                   </div>
