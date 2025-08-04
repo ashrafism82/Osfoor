@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star, Play, Eye, Scale, Building2, Heart, Globe } from "lucide-react";
+import { SiYoutube, SiX } from "react-icons/si";
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
 // Import all navigation icons
@@ -480,6 +481,121 @@ export function AdminControlledNewsFixed() {
           </div>
         );
       })}
+      
+      {/* YouTube Card */}
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+        <div className="p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
+              <SiYoutube className="w-5 h-5 text-[#EC4E20]" />
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-2">
+            {youtubeTrending.slice(0, 4).map((video: any) => (
+              <a 
+                key={video.videoId}
+                href={video.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block cursor-pointer transition-opacity hover:opacity-80"
+                onClick={() => trackEvent('youtube_thumbnail_click', 'homepage', video.title)}
+              >
+                <div className="relative">
+                  <img 
+                    src={video.thumbnail} 
+                    alt={video.titleAr || video.title}
+                    className="w-full h-20 object-cover rounded"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Play className="w-4 h-4 text-white drop-shadow-lg" fill="white" />
+                  </div>
+                  <div className="absolute bottom-0 right-0 bg-black bg-opacity-75 text-white text-xs px-1 rounded-sm">
+                    {video.duration}
+                  </div>
+                </div>
+                <p className="text-xs font-medium text-gray-900 dark:text-white leading-tight line-clamp-2 mt-1">
+                  {video.titleAr || video.title}
+                </p>
+              </a>
+            ))}
+            
+            {youtubeTrending.length === 0 && (
+              <div className="col-span-2 text-center py-8">
+                <p className="text-gray-500 text-xs">لا توجد فيديوهات متاحة حالياً</p>
+              </div>
+            )}
+          </div>
+
+          {/* Learn More Button */}
+          <div className="mt-4 pt-3 border-t border-gray-100">
+            <Link 
+              to="/youtube"
+              className="text-sm text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
+              onClick={() => trackEvent('learn_more_click', 'youtube')}
+            >
+              عرض المزيد ←
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* X (Twitter) Card */}
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+        <div className="p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
+              <SiX className="w-5 h-5 text-[#EC4E20]" />
+            </div>
+          </div>
+          
+          <div className="space-y-3">
+            {twitterTrending.slice(0, 4).map((tweet: any) => (
+              <a 
+                key={tweet.tweetId}
+                href={tweet.tweetUrl || `https://twitter.com/${tweet.handle}/status/${tweet.tweetId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                onClick={() => trackEvent('twitter_card_click', 'homepage', tweet.content)}
+              >
+                <div className="flex gap-2">
+                  <div className="flex-shrink-0">
+                    <div className="w-6 h-6 bg-gray-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                      {tweet.username.charAt(0)}
+                    </div>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-gray-900 dark:text-white leading-tight line-clamp-2 text-xs">
+                      {tweet.contentAr || tweet.content}
+                    </p>
+                    <p className="text-gray-500 dark:text-gray-400 text-xs mt-1">
+                      @{tweet.username}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            ))}
+            
+            {twitterTrending.length === 0 && (
+              <div className="text-center py-4">
+                <p className="text-gray-500 text-xs">لا توجد تغريدات متاحة حالياً</p>
+              </div>
+            )}
+          </div>
+
+          {/* Learn More Button */}
+          <div className="mt-4 pt-3 border-t border-gray-100">
+            <Link 
+              to="/twitter"
+              className="text-sm text-[#EC4E20] hover:text-[#d63e16] font-medium transition-colors"
+              onClick={() => trackEvent('learn_more_click', 'twitter')}
+            >
+              عرض المزيد ←
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
