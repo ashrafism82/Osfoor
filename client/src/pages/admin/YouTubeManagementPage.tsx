@@ -41,7 +41,7 @@ interface YouTubeChannel {
 export default function YouTubeManagementPage() {
 
   const [editingChannel, setEditingChannel] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'videos' | 'channels' | 'system-info'>('videos');
+  const [activeTab, setActiveTab] = useState<'videos' | 'channels' | 'rss-import' | 'system-info'>('videos');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   // Videos are now fetched directly from channels - no manual video management needed
@@ -482,6 +482,17 @@ export default function YouTubeManagementPage() {
                 القنوات المميزة ({filteredChannels.length})
               </button>
               <button
+                onClick={() => setActiveTab('rss-import')}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'rss-import'
+                    ? 'border-[#EC4E20] text-[#EC4E20]'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                <ExternalLink className="h-4 w-4 inline ml-2" />
+                استيراد RSS
+              </button>
+              <button
                 onClick={() => setActiveTab('system-info')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === 'system-info'
@@ -714,6 +725,129 @@ export default function YouTubeManagementPage() {
                     <p className="text-gray-600">لم يتم العثور على قنوات تطابق البحث</p>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* RSS Import Tab */}
+            {activeTab === 'rss-import' && (
+              <div className="space-y-6">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                  <h2 className="text-lg font-semibold text-blue-900 mb-4">
+                    📥 استيراد فيديوهات من RSS.app
+                  </h2>
+                  <div className="text-sm text-blue-800 space-y-3">
+                    <p>أضف رابط RSS.app لاستيراد فيديوهات مميزة مباشرة إلى النظام.</p>
+                    <div className="bg-white p-4 rounded border border-blue-300">
+                      <h3 className="font-medium mb-2">كيفية الاستيراد:</h3>
+                      <div className="space-y-2 text-right">
+                        <div>✅ أضف رابط RSS.app الخاص بالفيديوهات</div>
+                        <div>✅ النظام سيجلب الفيديوهات المحددة فوراً</div>
+                        <div>✅ يمكن تعيين حالة الفيديوهات (مميزة، نشطة، مخفية)</div>
+                        <div>✅ سيتم حفظ الفيديوهات في قاعدة البيانات</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white border border-gray-200 rounded-lg p-6">
+                  <h3 className="text-lg font-semibold mb-4">إضافة RSS Feed جديد</h3>
+                  
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(e.target as HTMLFormElement);
+                    const rssUrl = formData.get('rssUrl') as string;
+                    const status = formData.get('status') as string;
+                    
+                    try {
+                      console.log('Starting RSS import:', { rssUrl, status });
+                      
+                      const response = await fetch('/api/youtube/import-rss', {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ rssUrl, status }),
+                      });
+                      
+                      const result = await response.json();
+                      
+                      if (response.ok) {
+                        alert(`✅ ${result.message}`);
+                        console.log('Import result:', result);
+                      } else {
+                        alert(`❌ Error: ${result.message}`);
+                      }
+                    } catch (error) {
+                      console.error('Import error:', error);
+                      alert('❌ Failed to import RSS feed');
+                    }
+                    
+                    // Reset form
+                    (e.target as HTMLFormElement).reset();
+                  }}>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          رابط RSS.app
+                        </label>
+                        <input
+                          type="url"
+                          name="rssUrl"
+                          required
+                          placeholder="https://rss.app/feeds/..."
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                          أدخل رابط RSS feed من rss.app للفيديوهات المراد استيرادها
+                        </p>
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          حالة الفيديوهات المستوردة
+                        </label>
+                        <select
+                          name="status"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#EC4E20] focus:border-transparent"
+                          defaultValue="active"
+                        >
+                          <option value="featured">مميزة</option>
+                          <option value="active">نشطة</option>
+                          <option value="hidden">مخفية</option>
+                        </select>
+                      </div>
+                      
+                      <button
+                        type="submit"
+                        className="w-full bg-[#EC4E20] text-white py-2 px-4 rounded-lg hover:bg-[#d63916] transition-colors"
+                      >
+                        استيراد الفيديوهات
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                  <h3 className="font-medium text-gray-900 mb-3">معلومات مهمة</h3>
+                  <div className="space-y-2 text-sm text-gray-600">
+                    <div className="flex items-start space-x-2">
+                      <span className="text-[#EC4E20] font-bold">•</span>
+                      <p>RSS.app يوفر feeds مخصصة لمحتوى يوتيوب معين</p>
+                    </div>
+                    <div className="flex items-start space-x-2">
+                      <span className="text-[#EC4E20] font-bold">•</span>
+                      <p>يمكن استيراد فيديوهات من قنوات محددة أو قوائم تشغيل</p>
+                    </div>
+                    <div className="flex items-start space-x-2">
+                      <span className="text-[#EC4E20] font-bold">•</span>
+                      <p>الفيديوهات المستوردة ستظهر في تبويب "الفيديوهات المميزة"</p>
+                    </div>
+                    <div className="flex items-start space-x-2">
+                      <span className="text-[#EC4E20] font-bold">•</span>
+                      <p>يمكن تغيير حالة الفيديوهات لاحقاً من تبويب الفيديوهات</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 

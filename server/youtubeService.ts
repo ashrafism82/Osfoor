@@ -1041,6 +1041,55 @@ export class YouTubeService {
     
     return regions[regionCode] || { name: regionCode, name_ar: regionCode };
   }
+
+  /**
+   * Get video by ID - check if video exists in database
+   */
+  async getVideoById(videoId: string): Promise<any | null> {
+    try {
+      const result = await db.select()
+        .from(youtubeVideos)
+        .where(eq(youtubeVideos.videoId, videoId))
+        .limit(1);
+      
+      return result.length > 0 ? result[0] : null;
+    } catch (error) {
+      console.error(`Error fetching video ${videoId}:`, error);
+      return null;
+    }
+  }
+
+  /**
+   * Save imported video from RSS feed
+   */
+  async saveImportedVideo(videoData: any): Promise<void> {
+    try {
+      await db.insert(youtubeVideos).values({
+        videoId: videoData.videoId,
+        title: videoData.title,
+        description: videoData.description,
+        thumbnail: videoData.thumbnail,
+        channelId: videoData.channelId,
+        channelName: videoData.channelName,
+        channelNameAr: videoData.channelNameAr,
+        publishedAt: new Date(videoData.publishedAt),
+        videoUrl: videoData.videoUrl,
+        embedUrl: videoData.embedUrl,
+        views: videoData.views || '0',
+        likes: videoData.likes || '0',
+        duration: videoData.duration || 'Unknown',
+        language: videoData.language || 'ar',
+        status: videoData.status || 'active',
+        priority: videoData.priority || 0,
+        isActive: videoData.isActive !== false
+      });
+      
+      console.log(`✅ Saved imported video: ${videoData.title}`);
+    } catch (error) {
+      console.error(`Error saving imported video ${videoData.videoId}:`, error);
+      throw error;
+    }
+  }
 }
 
 // Export a singleton instance

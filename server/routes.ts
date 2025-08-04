@@ -1771,6 +1771,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // RSS Import functionality - import videos from RSS.app feeds
+  app.post("/api/youtube/import-rss", async (req, res) => {
+    try {
+      const { rssUrl, status } = req.body;
+      
+      if (!rssUrl) {
+        return res.status(400).json({ message: "RSS URL is required" });
+      }
+
+      // Validate RSS.app URL
+      if (!rssUrl.includes('rss.app')) {
+        return res.status(400).json({ message: "Only RSS.app feeds are supported" });
+      }
+
+      console.log(`📥 Starting RSS import from: ${rssUrl}`);
+      
+      // Fetch and parse the RSS feed
+      const response = await fetch(rssUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; Osfoor News Aggregator)',
+          'Accept': 'application/rss+xml, application/xml, text/xml'
+        }
+      });
+
+      if (!response.ok) {
+        return res.status(400).json({ 
+          message: `Failed to fetch RSS feed: HTTP ${response.status}` 
+        });
+      }
+
+      const xmlText = await response.text();
+      
+      // Use RSS parser to parse the feed
+      const Parser = (await import('rss-parser')).default;
+      const parser = new Parser();
+      const feed = await parser.parseString(xmlText);
+
+      if (!feed.items || feed.items.length === 0) {
+        return res.status(400).json({ 
+          message: "No videos found in the RSS feed" 
+        });
+      }
+
+      let importedCount = 0;
+      let skippedCount = 0;
+      const importedVideos = [];
+
+      // Process each video from the RSS feed
+      for (const item of feed.items.slice(0, 20)) { // Limit to 20 videos per import
+        try {
+          // Extract video ID from the link
+          let videoId = null;
+          if (item.link) {
+            const urlMatch = item.link.match(/[?&]v=([^&]+)|youtu\.be\/([^?]+)/);
+            if (urlMatch) {
+              videoId = urlMatch[1] || urlMatch[2];
+            }
+          }
+
+          if (!videoId) {
+            console.log(`Skipping item - no video ID found: ${item.title}`);
+            skippedCount++;
+            continue;
+          }
+
+          // Check if video already exists in our system
+          const existingVideo = await youtubeService.getVideoById(videoId);
+          if (existingVideo) {
+            console.log(`Video already exists: ${item.title}`);
+            skippedCount++;
+            continue;
+          }
+
+          // Create video data object
+          const videoData = {
+            videoId,
+            title: item.title || '',
+            description: item.contentSnippet || item.content || '',
+            thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+            channelId: 'imported', // Special marker for imported videos
+            channelName: feed.title || 'Imported Channel',
+            channelNameAr: feed.title || 'قناة مستوردة',
+            publishedAt: item.pubDate || item.isoDate || new Date().toISOString(),
+            videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
+            embedUrl: `https://www.youtube.com/embed/${videoId}`,
+            views: '0',
+            likes: '0',
+            duration: 'Unknown',
+            language: 'ar',
+            status: status || 'active',
+            priority: 0,
+            isActive: true,
+            source: 'rss-import'
+          };
+
+          // Save the video to the database
+          await youtubeService.saveImportedVideo(videoData);
+          importedVideos.push(videoData);
+          importedCount++;
+
+          console.log(`✅ Imported video: ${item.title}`);
+          
+        } catch (error) {
+          console.error(`Error processing video: ${item.title}`, error);
+          skippedCount++;
+        }
+      }
+
+      res.json({
+        message: `RSS import completed: ${importedCount} videos imported, ${skippedCount} skipped`,
+        imported: importedCount,
+        skipped: skippedCount,
+        feedTitle: feed.title,
+        feedDescription: feed.description,
+        importedVideos: importedVideos.slice(0, 5) // Return first 5 for preview
+      });
+
+    } catch (error) {
+      console.error("Error importing RSS feed:", error);
+      res.status(500).json({ 
+        message: "Failed to import RSS feed", 
+        error: error.message 
+      });
+    }
+  });
+
   // Blacklist video
   app.post("/api/youtube/videos/:videoId/blacklist", async (req, res) => {
     try {
