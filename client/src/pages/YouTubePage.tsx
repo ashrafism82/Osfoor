@@ -60,7 +60,6 @@ export default function YouTubePage() {
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       <Header />
-      
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Title */}
         <section className="mb-8">
@@ -77,7 +76,7 @@ export default function YouTubePage() {
             <div className="flex items-center justify-center gap-2">
               <Lightbulb className="h-5 w-5 text-[#EC4E20]" />
               <p className="text-gray-600">
-                لعرض محتواك هنا، أضف <span className="font-bold text-[#EC4E20] bg-orange-50 px-2 py-1 rounded">#عصفور</span> في وصف الفيديو
+                لعرض محتواك هنا، أضف <span className="font-bold text-[#EC4E20] bg-orange-50 px-2 py-1 rounded">#osfoor_news</span> في وصف الفيديو
               </p>
             </div>
           </div>
@@ -216,9 +215,7 @@ export default function YouTubePage() {
           )}
         </section>
       </main>
-
       <Footer />
-
       {/* Authentication functionality removed */}
     </div>
   );
