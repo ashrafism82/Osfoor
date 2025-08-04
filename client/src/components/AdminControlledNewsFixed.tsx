@@ -510,9 +510,7 @@ export function AdminControlledNewsFixed() {
                   <div className="absolute inset-0 flex items-center justify-center">
                     <Play className="w-4 h-4 text-white drop-shadow-lg" fill="white" />
                   </div>
-                  <div className="absolute bottom-0 right-0 bg-black bg-opacity-75 text-white text-xs px-1 rounded-sm">
-                    {video.duration}
-                  </div>
+
                 </div>
                 <p className="text-xs font-medium text-gray-900 dark:text-white leading-tight line-clamp-2 mt-1">
                   {video.titleAr || video.title}
