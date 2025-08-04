@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
+import { twitterService } from "./twitterService";
 import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, newsItems, categories, subcategories, rssFeeds } from "@shared/schema";
 import { sql, eq, desc } from "drizzle-orm";
 import multer from "multer";
@@ -1587,6 +1588,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting profile:", error);
       res.status(500).json({ message: "Failed to delete profile" });
+    }
+  });
+
+  // Blacklist tweet
+  app.post("/api/twitter/tweets/:tweetId/blacklist", async (req, res) => {
+    try {
+      const { tweetId } = req.params;
+      const { reason } = req.body;
+      
+      const result = await twitterService.blacklistTweet(tweetId, reason || 'Admin decision');
+      
+      if (result.success) {
+        res.json({ 
+          message: result.message,
+          alreadyBlacklisted: result.alreadyBlacklisted || false 
+        });
+      } else {
+        res.status(400).json({ message: result.error || "Failed to blacklist tweet" });
+      }
+    } catch (error) {
+      console.error("Error blacklisting tweet:", error);
+      res.status(500).json({ message: "Failed to blacklist tweet" });
+    }
+  });
+
+  // Remove tweet
+  app.post("/api/twitter/tweets/:tweetId/remove", async (req, res) => {
+    try {
+      const { tweetId } = req.params;
+      const { reason } = req.body;
+      
+      const result = await twitterService.removeTweet(tweetId, reason || 'Admin decision');
+      
+      if (result.success) {
+        res.json({ 
+          message: result.message,
+          alreadyRemoved: result.alreadyRemoved || false 
+        });
+      } else {
+        res.status(400).json({ message: result.error || "Failed to remove tweet" });
+      }
+    } catch (error) {
+      console.error("Error removing tweet:", error);
+      res.status(500).json({ message: "Failed to remove tweet" });
+    }
+  });
+
+  // Blacklist profile
+  app.post("/api/twitter/profiles/:handle/blacklist", async (req, res) => {
+    try {
+      const { handle } = req.params;
+      const { reason } = req.body;
+      
+      const result = await twitterService.blacklistProfile(handle, reason || 'Admin decision');
+      
+      if (result.success) {
+        res.json({ 
+          message: result.message,
+          alreadyBlacklisted: result.alreadyBlacklisted || false 
+        });
+      } else {
+        res.status(400).json({ message: result.error || "Failed to blacklist profile" });
+      }
+    } catch (error) {
+      console.error("Error blacklisting profile:", error);
+      res.status(500).json({ message: "Failed to blacklist profile" });
+    }
+  });
+
+  // Remove profile
+  app.post("/api/twitter/profiles/:handle/remove", async (req, res) => {
+    try {
+      const { handle } = req.params;
+      const { reason } = req.body;
+      
+      const result = await twitterService.removeProfile(handle, reason || 'Admin decision');
+      
+      if (result.success) {
+        res.json({ 
+          message: result.message,
+          alreadyRemoved: result.alreadyRemoved || false 
+        });
+      } else {
+        res.status(400).json({ message: result.error || "Failed to remove profile" });
+      }
+    } catch (error) {
+      console.error("Error removing profile:", error);
+      res.status(500).json({ message: "Failed to remove profile" });
     }
   });
 

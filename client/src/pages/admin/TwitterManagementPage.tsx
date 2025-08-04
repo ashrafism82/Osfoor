@@ -51,6 +51,13 @@ export default function TwitterManagementPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showAddProfileModal, setShowAddProfileModal] = useState(false);
+  const [showActionModal, setShowActionModal] = useState(false);
+  const [selectedItemForAction, setSelectedItemForAction] = useState<{
+    id: string;
+    type: 'tweet' | 'profile';
+    name: string;
+    action: 'blacklist' | 'remove';
+  } | null>(null);
   
   const queryClient = useQueryClient();
 
@@ -113,6 +120,239 @@ export default function TwitterManagementPage() {
       queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
     },
   });
+
+  // Tweet blacklist mutation
+  const blacklistTweetMutation = useMutation({
+    mutationFn: async ({ tweetId, reason }: { tweetId: string; reason: string }) => {
+      const response = await fetch(`/api/twitter/tweets/${tweetId}/blacklist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      });
+      if (!response.ok) throw new Error('Failed to blacklist tweet');
+      return response.json();
+    },
+    onSuccess: (result) => {
+      if (result.alreadyBlacklisted) {
+        console.log('⚠️ Tweet was already blacklisted');
+      } else {
+        console.log('✅ Tweet blacklisted successfully');
+      }
+      
+      // Force immediate cache invalidation and data refresh
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/tweets'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/trending-tweets'] });
+      
+      // Wait a moment and then refetch to ensure fresh data
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ['/api/twitter/tweets'] });
+        queryClient.refetchQueries({ queryKey: ['/api/twitter/trending-tweets'] });
+      }, 100);
+    },
+    onError: (error) => {
+      console.error('❌ Error blacklisting tweet:', error);
+    }
+  });
+
+  // Tweet removal mutation
+  const removeTweetMutation = useMutation({
+    mutationFn: async ({ tweetId, reason }: { tweetId: string; reason: string }) => {
+      const response = await fetch(`/api/twitter/tweets/${tweetId}/remove`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      });
+      if (!response.ok) throw new Error('Failed to remove tweet');
+      return response.json();
+    },
+    onSuccess: (result) => {
+      if (result.alreadyRemoved) {
+        console.log('⚠️ Tweet was already removed');
+      } else {
+        console.log('✅ Tweet removed successfully');
+      }
+      
+      // Force immediate cache invalidation and data refresh
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/tweets'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/trending-tweets'] });
+      
+      // Wait a moment and then refetch to ensure fresh data
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ['/api/twitter/tweets'] });
+        queryClient.refetchQueries({ queryKey: ['/api/twitter/trending-tweets'] });
+      }, 100);
+    },
+    onError: (error) => {
+      console.error('❌ Error removing tweet:', error);
+    }
+  });
+
+  // Profile blacklist mutation
+  const blacklistProfileMutation = useMutation({
+    mutationFn: async ({ handle, reason }: { handle: string; reason: string }) => {
+      const response = await fetch(`/api/twitter/profiles/${handle}/blacklist`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      });
+      if (!response.ok) throw new Error('Failed to blacklist profile');
+      return response.json();
+    },
+    onSuccess: (result) => {
+      if (result.alreadyBlacklisted) {
+        console.log('⚠️ Profile was already blacklisted');
+      } else {
+        console.log('✅ Profile blacklisted successfully');
+      }
+      
+      // Force immediate cache invalidation and data refresh
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/trending-profiles'] });
+      
+      // Wait a moment and then refetch to ensure fresh data
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ['/api/twitter/profiles'] });
+        queryClient.refetchQueries({ queryKey: ['/api/twitter/trending-profiles'] });
+      }, 100);
+    },
+    onError: (error) => {
+      console.error('❌ Error blacklisting profile:', error);
+    }
+  });
+
+  // Profile removal mutation
+  const removeProfileMutation = useMutation({
+    mutationFn: async ({ handle, reason }: { handle: string; reason: string }) => {
+      const response = await fetch(`/api/twitter/profiles/${handle}/remove`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      });
+      if (!response.ok) throw new Error('Failed to remove profile');
+      return response.json();
+    },
+    onSuccess: (result) => {
+      if (result.alreadyRemoved) {
+        console.log('⚠️ Profile was already removed');
+      } else {
+        console.log('✅ Profile removed successfully');
+      }
+      
+      // Force immediate cache invalidation and data refresh
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/trending-profiles'] });
+      
+      // Wait a moment and then refetch to ensure fresh data
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ['/api/twitter/profiles'] });
+        queryClient.refetchQueries({ queryKey: ['/api/twitter/trending-profiles'] });
+      }, 100);
+    },
+    onError: (error) => {
+      console.error('❌ Error removing profile:', error);
+    }
+  });
+
+  // Helper functions for handling actions
+  const formatNumber = (num: string | number) => {
+    const numValue = typeof num === 'string' ? parseInt(num) || 0 : num;
+    if (numValue >= 1000000) {
+      return `${(numValue / 1000000).toFixed(1)}M`;
+    } else if (numValue >= 1000) {
+      return `${(numValue / 1000).toFixed(1)}K`;
+    }
+    return numValue.toString();
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - date.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 1) return 'منذ يوم واحد';
+    if (diffDays < 7) return `منذ ${diffDays} أيام`;
+    if (diffDays < 30) return `منذ ${Math.floor(diffDays / 7)} أسابيع`;
+    return `منذ ${Math.floor(diffDays / 30)} أشهر`;
+  };
+
+  const handleBlacklistTweet = (tweetId: string, tweetContent: string) => {
+    setSelectedItemForAction({
+      id: tweetId,
+      type: 'tweet',
+      name: tweetContent.substring(0, 50) + '...',
+      action: 'blacklist'
+    });
+    setShowActionModal(true);
+  };
+
+  const handleBlacklistProfile = (handle: string, profileName: string) => {
+    setSelectedItemForAction({
+      id: handle,
+      type: 'profile',
+      name: profileName,
+      action: 'blacklist'
+    });
+    setShowActionModal(true);
+  };
+
+  const handleRemoveTweet = (tweetId: string, tweetContent: string) => {
+    setSelectedItemForAction({
+      id: tweetId,
+      type: 'tweet',
+      name: tweetContent.substring(0, 50) + '...',
+      action: 'remove'
+    });
+    setShowActionModal(true);
+  };
+
+  const handleRemoveProfile = (handle: string, profileName: string) => {
+    setSelectedItemForAction({
+      id: handle,
+      type: 'profile',
+      name: profileName,
+      action: 'remove'
+    });
+    setShowActionModal(true);
+  };
+
+  const confirmAction = async () => {
+    if (!selectedItemForAction) return;
+
+    const reason = 'Admin decision'; // Default reason since user doesn't want to provide reasons
+
+    try {
+      if (selectedItemForAction.action === 'blacklist') {
+        if (selectedItemForAction.type === 'tweet') {
+          await blacklistTweetMutation.mutateAsync({ 
+            tweetId: selectedItemForAction.id, 
+            reason 
+          });
+        } else {
+          await blacklistProfileMutation.mutateAsync({ 
+            handle: selectedItemForAction.id, 
+            reason 
+          });
+        }
+      } else { // remove
+        if (selectedItemForAction.type === 'tweet') {
+          await removeTweetMutation.mutateAsync({ 
+            tweetId: selectedItemForAction.id, 
+            reason 
+          });
+        } else {
+          await removeProfileMutation.mutateAsync({ 
+            handle: selectedItemForAction.id, 
+            reason 
+          });
+        }
+      }
+      setShowActionModal(false);
+      setSelectedItemForAction(null);
+    } catch (error) {
+      console.error('Error performing action:', error);
+    }
+  };
 
   if (profilesLoading || tweetsLoading) {
     return (
@@ -270,6 +510,24 @@ export default function TwitterManagementPage() {
                           <option value="featured">مميز</option>
                           <option value="blacklisted">محظور</option>
                         </select>
+
+                        {/* Blacklist button */}
+                        <button
+                          onClick={() => handleBlacklistTweet(tweet.tweetId, tweet.content)}
+                          className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded transition-colors"
+                          title="حظر التغريدة"
+                        >
+                          <Ban className="h-4 w-4" />
+                        </button>
+
+                        {/* Remove button */}
+                        <button
+                          onClick={() => handleRemoveTweet(tweet.tweetId, tweet.content)}
+                          className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded transition-colors"
+                          title="إزالة التغريدة"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                         
                         {tweet.tweetUrl && (
                           <a
@@ -382,6 +640,25 @@ export default function TwitterManagementPage() {
                             >
                               <Edit className="h-4 w-4" />
                             </button>
+                            
+                            {/* Blacklist button */}
+                            <button
+                              onClick={() => handleBlacklistProfile(profile.handle, profile.displayName || profile.username)}
+                              className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded transition-colors"
+                              title="حظر الحساب"
+                            >
+                              <Ban className="h-4 w-4" />
+                            </button>
+
+                            {/* Remove button */}
+                            <button
+                              onClick={() => handleRemoveProfile(profile.handle, profile.displayName || profile.username)}
+                              className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded transition-colors"
+                              title="إزالة الحساب"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                            
                             {profile.profileUrl && (
                               <a
                                 href={profile.profileUrl}
@@ -392,16 +669,6 @@ export default function TwitterManagementPage() {
                                 <ExternalLink className="h-4 w-4" />
                               </a>
                             )}
-                            <button
-                              onClick={() => {
-                                if (confirm('هل أنت متأكد من حذف هذا الحساب؟')) {
-                                  deleteProfileMutation.mutate(profile.handle);
-                                }
-                              }}
-                              className="text-red-400 hover:text-red-600"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
                           </>
                         )}
                       </div>
@@ -739,6 +1006,69 @@ export default function TwitterManagementPage() {
                   </div>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* Action Confirmation Modal */}
+        {showActionModal && selectedItemForAction && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold">
+                  {selectedItemForAction.action === 'blacklist' ? 'تأكيد الحظر' : 'تأكيد الإزالة'}
+                </h3>
+                <button
+                  onClick={() => setShowActionModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-6 w-6" />
+                </button>
+              </div>
+              
+              <div className="mb-6">
+                <p className="text-gray-700 mb-2">
+                  هل أنت متأكد من {selectedItemForAction.action === 'blacklist' ? 'حظر' : 'إزالة'} هذا {selectedItemForAction.type === 'tweet' ? 'التغريدة' : 'الحساب'}؟
+                </p>
+                <div className="bg-gray-100 p-3 rounded-lg">
+                  <p className="text-sm font-medium text-gray-900">
+                    {selectedItemForAction.name}
+                  </p>
+                </div>
+                <p className="text-sm text-gray-600 mt-2">
+                  {selectedItemForAction.action === 'blacklist' 
+                    ? 'سيتم إخفاء هذا المحتوى من الظهور في الموقع'
+                    : 'سيتم حذف هذا المحتوى نهائياً'
+                  }
+                </p>
+              </div>
+              
+              <div className="flex gap-3">
+                <button
+                  onClick={confirmAction}
+                  className={`flex-1 py-2 px-4 rounded-lg text-white font-medium transition-colors ${
+                    selectedItemForAction.action === 'blacklist'
+                      ? 'bg-yellow-600 hover:bg-yellow-700'
+                      : 'bg-red-600 hover:bg-red-700'
+                  }`}
+                  disabled={blacklistTweetMutation.isPending || removeTweetMutation.isPending || 
+                           blacklistProfileMutation.isPending || removeProfileMutation.isPending}
+                >
+                  {(blacklistTweetMutation.isPending || removeTweetMutation.isPending || 
+                    blacklistProfileMutation.isPending || removeProfileMutation.isPending)
+                    ? 'جاري التنفيذ...'
+                    : selectedItemForAction.action === 'blacklist' ? 'حظر' : 'إزالة'
+                  }
+                </button>
+                <button
+                  onClick={() => setShowActionModal(false)}
+                  className="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-400 transition-colors"
+                  disabled={blacklistTweetMutation.isPending || removeTweetMutation.isPending || 
+                           blacklistProfileMutation.isPending || removeProfileMutation.isPending}
+                >
+                  إلغاء
+                </button>
+              </div>
             </div>
           </div>
         )}

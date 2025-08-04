@@ -13,21 +13,21 @@ interface TwitterProfile {
   username: string;
   handle: string;
   displayName?: string;
-  bio?: string;
-  bioAr?: string;
-  avatar?: string;
-  headerImage?: string;
-  followersCount?: string;
-  followingCount?: string;
-  tweetsCount?: string;
-  verified?: boolean;
-  profileUrl?: string;
-  location?: string;
-  website?: string;
-  joinedDate?: string;
+  bio?: string | null;
+  bioAr?: string | null;
+  avatar?: string | null;
+  headerImage?: string | null;
+  followersCount?: string | null;
+  followingCount?: string | null;
+  tweetsCount?: string | null;
+  verified?: boolean | null;
+  profileUrl?: string | null;
+  location?: string | null;
+  website?: string | null;
+  joinedDate?: string | null;
   status: string;
   priority: number;
-  isActive: boolean;
+  isActive: boolean | null;
 }
 
 export class TwitterService {
@@ -166,7 +166,11 @@ export class TwitterService {
 
     // Sort by publish date
     const sortedTweets = allTweets
-      .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+      .sort((a, b) => {
+        const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+        const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+        return dateB - dateA;
+      })
       .slice(0, limit);
 
     // Cache for 10 minutes
@@ -211,21 +215,21 @@ export class TwitterService {
         username: profile.username,
         handle: profile.handle,
         displayName: profile.displayName || profile.username,
-        bio: profile.bio,
-        bioAr: profile.bioAr,
-        avatar: profile.avatar,
-        headerImage: profile.headerImage,
+        bio: profile.bio || undefined,
+        bioAr: profile.bioAr || undefined,
+        avatar: profile.avatar || undefined,
+        headerImage: profile.headerImage || undefined,
         followersCount: profile.followersCount || '0',
         followingCount: profile.followingCount || '0',
         tweetsCount: profile.tweetsCount || '0',
         verified: profile.verified || false,
-        profileUrl: profile.profileUrl,
-        location: profile.location,
-        website: profile.website,
-        joinedDate: profile.joinedDate,
+        profileUrl: profile.profileUrl || undefined,
+        location: profile.location || undefined,
+        website: profile.website || undefined,
+        joinedDate: profile.joinedDate || undefined,
         status: profile.status,
         priority: profile.priority,
-        isActive: profile.isActive
+        isActive: profile.isActive || false
       }));
     } catch (error) {
       console.error('Error fetching trending profiles:', error);
@@ -324,21 +328,21 @@ export class TwitterService {
         username: profile.username,
         handle: profile.handle,
         displayName: profile.displayName || profile.username,
-        bio: profile.bio,
-        bioAr: profile.bioAr,
-        avatar: profile.avatar,
-        headerImage: profile.headerImage,
+        bio: profile.bio || undefined,
+        bioAr: profile.bioAr || undefined,
+        avatar: profile.avatar || undefined,
+        headerImage: profile.headerImage || undefined,
         followersCount: profile.followersCount || '0',
         followingCount: profile.followingCount || '0',
         tweetsCount: profile.tweetsCount || '0',
         verified: profile.verified || false,
-        profileUrl: profile.profileUrl,
-        location: profile.location,
-        website: profile.website,
-        joinedDate: profile.joinedDate,
+        profileUrl: profile.profileUrl || undefined,
+        location: profile.location || undefined,
+        website: profile.website || undefined,
+        joinedDate: profile.joinedDate || undefined,
         status: profile.status,
         priority: profile.priority,
-        isActive: profile.isActive
+        isActive: profile.isActive || false
       }));
     } catch (error) {
       console.error('Error fetching all profiles:', error);
@@ -430,6 +434,160 @@ export class TwitterService {
     } catch (error) {
       console.error(`Error saving imported tweet ${tweetData.tweetId}:`, error);
       throw error;
+    }
+  }
+
+  /**
+   * Blacklist a tweet
+   */
+  async blacklistTweet(tweetId: string, reason: string = 'Admin decision'): Promise<{success: boolean, message?: string, error?: string, alreadyBlacklisted?: boolean}> {
+    try {
+      // Check if tweet exists
+      const existingTweet = await this.getTweetById(tweetId);
+      if (!existingTweet) {
+        return { success: false, error: 'Tweet not found' };
+      }
+
+      // Check if already blacklisted
+      if (existingTweet.status === 'blacklisted') {
+        return { success: true, message: 'Tweet was already blacklisted', alreadyBlacklisted: true };
+      }
+
+      // Update tweet status to blacklisted
+      await db.update(twitterTweets)
+        .set({ 
+          status: 'blacklisted',
+          isActive: false 
+        })
+        .where(eq(twitterTweets.tweetId, tweetId));
+
+      console.log(`🚫 Tweet blacklisted: ${tweetId} - Reason: ${reason}`);
+      
+      // Clear cache to force refresh
+      this.clearCache();
+      
+      return { success: true, message: 'Tweet blacklisted successfully' };
+    } catch (error) {
+      console.error(`Error blacklisting tweet ${tweetId}:`, error);
+      return { success: false, error: 'Failed to blacklist tweet' };
+    }
+  }
+
+  /**
+   * Remove a tweet permanently
+   */
+  async removeTweet(tweetId: string, reason: string = 'Admin decision'): Promise<{success: boolean, message?: string, error?: string, alreadyRemoved?: boolean}> {
+    try {
+      // Check if tweet exists
+      const existingTweet = await this.getTweetById(tweetId);
+      if (!existingTweet) {
+        return { success: true, message: 'Tweet was already removed', alreadyRemoved: true };
+      }
+
+      // Delete tweet permanently
+      await db.delete(twitterTweets)
+        .where(eq(twitterTweets.tweetId, tweetId));
+
+      console.log(`🗑️ Tweet removed permanently: ${tweetId} - Reason: ${reason}`);
+      
+      // Clear cache to force refresh
+      this.clearCache();
+      
+      return { success: true, message: 'Tweet removed successfully' };
+    } catch (error) {
+      console.error(`Error removing tweet ${tweetId}:`, error);
+      return { success: false, error: 'Failed to remove tweet' };
+    }
+  }
+
+  /**
+   * Blacklist a profile
+   */
+  async blacklistProfile(handle: string, reason: string = 'Admin decision'): Promise<{success: boolean, message?: string, error?: string, alreadyBlacklisted?: boolean}> {
+    try {
+      // Clean the handle
+      const cleanHandle = handle.replace('@', '');
+      
+      // Check if profile exists
+      const existingProfile = await db.select()
+        .from(twitterProfiles)
+        .where(eq(twitterProfiles.handle, `@${cleanHandle}`))
+        .limit(1);
+
+      if (existingProfile.length === 0) {
+        return { success: false, error: 'Profile not found' };
+      }
+
+      const profile = existingProfile[0];
+      
+      // Check if already blacklisted
+      if (profile.status === 'blacklisted') {
+        return { success: true, message: 'Profile was already blacklisted', alreadyBlacklisted: true };
+      }
+
+      // Update profile status to blacklisted
+      await db.update(twitterProfiles)
+        .set({ 
+          status: 'blacklisted',
+          isActive: false 
+        })
+        .where(eq(twitterProfiles.handle, `@${cleanHandle}`));
+
+      // Also blacklist all tweets from this profile
+      await db.update(twitterTweets)
+        .set({ 
+          status: 'blacklisted',
+          isActive: false 
+        })
+        .where(eq(twitterTweets.handle, `@${cleanHandle}`));
+
+      console.log(`🚫 Profile blacklisted: @${cleanHandle} - Reason: ${reason}`);
+      
+      // Clear cache to force refresh
+      this.clearCache();
+      
+      return { success: true, message: 'Profile and all tweets blacklisted successfully' };
+    } catch (error) {
+      console.error(`Error blacklisting profile ${handle}:`, error);
+      return { success: false, error: 'Failed to blacklist profile' };
+    }
+  }
+
+  /**
+   * Remove a profile permanently
+   */
+  async removeProfile(handle: string, reason: string = 'Admin decision'): Promise<{success: boolean, message?: string, error?: string, alreadyRemoved?: boolean}> {
+    try {
+      // Clean the handle
+      const cleanHandle = handle.replace('@', '');
+      
+      // Check if profile exists
+      const existingProfile = await db.select()
+        .from(twitterProfiles)
+        .where(eq(twitterProfiles.handle, `@${cleanHandle}`))
+        .limit(1);
+
+      if (existingProfile.length === 0) {
+        return { success: true, message: 'Profile was already removed', alreadyRemoved: true };
+      }
+
+      // Delete all tweets from this profile first
+      await db.delete(twitterTweets)
+        .where(eq(twitterTweets.handle, `@${cleanHandle}`));
+
+      // Delete the profile
+      await db.delete(twitterProfiles)
+        .where(eq(twitterProfiles.handle, `@${cleanHandle}`));
+
+      console.log(`🗑️ Profile removed permanently: @${cleanHandle} - Reason: ${reason}`);
+      
+      // Clear cache to force refresh
+      this.clearCache();
+      
+      return { success: true, message: 'Profile and all tweets removed successfully' };
+    } catch (error) {
+      console.error(`Error removing profile ${handle}:`, error);
+      return { success: false, error: 'Failed to remove profile' };
     }
   }
 
