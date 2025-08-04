@@ -64,9 +64,9 @@ export default function YouTubePage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Title */}
         <section className="mb-8">
-          <h1 className="text-3xl font-bold text-[#EC4E20] mb-2 flex items-center">
-            <SiYoutube className="h-8 w-8 mr-6" />
-            عربي
+          <h1 className="text-3xl font-bold text-[#EC4E20] mb-2 flex items-center gap-6">
+            <SiYoutube className="h-8 w-8" />
+            <span>عربي</span>
           </h1>
           <p className="text-gray-600">اكتشف أحدث المحتوى العربي الرائج على يوتيوب</p>
         </section>
