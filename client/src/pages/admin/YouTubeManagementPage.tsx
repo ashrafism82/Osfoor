@@ -1,5 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, ThumbsUp, Search, Filter, Ban } from "lucide-react";
+import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, ThumbsUp, Search, Filter, Ban, Info } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoadingSpinner } from "../../components/LoadingSpinner";
@@ -489,7 +489,7 @@ export default function YouTubeManagementPage() {
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                <ExternalLink className="h-4 w-4 inline ml-2" />
+                <Info className="h-4 w-4 inline ml-2" />
                 معلومات النظام
               </button>
             </nav>
