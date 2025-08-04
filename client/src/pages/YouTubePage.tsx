@@ -175,22 +175,7 @@ export default function YouTubePage() {
                     {video.channelName}
                   </p>
                   
-                  <div className="flex items-center justify-between text-xs text-gray-500">
-                    <div className="flex items-center space-x-3 space-x-reverse">
-                      <span className="flex items-center">
-                        <Eye className="h-3 w-3 ml-1" />
-                        {formatViews(video.views)}
-                      </span>
-                      <span className="flex items-center">
-                        <ThumbsUp className="h-3 w-3 ml-1" />
-                        {formatViews(video.likes || '0')}
-                      </span>
-                    </div>
-                    <span className="flex items-center">
-                      <Calendar className="h-3 w-3 ml-1" />
-                      {formatDate(video.publishedAt)}
-                    </span>
-                  </div>
+
                 </div>
               </div>
             ))}
