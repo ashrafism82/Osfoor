@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Search, Menu, ChevronDown, Globe, X, Sun, Moon } from "lucide-react";
+import { Search, Menu, ChevronDown, Globe, X, Sun, Moon, Youtube } from "lucide-react";
+import { SiX } from "react-icons/si";
 import { trackEvent } from "@/lib/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -154,11 +155,21 @@ export function Header({}: HeaderProps) {
                       key={item.id}
                       href={item.path || '#'} 
                       onClick={() => trackEvent('navigation_click', 'header', item.slug)}
-                      className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium"
+                      className="text-[#EC4E20] hover:text-[#FF9505] px-3 py-2 rounded-md text-sm font-medium flex items-center"
                       target={item.openInNewTab ? '_blank' : undefined}
                       rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
                     >
-                      {item.nameAr}
+                      {/* Special icons for YouTube and Twitter */}
+                      {item.slug === 'youtube' && <Youtube className="h-4 w-4 mr-1" />}
+                      {item.slug === 'twitter' && <SiX className="h-4 w-4 mr-1" />}
+                      
+                      {/* Show text only for items that don't have special icons */}
+                      {item.slug !== 'youtube' && item.slug !== 'twitter' && item.nameAr}
+                      
+                      {/* For YouTube and Twitter, show icons only, no text */}
+                      {(item.slug === 'youtube' || item.slug === 'twitter') && (
+                        <span className="sr-only">{item.nameAr}</span>
+                      )}
                     </a>
                   );
                 }
@@ -270,10 +281,15 @@ export function Header({}: HeaderProps) {
                           trackEvent('navigation_click', 'mobile_header', item.slug);
                           setIsMobileMenuOpen(false);
                         }}
-                        className="text-[#EC4E20] hover:text-[#FF9505] block px-3 py-2 text-base font-medium"
+                        className="text-[#EC4E20] hover:text-[#FF9505] block px-3 py-2 text-base font-medium flex items-center"
                         target={item.openInNewTab ? '_blank' : undefined}
                         rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
                       >
+                        {/* Special icons for YouTube and Twitter in mobile */}
+                        {item.slug === 'youtube' && <Youtube className="h-4 w-4 mr-2" />}
+                        {item.slug === 'twitter' && <SiX className="h-4 w-4 mr-2" />}
+                        
+                        {/* Show text for all items in mobile menu */}
                         {item.nameAr}
                       </a>
                     );
