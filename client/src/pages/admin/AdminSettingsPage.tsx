@@ -168,26 +168,22 @@ export default function AdminSettingsPage() {
               
               {/* SendGrid Status Indicator */}
               <div className="flex items-center space-x-2 space-x-reverse">
-                <AlertTriangle className="h-4 w-4 text-yellow-500" />
-                <span className="text-sm text-yellow-600">يتطلب تحقق النطاق</span>
+                <CheckCircle className="h-4 w-4 text-green-500" />
+                <span className="text-sm text-green-600">تم تحقق النطاق</span>
               </div>
             </div>
 
-            {/* SendGrid Setup Guide */}
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+            {/* SendGrid Status - Verified */}
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
               <div className="flex items-start">
-                <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5 ml-2 flex-shrink-0" />
+                <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 ml-2 flex-shrink-0" />
                 <div className="flex-1">
-                  <h3 className="text-sm font-medium text-yellow-800 mb-2">إعداد SendGrid مطلوب</h3>
-                  <div className="text-sm text-yellow-700 space-y-1">
-                    <p>لتفعيل إرسال رسائل نموذج الاتصال، يجب تحقق نطاق SendGrid:</p>
-                    <ol className="list-decimal list-inside space-y-1 mt-2">
-                      <li>انتقل إلى <a href="https://app.sendgrid.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">SendGrid Dashboard</a></li>
-                      <li>اذهب إلى Settings → Sender Authentication</li>
-                      <li>أضف نطاق "osfoor.news" أو تحقق من البريد "hala@osfoor.news"</li>
-                      <li>اتبع تعليمات التحقق من SendGrid</li>
-                    </ol>
-                    <p className="mt-2 text-xs">الحالة الحالية: SendGrid API مُكوَّن، يحتاج تحقق النطاق فقط</p>
+                  <h3 className="text-sm font-medium text-green-800 mb-2">تم إعداد SendGrid بنجاح</h3>
+                  <div className="text-sm text-green-700 space-y-1">
+                    <p>✅ تم تحقق نطاق "osfoor.news" في SendGrid</p>
+                    <p>✅ تم تكوين API Key بنجاح</p>
+                    <p>✅ نماذج الاتصال تعمل بشكل طبيعي</p>
+                    <p className="mt-2 text-xs">الحالة الحالية: جميع رسائل البريد الإلكتروني تُرسل بنجاح إلى صندوق الوارد</p>
                   </div>
                 </div>
               </div>

@@ -167,6 +167,7 @@ export const adminSettings = pgTable("admin_settings", {
   smtpUsername: varchar("smtp_username", { length: 255 }),
   smtpPassword: varchar("smtp_password", { length: 255 }),
   enableSSL: boolean("enable_ssl").default(true),
+  sendgridVerified: boolean("sendgrid_verified").default(true),
   enableAnalytics: boolean("enable_analytics").default(true),
   analyticsCode: text("analytics_code"),
   cacheEnabled: boolean("cache_enabled").default(true),
