@@ -266,7 +266,8 @@ export function AdminControlledNewsFixed() {
   const filteredCategoriesWithNav = adminCategories
     .map((category: AdminCategory) => {
       // Find the navigation item for this category
-      const navItem = homepageNavItems.find((nav: any) => 
+      const navItems = Array.isArray(homepageNavItems) ? homepageNavItems : [];
+      const navItem = navItems.find((nav: any) => 
         nav.categoryId === category.id && nav.showOnHomepage === true
       );
       
@@ -567,7 +568,10 @@ export function AdminControlledNewsFixed() {
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
                           target.style.display = 'none';
-                          target.nextElementSibling!.style.display = 'flex';
+                          const nextElement = target.nextElementSibling as HTMLElement;
+                          if (nextElement) {
+                            nextElement.style.display = 'flex';
+                          }
                         }}
                       />
                       <div className="w-full h-full bg-gray-500 rounded-full flex items-center justify-center text-white text-xs font-bold hidden">
