@@ -63,22 +63,15 @@ export function AdminUsersManagement() {
   const queryClient = useQueryClient();
 
   // Fetch admin users
-  const { data: adminUsers = [], isLoading } = useQuery({
-    queryKey: ['/api/admin/users'],
-    queryFn: async () => {
-      const response = await fetch('/api/admin/users');
-      if (!response.ok) throw new Error('Failed to fetch admin users');
-      return response.json() as Promise<AdminUser[]>;
-    }
+  const { data: adminUsers = [], isLoading } = useQuery<AdminUser[]>({
+    queryKey: ['/api/admin/users']
   });
 
   // Create admin user mutation
   const createUserMutation = useMutation({
     mutationFn: async (userData: InsertAdminUser) => {
-      return apiRequest('/api/admin/users', {
-        method: 'POST',
-        body: JSON.stringify(userData)
-      });
+      const response = await apiRequest('POST', '/api/admin/users', userData);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
@@ -97,10 +90,8 @@ export function AdminUsersManagement() {
   // Update admin user mutation
   const updateUserMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: number; updates: Partial<InsertAdminUser> }) => {
-      return apiRequest(`/api/admin/users/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(updates)
-      });
+      const response = await apiRequest('PUT', `/api/admin/users/${id}`, updates);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
@@ -119,9 +110,8 @@ export function AdminUsersManagement() {
   // Delete admin user mutation
   const deleteUserMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/admin/users/${id}`, {
-        method: 'DELETE'
-      });
+      const response = await apiRequest('DELETE', `/api/admin/users/${id}`);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
@@ -183,13 +173,11 @@ export function AdminUsersManagement() {
   const handleUpdateUser = (data: AdminUserFormData) => {
     if (!editingUser) return;
     
-    const { confirmPassword, ...updates } = data;
+    const { confirmPassword, password, ...updates } = data;
     // Only include password if it was actually changed
-    if (!updates.password) {
-      delete updates.password;
-    }
+    const finalUpdates = password ? { ...updates, password } : updates;
     
-    updateUserMutation.mutate({ id: editingUser.id, updates });
+    updateUserMutation.mutate({ id: editingUser.id, updates: finalUpdates });
   };
 
   const handleDeleteUser = (user: AdminUser) => {
