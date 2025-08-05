@@ -84,7 +84,7 @@ export function AdminHeader() {
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <span>{adminUser.fullName}</span>
               <span className="px-2 py-1 bg-[#EC4E20]/10 text-[#EC4E20] rounded-full text-xs font-medium capitalize">
-                {adminUser.role}
+                {adminUser.role === 'manager' ? 'مدير' : adminUser.role}
               </span>
             </div>
           )}
