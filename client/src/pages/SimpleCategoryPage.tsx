@@ -25,7 +25,7 @@ export function SimpleCategoryPage({ category }: SimpleCategoryPageProps) {
   useEffect(() => {
     // If we have categories data, check if this category exists
     if (categories) {
-      const categoryExists = categories.some((cat: any) => 
+      const categoryExists = Array.isArray(categories) && categories.some((cat: any) => 
         cat.name.toLowerCase() === category.toLowerCase() ||
         cat.nameAr === category
       );
@@ -56,7 +56,7 @@ export function SimpleCategoryPage({ category }: SimpleCategoryPageProps) {
   }
 
   // Check if category exists in database
-  const categoryExists = categories.some((cat: any) => 
+  const categoryExists = Array.isArray(categories) && categories.some((cat: any) => 
     cat.name.toLowerCase() === category.toLowerCase() ||
     cat.nameAr === category
   );

@@ -84,21 +84,45 @@ export async function handleProfilePhotoUpload(req: Request, res: Response) {
             stream.on('error', (error) => {
               console.error('Object storage upload error:', error);
               // Fall back to local storage
-              handleLocalUpload();
-              resolve(void 0);
+              try {
+                handleLocalUpload();
+                resolve(void 0);
+              } catch (localError) {
+                console.error('Local storage fallback failed:', localError);
+                reject(localError);
+              }
             });
 
             stream.on('finish', () => {
-              const photoUrl = `/objects/profile-photos/${fileName}`;
-              res.json({ 
-                success: true, 
-                photoUrl,
-                message: 'Profile photo uploaded successfully'
-              });
-              resolve(void 0);
+              try {
+                const photoUrl = `/objects/profile-photos/${fileName}`;
+                res.json({ 
+                  success: true, 
+                  photoUrl,
+                  message: 'Profile photo uploaded successfully'
+                });
+                resolve(void 0);
+              } catch (responseError) {
+                console.error('Response error:', responseError);
+                reject(responseError);
+              }
             });
 
-            stream.end(req.file!.buffer);
+            try {
+              stream.end(req.file!.buffer);
+            } catch (streamError) {
+              console.error('Stream write error:', streamError);
+              reject(streamError);
+            }
+          }).catch((promiseError) => {
+            console.error('Promise handling error:', promiseError);
+            // Ensure fallback to local storage
+            try {
+              handleLocalUpload();
+            } catch (finalError) {
+              console.error('Final fallback failed:', finalError);
+              res.status(500).json({ error: 'Upload failed completely' });
+            }
           });
         }
       } catch (error) {

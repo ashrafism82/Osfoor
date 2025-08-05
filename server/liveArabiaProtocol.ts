@@ -188,6 +188,9 @@ Arabic translation:`
           }
         ],
         temperature: 0.2,
+      }).catch((apiError) => {
+        console.error('Anthropic API error:', apiError);
+        throw apiError;
       });
 
       const arabicTitle = (response.content[0] as any).text?.trim();

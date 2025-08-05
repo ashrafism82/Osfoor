@@ -232,9 +232,14 @@ function SubcategoryCard({ subcategory, countryName }: { subcategory: any; count
                 return (
                   <LiveArabiaTooltip
                     key={article.id}
-                    osfoorAISummary={article.osfoorAISummary}
-                    translationConfidence={article.translationConfidence}
-                    originalTitle={article.originalTitle}
+                    article={{
+                      title: article.title,
+                      source: article.source || '',
+                      osfoorAISummary: article.osfoorAISummary,
+                      isTranslated: article.isTranslated,
+                      translationConfidence: article.translationConfidence,
+                      originalLanguage: article.originalLanguage
+                    }}
                   >
                     {articleElement}
                   </LiveArabiaTooltip>

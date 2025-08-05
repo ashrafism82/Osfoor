@@ -195,8 +195,8 @@ export function AdPreview({ ad, categories = [], countries = [] }: AdPreviewProp
         </div>
         
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">الأولوية:</span>
-          <span className="text-sm">{ad.priority}</span>
+          <span className="text-sm font-medium">النوع:</span>
+          <span className="text-sm">{ad.adType}</span>
         </div>
         
         <div className="flex items-center justify-between">

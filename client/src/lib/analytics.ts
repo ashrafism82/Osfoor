@@ -15,20 +15,34 @@ export const initGA = () => {
     return;
   }
 
-  // Add Google Analytics script to the head
-  const script1 = document.createElement('script');
-  script1.async = true;
-  script1.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-  document.head.appendChild(script1);
+  try {
+    // Add Google Analytics script to the head
+    const script1 = document.createElement('script');
+    script1.async = true;
+    script1.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+    
+    script1.onerror = (error) => {
+      console.warn('Failed to load Google Analytics script:', error);
+    };
+    
+    document.head.appendChild(script1);
 
-  // Initialize gtag safely
-  const script2 = document.createElement('script');
-  script2.textContent = `
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  `;
-  document.head.appendChild(script2);
+    // Initialize gtag safely
+    const script2 = document.createElement('script');
+    script2.textContent = `
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    `;
+    
+    script2.onerror = (error) => {
+      console.warn('Failed to initialize gtag:', error);
+    };
+    
+    document.head.appendChild(script2);
+  } catch (error) {
+    console.warn('Error setting up Google Analytics:', error);
+  }
 
   // Configure GA with the measurement ID safely
   if (typeof window !== 'undefined' && window.gtag) {
