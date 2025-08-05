@@ -152,7 +152,7 @@ export default function AdminMainPage() {
                   <p className={`text-sm ${
                     stat.changeType === 'increase' ? 'text-green-600' : 'text-red-600'
                   }`}>
-                    {stat.change} من الشهر الماضي
+                    {stat.change}
                   </p>
                 </div>
                 <div className="bg-[#EC4E20] bg-opacity-10 p-3 rounded-lg">
