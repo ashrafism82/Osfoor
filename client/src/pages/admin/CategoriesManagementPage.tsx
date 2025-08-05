@@ -1,4 +1,4 @@
-import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Search, Plus, Edit, Trash2, Eye, Tag, ExternalLink, Settings, GripVertical } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -609,7 +609,7 @@ export default function CategoriesManagementPage() {
   const totalArticles = categories.reduce((sum, cat) => sum + cat.articlesCount, 0);
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
@@ -1080,6 +1080,6 @@ export default function CategoriesManagementPage() {
           </div>
         )}
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

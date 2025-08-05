@@ -1,4 +1,4 @@
-import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Globe, Plus, Edit, Trash2, Search } from "lucide-react";
 import { useState } from "react";
 
@@ -355,7 +355,7 @@ export default function CountriesManagementPage() {
   });
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
@@ -725,6 +725,6 @@ export default function CountriesManagementPage() {
           </div>
         )}
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

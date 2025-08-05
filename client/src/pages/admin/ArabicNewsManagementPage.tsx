@@ -58,7 +58,7 @@ import {
   Church, Castle, Factory,
   TreeDeciduous, Moon, Wind
 } from "lucide-react";
-import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import {
   DndContext,
   closestCenter,
@@ -1066,7 +1066,7 @@ export default function ArabicNewsManagementPage() {
   };
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold">إعدادات الأخبار</h1>
@@ -1990,6 +1990,6 @@ export default function ArabicNewsManagementPage() {
 
       </div> 
 
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

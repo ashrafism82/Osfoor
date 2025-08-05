@@ -1,4 +1,4 @@
-import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Edit, Trash2, Plus, Save, GripVertical, Eye, Pause, Play, Monitor, Smartphone, Tablet, MapPin, Calendar, BarChart3, Settings, X } from "lucide-react";
 import { useState } from "react";
 
@@ -591,7 +591,7 @@ export default function AdsManagementPage() {
   const stats = getTotalCampaignStats();
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
@@ -1040,6 +1040,6 @@ export default function AdsManagementPage() {
           </ul>
         </div>
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

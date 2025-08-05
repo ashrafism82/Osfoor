@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { 
   Plus, Edit, Trash2, Eye, EyeOff, Settings, FolderOpen, 
   Search, ChevronDown, Globe 
@@ -138,7 +138,7 @@ export default function NewCategoriesManagementPage() {
   };
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -401,6 +401,6 @@ export default function NewCategoriesManagementPage() {
           </DialogContent>
         </Dialog>
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

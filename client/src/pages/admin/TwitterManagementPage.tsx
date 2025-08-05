@@ -1,4 +1,4 @@
-import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Edit, Trash2, Plus, Save, Eye, X, Play, Users, ExternalLink, Calendar, Heart, Search, Filter, Ban, Info, RefreshCw } from "lucide-react";
 import { SiX } from "react-icons/si";
 import { useState, useEffect } from "react";
@@ -320,16 +320,16 @@ export default function TwitterManagementPage() {
 
   if (profilesLoading || tweetsLoading) {
     return (
-      <AdminDashboard>
+      <AdminLayout>
         <div className="flex justify-center items-center h-64">
           <LoadingSpinner />
         </div>
-      </AdminDashboard>
+      </AdminLayout>
     );
   }
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <div>
@@ -1125,6 +1125,6 @@ export default function TwitterManagementPage() {
           </div>
         )}
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

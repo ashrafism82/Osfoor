@@ -1,4 +1,4 @@
-import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { TrendingUp, Users, Eye, Calendar, ArrowUp, ArrowDown, DollarSign, Target, Clock, MousePointer, Share2, BarChart3 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -225,7 +225,7 @@ export default function AnalyticsPage() {
   ];
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
@@ -798,6 +798,6 @@ export default function AnalyticsPage() {
           </div>
         )}
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

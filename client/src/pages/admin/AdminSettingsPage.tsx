@@ -1,4 +1,4 @@
-import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Save, Globe, Shield, Bell, Database, Mail, CheckCircle, XCircle, AlertTriangle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -82,7 +82,7 @@ export default function AdminSettingsPage() {
   };
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
@@ -313,6 +313,6 @@ export default function AdminSettingsPage() {
           </div>
         </div>
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

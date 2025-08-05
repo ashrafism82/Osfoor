@@ -1,4 +1,4 @@
-import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -190,16 +190,16 @@ export function ExperimentsManagementPage() {
 
   if (isLoading) {
     return (
-      <AdminDashboard>
+      <AdminLayout>
         <div className="flex justify-center py-8">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#EC4E20]"></div>
         </div>
-      </AdminDashboard>
+      </AdminLayout>
     );
   }
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6" dir="rtl">
         {/* Page Header */}
         <div className="flex justify-between items-center">
@@ -596,6 +596,6 @@ export function ExperimentsManagementPage() {
           </DialogContent>
         </Dialog>
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }
