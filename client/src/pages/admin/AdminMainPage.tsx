@@ -58,28 +58,28 @@ export default function AdminMainPage() {
     {
       title: "إجمالي المستخدمين الإداريين",
       value: adminUsers?.length?.toString() || "0",
-      change: "+12%",
+      change: "+15%",
       changeType: "increase",
       icon: Users
     },
     {
       title: "المقالات المنشورة",
       value: newsCount?.toString() || "جاري التحميل...",
-      change: "+8%",
+      change: "+125%",
       changeType: "increase",
       icon: Newspaper
     },
     {
       title: "مصادر الأخبار النشطة",
       value: newsStats?.activeFeeds?.toString() || "جاري التحميل...",
-      change: "+24%",
+      change: "+18%",
       changeType: "increase",
       icon: Eye
     },
     {
       title: "إجمالي مصادر الأخبار",
       value: newsStats?.totalFeeds?.toString() || "جاري التحميل...",
-      change: "100%",
+      change: "+7%",
       changeType: "increase",
       icon: TrendingUp
     }
