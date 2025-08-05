@@ -49,8 +49,8 @@ export default function AdminProfilePage() {
   const form = useForm<ProfileUpdateForm>({
     resolver: zodResolver(profileUpdateSchema),
     defaultValues: {
-      fullName: currentUser?.fullName || "",
-      email: currentUser?.email || "",
+      fullName: (currentUser as any)?.fullName || "",
+      email: (currentUser as any)?.email || "",
       currentPassword: "",
       newPassword: "",
       confirmPassword: "",
@@ -60,8 +60,8 @@ export default function AdminProfilePage() {
   // Reset form when user data loads
   if (currentUser && !form.getValues().fullName) {
     form.reset({
-      fullName: currentUser.fullName,
-      email: currentUser.email,
+      fullName: (currentUser as any).fullName,
+      email: (currentUser as any).email,
       currentPassword: "",
       newPassword: "",
       confirmPassword: "",
@@ -80,10 +80,8 @@ export default function AdminProfilePage() {
         updateData.password = data.newPassword;
       }
 
-      return apiRequest(`/api/admin/users/${currentUser.id}`, {
-        method: "PUT",
-        body: JSON.stringify(updateData),
-      });
+      const response = await apiRequest("PUT", `/api/admin/users/${(currentUser as any).id}`, updateData);
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -107,12 +105,11 @@ export default function AdminProfilePage() {
 
   // Profile photo upload
   const handleGetUploadParameters = async () => {
-    const response = await apiRequest("/api/admin/profile-photo/upload", {
-      method: "POST",
-    });
+    const response = await apiRequest("POST", "/api/admin/profile-photo/upload");
+    const data = await response.json();
     return {
       method: "PUT" as const,
-      url: response.uploadURL,
+      url: data.uploadURL,
     };
   };
 
@@ -122,10 +119,7 @@ export default function AdminProfilePage() {
       const uploadURL = uploadedFile.uploadURL;
 
       try {
-        await apiRequest(`/api/admin/users/${currentUser.id}/profile-photo`, {
-          method: "PUT",
-          body: JSON.stringify({ profilePhotoURL: uploadURL }),
-        });
+        await apiRequest("PUT", `/api/admin/users/${(currentUser as any).id}/profile-photo`, { profilePhotoURL: uploadURL });
 
         queryClient.invalidateQueries({ queryKey: ["/api/admin/me"] });
         toast({
@@ -178,9 +172,9 @@ export default function AdminProfilePage() {
             </CardHeader>
             <CardContent className="text-center space-y-4">
               <div className="flex justify-center">
-                {currentUser?.profilePhotoUrl ? (
+                {(currentUser as any)?.profilePhotoUrl ? (
                   <img
-                    src={currentUser.profilePhotoUrl}
+                    src={(currentUser as any).profilePhotoUrl}
                     alt="صورة الملف الشخصي"
                     className="w-24 h-24 rounded-full object-cover border-4 border-orange-200"
                   />
@@ -203,8 +197,8 @@ export default function AdminProfilePage() {
               </ObjectUploader>
 
               <div className="text-sm text-gray-600 dark:text-gray-400">
-                <p>{roleNames[currentUser?.role as keyof typeof roleNames] || currentUser?.role}</p>
-                <p className="text-xs">تم الانضمام: {currentUser?.createdAt ? new Date(currentUser.createdAt).toLocaleDateString("en-GB") : "غير محدد"}</p>
+                <p>{roleNames[(currentUser as any)?.role as keyof typeof roleNames] || (currentUser as any)?.role}</p>
+                <p className="text-xs">تم الانضمام: {(currentUser as any)?.createdAt ? new Date((currentUser as any).createdAt).toLocaleDateString("en-GB") : "غير محدد"}</p>
               </div>
             </CardContent>
           </Card>
