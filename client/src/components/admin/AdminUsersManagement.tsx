@@ -419,7 +419,7 @@ export function AdminUsersManagement() {
                       <div className="mr-3">
                         <div className="text-sm font-medium text-gray-900">{user.fullName}</div>
                         <div className="text-sm text-gray-500">
-                          {user.gender === 'male' ? 'ذكر' : 'أنثى'}
+                          {ROLE_PERMISSIONS[user.role as keyof typeof ROLE_PERMISSIONS]?.nameAr || user.role}
                         </div>
                       </div>
                     </div>
