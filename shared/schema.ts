@@ -36,7 +36,6 @@ export const adminUsers = pgTable("admin_users", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   password: text("password").notNull(),
   role: varchar("role", { length: 50 }).notNull(), // manager, editor, ad_executive, social_media_specialist, support_specialist
-  gender: varchar("gender", { length: 10 }).notNull(), // male, female
   isActive: boolean("is_active").default(true),
   lastLogin: timestamp("last_login"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -201,7 +200,6 @@ export const insertAdminUserSchema = createInsertSchema(adminUsers).pick({
   email: true,
   password: true,
   role: true,
-  gender: true,
   isActive: true,
 });
 

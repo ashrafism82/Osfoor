@@ -135,7 +135,6 @@ export function AdminUsersManagement() {
       password: '',
       confirmPassword: '',
       role: 'editor',
-      gender: 'male',
       isActive: true
     }
   });
@@ -165,7 +164,6 @@ export function AdminUsersManagement() {
       password: '',
       confirmPassword: '',
       role: user.role as any,
-      gender: user.gender as any,
       isActive: user.isActive
     });
   };
@@ -324,27 +322,6 @@ export function AdminUsersManagement() {
                   )}
                 />
                 
-                <FormField
-                  control={form.control}
-                  name="gender"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>الجنس</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="اختر الجنس" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="male">ذكر</SelectItem>
-                          <SelectItem value="female">أنثى</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
                 
                 <div className="flex justify-end space-x-2 space-x-reverse pt-4">
                   <Button

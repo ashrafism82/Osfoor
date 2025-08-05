@@ -7,12 +7,17 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-05**: Refined admin user management system
+  - Removed gender field from admin_users table and forms as requested by user (deemed irrelevant)
+  - Updated AdminUsersManagement component to remove all gender-related UI and logic
+  - Fixed API connectivity issues and TypeScript errors in admin panel
+  - All CRUD operations working correctly without gender requirements
 - **2025-08-04**: Added comprehensive admin panel with role-based access control
   - Created admin_users database table with 5 distinct roles (Manager, Editor, Ad Executive, Social Media Specialist, Support Specialist)
   - Implemented AdminUsersManagement component with full CRUD operations
   - Added server API routes for admin user management
   - Removed timeline functionality per user request (timeline not liked)
-  - Added sample admin users Jiman (Female) and Fikri (Male) for testing
+  - Added sample admin users Jiman and Fikri for testing
   - Role-based permissions system ensures secure access control
 
 ## System Architecture
