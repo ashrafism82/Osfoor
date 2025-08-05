@@ -16,7 +16,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
-import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { 
   Plus, 
   Edit2, 
@@ -552,7 +552,7 @@ export const ProductBlogManagementPage = () => {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('ar-AE', {
+    return new Date(dateString).toLocaleDateString('en-GB', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -562,8 +562,8 @@ export const ProductBlogManagementPage = () => {
   };
 
   return (
-    <AdminDashboard>
-      <div className="space-y-6 p-6 bg-white dark:bg-gray-900" dir="rtl">
+    <AdminLayout>
+      <div className="space-y-6 bg-white dark:bg-gray-900" dir="rtl">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">إدارة مدونة المنتج</h1>
@@ -1492,6 +1492,6 @@ export const ProductBlogManagementPage = () => {
         </DialogContent>
       </Dialog>
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 };

@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 
 interface ContactMessage {
   id: number;
@@ -177,9 +177,9 @@ export default function ContactMessagesPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('ar-AE', {
+    return new Date(dateString).toLocaleDateString('en-GB', {
       year: 'numeric',
-      month: 'long',
+      month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
@@ -195,8 +195,8 @@ export default function ContactMessagesPage() {
   }
 
   return (
-    <AdminDashboard>
-      <div className="p-6" dir="rtl">
+    <AdminLayout>
+      <div dir="rtl">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">رسائل التواصل</h1>
           <p className="text-gray-600">إدارة وعرض جميع رسائل التواصل المرسلة من المستخدمين</p>
@@ -473,6 +473,6 @@ export default function ContactMessagesPage() {
         </div>
         )}
       </div>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

@@ -10,9 +10,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { Eye, EyeOff, User, LogOut } from 'lucide-react';
 import { useLocation } from 'wouter';
-import { AdminProtectedRoute } from '@/components/admin/AdminProtectedRoute';
-import { AdminHeader } from '@/components/admin/AdminHeader';
-import { AdminSidebar } from '@/components/admin/AdminSidebar';
+import { AdminLayout } from '@/components/admin/AdminLayout';
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'كلمة المرور الحالية مطلوبة'),
@@ -123,13 +121,8 @@ export default function AdminProfilePage() {
   };
 
   return (
-    <AdminProtectedRoute>
-      <div className="min-h-screen bg-gray-50" dir="rtl">
-        <AdminHeader />
-        <div className="flex">
-          <AdminSidebar />
-          <div className="flex-1 p-4">
-            <div className="max-w-2xl mx-auto space-y-4">
+    <AdminLayout>
+      <div className="max-w-2xl mx-auto space-y-4">
               {/* Profile Info Card */}
               <Card>
                 <CardHeader>
@@ -288,10 +281,7 @@ export default function AdminProfilePage() {
                   </Form>
                 </CardContent>
               </Card>
-            </div>
-          </div>
-        </div>
       </div>
-    </AdminProtectedRoute>
+    </AdminLayout>
   );
 }

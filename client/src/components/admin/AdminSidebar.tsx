@@ -107,7 +107,7 @@ export function AdminSidebar() {
   );
 
   return (
-    <div className="w-64 bg-white border-l border-gray-200 h-full shadow-sm" dir="rtl">
+    <div className="w-64 bg-white border-l border-gray-200 h-full shadow-sm overflow-y-auto" dir="rtl">
       <div className="p-4">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">القائمة الرئيسية</h2>
         <nav className="space-y-2">

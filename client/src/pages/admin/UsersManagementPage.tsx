@@ -1,10 +1,10 @@
-import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminUsersManagement } from "../../components/admin/AdminUsersManagement";
 
 export default function UsersManagementPage() {
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <AdminUsersManagement />
-    </AdminDashboard>
+    </AdminLayout>
   );
 }

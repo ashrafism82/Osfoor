@@ -1,7 +1,5 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
-import { AdminProtectedRoute } from '@/components/admin/AdminProtectedRoute';
-import { AdminHeader } from '@/components/admin/AdminHeader';
-import { AdminSidebar } from '@/components/admin/AdminSidebar';
+import { AdminLayout } from '@/components/admin/AdminLayout';
 import { Users, Newspaper, Eye, TrendingUp, Calendar, AlertCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -109,13 +107,8 @@ export default function AdminMainPage() {
   ];
 
   return (
-    <AdminProtectedRoute>
-      <div className="min-h-screen bg-gray-50" dir="rtl">
-        <AdminHeader />
-        <div className="flex">
-          <AdminSidebar />
-          <div className="flex-1 p-4">
-            <div className="space-y-4">
+    <AdminLayout>
+      <div className="space-y-4">
             {/* Page Title */}
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold text-gray-900">نظرة عامة</h1>
@@ -220,9 +213,6 @@ export default function AdminMainPage() {
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</div>
-</AdminProtectedRoute>
+    </AdminLayout>
   );
 }
