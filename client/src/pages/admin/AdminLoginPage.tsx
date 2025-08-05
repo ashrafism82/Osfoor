@@ -10,7 +10,8 @@ import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import { Eye, EyeOff, Shield } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import osfoorAdminLogo from '@assets/Osfoor_Admin_1754394403421.png';
 
 const loginSchema = z.object({
   email: z.string().email('يرجى إدخال بريد إلكتروني صحيح'),
@@ -74,8 +75,12 @@ export function AdminLoginPage() {
     <div className="min-h-screen bg-gradient-to-br from-[#EC4E20]/10 via-white to-[#FF9505]/10 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-[#EC4E20] to-[#FF9505] rounded-full mb-4">
-            <Shield className="h-8 w-8 text-white" />
+          <div className="inline-flex items-center justify-center mb-4">
+            <img 
+              src={osfoorAdminLogo} 
+              alt="إدارة عصفور" 
+              className="w-24 h-24 object-contain"
+            />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">لوحة إدارة عصفور</h1>
           <p className="text-gray-600">منصة تجميع الأخبار العربية الرائدة</p>
