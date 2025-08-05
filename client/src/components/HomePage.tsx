@@ -31,8 +31,8 @@ export default function HomePage() {
   useEffect(() => {
     const validateHomePage = () => {
       const components = {
-        Header: { navigation: true },
-        AdminControlledNews: { categories: true, pageSettings: true },
+        Header: { navigation: true, homeLink: true },
+        CategoryColumns: { categories: true, pageSettings: true },
         Footer: { links: true }
       };
 

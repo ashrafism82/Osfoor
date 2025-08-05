@@ -21,12 +21,16 @@ export function LiveArabiaTooltip({ children, article }: LiveArabiaTooltipProps)
   // Detect mobile device
   useEffect(() => {
     const checkIsMobile = () => {
-      setIsMobile(window.innerWidth < 768 || 'ontouchstart' in window);
+      if (typeof window !== 'undefined') {
+        setIsMobile(window.innerWidth < 768 || 'ontouchstart' in window);
+      }
     };
     
     checkIsMobile();
-    window.addEventListener('resize', checkIsMobile);
-    return () => window.removeEventListener('resize', checkIsMobile);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', checkIsMobile);
+      return () => window.removeEventListener('resize', checkIsMobile);
+    }
   }, []);
 
   // Add null check for article
