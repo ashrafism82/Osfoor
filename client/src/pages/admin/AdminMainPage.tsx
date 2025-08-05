@@ -63,7 +63,7 @@ export default function AdminMainPage() {
       icon: Users
     },
     {
-      title: "المقالات المنشورة",
+      title: "عناوين الأخبار المجمعة",
       value: newsCount?.toString() || "جاري التحميل...",
       change: "+125%",
       changeType: "increase",
