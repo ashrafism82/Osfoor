@@ -667,11 +667,13 @@ class DatabaseStorage implements IStorage {
 
     // Group subcategories by category and attach RSS feeds
     for (const sub of subcategoriesData) {
-      if (!subcategoriesByCategory.has(sub.categoryId)) {
-        subcategoriesByCategory.set(sub.categoryId, []);
+      if (sub.categoryId) {
+        if (!subcategoriesByCategory.has(sub.categoryId)) {
+          subcategoriesByCategory.set(sub.categoryId, []);
+        }
+        const subWithFeeds = { ...sub, rssFeeds: rssBySubcategory.get(sub.id) || [] };
+        subcategoriesByCategory.get(sub.categoryId)!.push(subWithFeeds);
       }
-      const subWithFeeds = { ...sub, rssFeeds: rssBySubcategory.get(sub.id) || [] };
-      subcategoriesByCategory.get(sub.categoryId)!.push(subWithFeeds);
     }
 
     // Build final result

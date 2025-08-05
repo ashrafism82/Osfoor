@@ -1,30 +1,40 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useToast } from '@/hooks/use-toast';
-import { Eye, EyeOff, User, LogOut } from 'lucide-react';
-import { useLocation } from 'wouter';
-import { AdminLayout } from '@/components/admin/AdminLayout';
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { User, Camera, Save, Eye, EyeOff } from "lucide-react";
+import { AdminLayout } from "@/components/admin/AdminLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import { apiRequest } from "@/lib/queryClient";
+import type { UploadResult } from "@uppy/core";
 
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, 'كلمة المرور الحالية مطلوبة'),
-  newPassword: z.string().min(6, 'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل'),
-  confirmPassword: z.string().min(1, 'تأكيد كلمة المرور مطلوب'),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: 'كلمة المرور وتأكيدها غير متطابقتين',
-  path: ['confirmPassword'],
+const profileUpdateSchema = z.object({
+  fullName: z.string().min(2, "الاسم الكامل مطلوب"),
+  email: z.string().email("عنوان بريد إلكتروني صحيح مطلوب"),
+  currentPassword: z.string().optional(),
+  newPassword: z.string().min(6, "كلمة المرور يجب أن تكون 6 أحرف على الأقل").optional(),
+  confirmPassword: z.string().optional(),
+}).refine((data) => {
+  if (data.newPassword && !data.currentPassword) {
+    return false;
+  }
+  if (data.newPassword && data.newPassword !== data.confirmPassword) {
+    return false;
+  }
+  return true;
+}, {
+  message: "كلمة المرور الجديدة وتأكيدها يجب أن يكونا متطابقين",
 });
 
-type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
+type ProfileUpdateForm = z.infer<typeof profileUpdateSchema>;
 
 export default function AdminProfilePage() {
-  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -32,255 +42,307 @@ export default function AdminProfilePage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Get current admin user
-  const { data: adminUser, isLoading } = useQuery({
-    queryKey: ['/api/admin/me'],
+  const { data: currentUser, isLoading } = useQuery({
+    queryKey: ["/api/admin/me"],
   });
 
-  const form = useForm<ChangePasswordForm>({
-    resolver: zodResolver(changePasswordSchema),
+  const form = useForm<ProfileUpdateForm>({
+    resolver: zodResolver(profileUpdateSchema),
     defaultValues: {
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: '',
+      fullName: currentUser?.fullName || "",
+      email: currentUser?.email || "",
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
     },
   });
 
-  const changePasswordMutation = useMutation({
-    mutationFn: async (data: ChangePasswordForm) => {
-      const response = await fetch('/api/admin/change-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          currentPassword: data.currentPassword,
-          newPassword: data.newPassword,
-        }),
-      });
-      
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'فشل في تغيير كلمة المرور');
+  // Reset form when user data loads
+  if (currentUser && !form.getValues().fullName) {
+    form.reset({
+      fullName: currentUser.fullName,
+      email: currentUser.email,
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    });
+  }
+
+  // Update profile mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: ProfileUpdateForm) => {
+      const updateData: any = {
+        fullName: data.fullName,
+        email: data.email,
+      };
+
+      if (data.newPassword && data.currentPassword) {
+        updateData.password = data.newPassword;
       }
-      
-      return response.json();
+
+      return apiRequest(`/api/admin/users/${currentUser.id}`, {
+        method: "PUT",
+        body: JSON.stringify(updateData),
+      });
     },
     onSuccess: () => {
       toast({
-        title: 'تم تغيير كلمة المرور',
-        description: 'تم تغيير كلمة المرور بنجاح',
+        title: "تم التحديث بنجاح",
+        description: "تم تحديث ملفك الشخصي بنجاح",
       });
-      form.reset();
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/me"] });
+      // Clear password fields
+      form.setValue("currentPassword", "");
+      form.setValue("newPassword", "");
+      form.setValue("confirmPassword", "");
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
-        title: 'خطأ في تغيير كلمة المرور',
-        description: error.message || 'حدث خطأ أثناء تغيير كلمة المرور',
-        variant: 'destructive',
+        title: "خطأ في التحديث",
+        description: error.message || "حدث خطأ أثناء تحديث الملف الشخصي",
+        variant: "destructive",
       });
     },
   });
 
-  const signOutMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch('/api/admin/logout', {
-        method: 'POST',
-        credentials: 'include',
-      });
-      
-      if (!response.ok) {
-        throw new Error('فشل في تسجيل الخروج');
-      }
-      
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.clear();
-      toast({
-        title: 'تم تسجيل الخروج',
-        description: 'تم تسجيل الخروج بنجاح',
-      });
-      setLocation('/admin/login');
-    },
-    onError: (error: any) => {
-      toast({
-        title: 'خطأ في تسجيل الخروج',
-        description: error.message || 'حدث خطأ أثناء تسجيل الخروج',
-        variant: 'destructive',
-      });
-    },
-  });
-
-  const onSubmit = (data: ChangePasswordForm) => {
-    changePasswordMutation.mutate(data);
+  // Profile photo upload
+  const handleGetUploadParameters = async () => {
+    const response = await apiRequest("/api/admin/profile-photo/upload", {
+      method: "POST",
+    });
+    return {
+      method: "PUT" as const,
+      url: response.uploadURL,
+    };
   };
 
-  const handleSignOut = () => {
-    signOutMutation.mutate();
+  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const uploadURL = uploadedFile.uploadURL;
+
+      try {
+        await apiRequest(`/api/admin/users/${currentUser.id}/profile-photo`, {
+          method: "PUT",
+          body: JSON.stringify({ profilePhotoURL: uploadURL }),
+        });
+
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/me"] });
+        toast({
+          title: "تم تحديث الصورة",
+          description: "تم تحديث صورة الملف الشخصي بنجاح",
+        });
+      } catch (error) {
+        console.error("Error updating profile photo:", error);
+        toast({
+          title: "خطأ في تحديث الصورة",
+          description: "حدث خطأ أثناء حفظ صورة الملف الشخصي",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <AdminLayout>
+        <div className="flex justify-center items-center h-64">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  const roleNames = {
+    manager: "مدير",
+    editor: "محرر",
+    ad_executive: "مدير إعلانات",
+    social_media_specialist: "أخصائي وسائل التواصل",
+    support_specialist: "أخصائي دعم",
   };
 
   return (
     <AdminLayout>
-      <div className="max-w-2xl mx-auto space-y-4">
-              {/* Profile Info Card */}
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 bg-gradient-to-r from-[#EC4E20] to-[#FF9505] rounded-full flex items-center justify-center">
-                      <User className="h-8 w-8 text-white" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-xl text-gray-900">
-                        {isLoading ? 'جاري التحميل...' : adminUser?.fullName || 'غير محدد'}
-                      </CardTitle>
-                      <CardDescription className="text-gray-600">
-                        {adminUser?.email || 'غير محدد'}
-                      </CardDescription>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="px-2 py-1 bg-[#EC4E20]/10 text-[#EC4E20] rounded-full text-xs font-medium capitalize">
-                          {adminUser?.role || 'غير محدد'}
-                        </span>
+      <div className="space-y-6 max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center gap-3">
+          <User className="h-6 w-6 text-orange-600" />
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">الملف الشخصي</h1>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Profile Photo Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-right">صورة الملف الشخصي</CardTitle>
+            </CardHeader>
+            <CardContent className="text-center space-y-4">
+              <div className="flex justify-center">
+                {currentUser?.profilePhotoUrl ? (
+                  <img
+                    src={currentUser.profilePhotoUrl}
+                    alt="صورة الملف الشخصي"
+                    className="w-24 h-24 rounded-full object-cover border-4 border-orange-200"
+                  />
+                ) : (
+                  <div className="w-24 h-24 rounded-full bg-orange-100 flex items-center justify-center border-4 border-orange-200">
+                    <User className="h-12 w-12 text-orange-600" />
+                  </div>
+                )}
+              </div>
+
+              <ObjectUploader
+                maxNumberOfFiles={1}
+                maxFileSize={5242880} // 5MB
+                onGetUploadParameters={handleGetUploadParameters}
+                onComplete={handleUploadComplete}
+                buttonClassName="w-full"
+              >
+                <Camera className="h-4 w-4 ml-2" />
+                تغيير الصورة
+              </ObjectUploader>
+
+              <div className="text-sm text-gray-600 dark:text-gray-400">
+                <p>{roleNames[currentUser?.role as keyof typeof roleNames] || currentUser?.role}</p>
+                <p className="text-xs">تم الانضمام: {new Date(currentUser?.createdAt).toLocaleDateString("ar-SA")}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Profile Information Card */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-right">معلومات الحساب</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={form.handleSubmit((data) => updateProfileMutation.mutate(data))} className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="fullName" className="text-right block mb-2">الاسم الكامل</Label>
+                    <Input
+                      id="fullName"
+                      {...form.register("fullName")}
+                      className="text-right"
+                      dir="rtl"
+                    />
+                    {form.formState.errors.fullName && (
+                      <p className="text-red-500 text-sm mt-1 text-right">
+                        {form.formState.errors.fullName.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="email" className="text-right block mb-2">البريد الإلكتروني</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      {...form.register("email")}
+                      className="text-right"
+                      dir="rtl"
+                    />
+                    {form.formState.errors.email && (
+                      <p className="text-red-500 text-sm mt-1 text-right">
+                        {form.formState.errors.email.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Password Change Section */}
+                <div className="border-t pt-4 mt-6">
+                  <h3 className="font-semibold text-right mb-4">تغيير كلمة المرور</h3>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div className="relative">
+                      <Label htmlFor="currentPassword" className="text-right block mb-2">كلمة المرور الحالية</Label>
+                      <div className="relative">
+                        <Input
+                          id="currentPassword"
+                          type={showCurrentPassword ? "text" : "password"}
+                          {...form.register("currentPassword")}
+                          className="text-right pr-10"
+                          dir="rtl"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                        >
+                          {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
                       </div>
+                    </div>
+
+                    <div className="relative">
+                      <Label htmlFor="newPassword" className="text-right block mb-2">كلمة المرور الجديدة</Label>
+                      <div className="relative">
+                        <Input
+                          id="newPassword"
+                          type={showNewPassword ? "text" : "password"}
+                          {...form.register("newPassword")}
+                          className="text-right pr-10"
+                          dir="rtl"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPassword(!showNewPassword)}
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                        >
+                          {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                      {form.formState.errors.newPassword && (
+                        <p className="text-red-500 text-sm mt-1 text-right">
+                          {form.formState.errors.newPassword.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="relative">
+                      <Label htmlFor="confirmPassword" className="text-right block mb-2">تأكيد كلمة المرور</Label>
+                      <div className="relative">
+                        <Input
+                          id="confirmPassword"
+                          type={showConfirmPassword ? "text" : "password"}
+                          {...form.register("confirmPassword")}
+                          className="text-right pr-10"
+                          dir="rtl"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                        >
+                          {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                      {form.formState.errors.confirmPassword && (
+                        <p className="text-red-500 text-sm mt-1 text-right">
+                          {form.formState.errors.confirmPassword.message}
+                        </p>
+                      )}
                     </div>
                   </div>
-                </CardHeader>
-              </Card>
+                </div>
 
-              {/* Change Password Card */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>تغيير كلمة المرور</CardTitle>
-                  <CardDescription>
-                    قم بتحديث كلمة المرور الخاصة بك للحفاظ على أمان الحساب
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                      <FormField
-                        control={form.control}
-                        name="currentPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>كلمة المرور الحالية</FormLabel>
-                            <FormControl>
-                              <div className="relative">
-                                <Input
-                                  type={showCurrentPassword ? "text" : "password"}
-                                  placeholder="أدخل كلمة المرور الحالية"
-                                  {...field}
-                                />
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8"
-                                  onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                                >
-                                  {showCurrentPassword ? (
-                                    <EyeOff className="h-4 w-4" />
-                                  ) : (
-                                    <Eye className="h-4 w-4" />
-                                  )}
-                                </Button>
-                              </div>
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="newPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>كلمة المرور الجديدة</FormLabel>
-                            <FormControl>
-                              <div className="relative">
-                                <Input
-                                  type={showNewPassword ? "text" : "password"}
-                                  placeholder="أدخل كلمة المرور الجديدة"
-                                  {...field}
-                                />
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8"
-                                  onClick={() => setShowNewPassword(!showNewPassword)}
-                                >
-                                  {showNewPassword ? (
-                                    <EyeOff className="h-4 w-4" />
-                                  ) : (
-                                    <Eye className="h-4 w-4" />
-                                  )}
-                                </Button>
-                              </div>
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="confirmPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>تأكيد كلمة المرور الجديدة</FormLabel>
-                            <FormControl>
-                              <div className="relative">
-                                <Input
-                                  type={showConfirmPassword ? "text" : "password"}
-                                  placeholder="أعد إدخال كلمة المرور الجديدة"
-                                  {...field}
-                                />
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8"
-                                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                >
-                                  {showConfirmPassword ? (
-                                    <EyeOff className="h-4 w-4" />
-                                  ) : (
-                                    <Eye className="h-4 w-4" />
-                                  )}
-                                </Button>
-                              </div>
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <div className="flex gap-4 pt-4">
-                        <Button 
-                          type="submit" 
-                          disabled={changePasswordMutation.isPending}
-                          className="bg-[#EC4E20] hover:bg-[#FF9505]"
-                        >
-                          {changePasswordMutation.isPending ? 'جاري التحديث...' : 'تحديث كلمة المرور'}
-                        </Button>
-                        
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={handleSignOut}
-                          disabled={signOutMutation.isPending}
-                          className="flex items-center gap-2"
-                        >
-                          <LogOut className="h-4 w-4" />
-                          {signOutMutation.isPending ? 'جاري تسجيل الخروج...' : 'تسجيل الخروج'}
-                        </Button>
-                      </div>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
+                <div className="flex justify-end pt-4">
+                  <Button
+                    type="submit"
+                    disabled={updateProfileMutation.isPending}
+                    className="bg-orange-600 hover:bg-orange-700"
+                  >
+                    {updateProfileMutation.isPending ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white ml-2"></div>
+                    ) : (
+                      <Save className="h-4 w-4 ml-2" />
+                    )}
+                    حفظ التغييرات
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </AdminLayout>
   );

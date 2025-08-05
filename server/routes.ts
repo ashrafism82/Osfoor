@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { sendAdminWelcomeEmail } from "./emailService";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
@@ -238,14 +240,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "البريد الإلكتروني مستخدم بالفعل" });
       }
       
+      // Generate random password if not provided
+      const password = userData.password || Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-4).toUpperCase();
+      
       // Hash password before storing (for now using simple hash - in production use bcrypt)
-      const hashedPassword = `$2b$10$${userData.password}hashed`;
-      const userWithHashedPassword = { ...userData, password: hashedPassword };
+      const hashedPassword = `$2b$10$${password}hashed`;
+      const userWithHashedPassword = { ...userData, password: hashedPassword, status: "invited" };
       
       const adminUser = await storage.createAdminUser(userWithHashedPassword);
       
+      // Send welcome email with credentials
+      try {
+        const emailSent = await sendAdminWelcomeEmail({
+          to: adminUser.email,
+          fullName: adminUser.fullName,
+          email: adminUser.email,
+          password: password, // Send the original password, not hashed
+          role: adminUser.role
+        });
+        
+        if (emailSent) {
+          console.log(`✅ Welcome email sent to new admin user: ${adminUser.email}`);
+        } else {
+          console.log(`⚠️ Failed to send welcome email to: ${adminUser.email}`);
+        }
+      } catch (emailError) {
+        console.error("Error sending welcome email:", emailError);
+        // Don't fail the user creation if email fails
+      }
+      
       // Remove password from response
-      const { password, ...safeUser } = adminUser;
+      const { password: _, ...safeUser } = adminUser;
       res.status(201).json(safeUser);
     } catch (error) {
       console.error("Error creating admin user:", error);
@@ -281,6 +306,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating admin user:", error);
       res.status(500).json({ message: "فشل في تحديث المستخدم" });
+    }
+  });
+
+  // Object storage routes for profile photos
+  app.post("/api/admin/profile-photo/upload", async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getProfilePhotoUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting profile photo upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  app.get("/objects/profile-photos/:photoId(*)", async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = `/objects/profile-photos/${req.params.photoId}`;
+      const photoFile = await objectStorageService.getProfilePhotoFile(objectPath);
+      
+      await objectStorageService.downloadObject(photoFile, res);
+    } catch (error) {
+      console.error("Error serving profile photo:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  app.put("/api/admin/users/:id/profile-photo", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { profilePhotoURL } = req.body;
+
+      if (!profilePhotoURL) {
+        return res.status(400).json({ error: "profilePhotoURL is required" });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      const normalizedPath = objectStorageService.normalizeProfilePhotoPath(profilePhotoURL);
+
+      // Update user's profile photo URL in database
+      const updatedUser = await storage.updateAdminUser(id, {
+        profilePhotoUrl: normalizedPath
+      });
+
+      if (!updatedUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Remove password from response
+      const { password, ...safeUser } = updatedUser;
+      res.json(safeUser);
+    } catch (error) {
+      console.error("Error updating profile photo:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 

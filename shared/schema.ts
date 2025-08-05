@@ -37,6 +37,7 @@ export const adminUsers = pgTable("admin_users", {
   password: text("password").notNull(),
   role: varchar("role", { length: 50 }).notNull(), // manager, editor, ad_executive, social_media_specialist, support_specialist
   profilePhotoUrl: varchar("profile_photo_url", { length: 500 }),
+  status: varchar("status", { length: 20 }).default("invited"), // invited, active, inactive
   isActive: boolean("is_active").default(true),
   lastLogin: timestamp("last_login"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -224,6 +225,7 @@ export const insertAdminUserSchema = createInsertSchema(adminUsers).pick({
   password: true,
   role: true,
   profilePhotoUrl: true,
+  status: true,
   isActive: true,
 });
 

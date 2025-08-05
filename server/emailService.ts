@@ -1,160 +1,234 @@
-import sgMail from '@sendgrid/mail';
+import { MailService } from '@sendgrid/mail';
 
 if (!process.env.SENDGRID_API_KEY) {
-  console.warn('SENDGRID_API_KEY not found. Email notifications will not work.');
-} else {
-  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+  throw new Error("SENDGRID_API_KEY environment variable must be set");
 }
 
-interface NewAdminUserEmailData {
+const mailService = new MailService();
+mailService.setApiKey(process.env.SENDGRID_API_KEY);
+
+interface AdminWelcomeEmailParams {
+  to: string;
   fullName: string;
   email: string;
-  role: string;
   password: string;
-  adminPanelUrl: string;
+  role: string;
+  adminPanelUrl?: string;
 }
 
-const ROLE_NAMES_AR = {
-  manager: 'مدير',
-  editor: 'محرر',
-  ad_executive: 'مسؤول إعلانات',
-  social_media_specialist: 'أخصائي وسائل التواصل الاجتماعي',
-  support_specialist: 'أخصائي دعم فني'
-};
-
-export async function sendNewAdminUserEmail(data: NewAdminUserEmailData): Promise<boolean> {
-  if (!process.env.SENDGRID_API_KEY) {
-    console.error('Cannot send email: SENDGRID_API_KEY not configured');
-    return false;
-  }
-
-  const roleNameAr = ROLE_NAMES_AR[data.role as keyof typeof ROLE_NAMES_AR] || data.role;
-
-  const msg = {
-    to: data.email,
-    from: 'admin@osfoor.com', // This should be your verified SendGrid sender
-    subject: 'مرحباً بك في لوحة إدارة عصفور - Welcome to Osfoor Admin Panel',
-    html: `
-      <div dir="rtl" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
-        <div style="background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <img src="https://osfoor.com/logo.png" alt="Osfoor" style="height: 60px; margin-bottom: 20px;">
-            <h1 style="color: #EC4E20; margin: 0;">مرحباً بك في عصفور</h1>
-            <p style="color: #666; margin: 10px 0 0 0;">منصة تجميع الأخبار العربية الرائدة</p>
-          </div>
-          
-          <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
-            <h2 style="color: #333; margin-top: 0;">مرحباً ${data.fullName}،</h2>
-            <p style="color: #555; line-height: 1.6;">
-              تم تعيينك كمسؤول في منصة عصفور لتجميع الأخبار العربية. نحن متحمسون لانضمامك إلى فريقنا!
-            </p>
-          </div>
-          
-          <div style="background-color: #fff3f0; border: 1px solid #EC4E20; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
-            <h3 style="color: #EC4E20; margin-top: 0;">معلومات حسابك:</h3>
-            <table style="width: 100%; border-collapse: collapse;">
-              <tr>
-                <td style="padding: 8px 0; color: #666; width: 120px;"><strong>البريد الإلكتروني:</strong></td>
-                <td style="padding: 8px 0; color: #333;">${data.email}</td>
-              </tr>
-              <tr>
-                <td style="padding: 8px 0; color: #666;"><strong>كلمة المرور:</strong></td>
-                <td style="padding: 8px 0; color: #333; font-family: monospace; background: #f5f5f5; padding: 5px 10px; border-radius: 4px;">${data.password}</td>
-              </tr>
-              <tr>
-                <td style="padding: 8px 0; color: #666;"><strong>دورك:</strong></td>
-                <td style="padding: 8px 0; color: #EC4E20; font-weight: bold;">${roleNameAr}</td>
-              </tr>
-            </table>
-          </div>
-          
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${data.adminPanelUrl}" style="display: inline-block; background-color: #EC4E20; color: white; padding: 15px 30px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;">
-              دخول إلى لوحة الإدارة
-            </a>
-          </div>
-          
-          <div style="background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 25px;">
-            <p style="color: #666; margin: 0; font-size: 14px; text-align: center;">
-              <strong>ملاحظة أمنية:</strong> يُرجى تغيير كلمة المرور فور تسجيل الدخول لأول مرة
-            </p>
-          </div>
-          
-          <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
-            <p style="color: #999; font-size: 12px; margin: 0;">
-              هذه رسالة آلية من منصة عصفور. يُرجى عدم الرد على هذا البريد الإلكتروني.
-            </p>
-            <p style="color: #999; font-size: 12px; margin: 5px 0 0 0;">
-              © 2025 عصفور. جميع الحقوق محفوظة.
-            </p>
-          </div>
-        </div>
-      </div>
-      
-      <!-- English Version -->
-      <div dir="ltr" style="font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto 0; padding: 20px; background-color: #f9f9f9;">
-        <div style="background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #EC4E20; margin: 0;">Welcome to Osfoor</h1>
-            <p style="color: #666; margin: 10px 0 0 0;">Leading Arabic News Aggregation Platform</p>
-          </div>
-          
-          <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
-            <h2 style="color: #333; margin-top: 0;">Hello ${data.fullName},</h2>
-            <p style="color: #555; line-height: 1.6;">
-              You have been assigned as an administrator on the Osfoor Arabic news aggregation platform. We're excited to have you join our team!
-            </p>
-          </div>
-          
-          <div style="background-color: #fff3f0; border: 1px solid #EC4E20; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
-            <h3 style="color: #EC4E20; margin-top: 0;">Your Account Details:</h3>
-            <table style="width: 100%; border-collapse: collapse;">
-              <tr>
-                <td style="padding: 8px 0; color: #666; width: 120px;"><strong>Email:</strong></td>
-                <td style="padding: 8px 0; color: #333;">${data.email}</td>
-              </tr>
-              <tr>
-                <td style="padding: 8px 0; color: #666;"><strong>Password:</strong></td>
-                <td style="padding: 8px 0; color: #333; font-family: monospace; background: #f5f5f5; padding: 5px 10px; border-radius: 4px;">${data.password}</td>
-              </tr>
-              <tr>
-                <td style="padding: 8px 0; color: #666;"><strong>Role:</strong></td>
-                <td style="padding: 8px 0; color: #EC4E20; font-weight: bold;">${roleNameAr} (${data.role})</td>
-              </tr>
-            </table>
-          </div>
-          
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${data.adminPanelUrl}" style="display: inline-block; background-color: #EC4E20; color: white; padding: 15px 30px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;">
-              Access Admin Panel
-            </a>
-          </div>
-          
-          <div style="background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 25px;">
-            <p style="color: #666; margin: 0; font-size: 14px; text-align: center;">
-              <strong>Security Note:</strong> Please change your password upon first login
-            </p>
-          </div>
-          
-          <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
-            <p style="color: #999; font-size: 12px; margin: 0;">
-              This is an automated message from Osfoor platform. Please do not reply to this email.
-            </p>
-            <p style="color: #999; font-size: 12px; margin: 5px 0 0 0;">
-              © 2025 Osfoor. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </div>
-    `
-  };
-
+export async function sendAdminWelcomeEmail(params: AdminWelcomeEmailParams): Promise<boolean> {
   try {
-    await sgMail.send(msg);
-    console.log(`✅ New admin user email sent to ${data.email}`);
+    const adminPanelUrl = params.adminPanelUrl || `${process.env.REPLIT_DOMAINS?.split(',')[0] ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` : 'http://localhost:5000'}/admin`;
+    
+    const roleNameMap: Record<string, string> = {
+      'manager': 'مدير',
+      'editor': 'محرر', 
+      'ad_executive': 'مدير إعلانات',
+      'social_media_specialist': 'أخصائي وسائل التواصل',
+      'support_specialist': 'أخصائي دعم'
+    };
+
+    const roleName = roleNameMap[params.role] || params.role;
+
+    await mailService.send({
+      to: params.to,
+      from: 'admin@osfoor.news', // This should be verified domain
+      subject: 'مرحباً بك في لوحة تحكم عصفور - تم إنشاء حسابك الإداري',
+      html: `
+        <!DOCTYPE html>
+        <html dir="rtl" lang="ar">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>مرحباً بك في عصفور</title>
+          <style>
+            body {
+              font-family: 'Arial', sans-serif;
+              background-color: #f5f5f5;
+              margin: 0;
+              padding: 20px;
+              direction: rtl;
+            }
+            .container {
+              max-width: 600px;
+              margin: 0 auto;
+              background-color: white;
+              border-radius: 10px;
+              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+              overflow: hidden;
+            }
+            .header {
+              background: linear-gradient(135deg, #EC4E20 0%, #FF9505 100%);
+              color: white;
+              padding: 30px;
+              text-align: center;
+            }
+            .header h1 {
+              margin: 0;
+              font-size: 28px;
+              font-weight: bold;
+            }
+            .content {
+              padding: 30px;
+            }
+            .welcome-text {
+              font-size: 18px;
+              color: #333;
+              line-height: 1.6;
+              margin-bottom: 20px;
+            }
+            .credentials-box {
+              background-color: #f8f9fa;
+              border: 2px solid #EC4E20;
+              border-radius: 8px;
+              padding: 20px;
+              margin: 20px 0;
+            }
+            .credential-item {
+              margin: 10px 0;
+              font-size: 16px;
+            }
+            .credential-label {
+              font-weight: bold;
+              color: #EC4E20;
+            }
+            .credential-value {
+              background-color: #e9ecef;
+              padding: 8px 12px;
+              border-radius: 4px;
+              font-family: monospace;
+              color: #333;
+              margin-right: 10px;
+              display: inline-block;
+              min-width: 200px;
+            }
+            .login-button {
+              display: inline-block;
+              background: linear-gradient(135deg, #EC4E20 0%, #FF9505 100%);
+              color: white;
+              text-decoration: none;
+              padding: 15px 30px;
+              border-radius: 25px;
+              font-size: 18px;
+              font-weight: bold;
+              margin: 20px 0;
+              text-align: center;
+              transition: transform 0.2s;
+            }
+            .login-button:hover {
+              transform: translateY(-2px);
+            }
+            .footer {
+              background-color: #f8f9fa;
+              padding: 20px;
+              text-align: center;
+              color: #666;
+              border-top: 1px solid #dee2e6;
+            }
+            .role-badge {
+              background-color: #EC4E20;
+              color: white;
+              padding: 5px 15px;
+              border-radius: 20px;
+              font-size: 14px;
+              font-weight: bold;
+              display: inline-block;
+              margin: 10px 0;
+            }
+            .security-note {
+              background-color: #fff3cd;
+              border: 1px solid #ffeaa7;
+              border-radius: 6px;
+              padding: 15px;
+              margin: 20px 0;
+              color: #856404;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="header">
+              <h1>🕊️ مرحباً بك في عصفور</h1>
+            </div>
+            
+            <div class="content">
+              <p class="welcome-text">
+                مرحباً <strong>${params.fullName}</strong>،
+              </p>
+              
+              <p class="welcome-text">
+                تم إنشاء حسابك الإداري بنجاح في منصة عصفور للأخبار. يسعدنا انضمامك إلى فريقنا كـ
+                <span class="role-badge">${roleName}</span>
+              </p>
+              
+              <div class="credentials-box">
+                <h3 style="color: #EC4E20; margin-top: 0;">بيانات تسجيل الدخول:</h3>
+                
+                <div class="credential-item">
+                  <span class="credential-label">البريد الإلكتروني:</span>
+                  <span class="credential-value">${params.email}</span>
+                </div>
+                
+                <div class="credential-item">
+                  <span class="credential-label">كلمة المرور:</span>
+                  <span class="credential-value">${params.password}</span>
+                </div>
+              </div>
+              
+              <div class="security-note">
+                <strong>ملاحظة أمنية مهمة:</strong>
+                يُرجى تغيير كلمة المرور فور تسجيل الدخول الأول لضمان أمان حسابك.
+              </div>
+              
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="${adminPanelUrl}" class="login-button">
+                  دخول لوحة التحكم
+                </a>
+              </div>
+              
+              <p class="welcome-text">
+                رابط لوحة التحكم: <a href="${adminPanelUrl}" style="color: #EC4E20;">${adminPanelUrl}</a>
+              </p>
+              
+              <p class="welcome-text">
+                أهلاً وسهلاً بك في فريق عصفور! نحن متحمسون للعمل معك لتقديم أفضل تجربة إخبارية للعالم العربي.
+              </p>
+            </div>
+            
+            <div class="footer">
+              <p>© 2025 عصفور - منصة الأخبار العربية الشاملة</p>
+              <p>إذا كان لديك أي استفسارات، لا تتردد في التواصل معنا</p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `,
+      text: `
+مرحباً ${params.fullName}،
+
+تم إنشاء حسابك الإداري بنجاح في منصة عصفور للأخبار.
+
+بيانات تسجيل الدخول:
+البريد الإلكتروني: ${params.email}
+كلمة المرور: ${params.password}
+الدور: ${roleName}
+
+رابط لوحة التحكم: ${adminPanelUrl}
+
+يُرجى تغيير كلمة المرور فور تسجيل الدخول الأول لضمان أمان حسابك.
+
+أهلاً وسهلاً بك في فريق عصفور!
+
+© 2025 عصفور - منصة الأخبار العربية الشاملة
+      `
+    });
+
+    console.log(`Admin welcome email sent successfully to ${params.to}`);
     return true;
   } catch (error) {
-    console.error('❌ Failed to send new admin user email:', error);
+    console.error('SendGrid email error:', error);
     return false;
   }
 }
+
+export { mailService };

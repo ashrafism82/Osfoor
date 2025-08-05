@@ -119,7 +119,7 @@ export class ObjectStorageService {
     }
   }
 
-  // Gets the upload URL for profile photos.
+  // Gets the upload URL for profile photos
   async getProfilePhotoUploadURL(): Promise<string> {
     const privateObjectDir = this.getPrivateObjectDir();
     if (!privateObjectDir) {
@@ -144,23 +144,23 @@ export class ObjectStorageService {
   }
 
   // Gets the profile photo file from the object path.
-  async getProfilePhotoFile(photoPath: string): Promise<File> {
-    if (!photoPath.startsWith("/profile-photos/")) {
+  async getProfilePhotoFile(objectPath: string): Promise<File> {
+    if (!objectPath.startsWith("/objects/profile-photos/")) {
       throw new ObjectNotFoundError();
     }
 
-    const parts = photoPath.slice(1).split("/");
-    if (parts.length < 2) {
+    const parts = objectPath.slice(1).split("/");
+    if (parts.length < 3) {
       throw new ObjectNotFoundError();
     }
 
-    const photoId = parts.slice(1).join("/");
+    const photoId = parts.slice(2).join("/");
     let privateDir = this.getPrivateObjectDir();
     if (!privateDir.endsWith("/")) {
       privateDir = `${privateDir}/`;
     }
-    const photoEntityPath = `${privateDir}profile-photos/${photoId}`;
-    const { bucketName, objectName } = parseObjectPath(photoEntityPath);
+    const photoPath = `${privateDir}profile-photos/${photoId}`;
+    const { bucketName, objectName } = parseObjectPath(photoPath);
     const bucket = objectStorageClient.bucket(bucketName);
     const photoFile = bucket.file(objectName);
     const [exists] = await photoFile.exists();
@@ -184,13 +184,13 @@ export class ObjectStorageService {
       privateDir = `${privateDir}/`;
     }
   
-    if (!rawObjectPath.startsWith(privateDir + "profile-photos/")) {
+    if (!rawObjectPath.startsWith(`${privateDir}profile-photos/`)) {
       return rawObjectPath;
     }
   
     // Extract the photo ID from the path
-    const photoId = rawObjectPath.slice((privateDir + "profile-photos/").length);
-    return `/profile-photos/${photoId}`;
+    const photoId = rawObjectPath.slice(`${privateDir}profile-photos/`.length);
+    return `/objects/profile-photos/${photoId}`;
   }
 }
 
