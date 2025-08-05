@@ -190,16 +190,16 @@ export default function AdManagementPageNew() {
 
   if (isLoading) {
     return (
-      <AdminDashboard>
+      <AdminLayout>
         <div className="flex items-center justify-center h-64">
           <div className="text-lg">جاري التحميل...</div>
         </div>
-      </AdminDashboard>
+      </AdminLayout>
     );
   }
 
   return (
-    <AdminDashboard>
+    <AdminLayout>
       <div className="space-y-6" dir="rtl">
         {/* Header */}
         <div className="flex justify-between items-center">
@@ -816,8 +816,8 @@ export default function AdManagementPageNew() {
                       </p>
                       {ad.startDate && (
                         <p className="text-xs text-gray-400">
-                          {new Date(ad.startDate).toLocaleDateString('ar-AE')} - 
-                          {ad.endDate ? new Date(ad.endDate).toLocaleDateString('ar-AE') : 'مستمر'}
+                          {new Date(ad.startDate).toLocaleDateString('en-GB')} - 
+                          {ad.endDate ? new Date(ad.endDate).toLocaleDateString('en-GB') : 'مستمر'}
                         </p>
                       )}
                     </div>
@@ -876,6 +876,6 @@ export default function AdManagementPageNew() {
           )}
         </DialogContent>
       </Dialog>
-    </AdminDashboard>
+    </AdminLayout>
   );
 }
