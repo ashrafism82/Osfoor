@@ -13,6 +13,7 @@ interface TwitterTweet {
   handle: string;
   content: string;
   contentAr?: string;
+  avatar?: string;
   hasMedia: boolean;
   mediaUrls?: string[];
   mediaType?: string;
@@ -136,7 +137,10 @@ export default function TwitterPage() {
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
                           target.style.display = 'none';
-                          target.nextElementSibling!.style.display = 'flex';
+                          const nextElement = target.nextElementSibling as HTMLElement;
+                          if (nextElement) {
+                            nextElement.style.display = 'flex';
+                          }
                         }}
                       />
                       <span className="text-gray-600 font-medium text-xl hidden">
@@ -199,7 +203,10 @@ export default function TwitterPage() {
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
                             target.style.display = 'none';
-                            target.nextElementSibling!.style.display = 'flex';
+                            const nextElement = target.nextElementSibling as HTMLElement;
+                            if (nextElement) {
+                              nextElement.style.display = 'flex';
+                            }
                           }}
                         />
                         <span className="text-gray-600 font-medium hidden">
