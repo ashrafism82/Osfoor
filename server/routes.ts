@@ -4005,6 +4005,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Role Permissions Management API Routes
   
+  // Get permissions for all roles (for testing)
+  app.get("/api/admin/role-permissions", async (req, res) => {
+    try {
+      const roles = ['editor', 'ad_executive', 'social_media_specialist', 'support_specialist'];
+      const allPermissions: Record<string, any> = {};
+      
+      for (const role of roles) {
+        const permissions = await storage.getRolePermissions(role);
+        allPermissions[role] = permissions || getDefaultPermissions(role);
+      }
+      
+      res.json(allPermissions);
+    } catch (error) {
+      console.error("Error fetching all role permissions:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+  
   // Get permissions for a specific role
   app.get("/api/admin/role-permissions/:role", async (req, res) => {
     try {
@@ -4059,12 +4077,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { role } = req.params;
       const { permissions } = req.body;
 
+      console.log(`Updating permissions for role: ${role}`);
+      console.log(`Permissions data:`, JSON.stringify(permissions, null, 2));
+
       // Validate that the role is not 'manager'
       if (role === 'manager') {
         return res.status(400).json({ message: "Cannot modify manager permissions" });
       }
 
       await storage.updateRolePermissions(role, permissions);
+      console.log(`Permissions updated successfully for role: ${role}`);
       
       res.json({ 
         message: "Permissions updated successfully",

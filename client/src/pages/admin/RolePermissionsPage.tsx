@@ -147,10 +147,11 @@ export default function RolePermissionsPage() {
   // Update permissions mutation
   const updatePermissions = useMutation({
     mutationFn: async (data: RolePermissionFormData) => {
-      return apiRequest(`/api/admin/role-permissions/${data.role}`, {
-        method: 'PUT',
-        body: JSON.stringify({ permissions: data.permissions })
-      });
+      return apiRequest(
+        'PUT',
+        `/api/admin/role-permissions/${data.role}`,
+        { permissions: data.permissions }
+      );
     },
     onSuccess: () => {
       toast({
@@ -171,9 +172,10 @@ export default function RolePermissionsPage() {
   // Reset to default permissions
   const resetToDefault = useMutation({
     mutationFn: async (role: string) => {
-      return apiRequest(`/api/admin/role-permissions/${role}/reset`, {
-        method: 'POST'
-      });
+      return apiRequest(
+        'POST',
+        `/api/admin/role-permissions/${role}/reset`
+      );
     },
     onSuccess: () => {
       toast({
