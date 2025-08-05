@@ -443,7 +443,7 @@ export function AdminUsersManagement() {
                     </div>
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-600">
-                    {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString('ar-SA') : 'لم يسجل دخول بعد'}
+                    {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString('en-GB') : 'لم يسجل دخول بعد'}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center space-x-2 space-x-reverse">
