@@ -13,6 +13,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
 import * as cheerio from 'cheerio';
+import express from "express";
 
 // Helper function for real-time translation
 function generateProperArabicSummary(article: any, arabicTitle?: string): string {
@@ -312,6 +313,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Profile photo direct upload endpoint
   const { uploadProfilePhoto, handleProfilePhotoUpload } = await import('./uploadHandler');
   app.post("/api/admin/profile-photo/direct-upload", uploadProfilePhoto, handleProfilePhotoUpload);
+  
+  // Serve uploaded files statically
+  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
   // Profile photo presigned URL endpoint (fallback for Uppy)
   app.post("/api/admin/profile-photo/upload", async (req, res) => {
