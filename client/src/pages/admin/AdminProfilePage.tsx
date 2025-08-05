@@ -77,6 +77,7 @@ export default function AdminProfilePage() {
 
       if (data.newPassword && data.currentPassword) {
         updateData.password = data.newPassword;
+        updateData.currentPassword = data.currentPassword;
       }
 
       const response = await apiRequest("PUT", `/api/admin/users/${(currentUser as any).id}`, updateData);

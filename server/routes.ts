@@ -291,8 +291,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       const updates = req.body;
       
-      // If password is being updated, hash it properly using bcrypt
-      if (updates.password) {
+      // If password is being updated, validate current password first
+      if (updates.password && updates.currentPassword) {
+        const currentUser = await storage.getAdminUser(id);
+        if (!currentUser) {
+          return res.status(404).json({ message: "المستخدم غير موجود" });
+        }
+        
+        const bcrypt = await import("bcrypt");
+        const isCurrentPasswordValid = await bcrypt.compare(updates.currentPassword, currentUser.password);
+        if (!isCurrentPasswordValid) {
+          return res.status(400).json({ message: "كلمة المرور الحالية غير صحيحة" });
+        }
+        
+        // Hash the new password
+        updates.password = await bcrypt.hash(updates.password, 12);
+        delete updates.currentPassword; // Remove currentPassword from updates
+      } else if (updates.password) {
+        // If password is being updated without currentPassword validation (admin action)
         const bcrypt = await import("bcrypt");
         updates.password = await bcrypt.hash(updates.password, 12);
       }
