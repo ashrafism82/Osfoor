@@ -138,11 +138,15 @@ export default function RolePermissionsPage() {
     }
   });
 
-  // Fetch current permissions for the selected role
-  const { data: rolePermissions, isLoading } = useQuery({
-    queryKey: ['/api/admin/role-permissions', selectedRole],
-    enabled: !!selectedRole
+  // Fetch all role permissions
+  const { data: allRolePermissions, isLoading, refetch } = useQuery({
+    queryKey: ['/api/admin/role-permissions'],
+    staleTime: 0,
+    refetchOnWindowFocus: true
   });
+
+  // Get permissions for the selected role
+  const rolePermissions = allRolePermissions?.[selectedRole];
 
   // Update permissions mutation
   const updatePermissions = useMutation({
@@ -158,7 +162,10 @@ export default function RolePermissionsPage() {
         title: "تم التحديث بنجاح",
         description: "تم تحديث صلاحيات الدور بنجاح",
       });
+      // Invalidate all role permissions queries
       queryClient.invalidateQueries({ queryKey: ['/api/admin/role-permissions'] });
+      // Force refetch the current role's permissions
+      refetch();
     },
     onError: (error) => {
       toast({
@@ -193,6 +200,8 @@ export default function RolePermissionsPage() {
   const handleRoleChange = (role: string) => {
     setSelectedRole(role);
     form.setValue('role', role as any);
+    // Reset form permissions to empty to show loading state
+    form.setValue('permissions', {});
   };
 
   const handlePermissionChange = (tabId: string, permission: 'read' | 'write', checked: boolean) => {
@@ -215,10 +224,16 @@ export default function RolePermissionsPage() {
 
   // Initialize form when role permissions are loaded
   useEffect(() => {
+    console.log('All role permissions:', allRolePermissions);
+    console.log('Selected role permissions:', rolePermissions);
+    
     if (rolePermissions) {
-      form.setValue('permissions', rolePermissions.permissions || {});
+      console.log('Loading permissions for role:', selectedRole, rolePermissions);
+      form.setValue('permissions', rolePermissions);
+      // Force form to re-render with new values
+      form.trigger();
     }
-  }, [rolePermissions, form]);
+  }, [allRolePermissions, rolePermissions, selectedRole, form]);
 
   if (isLoading) {
     return (
@@ -288,6 +303,12 @@ export default function RolePermissionsPage() {
                   <div className="grid grid-cols-1 gap-4">
                     {adminTabs.map((tab) => {
                       const permissions = form.watch('permissions')?.[tab.id] || { read: false, write: false };
+                      
+                      // Debug log current permissions
+                      if (tab.id === 'news') {
+                        console.log(`Current permissions for ${tab.id}:`, permissions);
+                        console.log('All form permissions:', form.watch('permissions'));
+                      }
                       
                       return (
                         <div key={tab.id} className="border rounded-lg p-4 bg-gray-50">
