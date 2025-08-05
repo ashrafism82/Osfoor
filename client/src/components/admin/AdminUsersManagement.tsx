@@ -413,9 +413,17 @@ export function AdminUsersManagement() {
                 <tr key={user.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4">
                     <div className="flex items-center">
-                      <div className="h-10 w-10 rounded-full bg-gradient-to-r from-[#EC4E20] to-[#FF9505] flex items-center justify-center text-white text-sm font-semibold">
-                        {user.fullName.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                      </div>
+                      {(user as any).profilePhotoUrl ? (
+                        <img
+                          src={(user as any).profilePhotoUrl}
+                          alt={`${user.fullName} profile`}
+                          className="h-10 w-10 rounded-full object-cover border-2 border-orange-200"
+                        />
+                      ) : (
+                        <div className="h-10 w-10 rounded-full bg-gradient-to-r from-[#EC4E20] to-[#FF9505] flex items-center justify-center text-white text-sm font-semibold">
+                          {user.fullName.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                        </div>
+                      )}
                       <div className="mr-3">
                         <div className="text-sm font-medium text-gray-900">{user.fullName}</div>
                         <div className="text-sm text-gray-500">
