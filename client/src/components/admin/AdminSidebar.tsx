@@ -9,7 +9,7 @@ import {
   FileText,
   Globe,
   Youtube,
-  Twitter,
+  X,
   Tag,
   Navigation,
   Beaker,
@@ -73,8 +73,8 @@ const menuItems = [
     roles: ['manager', 'editor', 'social_media_specialist']
   },
   {
-    title: 'تويتر',
-    icon: Twitter,
+    title: 'اكس',
+    icon: X,
     path: '/admin/twitter',
     roles: ['manager', 'editor', 'social_media_specialist']
   },
