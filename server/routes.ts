@@ -3944,6 +3944,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Change password route
+  app.post("/api/admin/change-password", async (req, res) => {
+    try {
+      const sessionId = req.cookies.admin_session;
+      if (!sessionId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const session = await storage.getAdminSession(sessionId);
+      if (!session || session.expiresAt < new Date()) {
+        res.clearCookie("admin_session");
+        return res.status(401).json({ message: "Session expired" });
+      }
+
+      const { currentPassword, newPassword } = req.body;
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Current password and new password are required" });
+      }
+
+      const adminUser = await storage.getAdminUser(session.adminUserId!);
+      if (!adminUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const bcrypt = await import("bcrypt");
+      const isValidPassword = await bcrypt.compare(currentPassword, adminUser.password);
+      if (!isValidPassword) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+
+      // Hash the new password
+      const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+      
+      // Update password
+      await storage.updateAdminUser(adminUser.id, {
+        password: hashedNewPassword,
+      });
+
+      res.json({ message: "Password changed successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/admin/logout", async (req, res) => {
     try {
       const sessionId = req.cookies.admin_session;

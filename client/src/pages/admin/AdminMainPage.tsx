@@ -1,5 +1,6 @@
 import { AdminDashboard } from "../../components/admin/AdminDashboard";
 import { AdminProtectedRoute } from '@/components/admin/AdminProtectedRoute';
+import { AdminHeader } from '@/components/admin/AdminHeader';
 import { Users, Newspaper, Eye, TrendingUp, Calendar, AlertCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -108,16 +109,18 @@ export default function AdminMainPage() {
 
   return (
     <AdminProtectedRoute>
-      <AdminDashboard>
-        <div className="space-y-6">
-        {/* Page Title */}
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">نظرة عامة</h1>
-          <div className="flex items-center text-sm text-gray-500">
-            <Calendar className="h-4 w-4 ml-1" />
-            {new Date().toLocaleDateString('ar-AE')}
-          </div>
-        </div>
+      <div className="min-h-screen bg-gray-50" dir="rtl">
+        <AdminHeader />
+        <div className="p-6">
+          <div className="space-y-6">
+            {/* Page Title */}
+            <div className="flex items-center justify-between">
+              <h1 className="text-2xl font-bold text-gray-900">نظرة عامة</h1>
+              <div className="flex items-center text-sm text-gray-500">
+                <Calendar className="h-4 w-4 ml-1" />
+                {new Date().toLocaleDateString('ar-AE')}
+              </div>
+            </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -212,9 +215,10 @@ export default function AdminMainPage() {
               <span className="text-sm font-medium">عرض التحليلات</span>
             </button>
           </div>
+            </div>
           </div>
         </div>
-      </AdminDashboard>
+      </div>
     </AdminProtectedRoute>
   );
 }

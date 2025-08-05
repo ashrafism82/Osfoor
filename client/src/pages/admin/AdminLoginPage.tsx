@@ -105,7 +105,7 @@ export function AdminLoginPage() {
                       <FormControl>
                         <Input
                           type="email"
-                          placeholder="jiman@osfoor.com"
+                          placeholder="admin@osfoor.com"
                           className="text-right"
                           dir="ltr"
                           {...field}
@@ -169,15 +169,7 @@ export function AdminLoginPage() {
           </p>
         </div>
         
-        {/* Development credentials info */}
-        <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
-          <h3 className="font-semibold mb-2">بيانات تسجيل الدخول للاختبار:</h3>
-          <div className="grid grid-cols-1 gap-2 text-xs">
-            <div><strong>جيمان (محرر):</strong> jiman@osfoor.com / password123</div>
-            <div><strong>فكري (مدير):</strong> fikri@osfoor.com / admin123</div>
-            <div><strong>أشرف (مدير):</strong> ashrafism@gmail.com / osfoor2025</div>
-          </div>
-        </div>
+
       </div>
     </div>
   );

@@ -33,6 +33,7 @@ import TermsOfServicePage from "@/pages/TermsOfServicePage";
 
 import AdminMainPage from "@/pages/admin/AdminMainPage";
 import { AdminLoginPage } from "@/pages/admin/AdminLoginPage";
+import { AdminProfilePage } from "@/pages/admin/AdminProfilePage";
 import UsersManagementPage from "@/pages/admin/UsersManagementPage";
 import ArabicNewsManagementPage from "@/pages/admin/ArabicNewsManagementPage";
 import YouTubeManagementPage from "@/pages/admin/YouTubeManagementPage";
@@ -203,6 +204,7 @@ function Router() {
       
       <Route path="/admin/login" component={AdminLoginPage} />
       <Route path="/admin" component={AdminMainPage} />
+      <Route path="/admin/profile" component={AdminProfilePage} />
       <Route path="/admin/users" component={UsersManagementPage} />
       <Route path="/admin/news" component={ArabicNewsManagementPage} />
       <Route path="/admin/navigation" component={NavigationManagementPage} />
