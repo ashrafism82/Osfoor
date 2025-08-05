@@ -46,15 +46,12 @@ import AdsManagementPage from "@/pages/admin/AdsManagementPage";
 import AdManagementPageNew from "@/pages/admin/AdManagementPageNew";
 import CountriesManagementPage from "@/pages/admin/CountriesManagementPage";
 import ContactMessagesPage from "@/pages/admin/ContactMessagesPage";
-import FeedManagementPage from "@/pages/admin/FeedManagementPage";
-import { AdminRSSManagement } from "@/pages/AdminRSSManagement";
 import CategoryPage from "@/pages/CategoryPage";
 import CountryPage from "@/pages/CountryPage";
 
 import BlogPage from "@/pages/BlogPage";
 import BlogPostPage from "@/pages/BlogPostPage";
 import ArabicBlogPage from "@/pages/ArabicBlogPage";
-import BlogManagementPage from "@/pages/admin/BlogManagementPage";
 // import ArabicBlogManagementPage from "@/pages/admin/ArabicBlogManagementPage";
 import { ProductBlogManagementPage } from "@/pages/admin/ProductBlogManagementPage";
 import { ExperimentsManagementPage } from "@/pages/admin/ExperimentsManagementPage";
@@ -218,9 +215,7 @@ function Router() {
       <Route path="/admin/categories" component={NewCategoriesManagementPage} />
       <Route path="/admin/countries" component={CountriesManagementPage} />
       <Route path="/admin/contact-messages" component={ContactMessagesPage} />
-      <Route path="/admin/feeds" component={FeedManagementPage} />
-      <Route path="/admin/rss" component={AdminRSSManagement} />
-      <Route path="/admin/blog" component={BlogManagementPage} />
+
       {/* <Route path="/admin/arabic-blog" component={ArabicBlogManagementPage} /> */}
       <Route path="/admin/product-blog" component={ProductBlogManagementPage} />
       <Route path="/admin/experiments" component={ExperimentsManagementPage} />

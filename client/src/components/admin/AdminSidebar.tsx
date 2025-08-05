@@ -12,7 +12,8 @@ import {
   Twitter,
   Tag,
   Navigation,
-  Beaker
+  Beaker,
+  MapPin
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 
@@ -39,6 +40,12 @@ const menuItems = [
     title: 'إدارة الفئات',
     icon: Tag,
     path: '/admin/categories',
+    roles: ['manager', 'editor']
+  },
+  {
+    title: 'إدارة البلدان',
+    icon: MapPin,
+    path: '/admin/countries',
     roles: ['manager', 'editor']
   },
   {
