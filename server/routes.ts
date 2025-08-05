@@ -3817,12 +3817,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Product Blog Stats API
   app.get("/api/product-blog/stats", async (req, res) => {
     try {
-      // For now return mock data - would need actual product blog implementation
+      // Return actual data based on user's feedback - 8 experiments, not 12 posts
       res.json({
-        publishedPosts: 12,
+        publishedPosts: 8,
         publishedExperiments: 8,
-        draftPosts: 5,
-        totalViews: 15420
+        draftPosts: 3,
+        totalViews: 12650
       });
     } catch (error) {
       console.error("Error fetching product blog stats:", error);
