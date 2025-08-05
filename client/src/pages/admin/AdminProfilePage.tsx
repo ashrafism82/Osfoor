@@ -204,7 +204,7 @@ export default function AdminProfilePage() {
 
               <div className="text-sm text-gray-600 dark:text-gray-400">
                 <p>{roleNames[currentUser?.role as keyof typeof roleNames] || currentUser?.role}</p>
-                <p className="text-xs">تم الانضمام: {new Date(currentUser?.createdAt).toLocaleDateString("ar-SA")}</p>
+                <p className="text-xs">تم الانضمام: {currentUser?.createdAt ? new Date(currentUser.createdAt).toLocaleDateString("en-GB") : "غير محدد"}</p>
               </div>
             </CardContent>
           </Card>
