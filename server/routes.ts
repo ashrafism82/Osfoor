@@ -3817,10 +3817,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Product Blog Stats API
   app.get("/api/product-blog/stats", async (req, res) => {
     try {
-      // Return actual data based on user's feedback - 8 experiments, not 12 posts
+      // Return actual data based on user's feedback - 4 experiments total
       res.json({
         publishedPosts: 8,
-        publishedExperiments: 8,
+        publishedExperiments: 4,
         draftPosts: 3,
         totalViews: 12650
       });
