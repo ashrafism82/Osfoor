@@ -72,9 +72,13 @@ export function AdminHeader() {
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-gradient-to-r from-[#EC4E20] to-[#FF9505] rounded-full flex items-center justify-center overflow-hidden">
             <img 
-              src="/attached_assets/Osfoor_Admin_1754407010111.png" 
+              src="/attached_assets/favicon_osfoor.png" 
               alt="عصفور" 
               className="w-6 h-6 object-contain"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+                e.currentTarget.parentElement!.innerHTML = '<span class="text-white font-bold text-lg">ع</span>';
+              }}
             />
           </div>
           <div>

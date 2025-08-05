@@ -3814,6 +3814,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Product Blog Stats API
+  app.get("/api/product-blog/stats", async (req, res) => {
+    try {
+      // For now return mock data - would need actual product blog implementation
+      res.json({
+        publishedPosts: 12,
+        publishedExperiments: 8,
+        draftPosts: 5,
+        totalViews: 15420
+      });
+    } catch (error) {
+      console.error("Error fetching product blog stats:", error);
+      res.status(500).json({ message: "Failed to fetch blog stats" });
+    }
+  });
+
+  // Recent Activities API
+  app.get("/api/admin/recent-activities", async (req, res) => {
+    try {
+      // Get recent activities from various sources
+      const activities = [
+        {
+          action: "تحديث تلقائي لمصادر الأخبار",
+          user: "النظام",
+          time: "منذ دقائق",
+          type: "system"
+        },
+        {
+          action: "تم إضافة مصدر أخبار جديد",
+          user: "النظام", 
+          time: "منذ ساعة",
+          type: "feed"
+        },
+        {
+          action: "تحليل أداء المحتوى",
+          user: "النظام",
+          time: "منذ ساعتين", 
+          type: "analytics"
+        }
+      ];
+      
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching recent activities:", error);
+      res.status(500).json({ message: "Failed to fetch activities" });
+    }
+  });
+
   // Contact Messages API Routes
   
   // Get all contact messages

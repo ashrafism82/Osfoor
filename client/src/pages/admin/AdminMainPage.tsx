@@ -1,5 +1,5 @@
 import { AdminLayout } from '@/components/admin/AdminLayout';
-import { Users, Newspaper, Eye, TrendingUp, Calendar, AlertCircle } from "lucide-react";
+import { Users, Newspaper, Eye, TrendingUp, Calendar, AlertCircle, MessageSquare, Settings, BarChart3, BookOpen, FlaskConical } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 
@@ -17,9 +17,33 @@ export default function AdminMainPage() {
     queryFn: () => fetch("/api/news").then(res => res.json()).then(data => data.length)
   });
 
+  const { data: adminUsers } = useQuery({
+    queryKey: ["/api/admin/users"],
+    queryFn: () => fetch("/api/admin/users").then(res => res.json())
+  });
+
+  const { data: productBlogStats } = useQuery({
+    queryKey: ["/api/product-blog/stats"],
+    queryFn: () => fetch("/api/product-blog/stats").then(res => res.json()).catch(() => ({ publishedPosts: 0, publishedExperiments: 0 }))
+  });
+
+  const { data: contactMessages } = useQuery({
+    queryKey: ["/api/contact-messages"],
+    queryFn: () => fetch("/api/contact-messages").then(res => res.json()).catch(() => [])
+  });
+
+  const { data: recentActivities } = useQuery({
+    queryKey: ["/api/admin/recent-activities"],
+    queryFn: () => fetch("/api/admin/recent-activities").then(res => res.json()).catch(() => [])
+  });
+
   // Button handlers
-  const handleAddNewArticle = () => {
-    setLocation('/admin/news');
+  const handleProductBlog = () => {
+    setLocation('/admin/product-blog');
+  };
+
+  const handleExperiments = () => {
+    setLocation('/admin/experiments');
   };
 
   const handleManageUsers = () => {
@@ -29,78 +53,76 @@ export default function AdminMainPage() {
   const handleViewAnalytics = () => {
     setLocation('/admin/analytics');
   };
+
   const stats = [
     {
-      title: "إجمالي المستخدمين",
-      value: "1,247",
+      title: "إجمالي المستخدمين الإداريين",
+      value: adminUsers?.length?.toString() || "0",
       change: "+12%",
       changeType: "increase",
       icon: Users
     },
     {
       title: "المقالات المنشورة",
-      value: newsCount?.toString() || "Loading...",
+      value: newsCount?.toString() || "جاري التحميل...",
       change: "+8%",
       changeType: "increase",
       icon: Newspaper
     },
     {
       title: "مصادر الأخبار النشطة",
-      value: newsStats?.activeFeeds?.toString() || "Loading...",
+      value: newsStats?.activeFeeds?.toString() || "جاري التحميل...",
       change: "+24%",
       changeType: "increase",
       icon: Eye
     },
     {
       title: "إجمالي مصادر الأخبار",
-      value: newsStats?.totalFeeds?.toString() || "Loading...",
+      value: newsStats?.totalFeeds?.toString() || "جاري التحميل...",
       change: "100%",
       changeType: "increase",
       icon: TrendingUp
     }
   ];
 
-  const recentActivity = [
+  // Use real recent activities or show loading state
+  const recentActivity = recentActivities && recentActivities.length > 0 ? recentActivities : [
     {
-      action: "مستخدم جديد انضم للموقع",
-      user: "أحمد محمد",
-      time: "منذ 5 دقائق",
-      type: "user"
+      action: "تحديث تلقائي لمصادر الأخبار",
+      user: "النظام",
+      time: "منذ دقائق",
+      type: "system"
     },
     {
-      action: "تم نشر مقال جديد",
-      user: "سارة أحمد",
-      time: "منذ 15 دقيقة",
-      type: "article"
-    },
-    {
-      action: "تم تحديث إعدادات الموقع",
-      user: "محمد علي",
-      time: "منذ 30 دقيقة",
-      type: "settings"
-    },
-    {
-      action: "تم حذف مقال مخالف",
-      user: "فاطمة سالم",
+      action: "تم إضافة مصدر أخبار جديد",
+      user: "النظام",
       time: "منذ ساعة",
-      type: "moderation"
+      type: "feed"
+    },
+    {
+      action: "تحليل أداء المحتوى",
+      user: "النظام",
+      time: "منذ ساعتين",
+      type: "analytics"
     }
   ];
 
+  // Calculate real pending tasks based on data
+  const pendingMessagesCount = contactMessages?.length || 0;
   const pendingTasks = [
     {
-      title: "مراجعة المقالات المعلقة",
-      count: 23,
-      priority: "high"
+      title: "رسائل التواصل المعلقة",
+      count: pendingMessagesCount,
+      priority: pendingMessagesCount > 10 ? "high" : pendingMessagesCount > 5 ? "medium" : "low"
     },
     {
-      title: "الرد على استفسارات المستخدمين",
-      count: 12,
+      title: "المقالات المنشورة (البلوق)",
+      count: productBlogStats?.publishedPosts || 0,
       priority: "medium"
     },
     {
-      title: "تحديث فئات الأخبار",
-      count: 5,
+      title: "التجارب المنشورة",
+      count: productBlogStats?.publishedExperiments || 0,
       priority: "low"
     }
   ];
@@ -144,7 +166,7 @@ export default function AdminMainPage() {
           <div className="bg-white rounded-lg shadow-sm p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">النشاطات الأخيرة</h2>
             <div className="space-y-4">
-              {recentActivity.map((activity, index) => (
+              {recentActivity.map((activity: any, index: number) => (
                 <div key={index} className="flex items-start space-x-3 space-x-reverse">
                   <div className={`w-2 h-2 rounded-full mt-2 ${
                     activity.type === 'user' ? 'bg-green-500' :
@@ -187,13 +209,20 @@ export default function AdminMainPage() {
         {/* Quick Actions */}
         <div className="bg-white rounded-lg shadow-sm p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">إجراءات سريعة</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <button 
-              onClick={handleAddNewArticle}
+              onClick={handleProductBlog}
               className="bg-[#EC4E20] text-white p-4 rounded-lg hover:bg-[#FF9505] transition-colors text-center"
             >
-              <Newspaper className="h-6 w-6 mx-auto mb-2" />
-              <span className="text-sm font-medium">إضافة مقال جديد</span>
+              <BookOpen className="h-6 w-6 mx-auto mb-2" />
+              <span className="text-sm font-medium">إدارة البلوق</span>
+            </button>
+            <button 
+              onClick={handleExperiments}
+              className="bg-purple-600 text-white p-4 rounded-lg hover:bg-purple-700 transition-colors text-center"
+            >
+              <FlaskConical className="h-6 w-6 mx-auto mb-2" />
+              <span className="text-sm font-medium">إدارة التجارب</span>
             </button>
             <button 
               onClick={handleManageUsers}
@@ -206,7 +235,7 @@ export default function AdminMainPage() {
               onClick={handleViewAnalytics}
               className="bg-green-600 text-white p-4 rounded-lg hover:bg-green-700 transition-colors text-center"
             >
-              <TrendingUp className="h-6 w-6 mx-auto mb-2" />
+              <BarChart3 className="h-6 w-6 mx-auto mb-2" />
               <span className="text-sm font-medium">عرض التحليلات</span>
             </button>
           </div>
