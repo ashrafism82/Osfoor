@@ -33,7 +33,7 @@ import TermsOfServicePage from "@/pages/TermsOfServicePage";
 
 import AdminMainPage from "@/pages/admin/AdminMainPage";
 import { AdminLoginPage } from "@/pages/admin/AdminLoginPage";
-import { AdminProfilePage } from "@/pages/admin/AdminProfilePage";
+import AdminProfilePage from "@/pages/admin/AdminProfilePage";
 import UsersManagementPage from "@/pages/admin/UsersManagementPage";
 import ArabicNewsManagementPage from "@/pages/admin/ArabicNewsManagementPage";
 import YouTubeManagementPage from "@/pages/admin/YouTubeManagementPage";

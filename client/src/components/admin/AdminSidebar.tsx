@@ -1,167 +1,133 @@
+import { Link, useLocation } from 'wouter';
 import { 
   LayoutDashboard, 
   Users, 
   Newspaper, 
-  Folder, 
   Settings, 
-  BarChart3, 
-  Globe,
-  MonitorSpeaker,
-  Youtube,
-  Sliders,
-  Menu,
-  X,
+  BarChart3,
   MessageSquare,
   FileText,
-  Beaker,
-  Navigation,
-  FolderOpen
+  Globe,
+  Youtube,
+  Twitter,
+  Tag
 } from 'lucide-react';
-import { SiX } from 'react-icons/si';
-import { useState } from 'react';
-import { useLocation } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
 
-interface AdminSidebarProps {
-  onToggle?: (isCollapsed: boolean) => void;
-}
+const menuItems = [
+  {
+    title: 'نظرة عامة',
+    icon: LayoutDashboard,
+    path: '/admin',
+    roles: ['manager', 'editor', 'ad_executive', 'social_media_specialist', 'support_specialist']
+  },
+  {
+    title: 'إدارة المستخدمين',
+    icon: Users,
+    path: '/admin/users',
+    roles: ['manager']
+  },
+  {
+    title: 'إدارة الأخبار',
+    icon: Newspaper,
+    path: '/admin/news',
+    roles: ['manager', 'editor']
+  },
+  {
+    title: 'إدارة الفئات',
+    icon: Tag,
+    path: '/admin/categories',
+    roles: ['manager', 'editor']
+  },
+  {
+    title: 'إدارة المدونة',
+    icon: FileText,
+    path: '/admin/blog',
+    roles: ['manager', 'editor']
+  },
+  {
+    title: 'يوتيوب',
+    icon: Youtube,
+    path: '/admin/youtube',
+    roles: ['manager', 'editor', 'social_media_specialist']
+  },
+  {
+    title: 'تويتر',
+    icon: Twitter,
+    path: '/admin/twitter',
+    roles: ['manager', 'editor', 'social_media_specialist']
+  },
+  {
+    title: 'الرسائل',
+    icon: MessageSquare,
+    path: '/admin/messages',
+    roles: ['manager', 'editor', 'support_specialist']
+  },
+  {
+    title: 'الإعلانات',
+    icon: Globe,
+    path: '/admin/ads',
+    roles: ['manager', 'editor', 'ad_executive']
+  },
+  {
+    title: 'التحليلات',
+    icon: BarChart3,
+    path: '/admin/analytics',
+    roles: ['manager', 'editor', 'ad_executive', 'social_media_specialist']
+  },
+  {
+    title: 'الإعدادات',
+    icon: Settings,
+    path: '/admin/settings',
+    roles: ['manager']
+  }
+];
 
-export function AdminSidebar({ onToggle }: AdminSidebarProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+export function AdminSidebar() {
   const [location] = useLocation();
 
-  const handleToggle = () => {
-    const newState = !isCollapsed;
-    setIsCollapsed(newState);
-    onToggle?.(newState);
-  };
+  // Get current admin user to check role
+  const { data: adminUser } = useQuery<{
+    id: number;
+    fullName: string;
+    email: string;
+    role: string;
+    profilePhotoUrl?: string;
+    isActive: boolean;
+    lastLogin?: string;
+  }>({
+    queryKey: ['/api/admin/me'],
+  });
 
-  // Function to check if a path is active
-  const isActivePath = (path: string) => {
-    if (path === '/admin') {
-      return location === '/admin';
-    }
-    return location.startsWith(path);
-  };
+  const userRole = adminUser?.role || '';
 
-  const menuItems = [
-    {
-      icon: LayoutDashboard,
-      label: 'الرئيسية',
-      path: '/admin'
-    },
-    {
-      icon: Users,
-      label: 'المستخدمون',
-      path: '/admin/users'
-    },
-    {
-      icon: Newspaper,
-      label: 'إدارة الأخبار',
-      path: '/admin/news'
-    },
-    {
-      icon: FolderOpen,
-      label: 'إدارة التصنيفات',
-      path: '/admin/categories'
-    },
-    {
-      icon: Navigation,
-      label: 'إدارة القوائم',
-      path: '/admin/navigation'
-    },
-    {
-      icon: FileText,
-      label: 'مدونة المنتج',
-      path: '/admin/product-blog'
-    },
-    {
-      icon: Beaker,
-      label: 'إدارة التجارب',
-      path: '/admin/experiments'
-    },
-    {
-      icon: Youtube,
-      label: 'اليوتيوب',
-      path: '/admin/youtube'
-    },
-
-    {
-      icon: SiX,
-      label: 'اكس',
-      path: '/admin/twitter-management'
-    },
-
-    {
-      icon: MessageSquare,
-      label: 'رسائل التواصل',
-      path: '/admin/contact-messages'
-    },
-    {
-      icon: Sliders,
-      label: 'إدارة الإعلانات',
-      path: '/admin/ads-new'
-    },
-    {
-      icon: BarChart3,
-      label: 'التحليلات',
-      path: '/admin/analytics'
-    },
-    {
-      icon: Settings,
-      label: 'الإعدادات',
-      path: '/admin/settings'
-    }
-  ];
+  // Filter menu items based on user role
+  const filteredMenuItems = menuItems.filter(item => 
+    item.roles.includes(userRole)
+  );
 
   return (
-    <aside className={`fixed top-0 right-0 h-full ${isCollapsed ? 'w-16' : 'w-64'} bg-white shadow-lg z-50 transition-all duration-300`}>
-      {/* Header with toggle button */}
-      <div className="p-6 border-b border-gray-200">
-        <div className="flex items-center justify-between">
-          {!isCollapsed && (
-            <img src="/osfoor.png" alt="عصفور" className="h-8" />
-          )}
-          <button
-            onClick={handleToggle}
-            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-          >
-            {isCollapsed ? (
-              <Menu className="h-5 w-5 text-gray-600" />
-            ) : (
-              <X className="h-5 w-5 text-gray-600" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="mt-6">
-        {menuItems.map((item) => {
-          const isActive = isActivePath(item.path);
-          return (
-            <a
-              key={item.path}
-              href={item.path}
-              className={`flex items-center px-6 py-3 transition-colors group relative ${
-                isActive
-                  ? 'bg-[#EC4E20] text-white border-r-4 border-[#FF9505]'
-                  : 'text-gray-700 hover:bg-gray-50 hover:text-[#EC4E20]'
-              }`}
-              title={isCollapsed ? item.label : undefined}
-            >
-              <item.icon className={`h-5 w-5 ml-3 flex-shrink-0 ${isActive ? 'text-white' : ''}`} />
-              {!isCollapsed && <span>{item.label}</span>}
-              
-              {/* Tooltip for collapsed state */}
-              {isCollapsed && (
-                <div className="absolute right-full mr-2 px-2 py-1 bg-gray-800 text-white text-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                  {item.label}
+    <div className="w-64 bg-white border-l border-gray-200 h-full shadow-sm" dir="rtl">
+      <div className="p-6">
+        <h2 className="text-lg font-semibold text-gray-900 mb-6">القائمة الرئيسية</h2>
+        <nav className="space-y-2">
+          {filteredMenuItems.map((item) => {
+            const isActive = location === item.path;
+            return (
+              <Link key={item.path} href={item.path}>
+                <div className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${
+                  isActive 
+                    ? 'bg-[#EC4E20]/10 text-[#EC4E20] border-r-2 border-[#EC4E20]' 
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                }`}>
+                  <item.icon className="h-5 w-5" />
+                  <span className="font-medium">{item.title}</span>
                 </div>
-              )}
-            </a>
-          );
-        })}
-      </nav>
-    </aside>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+    </div>
   );
 }
