@@ -11,9 +11,10 @@ import { Button } from "@/components/ui/button";
 interface ObjectUploaderProps {
   maxNumberOfFiles?: number;
   maxFileSize?: number;
-  onGetUploadParameters: () => Promise<{
-    method: "PUT";
+  onGetUploadParameters: (file?: any) => Promise<{
+    method: "PUT" | "POST";
     url: string;
+    uploadURL?: string;
   }>;
   onComplete?: (
     result: UploadResult<Record<string, unknown>, Record<string, unknown>>

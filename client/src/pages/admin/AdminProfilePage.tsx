@@ -10,9 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { ObjectUploader } from "@/components/ObjectUploader";
 import { apiRequest } from "@/lib/queryClient";
-import type { UploadResult } from "@uppy/core";
 
 const profileUpdateSchema = z.object({
   fullName: z.string().min(2, "الاسم الكامل مطلوب"),
@@ -40,6 +38,7 @@ export default function AdminProfilePage() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   // Get current admin user
   const { data: currentUser, isLoading } = useQuery({
@@ -103,76 +102,74 @@ export default function AdminProfilePage() {
     },
   });
 
-  // Profile photo upload - try presigned URL first, fallback to direct upload
-  const handleGetUploadParameters = async () => {
-    try {
-      const response = await apiRequest("POST", "/api/admin/profile-photo/upload");
-      const data = await response.json();
-      return {
-        method: "PUT" as const,
-        url: data.uploadURL,
-      };
-    } catch (error) {
-      console.error("Presigned URL failed, using direct upload:", error);
-      // If presigned URL fails, use direct upload endpoint
-      return {
-        method: "POST" as const,
-        url: "/api/admin/profile-photo/direct-upload",
-        formData: true,
-      };
-    }
-  };
+  // Simple file upload handler
+  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    if (result.successful && result.successful.length > 0) {
-      const uploadedFile = result.successful[0];
-      
-      // Handle both direct upload and presigned URL responses
-      let photoURL = uploadedFile.uploadURL;
-      
-      // If direct upload was used, the response will be in a different format
-      if (uploadedFile.response && typeof uploadedFile.response === 'object') {
-        const responseData = uploadedFile.response as any;
-        if (responseData.photoUrl) {
-          photoURL = responseData.photoUrl;
-        }
-      }
-
-      if (!photoURL) {
-        console.error("No photo URL found in upload result:", uploadedFile);
-        toast({
-          title: "خطأ في الرفع",
-          description: "لم يتم الحصول على رابط الصورة",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      try {
-        await apiRequest("PUT", `/api/admin/users/${(currentUser as any).id}/profile-photo`, { 
-          profilePhotoURL: photoURL 
-        });
-
-        queryClient.invalidateQueries({ queryKey: ["/api/admin/me"] });
-        toast({
-          title: "تم تحديث الصورة",
-          description: "تم تحديث صورة الملف الشخصي بنجاح",
-        });
-      } catch (error) {
-        console.error("Error updating profile photo:", error);
-        toast({
-          title: "خطأ في تحديث الصورة",
-          description: "حدث خطأ أثناء حفظ صورة الملف الشخصي",
-          variant: "destructive",
-        });
-      }
-    } else {
-      console.error("Upload failed:", result);
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
       toast({
-        title: "فشل رفع الصورة",
+        title: "نوع ملف غير صحيح",
+        description: "يرجى رفع ملف صورة فقط",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "حجم الملف كبير جداً",
+        description: "يجب أن يكون حجم الصورة أقل من 5 ميجابايت",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUploadingPhoto(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/api/admin/profile-photo/direct-upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Upload failed: ${response.status}`);
+      }
+
+      const result = await response.json();
+      
+      if (!result.photoUrl) {
+        throw new Error('No photo URL returned');
+      }
+
+      // Update the user's profile photo in the database
+      await apiRequest("PUT", `/api/admin/users/${(currentUser as any).id}/profile-photo`, { 
+        profilePhotoURL: result.photoUrl 
+      });
+
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/me"] });
+      toast({
+        title: "تم تحديث الصورة",
+        description: "تم تحديث صورة الملف الشخصي بنجاح",
+      });
+
+      // Clear the input
+      event.target.value = '';
+    } catch (error) {
+      console.error("Photo upload error:", error);
+      toast({
+        title: "خطأ في رفع الصورة",
         description: "تعذر رفع صورة الملف الشخصي. يرجى المحاولة مرة أخرى.",
         variant: "destructive",
       });
+    } finally {
+      setUploadingPhoto(false);
     }
   };
 
@@ -224,16 +221,30 @@ export default function AdminProfilePage() {
                 )}
               </div>
 
-              <ObjectUploader
-                maxNumberOfFiles={1}
-                maxFileSize={5242880} // 5MB
-                onGetUploadParameters={handleGetUploadParameters}
-                onComplete={handleUploadComplete}
-                buttonClassName="w-full"
-              >
-                <Camera className="h-4 w-4 ml-2" />
-                تغيير الصورة
-              </ObjectUploader>
+              <div className="space-y-2">
+                <Label htmlFor="photo-upload" className="cursor-pointer">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    className="w-full"
+                    disabled={uploadingPhoto}
+                    asChild
+                  >
+                    <span>
+                      <Camera className="h-4 w-4 ml-2" />
+                      {uploadingPhoto ? "جاري الرفع..." : "تغيير الصورة"}
+                    </span>
+                  </Button>
+                </Label>
+                <Input
+                  id="photo-upload"
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handlePhotoUpload}
+                  disabled={uploadingPhoto}
+                />
+              </div>
 
               <div className="text-sm text-gray-600 dark:text-gray-400">
                 <p>{roleNames[(currentUser as any)?.role as keyof typeof roleNames] || (currentUser as any)?.role}</p>
