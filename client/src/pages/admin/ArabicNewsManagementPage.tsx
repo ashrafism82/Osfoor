@@ -1046,19 +1046,41 @@ export default function ArabicNewsManagementPage() {
         
         const mappedCategoryId = countryToCategoryMapping[selectedCategory.originalId] || 1;
         
-        // For Egypt specifically, use name-based filtering for more precision
-        if (selectedCategory.originalId === 1) { // Egypt
+        // For countries, use name-based filtering for precision to avoid mixing with category subcategories
+        const countryFilters: Record<number, string[]> = {
+          1: ['المصري', 'Egypt', 'Masry', 'مصر'],  // Egypt
+          2: ['الإمارات', 'UAE', 'Emirates'],       // UAE  
+          3: ['السعودية', 'Saudi', 'سعودي'],        // Saudi Arabia
+          4: ['الأردن', 'Jordan', 'أردني'],         // Jordan
+          5: ['الكويت', 'Kuwait', 'كويتي'],         // Kuwait
+          6: ['قطر', 'Qatar', 'قطري'],             // Qatar
+          11: ['لبنان', 'Lebanon', 'لبناني'],       // Lebanon
+          12: ['العراق', 'Iraq', 'عراقي'],         // Iraq
+          13: ['سوريا', 'Syria', 'سوري'],          // Syria
+          14: ['فلسطين', 'Palestine', 'فلسطيني'],   // Palestine
+          15: ['المغرب', 'Morocco', 'مغربي'],       // Morocco
+          16: ['الجزائر', 'Algeria', 'جزائري'],     // Algeria
+          17: ['تونس', 'Tunisia', 'تونسي'],        // Tunisia
+          18: ['ليبيا', 'Libya', 'ليبي'],          // Libya
+          19: ['السودان', 'Sudan', 'سوداني'],       // Sudan
+          22: ['البحرين', 'Bahrain', 'بحريني'],     // Bahrain
+          23: ['عمان', 'Oman', 'عماني'],           // Oman
+          24: ['اليمن', 'Yemen', 'يمني'],          // Yemen
+          25: ['الصومال', 'Somalia', 'صومالي'],     // Somalia
+          26: ['جيبوتي', 'Djibouti'],             // Djibouti
+          27: ['موريتانيا', 'Mauritania'],         // Mauritania
+          28: ['جزر القمر', 'Comoros']             // Comoros
+        };
+        
+        const filters = countryFilters[selectedCategory.originalId];
+        if (filters) {
           return sub.categoryId === mappedCategoryId && 
-                 (sub.nameAr.includes('المصري') || sub.nameEn.includes('Egypt') || sub.nameEn.includes('Masry'));
+                 filters.some(filter => 
+                   sub.nameAr.includes(filter) || sub.nameEn.includes(filter)
+                 );
         }
         
-        // For Jordan specifically, use name-based filtering for more precision
-        if (selectedCategory.originalId === 4) { // Jordan
-          return sub.categoryId === mappedCategoryId && 
-                 (sub.nameAr.includes('الأردن') || sub.nameEn.includes('Jordan'));
-        }
-        
-        // For other countries, show all subcategories in their mapped category
+        // Fallback for unmapped countries
         return sub.categoryId === mappedCategoryId;
       }
     });
