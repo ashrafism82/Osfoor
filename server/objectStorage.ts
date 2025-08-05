@@ -132,15 +132,24 @@ export class ObjectStorageService {
     const photoId = randomUUID();
     const fullPath = `${privateObjectDir}/profile-photos/${photoId}`;
 
+    console.log("Generating signed URL for profile photo:", fullPath);
     const { bucketName, objectName } = parseObjectPath(fullPath);
+    console.log("Bucket:", bucketName, "Object:", objectName);
 
     // Sign URL for PUT method with TTL
-    return signObjectURL({
-      bucketName,
-      objectName,
-      method: "PUT",
-      ttlSec: 900,
-    });
+    try {
+      const signedUrl = await signObjectURL({
+        bucketName,
+        objectName,
+        method: "PUT",
+        ttlSec: 900,
+      });
+      console.log("Successfully generated signed URL");
+      return signedUrl;
+    } catch (error) {
+      console.error("Failed to generate signed URL:", error);
+      throw error;
+    }
   }
 
   // Gets the profile photo file from the object path.

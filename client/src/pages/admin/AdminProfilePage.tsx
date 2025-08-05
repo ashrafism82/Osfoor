@@ -103,23 +103,55 @@ export default function AdminProfilePage() {
     },
   });
 
-  // Profile photo upload
+  // Profile photo upload - try presigned URL first, fallback to direct upload
   const handleGetUploadParameters = async () => {
-    const response = await apiRequest("POST", "/api/admin/profile-photo/upload");
-    const data = await response.json();
-    return {
-      method: "PUT" as const,
-      url: data.uploadURL,
-    };
+    try {
+      const response = await apiRequest("POST", "/api/admin/profile-photo/upload");
+      const data = await response.json();
+      return {
+        method: "PUT" as const,
+        url: data.uploadURL,
+      };
+    } catch (error) {
+      console.error("Presigned URL failed, using direct upload:", error);
+      // If presigned URL fails, use direct upload endpoint
+      return {
+        method: "POST" as const,
+        url: "/api/admin/profile-photo/direct-upload",
+        formData: true,
+      };
+    }
   };
 
   const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
-      const uploadURL = uploadedFile.uploadURL;
+      
+      // Handle both direct upload and presigned URL responses
+      let photoURL = uploadedFile.uploadURL;
+      
+      // If direct upload was used, the response will be in a different format
+      if (uploadedFile.response && typeof uploadedFile.response === 'object') {
+        const responseData = uploadedFile.response as any;
+        if (responseData.photoUrl) {
+          photoURL = responseData.photoUrl;
+        }
+      }
+
+      if (!photoURL) {
+        console.error("No photo URL found in upload result:", uploadedFile);
+        toast({
+          title: "خطأ في الرفع",
+          description: "لم يتم الحصول على رابط الصورة",
+          variant: "destructive",
+        });
+        return;
+      }
 
       try {
-        await apiRequest("PUT", `/api/admin/users/${(currentUser as any).id}/profile-photo`, { profilePhotoURL: uploadURL });
+        await apiRequest("PUT", `/api/admin/users/${(currentUser as any).id}/profile-photo`, { 
+          profilePhotoURL: photoURL 
+        });
 
         queryClient.invalidateQueries({ queryKey: ["/api/admin/me"] });
         toast({
@@ -134,6 +166,13 @@ export default function AdminProfilePage() {
           variant: "destructive",
         });
       }
+    } else {
+      console.error("Upload failed:", result);
+      toast({
+        title: "فشل رفع الصورة",
+        description: "تعذر رفع صورة الملف الشخصي. يرجى المحاولة مرة أخرى.",
+        variant: "destructive",
+      });
     }
   };
 

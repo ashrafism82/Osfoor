@@ -309,15 +309,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Object storage routes for profile photos
+  // Profile photo direct upload endpoint
+  const { uploadProfilePhoto, handleProfilePhotoUpload } = await import('./uploadHandler');
+  app.post("/api/admin/profile-photo/direct-upload", uploadProfilePhoto, handleProfilePhotoUpload);
+
+  // Profile photo presigned URL endpoint (fallback for Uppy)
   app.post("/api/admin/profile-photo/upload", async (req, res) => {
+    console.log("Profile photo upload request received");
     try {
       const objectStorageService = new ObjectStorageService();
       const uploadURL = await objectStorageService.getProfilePhotoUploadURL();
       res.json({ uploadURL });
     } catch (error) {
       console.error("Error getting profile photo upload URL:", error);
-      res.status(500).json({ error: "Failed to get upload URL" });
+      // If object storage fails, provide error details to user
+      res.status(500).json({ 
+        error: "Object storage unavailable",
+        details: error instanceof Error ? error.message : 'Unknown error',
+        suggestion: "Please check object storage configuration"
+      });
     }
   });
 
