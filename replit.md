@@ -7,6 +7,12 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-05**: Fixed admin panel UI and navigation issues
+  - Reduced excessive padding and spacing in admin interface layout
+  - Fixed date format to use Gregorian calendar (en-GB) instead of Arabic format
+  - Corrected sidebar navigation paths: product-blog, ads-new, contact-messages
+  - Fixed routing mismatches between AdminSidebar menu items and App.tsx routes
+  - Improved admin panel responsiveness with tighter layout spacing
 - **2025-08-05**: Refined admin user management system
   - Removed gender field from admin_users table and forms as requested by user (deemed irrelevant)
   - Updated AdminUsersManagement component to remove all gender-related UI and logic

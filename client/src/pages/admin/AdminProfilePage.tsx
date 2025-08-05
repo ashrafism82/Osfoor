@@ -128,8 +128,8 @@ export default function AdminProfilePage() {
         <AdminHeader />
         <div className="flex">
           <AdminSidebar />
-          <div className="flex-1 p-6">
-            <div className="max-w-2xl mx-auto space-y-6">
+          <div className="flex-1 p-4">
+            <div className="max-w-2xl mx-auto space-y-4">
               {/* Profile Info Card */}
               <Card>
                 <CardHeader>

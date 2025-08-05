@@ -114,14 +114,14 @@ export default function AdminMainPage() {
         <AdminHeader />
         <div className="flex">
           <AdminSidebar />
-          <div className="flex-1 p-6">
-            <div className="space-y-6">
+          <div className="flex-1 p-4">
+            <div className="space-y-4">
             {/* Page Title */}
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold text-gray-900">نظرة عامة</h1>
               <div className="flex items-center text-sm text-gray-500">
                 <Calendar className="h-4 w-4 ml-1" />
-                {new Date().toLocaleDateString('ar-AE')}
+{new Date().toLocaleDateString('en-GB')}
               </div>
             </div>
 

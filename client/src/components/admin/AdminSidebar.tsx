@@ -40,9 +40,9 @@ const menuItems = [
     roles: ['manager', 'editor']
   },
   {
-    title: 'إدارة المدونة',
+    title: 'إدارة مدونة المنتج',
     icon: FileText,
-    path: '/admin/blog',
+    path: '/admin/product-blog',
     roles: ['manager', 'editor']
   },
   {
@@ -60,13 +60,13 @@ const menuItems = [
   {
     title: 'الرسائل',
     icon: MessageSquare,
-    path: '/admin/messages',
+    path: '/admin/contact-messages',
     roles: ['manager', 'editor', 'support_specialist']
   },
   {
     title: 'الإعلانات',
     icon: Globe,
-    path: '/admin/ads',
+    path: '/admin/ads-new',
     roles: ['manager', 'editor', 'ad_executive']
   },
   {
@@ -108,8 +108,8 @@ export function AdminSidebar() {
 
   return (
     <div className="w-64 bg-white border-l border-gray-200 h-full shadow-sm" dir="rtl">
-      <div className="p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-6">القائمة الرئيسية</h2>
+      <div className="p-4">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">القائمة الرئيسية</h2>
         <nav className="space-y-2">
           {filteredMenuItems.map((item) => {
             const isActive = location === item.path;
