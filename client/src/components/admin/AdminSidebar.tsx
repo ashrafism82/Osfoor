@@ -9,12 +9,12 @@ import {
   FileText,
   Globe,
   Youtube,
-  X,
   Tag,
   Navigation,
   Beaker,
   MapPin
 } from 'lucide-react';
+import { SiX } from 'react-icons/si';
 import { useQuery } from '@tanstack/react-query';
 
 const menuItems = [
@@ -74,7 +74,7 @@ const menuItems = [
   },
   {
     title: 'اكس',
-    icon: X,
+    icon: SiX,
     path: '/admin/twitter',
     roles: ['manager', 'editor', 'social_media_specialist']
   },
