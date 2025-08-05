@@ -244,8 +244,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate random password if not provided
       const password = userData.password || Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-4).toUpperCase();
       
-      // Hash password before storing (for now using simple hash - in production use bcrypt)
-      const hashedPassword = `$2b$10$${password}hashed`;
+      // Hash password before storing using bcrypt
+      const bcrypt = await import("bcrypt");
+      const hashedPassword = await bcrypt.hash(password, 12);
       const userWithHashedPassword = { ...userData, password: hashedPassword, status: "invited" };
       
       const adminUser = await storage.createAdminUser(userWithHashedPassword);
@@ -290,9 +291,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       const updates = req.body;
       
-      // If password is being updated, hash it
+      // If password is being updated, hash it properly using bcrypt
       if (updates.password) {
-        updates.password = `$2b$10$${updates.password}hashed`;
+        const bcrypt = await import("bcrypt");
+        updates.password = await bcrypt.hash(updates.password, 12);
       }
       
       const updatedUser = await storage.updateAdminUser(id, updates);
