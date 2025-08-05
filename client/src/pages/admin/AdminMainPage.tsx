@@ -215,7 +215,7 @@ export default function AdminMainPage() {
               className="bg-[#EC4E20] text-white p-4 rounded-lg hover:bg-[#FF9505] transition-colors text-center"
             >
               <BookOpen className="h-6 w-6 mx-auto mb-2" />
-              <span className="text-sm font-medium">إدارة البلوق</span>
+              <span className="text-sm font-medium">إدارة مدونة المنتج</span>
             </button>
             <button 
               onClick={handleExperiments}
