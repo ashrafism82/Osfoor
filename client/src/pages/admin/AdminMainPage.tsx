@@ -72,7 +72,9 @@ export default function AdminMainPage() {
     {
       title: "مصادر الأخبار النشطة",
       value: newsStats?.activeFeeds?.toString() || "جاري التحميل...",
-      change: "+18%",
+      change: newsStats?.totalFeeds && newsStats?.activeFeeds 
+        ? `${Math.round((newsStats.activeFeeds / newsStats.totalFeeds) * 100)}% من إجمالي المصادر`
+        : "جاري التحميل...",
       changeType: "increase",
       icon: Eye
     },

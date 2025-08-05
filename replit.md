@@ -7,6 +7,13 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-05**: Fixed admin panel loading issues and updated statistics display
+  - Resolved "Loading..." states in admin dashboard by fixing API endpoints
+  - Added getTotalNewsCount method to show 11,780 aggregated news headlines
+  - Updated terminology from "Published Articles" to "Aggregated News Headlines" for clarity
+  - Changed active news sources percentage to show "100% of total sources" instead of growth metrics
+  - Corrected product blog stats: 8 published posts and 4 experiments (real data)
+  - All admin statistics now display authentic system data instead of mock values
 - **2025-08-05**: Comprehensive admin panel UI overhaul and layout optimization
   - Created AdminLayout wrapper component for consistent spacing and structure across all admin pages
   - Eliminated excessive white space by implementing proper viewport height calculations (h-[calc(100vh-4rem)])
