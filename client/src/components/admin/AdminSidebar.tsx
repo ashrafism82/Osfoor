@@ -10,7 +10,9 @@ import {
   Globe,
   Youtube,
   Twitter,
-  Tag
+  Tag,
+  Navigation,
+  Beaker
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 
@@ -37,6 +39,18 @@ const menuItems = [
     title: 'إدارة الفئات',
     icon: Tag,
     path: '/admin/categories',
+    roles: ['manager', 'editor']
+  },
+  {
+    title: 'إدارة التنقل',
+    icon: Navigation,
+    path: '/admin/navigation',
+    roles: ['manager', 'editor']
+  },
+  {
+    title: 'التجارب',
+    icon: Beaker,
+    path: '/admin/experiments',
     roles: ['manager', 'editor']
   },
   {
