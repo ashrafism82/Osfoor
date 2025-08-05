@@ -1456,11 +1456,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/feeds/stats", async (req, res) => {
     try {
-      const stats = feedAggregator.getFeedStats();
+      const stats = await feedAggregator.getFeedStats();
       res.json(stats);
     } catch (error) {
       console.error("Error fetching feed stats:", error);
       res.status(500).json({ message: "Failed to fetch feed stats" });
+    }
+  });
+
+  // Get total news count for admin dashboard
+  app.get("/api/news", async (req, res) => {
+    try {
+      const newsCount = await storage.getTotalNewsCount();
+      res.json({ count: newsCount, articles: [] });
+    } catch (error) {
+      console.error("Error fetching news count:", error);
+      res.status(500).json({ message: "Failed to fetch news count" });
     }
   });
 

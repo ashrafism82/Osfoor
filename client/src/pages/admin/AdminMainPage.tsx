@@ -14,7 +14,7 @@ export default function AdminMainPage() {
   
   const { data: newsCount } = useQuery({
     queryKey: ["/api/news"],
-    queryFn: () => fetch("/api/news").then(res => res.json()).then(data => data.length)
+    queryFn: () => fetch("/api/news").then(res => res.json()).then(data => data.count)
   });
 
   const { data: adminUsers } = useQuery({

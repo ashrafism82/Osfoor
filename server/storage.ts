@@ -135,6 +135,7 @@ export interface IStorage {
   categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem>;
   getCategoryRollupNews(categoryId: number, limit?: number): Promise<NewsItem[]>;
   deleteOldArticles(cutoffDate: Date): Promise<number>;
+  getTotalNewsCount(): Promise<number>;
   
   // Page settings operations
   getPageSettings(pageId: string): Promise<PageSettings | undefined>;
@@ -1081,6 +1082,11 @@ class DatabaseStorage implements IStorage {
       .returning({ id: newsItems.id });
     
     return result.length;
+  }
+
+  async getTotalNewsCount(): Promise<number> {
+    const [{ count }] = await db.select({ count: sql`count(*)` }).from(newsItems);
+    return Number(count);
   }
 
   // Native Ads implementation
