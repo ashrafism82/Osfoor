@@ -1,6 +1,7 @@
 import {
   users,
   adminUsers,
+  adminSessions,
   categories,
   subcategories,
   rssFeeds,
@@ -17,6 +18,8 @@ import {
   type InsertUser,
   type AdminUser,
   type InsertAdminUser,
+  type AdminSession,
+  type InsertAdminSession,
   type Category,
   type InsertCategory,
   type Subcategory,
@@ -64,6 +67,12 @@ export interface IStorage {
   createAdminUser(adminUser: InsertAdminUser): Promise<AdminUser>;
   updateAdminUser(id: number, updates: Partial<InsertAdminUser>): Promise<AdminUser | undefined>;
   deleteAdminUser(id: number): Promise<boolean>;
+  
+  // Admin Session operations
+  createAdminSession(session: InsertAdminSession): Promise<AdminSession>;
+  getAdminSession(id: string): Promise<AdminSession | undefined>;
+  deleteAdminSession(id: string): Promise<boolean>;
+  cleanupExpiredAdminSessions(): Promise<void>;
   
   // Category operations
   getCategories(): Promise<Category[]>;
@@ -312,6 +321,26 @@ class DatabaseStorage implements IStorage {
   async deleteAdminUser(id: number): Promise<boolean> {
     const result = await db.delete(adminUsers).where(eq(adminUsers.id, id));
     return (result.rowCount || 0) > 0;
+  }
+
+  // Admin Session operations
+  async createAdminSession(session: InsertAdminSession): Promise<AdminSession> {
+    const [result] = await db.insert(adminSessions).values(session).returning();
+    return result;
+  }
+
+  async getAdminSession(id: string): Promise<AdminSession | undefined> {
+    const [session] = await db.select().from(adminSessions).where(eq(adminSessions.id, id));
+    return session;
+  }
+
+  async deleteAdminSession(id: string): Promise<boolean> {
+    const result = await db.delete(adminSessions).where(eq(adminSessions.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async cleanupExpiredAdminSessions(): Promise<void> {
+    await db.delete(adminSessions).where(sql`${adminSessions.expiresAt} < NOW()`);
   }
 
   // Category operations

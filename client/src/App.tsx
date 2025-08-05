@@ -32,6 +32,7 @@ import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import TermsOfServicePage from "@/pages/TermsOfServicePage";
 
 import AdminMainPage from "@/pages/admin/AdminMainPage";
+import { AdminLoginPage } from "@/pages/admin/AdminLoginPage";
 import UsersManagementPage from "@/pages/admin/UsersManagementPage";
 import ArabicNewsManagementPage from "@/pages/admin/ArabicNewsManagementPage";
 import YouTubeManagementPage from "@/pages/admin/YouTubeManagementPage";
@@ -200,6 +201,7 @@ function Router() {
       
       {/* Timeline functionality removed per user request */}
       
+      <Route path="/admin/login" component={AdminLoginPage} />
       <Route path="/admin" component={AdminMainPage} />
       <Route path="/admin/users" component={UsersManagementPage} />
       <Route path="/admin/news" component={ArabicNewsManagementPage} />

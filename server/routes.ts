@@ -3846,5 +3846,117 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  // Admin Authentication Routes
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
+
+      const adminUser = await storage.getAdminUserByEmail(email);
+      if (!adminUser || !adminUser.isActive) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      const bcrypt = await import("bcrypt");
+      const isValidPassword = await bcrypt.compare(password, adminUser.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Create session
+      const sessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+      await storage.createAdminSession({
+        id: sessionId,
+        adminUserId: adminUser.id,
+        expiresAt,
+      });
+
+      // Update last login
+      await storage.updateAdminUser(adminUser.id, {
+        lastLogin: new Date(),
+      });
+
+      // Set secure cookie
+      res.cookie("admin_session", sessionId, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      });
+
+      res.json({
+        message: "Login successful",
+        user: {
+          id: adminUser.id,
+          fullName: adminUser.fullName,
+          email: adminUser.email,
+          role: adminUser.role,
+          profilePhotoUrl: adminUser.profilePhotoUrl,
+        },
+      });
+    } catch (error) {
+      console.error("Admin login error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/admin/me", async (req, res) => {
+    try {
+      const sessionId = req.cookies.admin_session;
+      if (!sessionId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const session = await storage.getAdminSession(sessionId);
+      if (!session || session.expiresAt < new Date()) {
+        // Clean up expired session
+        if (session) {
+          await storage.deleteAdminSession(sessionId);
+        }
+        res.clearCookie("admin_session");
+        return res.status(401).json({ message: "Session expired" });
+      }
+
+      const adminUser = await storage.getAdminUser(session.adminUserId!);
+      if (!adminUser || !adminUser.isActive) {
+        await storage.deleteAdminSession(sessionId);
+        res.clearCookie("admin_session");
+        return res.status(401).json({ message: "User not found or inactive" });
+      }
+
+      res.json({
+        id: adminUser.id,
+        fullName: adminUser.fullName,
+        email: adminUser.email,
+        role: adminUser.role,
+        profilePhotoUrl: adminUser.profilePhotoUrl,
+        isActive: adminUser.isActive,
+        lastLogin: adminUser.lastLogin?.toISOString(),
+      });
+    } catch (error) {
+      console.error("Admin me error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admin/logout", async (req, res) => {
+    try {
+      const sessionId = req.cookies.admin_session;
+      if (sessionId) {
+        await storage.deleteAdminSession(sessionId);
+      }
+      res.clearCookie("admin_session");
+      res.json({ message: "Logged out successfully" });
+    } catch (error) {
+      console.error("Admin logout error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   return httpServer;
 }

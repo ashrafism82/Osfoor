@@ -36,10 +36,19 @@ export const adminUsers = pgTable("admin_users", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   password: text("password").notNull(),
   role: varchar("role", { length: 50 }).notNull(), // manager, editor, ad_executive, social_media_specialist, support_specialist
+  profilePhotoUrl: varchar("profile_photo_url", { length: 500 }),
   isActive: boolean("is_active").default(true),
   lastLogin: timestamp("last_login"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Admin Sessions Table for authentication
+export const adminSessions = pgTable("admin_sessions", {
+  id: varchar("id", { length: 128 }).primaryKey(),
+  adminUserId: integer("admin_user_id").references(() => adminUsers.id),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const categories = pgTable("categories", {
@@ -200,7 +209,14 @@ export const insertAdminUserSchema = createInsertSchema(adminUsers).pick({
   email: true,
   password: true,
   role: true,
+  profilePhotoUrl: true,
   isActive: true,
+});
+
+export const insertAdminSessionSchema = createInsertSchema(adminSessions).pick({
+  id: true,
+  adminUserId: true,  
+  expiresAt: true,
 });
 
 export const insertCategorySchema = createInsertSchema(categories).pick({
@@ -694,6 +710,8 @@ export const insertBlogPostTagSchema = createInsertSchema(blogPostTags).pick({
 // Admin User Type definitions
 export type AdminUser = typeof adminUsers.$inferSelect;
 export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
+export type AdminSession = typeof adminSessions.$inferSelect;
+export type InsertAdminSession = z.infer<typeof insertAdminSessionSchema>;
 
 // Type definitions
 export type EmailSubscription = typeof emailSubscriptions.$inferSelect;
