@@ -1052,6 +1052,12 @@ export default function ArabicNewsManagementPage() {
                  (sub.nameAr.includes('المصري') || sub.nameEn.includes('Egypt') || sub.nameEn.includes('Masry'));
         }
         
+        // For Jordan specifically, use name-based filtering for more precision
+        if (selectedCategory.originalId === 4) { // Jordan
+          return sub.categoryId === mappedCategoryId && 
+                 (sub.nameAr.includes('الأردن') || sub.nameEn.includes('Jordan'));
+        }
+        
         // For other countries, show all subcategories in their mapped category
         return sub.categoryId === mappedCategoryId;
       }
