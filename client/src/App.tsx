@@ -59,6 +59,7 @@ import ExperimentsPage from "@/pages/ExperimentsPage";
 import AdvertisersPage from "@/pages/AdvertisersPage";
 // Timeline functionality removed per user request
 import { NavigationManagementPage } from "@/pages/admin/NavigationManagementPage";
+import RolePermissionsPage from "@/pages/admin/RolePermissionsPage";
 
 function Router() {
   // Track page views when routes change
@@ -221,6 +222,7 @@ function Router() {
       <Route path="/admin/experiments" component={ExperimentsManagementPage} />
 
       <Route path="/admin/ads-new" component={AdManagementPageNew} />
+      <Route path="/admin/role-permissions" component={RolePermissionsPage} />
       <Route path="/admin/settings" component={AdminSettingsPage} />
       <Route path="/category/:category">
         {(params) => <SimpleCategoryPage category={params.category} />}

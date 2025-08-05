@@ -51,6 +51,20 @@ export const adminSessions = pgTable("admin_sessions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Role Permissions Table for granular access control
+export const rolePermissions = pgTable("role_permissions", {
+  id: serial("id").primaryKey(),
+  role: varchar("role", { length: 50 }).notNull(),
+  tabId: varchar("tab_id", { length: 100 }).notNull(),
+  canRead: boolean("can_read").default(false),
+  canWrite: boolean("can_write").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("role_permissions_role_idx").on(table.role),
+  index("role_permissions_unique").on(table.role, table.tabId),
+]);
+
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
@@ -217,6 +231,13 @@ export const insertAdminSessionSchema = createInsertSchema(adminSessions).pick({
   id: true,
   adminUserId: true,  
   expiresAt: true,
+});
+
+export const insertRolePermissionSchema = createInsertSchema(rolePermissions).pick({
+  role: true,
+  tabId: true,
+  canRead: true,
+  canWrite: true,
 });
 
 export const insertCategorySchema = createInsertSchema(categories).pick({

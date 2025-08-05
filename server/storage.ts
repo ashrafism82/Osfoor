@@ -2,6 +2,7 @@ import {
   users,
   adminUsers,
   adminSessions,
+  rolePermissions,
   categories,
   subcategories,
   rssFeeds,
@@ -73,6 +74,10 @@ export interface IStorage {
   getAdminSession(id: string): Promise<AdminSession | undefined>;
   deleteAdminSession(id: string): Promise<boolean>;
   cleanupExpiredAdminSessions(): Promise<void>;
+  
+  // Role Permissions operations
+  getRolePermissions(role: string): Promise<Record<string, { read: boolean; write: boolean }> | null>;
+  updateRolePermissions(role: string, permissions: Record<string, { read: boolean; write: boolean }>): Promise<void>;
   
   // Category operations
   getCategories(): Promise<Category[]>;
@@ -341,6 +346,42 @@ class DatabaseStorage implements IStorage {
 
   async cleanupExpiredAdminSessions(): Promise<void> {
     await db.delete(adminSessions).where(sql`${adminSessions.expiresAt} < NOW()`);
+  }
+
+  // Role Permissions operations
+  async getRolePermissions(role: string): Promise<Record<string, { read: boolean; write: boolean }> | null> {
+    const permissions = await db.select().from(rolePermissions).where(eq(rolePermissions.role, role));
+    
+    if (permissions.length === 0) {
+      return null;
+    }
+    
+    const result: Record<string, { read: boolean; write: boolean }> = {};
+    for (const perm of permissions) {
+      result[perm.tabId] = {
+        read: perm.canRead || false,
+        write: perm.canWrite || false
+      };
+    }
+    
+    return result;
+  }
+
+  async updateRolePermissions(role: string, permissions: Record<string, { read: boolean; write: boolean }>): Promise<void> {
+    // First, delete existing permissions for this role
+    await db.delete(rolePermissions).where(eq(rolePermissions.role, role));
+    
+    // Then insert new permissions
+    const permissionsToInsert = Object.entries(permissions).map(([tabId, perms]) => ({
+      role,
+      tabId,
+      canRead: perms.read,
+      canWrite: perms.write
+    }));
+    
+    if (permissionsToInsert.length > 0) {
+      await db.insert(rolePermissions).values(permissionsToInsert);
+    }
   }
 
   // Category operations

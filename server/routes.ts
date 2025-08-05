@@ -5,7 +5,7 @@ import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
 import { twitterService } from "./twitterService";
-import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, insertAdminUserSchema, newsItems, categories, subcategories, rssFeeds } from "@shared/schema";
+import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, insertAdminUserSchema, insertRolePermissionSchema, newsItems, categories, subcategories, rssFeeds, rolePermissions } from "@shared/schema";
 import { sql, eq, desc } from "drizzle-orm";
 import multer from "multer";
 import path from "path";
@@ -4002,6 +4002,157 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Internal server error" });
     }
   });
+
+  // Role Permissions Management API Routes
+  
+  // Get permissions for a specific role
+  app.get("/api/admin/role-permissions/:role", async (req, res) => {
+    try {
+      const sessionId = req.cookies.admin_session;
+      if (!sessionId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const session = await storage.getAdminSession(sessionId);
+      if (!session || session.expiresAt < new Date()) {
+        res.clearCookie("admin_session");
+        return res.status(401).json({ message: "Session expired" });
+      }
+
+      const adminUser = await storage.getAdminUser(session.adminUserId!);
+      if (!adminUser || adminUser.role !== 'manager') {
+        return res.status(403).json({ message: "Only managers can view role permissions" });
+      }
+
+      const { role } = req.params;
+      const permissions = await storage.getRolePermissions(role);
+      
+      res.json({ 
+        role,
+        permissions: permissions || getDefaultPermissions(role)
+      });
+    } catch (error) {
+      console.error("Error fetching role permissions:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update permissions for a specific role  
+  app.put("/api/admin/role-permissions/:role", async (req, res) => {
+    try {
+      const sessionId = req.cookies.admin_session;
+      if (!sessionId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const session = await storage.getAdminSession(sessionId);
+      if (!session || session.expiresAt < new Date()) {
+        res.clearCookie("admin_session");
+        return res.status(401).json({ message: "Session expired" });
+      }
+
+      const adminUser = await storage.getAdminUser(session.adminUserId!);
+      if (!adminUser || adminUser.role !== 'manager') {
+        return res.status(403).json({ message: "Only managers can update role permissions" });
+      }
+
+      const { role } = req.params;
+      const { permissions } = req.body;
+
+      // Validate that the role is not 'manager'
+      if (role === 'manager') {
+        return res.status(400).json({ message: "Cannot modify manager permissions" });
+      }
+
+      await storage.updateRolePermissions(role, permissions);
+      
+      res.json({ 
+        message: "Permissions updated successfully",
+        role,
+        permissions
+      });
+    } catch (error) {
+      console.error("Error updating role permissions:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Reset role permissions to default
+  app.post("/api/admin/role-permissions/:role/reset", async (req, res) => {
+    try {
+      const sessionId = req.cookies.admin_session;
+      if (!sessionId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const session = await storage.getAdminSession(sessionId);
+      if (!session || session.expiresAt < new Date()) {
+        res.clearCookie("admin_session");
+        return res.status(401).json({ message: "Session expired" });
+      }
+
+      const adminUser = await storage.getAdminUser(session.adminUserId!);
+      if (!adminUser || adminUser.role !== 'manager') {
+        return res.status(403).json({ message: "Only managers can reset role permissions" });
+      }
+
+      const { role } = req.params;
+
+      // Validate that the role is not 'manager'
+      if (role === 'manager') {
+        return res.status(400).json({ message: "Cannot reset manager permissions" });
+      }
+
+      const defaultPermissions = getDefaultPermissions(role);
+      await storage.updateRolePermissions(role, defaultPermissions);
+      
+      res.json({ 
+        message: "Permissions reset to default successfully",
+        role,
+        permissions: defaultPermissions
+      });
+    } catch (error) {
+      console.error("Error resetting role permissions:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Helper function to get default permissions for each role
+  function getDefaultPermissions(role: string): Record<string, { read: boolean; write: boolean }> {
+    const defaultPerms: Record<string, Record<string, { read: boolean; write: boolean }>> = {
+      editor: {
+        overview: { read: true, write: false },
+        news: { read: true, write: true },
+        categories: { read: true, write: true },
+        countries: { read: true, write: true },
+        navigation: { read: true, write: true },
+        experiments: { read: true, write: true },
+        'product-blog': { read: true, write: true },
+        youtube: { read: true, write: true },
+        twitter: { read: true, write: true },
+        'contact-messages': { read: true, write: true },
+        'ads-new': { read: true, write: true },
+        analytics: { read: true, write: false }
+      },
+      ad_executive: {
+        overview: { read: true, write: false },
+        'ads-new': { read: true, write: true },
+        analytics: { read: true, write: false }
+      },
+      social_media_specialist: {
+        overview: { read: true, write: false },
+        youtube: { read: true, write: true },
+        twitter: { read: true, write: true },
+        analytics: { read: true, write: false }
+      },
+      support_specialist: {
+        overview: { read: true, write: false },
+        'contact-messages': { read: true, write: true }
+      }
+    };
+
+    return defaultPerms[role] || {};
+  }
 
   return httpServer;
 }

@@ -101,6 +101,12 @@ const menuItems = [
     icon: Settings,
     path: '/admin/settings',
     roles: ['manager']
+  },
+  {
+    title: 'إدارة الصلاحيات',
+    icon: Settings,
+    path: '/admin/role-permissions',
+    roles: ['manager']
   }
 ];
 
