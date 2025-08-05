@@ -12,9 +12,11 @@ interface ObjectUploaderProps {
   maxNumberOfFiles?: number;
   maxFileSize?: number;
   onGetUploadParameters: (file?: any) => Promise<{
-    method: "PUT" | "POST";
+    method: "PUT";
     url: string;
-    uploadURL?: string;
+    fields?: Record<string, never>;
+    expires?: number;
+    headers?: Record<string, string>;
   }>;
   onComplete?: (
     result: UploadResult<Record<string, unknown>, Record<string, unknown>>
