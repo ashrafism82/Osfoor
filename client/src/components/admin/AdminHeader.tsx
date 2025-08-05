@@ -70,8 +70,12 @@ export function AdminHeader() {
     <div className="bg-white border-b border-gray-200 px-6 py-4" dir="rtl">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-r from-[#EC4E20] to-[#FF9505] rounded-full flex items-center justify-center">
-            <span className="text-white font-bold text-lg">ع</span>
+          <div className="w-10 h-10 bg-gradient-to-r from-[#EC4E20] to-[#FF9505] rounded-full flex items-center justify-center overflow-hidden">
+            <img 
+              src="/attached_assets/Osfoor_Admin_1754407010111.png" 
+              alt="عصفور" 
+              className="w-6 h-6 object-contain"
+            />
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-900">لوحة إدارة عصفور</h1>
