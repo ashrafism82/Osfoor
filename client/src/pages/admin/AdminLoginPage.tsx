@@ -34,13 +34,21 @@ export function AdminLoginPage() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
-      return await apiRequest('/api/admin/login', {
+      const response = await fetch('/api/admin/login', {
         method: 'POST',
-        body: JSON.stringify(data),
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
+        body: JSON.stringify(data),
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'فشل في تسجيل الدخول');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -92,7 +100,7 @@ export function AdminLoginPage() {
                       <FormControl>
                         <Input
                           type="email"
-                          placeholder="admin@osfoor.com"
+                          placeholder="jiman@osfoor.com"
                           className="text-right"
                           dir="ltr"
                           {...field}
@@ -154,6 +162,16 @@ export function AdminLoginPage() {
             <br />
             للحصول على حساب إداري، يرجى التواصل مع المدير العام
           </p>
+        </div>
+        
+        {/* Development credentials info */}
+        <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
+          <h3 className="font-semibold mb-2">بيانات تسجيل الدخول للاختبار:</h3>
+          <div className="grid grid-cols-1 gap-2 text-xs">
+            <div><strong>جيمان (محرر):</strong> jiman@osfoor.com / password123</div>
+            <div><strong>فكري (مدير):</strong> fikri@osfoor.com / admin123</div>
+            <div><strong>أشرف (مدير):</strong> ashrafism@gmail.com / osfoor2025</div>
+          </div>
         </div>
       </div>
     </div>
