@@ -98,7 +98,42 @@ const getIconComponent = (iconName: string, rssFeeds?: RSSFeed[]) => {
               'الشرق الأوسط': 'aawsat.com',
               'Asharq Al-Awsat': 'aawsat.com',
               'روسيا اليوم': 'rt.com',
-              'Russia Today': 'rt.com'
+              'Russia Today': 'rt.com',
+              
+              // Jordanian sources - comprehensive mapping
+              'قناة المملكة': 'www.almamlakatv.com',
+              'Al Mamlaka TV': 'www.almamlakatv.com',
+              'المملكة': 'www.almamlakatv.com',
+              'Mamlaka TV': 'www.almamlakatv.com',
+              'خبرني': 'khaberni.com',
+              'Khaberni': 'khaberni.com',
+              'عمون': 'ammonnews.net',
+              'صحيفة عمون': 'ammonnews.net',
+              'Ammonnews': 'ammonnews.net',
+              'Ammon News': 'ammonnews.net',
+              'رؤيا الإخباري': 'royanews.tv',
+              'Roya News': 'royanews.tv',
+              'هلا أخبار': 'halaakhbar.com',
+              'Hala News': 'halaakhbar.com',
+              'جو 24': 'jo24.net',
+              'Jo24': 'jo24.net',
+              'الدستور الأردني': 'addustour.com',
+              'Ad Dustour': 'addustour.com',
+              'جريدة الدستور': 'addustour.com',
+              
+              // Additional Jordanian sources that were missing
+              'الأردن اليوم': 'alurdun-alyoum.com',
+              'Jordan Today': 'alurdun-alyoum.com',
+              'مدار الساعة': 'medaressa.com',
+              'Madar Al Sa3a': 'medaressa.com',
+              'الأول نيوز': 'alawel-news.com',
+              'الأول نيوز ': 'alawel-news.com',  // Handle trailing space
+              'Al Awel News': 'alawel-news.com',
+              'الأنباط': 'alanbatnews.net',
+              'Al Anbat': 'alanbatnews.net',
+              'صحيفة الرأي': 'alrai.com',
+              'Al Rai': 'alrai.com',
+              'جريدة الرأي': 'alrai.com'
             };
             
             // Check feed name against known mappings
@@ -226,6 +261,7 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
               'مدار الساعة': 'medaressa.com',
               'Madar Al Sa3a': 'medaressa.com',
               'الأول نيوز': 'alawel-news.com',
+              'الأول نيوز ': 'alawel-news.com',  // Handle trailing space
               'Al Awel News': 'alawel-news.com',
               'الأنباط': 'alanbatnews.net',
               'Al Anbat': 'alanbatnews.net',
