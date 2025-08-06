@@ -320,8 +320,8 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
             if (cleanName.includes('khaberni') || cleanName.includes('خبرني')) return 'khaberni.com';
             if (cleanName.includes('ammon') || cleanName.includes('عمون')) return 'ammonnews.net';
             if (cleanName.includes('الأردن اليوم') || cleanName.includes('jordan today')) return 'alurdun-alyoum.com';
-            if (cleanName.includes('مدار الساعة') || cleanName.includes('medar')) return 'medaressa.com';
-            if (cleanName.includes('الأول نيوز') || cleanName.includes('alawel') || cleanName.includes('awel')) return 'alawel-news.com';
+            if (cleanName.includes('مدار الساعة') || cleanName.includes('medar')) return 'mdaralsaa.com';
+            if (cleanName.includes('الأول نيوز') || cleanName.includes('alawel') || cleanName.includes('awel')) return 'alolalyomnews.com';
             if (cleanName.includes('الأنباط') || cleanName.includes('anbat')) return 'alanbatnews.net';
             if (cleanName.includes('الرأي') || cleanName.includes('alrai') || cleanName.includes('rai')) return 'alrai.com';
             
