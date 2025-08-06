@@ -232,6 +232,7 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
       try {
         const faviconDomain = getDomainForFavicon(feed.url, feed.name);
         const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=16`;
+        console.log(`[DEBUG] Source: ${source}, Feed URL: ${feed.url}, Favicon Domain: ${faviconDomain}, Final URL: ${faviconUrl}`);
         return (
           <div className="flex items-center gap-1">
             <img 
@@ -239,17 +240,31 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
               alt={source}
               className="h-3 w-3 object-contain"
               onError={(e) => {
+                console.error(`[ERROR] Favicon failed to load for ${source} at ${faviconUrl}`);
                 const img = e.target as HTMLImageElement;
                 img.style.display = 'none';
+                // Show fallback 📡 icon
+                const parent = img.parentElement;
+                if (parent && !parent.querySelector('.fallback-icon')) {
+                  const fallbackIcon = document.createElement('span');
+                  fallbackIcon.innerHTML = '📡';
+                  fallbackIcon.className = 'fallback-icon h-3 w-3 flex items-center justify-center text-[#EC4E20] text-xs';
+                  parent.insertBefore(fallbackIcon, img);
+                }
+              }}
+              onLoad={() => {
+                console.log(`[SUCCESS] Favicon loaded successfully for ${source}`);
               }}
             />
             <span>{source}</span>
           </div>
         );
       } catch (error) {
+        console.error(`[ERROR] Error processing favicon for ${source}:`, error);
         return <span>{source}</span>;
       }
     }
+    console.warn(`[WARNING] No feed found for source: ${source}`);
     return <span>{source}</span>;
   };
 
