@@ -160,6 +160,7 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
       // RSS.app generated feeds - extract original website from feed name
       if (hostname === 'rss.app') {
         const nameToFaviconDomain: Record<string, string> = {
+          // International sources
           'المصري اليوم': 'almasryalyoum.com',
           'Al Masry Al Youm': 'almasryalyoum.com',
           'الجزيرة': 'aljazeera.net',
@@ -176,10 +177,70 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
           'Russia Today': 'rt.com',
           'CNN بالعربية': 'cnn.com',
           'CNN Arabic': 'cnn.com',
+          'CNN عربي أعمال': 'cnn.com',
+          'سي إن إن عربي': 'cnn.com',
+          'سي ان ن عربي صحة': 'cnn.com',
           'France 24': 'france24.com',
           'فرانس 24': 'france24.com',
+          
+          // Jordanian sources
           'قناة المملكة': 'www.almamlakatv.com',
-          'Al Mamlaka TV': 'www.almamlakatv.com'
+          'Al Mamlaka TV': 'www.almamlakatv.com',
+          'خبرني': 'khaberni.com',
+          'عمون': 'ammonnews.net',
+          'صحيفة عمون': 'ammonnews.net',
+          'رؤيا الإخباري': 'royanews.tv',
+          'هلا أخبار': 'halaakhbar.com',
+          'جو 24': 'jo24.net',
+          'الدستور الأردني': 'addustour.com',
+          'جريدة الدستور': 'addustour.com',
+          
+          // Business & Finance
+          'أرقام': 'argaam.com',
+          'مباشر': 'mubasher.info',
+          'صحيفة مال': 'maaal.com',
+          'إرم بزنس': 'erembusiness.com',
+          'CNBC عربية': 'cnbcarabia.com',
+          'اقتصاد سكاي نيوز عربية': 'skynewsarabia.com',
+          'انفستنج': 'investing.com',
+          'أرابيان بيزنس': 'arabianbusiness.com',
+          'الاقتصاد العربي': 'alarabyeconomy.com',
+          
+          // Technology
+          'البوابة التقنية': 'tech-wd.com',
+          'تقنية نيوز': 'tech-news.com',
+          
+          // Sports
+          'كووورة': 'kooora.com',
+          'Goal': 'goal.com',
+          'BeIn Sports عربي': 'beinsports.com',
+          
+          // Egyptian sources
+          'الأهرام': 'ahram.org.eg',
+          'الأهرام ثقافة': 'ahram.org.eg',
+          'اليوم السابع': 'youm7.com',
+          'دار الهلال': 'daralhilal.com.eg',
+          
+          // Health & Science
+          'ديلي ميديكال انفو': 'dailymedicalinfo.com',
+          'ويب طب': 'webteb.com',
+          'صحتك': 'sehtak.com',
+          'مايو كلينك': 'mayoclinic.org',
+          'الجزيرة صحة': 'aljazeera.net',
+          'أنا أصدق العلم': 'ibelieveinsci.com',
+          'ناسا بالعربي': 'nasainarabic.net',
+          'ساينتفيك عرب': 'scientificarab.com',
+          'العلوم الحقيقية': 'real-sciences.com',
+          'الجزيرة علوم': 'aljazeera.net',
+          'المعرفة': 'almarefa.org',
+          
+          // Culture & Religion
+          'المورد الثقافي': 'almawred.org',
+          'ثقافات': 'thaqafat.com',
+          'اسلام ويب': 'islamweb.net',
+          'طريق الإسلام': 'islamway.net',
+          'رؤية للفكر': 'rouya.org',
+          'ديوان العرب': 'diwanalarab.com'
         };
         
         // Check feed name against known mappings
