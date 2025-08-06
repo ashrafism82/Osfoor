@@ -151,240 +151,87 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
   const isLoading = politicsLoading || sportsLoading || technologyLoading || businessLoading || 
                    healthLoading || entertainmentLoading || scienceLoading || religionLoading || cultureLoading;
 
-  // Enhanced favicon logic - copied from working AdminCategoryPage
-  const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
-    try {
-      const urlObj = new URL(feedUrl);
-      const hostname = urlObj.hostname;
-      
-      // RSS.app generated feeds - extract original website from feed name
-      if (hostname === 'rss.app') {
-        const nameToFaviconDomain: Record<string, string> = {
-          // International Arabic sources
-          'المصري اليوم': 'almasryalyoum.com',
-          'الجزيرة': 'aljazeera.net',
-          'سكاي نيوز عربي': 'skynewsarabia.com',
-          'بي بي سي عربي': 'bbc.com',
-          'العربية': 'alarabiya.net',
-          'الشرق الأوسط': 'aawsat.com',
-          'CNN بالعربية': 'cnn.com',
-          'CNN عربي أعمال': 'cnn.com',
-          'سي إن إن عربي': 'cnn.com',
-          'سي ان ن عربي صحة': 'cnn.com',
-          'France 24': 'france24.com',
-          'فرانس 24': 'france24.com',
-          'روسيا اليوم': 'rt.com',
-          
-          // Jordanian sources
-          'قناة المملكة': 'www.almamlakatv.com',
-          'خبرني': 'khaberni.com',
-          'عمون': 'ammonnews.net',
-          'صحيفة عمون': 'ammonnews.net',
-          'رؤيا الإخباري': 'royanews.tv',
-          'هلا أخبار': 'halaakhbar.com',
-          'جو 24': 'jo24.net',
-          'الدستور الأردني': 'addustour.com',
-          'جريدة الدستور': 'addustour.com',
-          
-          // Business & Finance
-          'أرقام': 'argaam.com',
-          'مباشر': 'mubasher.info',
-          'صحيفة مال': 'maaal.com',
-          'إرم بزنس': 'erembusiness.com',
-          'CNBC عربية': 'cnbcarabia.com',
-          'اقتصاد سكاي نيوز عربية': 'skynewsarabia.com',
-          'انفستنج': 'investing.com',
-          'أرابيان بيزنس': 'arabianbusiness.com',
-          'الاقتصاد العربي': 'alarabyeconomy.com',
-          'الاقتصادية': 'aleqt.com',
-          
-          // Technology
-          'البوابة التقنية': 'tech-wd.com',
-          'تقنية نيوز': 'tech-news.com',
-          'عالم التقنية': 'tech-wd.com',
-          
-          // Sports
-          'كووورة': 'kooora.com',
-          'Goal': 'goal.com',
-          'BeIn Sports عربي': 'beinsports.com',
-          
-          // Egyptian sources
-          'الأهرام': 'ahram.org.eg',
-          'الأهرام ثقافة': 'ahram.org.eg',
-          'اليوم السابع': 'youm7.com',
-          'دار الهلال': 'daralhilal.com.eg',
-          
-          // Health & Science
-          'ديلي ميديكال انفو': 'dailymedicalinfo.com',
-          'ويب طب': 'webteb.com',
-          'صحتك': 'sehtak.com',
-          'مايو كلينك': 'mayoclinic.org',
-          'الجزيرة صحة': 'aljazeera.net',
-          'أنا أصدق العلم': 'ibelieveinsci.com',
-          'ناسا بالعربي': 'nasainarabic.net',
-          'ساينتفيك عرب': 'scientificarab.com',
-          'العلوم الحقيقية': 'real-sciences.com',
-          'الجزيرة علوم': 'aljazeera.net',
-          'المعرفة': 'almarefa.org',
-          
-          // Culture & Religion
-          'المورد الثقافي': 'almawred.org',
-          'ثقافات': 'thaqafat.com',
-          'اسلام ويب': 'islamweb.net',
-          'طريق الإسلام': 'islamway.net',
-          'رؤية للفكر': 'rouya.org',
-          'ديوان العرب': 'diwanalarab.com'
-        };
-        
-        // Check feed name against known mappings (exact match first, then partial)
-        if (nameToFaviconDomain[feedName]) {
-          return nameToFaviconDomain[feedName];
-        }
-        
-        // If no exact match, check partial matches
-        for (const [name, domain] of Object.entries(nameToFaviconDomain)) {
-          if (feedName.includes(name)) {
-            return domain;
-          }
-        }
-        
-        // If no specific mapping found, try to extract from feed name
-        const cleanName = feedName.toLowerCase().replace(/rss|feed|xml|news|أخبار/g, '').trim();
-        if (cleanName.includes('masry') || cleanName.includes('مصري')) return 'almasryalyoum.com';
-        if (cleanName.includes('jazeera') || cleanName.includes('جزيرة')) return 'aljazeera.net';
-        if (cleanName.includes('sky') || cleanName.includes('سكاي')) return 'skynewsarabia.com';
-        if (cleanName.includes('russia') || cleanName.includes('روسيا') || cleanName.includes('rt')) return 'rt.com';
-        if (cleanName.includes('cnn') || cleanName.includes('سي إن إن')) return 'cnn.com';
-        if (cleanName.includes('france24') || cleanName.includes('فرانس')) return 'france24.com';
-        if (cleanName.includes('mamlaka') || cleanName.includes('المملكة')) return 'www.almamlakatv.com';
-        
-        // Fallback for RSS.app feeds
-        return 'rss.app';
-      }
-      
-      // Direct domain mappings for feed proxies
-      const directDomainMapping: Record<string, string> = {
-        'feedfry.com': 'aljazeera.net',
-        'feeds.skynewsarabia.com': 'skynewsarabia.com',
-        'www.bbc.co.uk': 'bbc.com',
-        'feeds.bbci.co.uk': 'bbc.com',
-        'rss.cnn.com': 'cnn.com',
-        'feeds.reuters.com': 'reuters.com',
-        'arabic.cnn.com': 'cnn.com',
-        'www.france24.com': 'france24.com',
-        'france24.com': 'france24.com'
-      };
-      
-      return directDomainMapping[hostname] || hostname;
-    } catch {
-      return 'rss.app';
-    }
-  };
+
 
   const renderSourceWithFavicon = (source: string) => {
-    // Direct source name to domain mapping - copied from working admin logic
-    const sourceToFaviconDomain: Record<string, string> = {
-      // International Arabic sources
-      'المصري اليوم': 'almasryalyoum.com',
-      'الجزيرة': 'aljazeera.net',
-      'سكاي نيوز عربي': 'skynewsarabia.com',
-      'بي بي سي عربي': 'bbc.com',
-      'العربية': 'alarabiya.net',
-      'الشرق الأوسط': 'aawsat.com',
-      'CNN بالعربية': 'cnn.com',
-      'CNN عربي أعمال': 'cnn.com',
-      'سي إن إن عربي': 'cnn.com',
-      'سي ان ن عربي صحة': 'cnn.com',
-      'France 24': 'france24.com',
-      'فرانس 24': 'france24.com',
-      'روسيا اليوم': 'rt.com',
-      
-      // Jordanian sources
-      'قناة المملكة': 'www.almamlakatv.com',
-      'خبرني': 'khaberni.com',
-      'عمون': 'ammonnews.net',
-      'صحيفة عمون': 'ammonnews.net',
-      'رؤيا الإخباري': 'royanews.tv',
-      'هلا أخبار': 'halaakhbar.com',
-      'جو 24': 'jo24.net',
-      'الدستور الأردني': 'addustour.com',
-      'جريدة الدستور': 'addustour.com',
-      
-      // Business & Finance
-      'أرقام': 'argaam.com',
-      'مباشر': 'mubasher.info',
-      'صحيفة مال': 'maaal.com',
-      'إرم بزنس': 'erembusiness.com',
-      'CNBC عربية': 'cnbcarabia.com',
-      'اقتصاد سكاي نيوز عربية': 'skynewsarabia.com',
-      'انفستنج': 'investing.com',
-      'أرابيان بيزنس': 'arabianbusiness.com',
-      'الاقتصاد العربي': 'alarabyeconomy.com',
-      'الاقتصادية': 'aleqt.com',
-      'فوربس الشرق الأوسط': 'forbesmiddleeast.com',
-      
-      // Technology
-      'البوابة التقنية': 'tech-wd.com',
-      'تقنية نيوز': 'tech-news.com',
-      'عالم التقنية': 'tech-wd.com',
-      
-      // Sports
-      'كووورة': 'kooora.com',
-      'Goal': 'goal.com',
-      'BeIn Sports عربي': 'beinsports.com',
-      
-      // Egyptian sources
-      'الأهرام': 'ahram.org.eg',
-      'الأهرام ثقافة': 'ahram.org.eg',
-      'اليوم السابع': 'youm7.com',
-      'دار الهلال': 'daralhilal.com.eg',
-      
-      // Health & Science
-      'ديلي ميديكال انفو': 'dailymedicalinfo.com',
-      'ويب طب': 'webteb.com',
-      'صحتك': 'sehtak.com',
-      'مايو كلينك': 'mayoclinic.org',
-      'الجزيرة صحة': 'aljazeera.net',
-      'أنا أصدق العلم': 'ibelieveinsci.com',
-      'ناسا بالعربي': 'nasainarabic.net',
-      'ساينتفيك عرب': 'scientificarab.com',
-      'العلوم الحقيقية': 'real-sciences.com',
-      'الجزيرة علوم': 'aljazeera.net',
-      'المعرفة': 'almarefa.org',
-      
-      // Culture & Religion
-      'المورد الثقافي': 'almawred.org',
-      'ثقافات': 'thaqafat.com',
-      'اسلام ويب': 'islamweb.net',
-      'طريق الإسلام': 'islamway.net',
-      'رؤية للفكر': 'rouya.org',
-      'ديوان العرب': 'diwanalarab.com'
-    };
+    // Try to find RSS feed by source name to use faviconDomain from database (same logic as AdminCountryPage)
+    const feed = feeds.find((f: any) => f.name === source);
+    let faviconDomain = null;
 
-    // Get domain for this source
-    let faviconDomain = sourceToFaviconDomain[source];
-    
-    // If no exact match, try partial matching
-    if (!faviconDomain) {
-      for (const [sourceName, domain] of Object.entries(sourceToFaviconDomain)) {
-        if (source.includes(sourceName) || sourceName.includes(source)) {
-          faviconDomain = domain;
-          break;
+    if (feed) {
+      // First check if we have subcategory data with faviconDomain
+      // Note: This component might not have direct subcategory access, so we'll enhance the API response
+      
+      // For now, use the enhanced domain extraction logic with RSS feed data
+      const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
+        try {
+          const urlObj = new URL(feedUrl);
+          const hostname = urlObj.hostname;
+          
+          // RSS.app generated feeds - extract original website from feed name
+          if (hostname === 'rss.app') {
+            const nameToFaviconDomain: Record<string, string> = {
+              // Use the exact same mappings as AdminCountryPage for consistency
+              'المصري اليوم': 'almasryalyoum.com',
+              'الجزيرة': 'aljazeera.net', 
+              'سكاي نيوز عربي': 'skynewsarabia.com',
+              'بي بي سي عربي': 'bbc.com',
+              'العربية': 'alarabiya.net',
+              'الشرق الأوسط': 'aawsat.com',
+              'CNN بالعربية': 'cnn.com',
+              'فرانس 24': 'france24.com',
+              'روسيا اليوم': 'rt.com',
+              'قناة المملكة': 'almamlakatv.com',
+              'خبرني': 'khaberni.com',
+              'عمون': 'ammonnews.net',
+              'صحيفة عمون': 'ammonnews.net',
+              'رؤيا الإخباري': 'royanews.tv',
+              'الأردن اليوم': 'alordoon.com',
+              'مدار الساعة': 'alsaa.net',
+              'الأول نيوز': 'alawalnews.com'
+            };
+            
+            if (nameToFaviconDomain[feedName]) {
+              return nameToFaviconDomain[feedName];
+            }
+          }
+          
+          // Remove www. prefix for better favicon resolution
+          let resolvedHostname = hostname;
+          if (hostname.startsWith('www.')) {
+            resolvedHostname = hostname.substring(4);
+          }
+          
+          return resolvedHostname;
+        } catch {
+          return 'rss.app';
         }
-      }
-    }
-    
-    // If still no match, try domain extraction from common patterns
-    if (!faviconDomain) {
-      const cleanSource = source.toLowerCase();
-      if (cleanSource.includes('jazeera') || cleanSource.includes('جزيرة')) faviconDomain = 'aljazeera.net';
-      else if (cleanSource.includes('sky') || cleanSource.includes('سكاي')) faviconDomain = 'skynewsarabia.com';
-      else if (cleanSource.includes('cnn') || cleanSource.includes('سي إن إن')) faviconDomain = 'cnn.com';
-      else if (cleanSource.includes('bbc') || cleanSource.includes('بي بي سي')) faviconDomain = 'bbc.com';
-      else if (cleanSource.includes('arabiya') || cleanSource.includes('عربية')) faviconDomain = 'alarabiya.net';
-      else if (cleanSource.includes('mamlaka') || cleanSource.includes('المملكة')) faviconDomain = 'www.almamlakatv.com';
-      else if (cleanSource.includes('khaberni') || cleanSource.includes('خبرني')) faviconDomain = 'khaberni.com';
-      else if (cleanSource.includes('ammonnews') || cleanSource.includes('عمون')) faviconDomain = 'ammonnews.net';
+      };
+
+      faviconDomain = getDomainForFavicon(feed.url, feed.name);
+    } else {
+      // Fallback to direct source name mapping if no RSS feed found
+      const sourceToFaviconDomain: Record<string, string> = {
+        'المصري اليوم': 'almasryalyoum.com',
+        'الجزيرة': 'aljazeera.net',
+        'سكاي نيوز عربي': 'skynewsarabia.com',
+        'بي بي سي عربي': 'bbc.com',
+        'العربية': 'alarabiya.net',
+        'الشرق الأوسط': 'aawsat.com',
+        'CNN بالعربية': 'cnn.com',
+        'فرانس 24': 'france24.com',
+        'روسيا اليوم': 'rt.com',
+        'قناة المملكة': 'almamlakatv.com',
+        'خبرني': 'khaberni.com',
+        'عمون': 'ammonnews.net',
+        'صحيفة عمون': 'ammonnews.net',
+        'رؤيا الإخباري': 'royanews.tv',
+        'الأردن اليوم': 'alordoon.com',
+        'مدار الساعة': 'alsaa.net',
+        'الأول نيوز': 'alawalnews.com'
+      };
+
+      faviconDomain = sourceToFaviconDomain[source];
     }
     
     if (faviconDomain) {
