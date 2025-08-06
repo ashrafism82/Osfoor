@@ -25,6 +25,7 @@ interface AdminSubcategory {
   nameEn: string;
   description: string;
   icon: string;
+  faviconDomain?: string;
   countryId: number | null;
   categoryId: number | null;
   isActive: boolean;
@@ -243,6 +244,18 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
       try {
         // Enhanced domain mapping for RSS proxy services and direct feeds
         const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
+          // If subcategory has custom favicon domain, use it (same logic as admin panel)
+          if (subcategory?.faviconDomain) {
+            // Handle both full URL and domain formats
+            try {
+              const customUrl = new URL(subcategory.faviconDomain);
+              return customUrl.hostname;
+            } catch {
+              // If it's not a valid URL, treat it as a domain
+              return subcategory.faviconDomain;
+            }
+          }
+          
           const urlObj = new URL(feedUrl);
           const hostname = urlObj.hostname;
           
