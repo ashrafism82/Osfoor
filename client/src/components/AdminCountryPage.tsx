@@ -344,6 +344,16 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
         
         const faviconDomain = getDomainForFavicon(feed.url, feed.name);
         const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=32`;
+        
+        // Debug logging for our problem feeds  
+        if ([288, 290, 294].includes(feedId)) {
+          console.log(`DEBUG: renderIcon - Final favicon URL for feed ${feedId} (${feed.name}):`, {
+            feedUrl: feed.url,
+            resolvedDomain: faviconDomain,
+            finalFaviconUrl: faviconUrl
+          });
+        }
+        
         return (
           <img 
             src={faviconUrl} 
