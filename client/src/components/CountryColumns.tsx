@@ -282,52 +282,143 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
   };
 
   const renderSourceWithFavicon = (source: string) => {
-    // Find the feed that matches this source
-    const feed = feeds.find((f: any) => f.name === source);
-    if (feed) {
-      try {
-        const faviconDomain = getDomainForFavicon(feed.url, feed.name);
-        const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=16`;
-        
-        // Special handling for Al Mamlaka TV for debugging
-        const isAlMamlaka = source === 'قناة المملكة';
-        
-        return (
-          <div className="flex items-center gap-1">
-            <img 
-              src={faviconUrl} 
-              alt={source}
-              className="h-3 w-3 object-contain"
-              title={isAlMamlaka ? `Al Mamlaka TV - Domain: ${faviconDomain}` : source}
-              onError={(e) => {
-                const img = e.target as HTMLImageElement;
-                img.style.display = 'none';
-                // Show fallback 📡 icon
-                const parent = img.parentElement;
-                if (parent && !parent.querySelector('.fallback-icon')) {
-                  const fallbackIcon = document.createElement('span');
-                  fallbackIcon.innerHTML = isAlMamlaka ? '🇯🇴' : '📡';
-                  fallbackIcon.className = 'fallback-icon h-3 w-3 flex items-center justify-center text-[#EC4E20] text-xs';
-                  fallbackIcon.title = isAlMamlaka ? `Al Mamlaka TV - Failed to load from: ${faviconDomain}` : 'Failed to load favicon';
-                  parent.insertBefore(fallbackIcon, img);
-                }
-              }}
-            />
-            <span>{source}</span>
-          </div>
-        );
-      } catch (error) {
-        return (
-          <div className="flex items-center gap-1">
-            <span className="h-3 w-3 flex items-center justify-center text-[#EC4E20] text-xs" title="Error processing favicon">⚠️</span>
-            <span>{source}</span>
-          </div>
-        );
+    // Direct source name to domain mapping - copied from working admin logic
+    const sourceToFaviconDomain: Record<string, string> = {
+      // International Arabic sources
+      'المصري اليوم': 'almasryalyoum.com',
+      'الجزيرة': 'aljazeera.net',
+      'سكاي نيوز عربي': 'skynewsarabia.com',
+      'بي بي سي عربي': 'bbc.com',
+      'العربية': 'alarabiya.net',
+      'الشرق الأوسط': 'aawsat.com',
+      'CNN بالعربية': 'cnn.com',
+      'CNN عربي أعمال': 'cnn.com',
+      'سي إن إن عربي': 'cnn.com',
+      'سي ان ن عربي صحة': 'cnn.com',
+      'France 24': 'france24.com',
+      'فرانس 24': 'france24.com',
+      'روسيا اليوم': 'rt.com',
+      
+      // Jordanian sources
+      'قناة المملكة': 'www.almamlakatv.com',
+      'خبرني': 'khaberni.com',
+      'عمون': 'ammonnews.net',
+      'صحيفة عمون': 'ammonnews.net',
+      'رؤيا الإخباري': 'royanews.tv',
+      'هلا أخبار': 'halaakhbar.com',
+      'جو 24': 'jo24.net',
+      'الدستور الأردني': 'addustour.com',
+      'جريدة الدستور': 'addustour.com',
+      
+      // Business & Finance
+      'أرقام': 'argaam.com',
+      'مباشر': 'mubasher.info',
+      'صحيفة مال': 'maaal.com',
+      'إرم بزنس': 'erembusiness.com',
+      'CNBC عربية': 'cnbcarabia.com',
+      'اقتصاد سكاي نيوز عربية': 'skynewsarabia.com',
+      'انفستنج': 'investing.com',
+      'أرابيان بيزنس': 'arabianbusiness.com',
+      'الاقتصاد العربي': 'alarabyeconomy.com',
+      'الاقتصادية': 'aleqt.com',
+      'فوربس الشرق الأوسط': 'forbesmiddleeast.com',
+      
+      // Technology
+      'البوابة التقنية': 'tech-wd.com',
+      'تقنية نيوز': 'tech-news.com',
+      'عالم التقنية': 'tech-wd.com',
+      
+      // Sports
+      'كووورة': 'kooora.com',
+      'Goal': 'goal.com',
+      'BeIn Sports عربي': 'beinsports.com',
+      
+      // Egyptian sources
+      'الأهرام': 'ahram.org.eg',
+      'الأهرام ثقافة': 'ahram.org.eg',
+      'اليوم السابع': 'youm7.com',
+      'دار الهلال': 'daralhilal.com.eg',
+      
+      // Health & Science
+      'ديلي ميديكال انفو': 'dailymedicalinfo.com',
+      'ويب طب': 'webteb.com',
+      'صحتك': 'sehtak.com',
+      'مايو كلينك': 'mayoclinic.org',
+      'الجزيرة صحة': 'aljazeera.net',
+      'أنا أصدق العلم': 'ibelieveinsci.com',
+      'ناسا بالعربي': 'nasainarabic.net',
+      'ساينتفيك عرب': 'scientificarab.com',
+      'العلوم الحقيقية': 'real-sciences.com',
+      'الجزيرة علوم': 'aljazeera.net',
+      'المعرفة': 'almarefa.org',
+      
+      // Culture & Religion
+      'المورد الثقافي': 'almawred.org',
+      'ثقافات': 'thaqafat.com',
+      'اسلام ويب': 'islamweb.net',
+      'طريق الإسلام': 'islamway.net',
+      'رؤية للفكر': 'rouya.org',
+      'ديوان العرب': 'diwanalarab.com'
+    };
+
+    // Get domain for this source
+    let faviconDomain = sourceToFaviconDomain[source];
+    
+    // If no exact match, try partial matching
+    if (!faviconDomain) {
+      for (const [sourceName, domain] of Object.entries(sourceToFaviconDomain)) {
+        if (source.includes(sourceName) || sourceName.includes(source)) {
+          faviconDomain = domain;
+          break;
+        }
       }
     }
+    
+    // If still no match, try domain extraction from common patterns
+    if (!faviconDomain) {
+      const cleanSource = source.toLowerCase();
+      if (cleanSource.includes('jazeera') || cleanSource.includes('جزيرة')) faviconDomain = 'aljazeera.net';
+      else if (cleanSource.includes('sky') || cleanSource.includes('سكاي')) faviconDomain = 'skynewsarabia.com';
+      else if (cleanSource.includes('cnn') || cleanSource.includes('سي إن إن')) faviconDomain = 'cnn.com';
+      else if (cleanSource.includes('bbc') || cleanSource.includes('بي بي سي')) faviconDomain = 'bbc.com';
+      else if (cleanSource.includes('arabiya') || cleanSource.includes('عربية')) faviconDomain = 'alarabiya.net';
+      else if (cleanSource.includes('mamlaka') || cleanSource.includes('المملكة')) faviconDomain = 'www.almamlakatv.com';
+      else if (cleanSource.includes('khaberni') || cleanSource.includes('خبرني')) faviconDomain = 'khaberni.com';
+      else if (cleanSource.includes('ammonnews') || cleanSource.includes('عمون')) faviconDomain = 'ammonnews.net';
+    }
+    
+    if (faviconDomain) {
+      const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=16`;
+      
+      return (
+        <div className="flex items-center gap-1">
+          <img 
+            src={faviconUrl} 
+            alt={source}
+            className="h-3 w-3 object-contain"
+            title={`${source} - ${faviconDomain}`}
+            onError={(e) => {
+              const img = e.target as HTMLImageElement;
+              img.style.display = 'none';
+              const parent = img.parentElement;
+              if (parent && !parent.querySelector('.fallback-icon')) {
+                const fallbackIcon = document.createElement('span');
+                fallbackIcon.innerHTML = '📡';
+                fallbackIcon.className = 'fallback-icon h-3 w-3 flex items-center justify-center text-[#EC4E20] text-xs';
+                fallbackIcon.title = `${source} - Failed to load favicon from ${faviconDomain}`;
+                parent.insertBefore(fallbackIcon, img);
+              }
+            }}
+          />
+          <span>{source}</span>
+        </div>
+      );
+    }
+    
+    // No favicon mapping found
     return (
       <div className="flex items-center gap-1">
-        <span className="h-3 w-3 flex items-center justify-center text-[#EC4E20] text-xs" title="No RSS feed found">❓</span>
+        <span className="h-3 w-3 flex items-center justify-center text-[#EC4E20] text-xs" title={`${source} - No favicon mapping`}>📰</span>
         <span>{source}</span>
       </div>
     );
