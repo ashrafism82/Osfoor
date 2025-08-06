@@ -91,8 +91,27 @@ class FeedAggregator {
     try {
       console.log('🔄 Loading RSS feeds from database...');
       
-      // Verify database connection first
-      const existingFeeds = await storage.getRssFeeds();
+      // Add retry logic for database connection issues
+      let retryCount = 0;
+      const maxRetries = 3;
+      let existingFeeds: any[] = [];
+      
+      while (retryCount < maxRetries) {
+        try {
+          existingFeeds = await storage.getRssFeeds();
+          break; // Success, exit retry loop
+        } catch (dbError: any) {
+          retryCount++;
+          console.warn(`Database connection attempt ${retryCount}/${maxRetries} failed:`, dbError?.message || 'Unknown error');
+          
+          if (retryCount >= maxRetries) {
+            throw dbError;
+          }
+          
+          // Wait before retrying
+          await new Promise(resolve => setTimeout(resolve, 2000 * retryCount));
+        }
+      }
       
       if (existingFeeds.length > 0) {
         console.log(`📡 Found ${existingFeeds.length} RSS feeds in database`);
@@ -123,15 +142,15 @@ class FeedAggregator {
         this.feeds = [];
       }
       
-    } catch (error) {
-      console.error('❌ Error loading feeds from database:', error);
+    } catch (error: any) {
+      console.error('❌ Error loading feeds from database:', error?.message || error);
       this.feeds = [];
       
-      // Retry initialization after delay
-      console.log('🔄 Retrying feed initialization in 10 seconds...');
-      setTimeout(() => {
-        this.initializeFeeds().catch(console.error);
-      }, 10000);
+      // For critical initialization failure, don't retry automatically
+      // The server initialization will handle retries at a higher level
+      if (error?.message?.includes('WebSocket') || error?.message?.includes('connection')) {
+        console.log('🔄 Database connection issue detected, will be handled by server initialization retry');
+      }
       
       throw error;
     }

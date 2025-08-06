@@ -76,41 +76,66 @@ app.use((req, res, next) => {
       // Initialize services with proper async patterns after server is running
       setTimeout(async () => {
         try {
-          log('🚀 Initializing feed aggregator and translation services...');
+          log('🚀 Initializing database and services...');
+          
+          // First, test database connection
+          const { db } = await import('./db');
+          await db.execute('SELECT 1 as test');
+          log('✅ Database connection verified');
           
           // Initialize experiments database
           const { storage } = await import('./storage');
           await storage.initializeExperiments();
+          log('✅ Experiments database initialized');
           
           // Import and initialize FeedAggregator with factory pattern
+          log('🔄 Initializing feed aggregator...');
           const { feedAggregator } = await import('./feedAggregator');
           const aggregatorInstance = await feedAggregator.getInstance();
+          log('✅ Feed aggregator initialized');
           
-          // Initialize LiveArabia service
-          const { liveArabiaService } = await import('./liveArabiaService');
+          // Initialize LiveArabia service (optional, don't fail if it doesn't exist)
+          try {
+            const { liveArabiaService } = await import('./liveArabiaService');
+            log('✅ LiveArabia service loaded');
+          } catch (error) {
+            log('⚠️  LiveArabia service not found, continuing without it');
+          }
           
-          // Force an initial update to populate feeds immediately
-          log('🔄 Running initial feed update to populate content...');
-          await aggregatorInstance.updateAllFeeds();
+          // Force an initial update to populate feeds immediately (async, don't wait)
+          log('🔄 Scheduling initial feed update...');
+          aggregatorInstance.updateAllFeeds().catch(error => {
+            console.error('❌ Initial feed update failed:', error);
+          });
           
-          log('✅ Services initialized successfully with feeds loaded');
+          log('✅ All services initialized successfully');
         } catch (error) {
           console.error('❌ Error initializing services:', error);
           log('⚠️  Services initialization failed, but server is running');
           
-          // Retry initialization after delay
+          // Retry initialization after delay with more robust error handling
           setTimeout(async () => {
             try {
               log('🔄 Retrying services initialization...');
+              
+              // Test database connection again
+              const { db } = await import('./db');
+              await db.execute('SELECT 1 as test');
+              log('✅ Database connection verified on retry');
+              
+              const { storage } = await import('./storage');
+              await storage.initializeExperiments();
+              
               const { feedAggregator } = await import('./feedAggregator');
               await feedAggregator.getInstance();
               log('✅ Services retry initialization successful');
             } catch (retryError) {
               console.error('❌ Services retry initialization failed:', retryError);
+              log('⚠️  Server running without feed aggregation services');
             }
-          }, 30000); // Retry after 30 seconds
+          }, 15000); // Retry after 15 seconds
         }
-      }, 5000); // Wait 5 seconds for database connection to stabilize
+      }, 3000); // Wait 3 seconds for database connection to stabilize
     });
   } catch (error) {
     console.error('Failed to start server:', error);
