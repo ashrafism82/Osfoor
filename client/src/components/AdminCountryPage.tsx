@@ -230,8 +230,8 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
     const feedId = parseInt(iconName.replace('favicon-', ''));
     const feed = Array.isArray(rssFeeds) ? rssFeeds.find((f: RSSFeed) => f.id === feedId) : null;
     
-    // Debug logging for the three problem feeds
-    if ([288, 290, 294].includes(feedId)) {
+    // Debug logging for the problem feeds (Jordan + Ammon)
+    if ([288, 290, 294, 300].includes(feedId)) {
       console.log(`DEBUG: Processing favicon for feed ID ${feedId}`, {
         feedFound: !!feed,
         feedName: feed?.name,
@@ -249,7 +249,12 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
             // Handle both full URL and domain formats
             try {
               const customUrl = new URL(subcategory.faviconDomain);
-              return customUrl.hostname;
+              let hostname = customUrl.hostname;
+              // Remove www. prefix for better favicon resolution
+              if (hostname.startsWith('www.')) {
+                hostname = hostname.substring(4);
+              }
+              return hostname;
             } catch {
               // If it's not a valid URL, treat it as a domain
               return subcategory.faviconDomain;
@@ -359,7 +364,7 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
         const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=32`;
         
         // Debug logging for our problem feeds  
-        if ([288, 290, 294].includes(feedId)) {
+        if ([288, 290, 294, 300].includes(feedId)) {
           console.log(`DEBUG: renderIcon - Final favicon URL for feed ${feedId} (${feed.name}):`, {
             feedUrl: feed.url,
             resolvedDomain: faviconDomain,
