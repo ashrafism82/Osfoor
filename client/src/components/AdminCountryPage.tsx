@@ -199,7 +199,7 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
               'روسيا اليوم': 'rt.com',
               'Russia Today': 'rt.com',
               
-              // Jordanian sources
+              // Jordanian sources - comprehensive mapping
               'قناة المملكة': 'www.almamlakatv.com',
               'Al Mamlaka TV': 'www.almamlakatv.com',
               'المملكة': 'www.almamlakatv.com',
@@ -218,7 +218,20 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
               'Jo24': 'jo24.net',
               'الدستور الأردني': 'addustour.com',
               'Ad Dustour': 'addustour.com',
-              'جريدة الدستور': 'addustour.com'
+              'جريدة الدستور': 'addustour.com',
+              
+              // Additional Jordanian sources that were missing
+              'الأردن اليوم': 'alurdun-alyoum.com',
+              'Jordan Today': 'alurdun-alyoum.com',
+              'مدار الساعة': 'medaressa.com',
+              'Madar Al Sa3a': 'medaressa.com',
+              'الأول نيوز': 'alawel-news.com',
+              'Al Awel News': 'alawel-news.com',
+              'الأنباط': 'alanbatnews.net',
+              'Al Anbat': 'alanbatnews.net',
+              'صحيفة الرأي': 'alrai.com',
+              'Al Rai': 'alrai.com',
+              'جريدة الرأي': 'alrai.com'
             };
             
             // Check feed name against known mappings
@@ -240,6 +253,11 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
             if (cleanName.includes('mamlaka') || cleanName.includes('المملكة')) return 'www.almamlakatv.com';
             if (cleanName.includes('khaberni') || cleanName.includes('خبرني')) return 'khaberni.com';
             if (cleanName.includes('ammon') || cleanName.includes('عمون')) return 'ammonnews.net';
+            if (cleanName.includes('الأردن اليوم') || cleanName.includes('jordan today')) return 'alurdun-alyoum.com';
+            if (cleanName.includes('مدار الساعة') || cleanName.includes('medar')) return 'medaressa.com';
+            if (cleanName.includes('الأول نيوز') || cleanName.includes('alawel') || cleanName.includes('awel')) return 'alawel-news.com';
+            if (cleanName.includes('الأنباط') || cleanName.includes('anbat')) return 'alanbatnews.net';
+            if (cleanName.includes('الرأي') || cleanName.includes('alrai') || cleanName.includes('rai')) return 'alrai.com';
             
             // Fallback for RSS.app feeds
             return 'rss.app';
