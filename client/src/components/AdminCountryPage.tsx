@@ -75,6 +75,16 @@ const getIconComponent = (iconName: string, rssFeeds?: RSSFeed[]) => {
     const feedId = parseInt(iconName.replace('favicon-', ''));
     const feed = Array.isArray(rssFeeds) ? rssFeeds.find((f: any) => f.id === feedId) : null;
     
+    // Debug logging for our problem feeds
+    if ([288, 290, 294].includes(feedId)) {
+      console.log(`DEBUG: getIconComponent called for feed ID ${feedId}`, {
+        iconName,
+        feedFound: !!feed,
+        feedName: feed?.name,
+        totalRssFeeds: rssFeeds?.length
+      });
+    }
+    
     if (feed) {
       try {
         // Enhanced domain mapping for RSS proxy services and direct feeds
