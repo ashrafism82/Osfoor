@@ -355,7 +355,7 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
   });
 
   // Fetch RSS feeds for favicon handling (same as AdminCategoryPage)
-  const { data: rssFeeds = [] } = useQuery<RSSFeed[]>({
+  const { data: rssFeeds = [], isLoading: feedsLoading } = useQuery<RSSFeed[]>({
     queryKey: ['/api/rss-feeds'],
     staleTime: 300000, // Cache for 5 minutes
   });
@@ -423,6 +423,32 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
 
   // Use only sponsored ads from unified Ad Management system
   const combinedAds = Array.isArray(sponsoredAds) ? sponsoredAds : [];
+
+  // Show loading state if RSS feeds are still loading and we have favicon-based icons
+  const hasIconDependentSubcategories = activeSubcategories.some((sub: any) => 
+    sub.icon && sub.icon.startsWith('favicon-')
+  );
+
+  if (hasIconDependentSubcategories && feedsLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+        {activeSubcategories.map((subcategory: any) => (
+          <div key={subcategory.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm animate-pulse">
+            <div className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="p-2 bg-gray-200 rounded-lg w-9 h-9"></div>
+                <div className="h-4 bg-gray-200 rounded w-24"></div>
+              </div>
+              <div className="space-y-2">
+                <div className="h-3 bg-gray-200 rounded"></div>
+                <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
