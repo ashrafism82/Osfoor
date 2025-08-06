@@ -151,7 +151,7 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
   const isLoading = politicsLoading || sportsLoading || technologyLoading || businessLoading || 
                    healthLoading || entertainmentLoading || scienceLoading || religionLoading || cultureLoading;
 
-  // Enhanced favicon logic
+  // Enhanced favicon logic - copied from working AdminCategoryPage
   const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
     try {
       const urlObj = new URL(feedUrl);
@@ -160,32 +160,23 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
       // RSS.app generated feeds - extract original website from feed name
       if (hostname === 'rss.app') {
         const nameToFaviconDomain: Record<string, string> = {
-          // International sources
+          // International Arabic sources
           'المصري اليوم': 'almasryalyoum.com',
-          'Al Masry Al Youm': 'almasryalyoum.com',
           'الجزيرة': 'aljazeera.net',
-          'Al Jazeera': 'aljazeera.net',
           'سكاي نيوز عربي': 'skynewsarabia.com',
-          'Sky News Arabia': 'skynewsarabia.com',
           'بي بي سي عربي': 'bbc.com',
-          'BBC Arabic': 'bbc.com',
           'العربية': 'alarabiya.net',
-          'Al Arabiya': 'alarabiya.net',
           'الشرق الأوسط': 'aawsat.com',
-          'Asharq Al-Awsat': 'aawsat.com',
-          'روسيا اليوم': 'rt.com',
-          'Russia Today': 'rt.com',
           'CNN بالعربية': 'cnn.com',
-          'CNN Arabic': 'cnn.com',
           'CNN عربي أعمال': 'cnn.com',
           'سي إن إن عربي': 'cnn.com',
           'سي ان ن عربي صحة': 'cnn.com',
           'France 24': 'france24.com',
           'فرانس 24': 'france24.com',
+          'روسيا اليوم': 'rt.com',
           
           // Jordanian sources
           'قناة المملكة': 'www.almamlakatv.com',
-          'Al Mamlaka TV': 'www.almamlakatv.com',
           'خبرني': 'khaberni.com',
           'عمون': 'ammonnews.net',
           'صحيفة عمون': 'ammonnews.net',
@@ -205,10 +196,12 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
           'انفستنج': 'investing.com',
           'أرابيان بيزنس': 'arabianbusiness.com',
           'الاقتصاد العربي': 'alarabyeconomy.com',
+          'الاقتصادية': 'aleqt.com',
           
           // Technology
           'البوابة التقنية': 'tech-wd.com',
           'تقنية نيوز': 'tech-news.com',
+          'عالم التقنية': 'tech-wd.com',
           
           // Sports
           'كووورة': 'kooora.com',
@@ -243,7 +236,7 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
           'ديوان العرب': 'diwanalarab.com'
         };
         
-        // Check feed name against known mappings
+        // Check feed name against known mappings (exact match first, then partial)
         if (nameToFaviconDomain[feedName]) {
           return nameToFaviconDomain[feedName];
         }
@@ -261,6 +254,8 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
         if (cleanName.includes('jazeera') || cleanName.includes('جزيرة')) return 'aljazeera.net';
         if (cleanName.includes('sky') || cleanName.includes('سكاي')) return 'skynewsarabia.com';
         if (cleanName.includes('russia') || cleanName.includes('روسيا') || cleanName.includes('rt')) return 'rt.com';
+        if (cleanName.includes('cnn') || cleanName.includes('سي إن إن')) return 'cnn.com';
+        if (cleanName.includes('france24') || cleanName.includes('فرانس')) return 'france24.com';
         if (cleanName.includes('mamlaka') || cleanName.includes('المملكة')) return 'www.almamlakatv.com';
         
         // Fallback for RSS.app feeds
