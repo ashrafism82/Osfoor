@@ -372,8 +372,9 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
     }
   }
   
-  // Standard Lucide icons
-  const IconComponent = getIconComponent(iconName, rssFeeds);
+  // For non-favicon icons, use the standard icon logic
+  const iconData = availableIcons.find(icon => icon.name === iconName);
+  const IconComponent = iconData ? iconData.icon : Newspaper;
   return <IconComponent className="h-5 w-5 text-[#EC4E20]" />;
 };
 

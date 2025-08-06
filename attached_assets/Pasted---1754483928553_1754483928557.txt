@@ -1,0 +1,1892 @@
+
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+_app-b650e3fdffeead07.js:13 [LaunchDarkly] LaunchDarkly client initialized
+6747e1e9-1a21e06fbd3c8245.js:1 Uncaught (in promise) TypeError: i.enterprise.execute is not a function
+    at 6747e1e9-1a21e06fbd3c8245.js:1:35411Understand this error
+aaSfwr:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+95Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'battery'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+framework-d8d18833351fd4bf.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-d8d18833351fd4bf.js:1Understand this warning
+5aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was receivedUnderstand this error
+aaSfwr:1 Access to fetch at 'https://sp.replit.com/v1/m' from origin 'https://replit.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.Understand this error
+sp.replit.com/v1/m:1  Failed to load resource: net::ERR_FAILEDUnderstand this error
+_app-b650e3fdffeead07.js:13 Error sending segment performance metrics TypeError: Failed to fetch
+    at _app-b650e3fdffeead07.js:13:9046
+    at o (sdk.min.js:1:23763)
+    at t.<anonymous> (remote-metrics.ts:138:12)
+    at tslib.es6.js:103:23
+    at Object.next (tslib.es6.js:108:37)
+    at tslib.es6.js:80:8
+    at new Promise (<anonymous>)
+    at u (tslib.es6.js:72:27)
+    at i.148.t.send (sdk.min.js:1:22021)
+    at t.<anonymous> (remote-metrics.ts:125:16)
+    at tslib.es6.js:103:23
+    at Object.next (tslib.es6.js:108:37)
+    at tslib.es6.js:80:8
+    at new Promise (<anonymous>)
+    at u (tslib.es6.js:72:27)
+    at t.flush (sdk.min.js:1:21754)
+    at l (remote-metrics.ts:83:14)
+    at n (_app-b650e3fdffeead07.js:13:2959)
+(anonymous) @ _app-b650e3fdffeead07.js:13Understand this error
+/data/repls/74fea6c3-3767-4100-8cae-a45a5d28414e/get_connection_metadata:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+/graphql:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=a393d608-2480-45aa-b0f5-5b8f366a2124:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=d02c5bf6-c7fe-46d5-b152-a0209b07e1a1:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+/data/repls/74fea6c3-3767-4100-8cae-a45a5d28414e/get_connection_metadata:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+/graphql:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105%2Cretry_count%3A1%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=b9cdec72-3f9a-4837-bbba-9fad9ff08ada:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105%2Cretry_count%3A1%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=ebe7bb7f-1cef-44ce-ae57-2bb371e57021:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+/graphql:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+2_app-b650e3fdffeead07.js:1 Uncaught (in promise) ApolloError: Failed to fetch
+    at new t (_app-b650e3fdffeead07.js:1:132261)
+    at Object.error (_app-b650e3fdffeead07.js:28:59481)
+    at v (_app-b650e3fdffeead07.js:23:5706)
+    at y (_app-b650e3fdffeead07.js:23:6188)
+    at t.error (_app-b650e3fdffeead07.js:23:6741)
+    at Object.error (_app-b650e3fdffeead07.js:28:43377)
+    at v (_app-b650e3fdffeead07.js:23:5706)
+    at y (_app-b650e3fdffeead07.js:23:6188)
+    at t.error (_app-b650e3fdffeead07.js:23:6741)
+    at _app-b650e3fdffeead07.js:15:109835
+    at Array.forEach (<anonymous>)
+    at n (_app-b650e3fdffeead07.js:15:109804)
+    at Object.error (_app-b650e3fdffeead07.js:28:44527)
+    at v (_app-b650e3fdffeead07.js:23:5706)
+    at y (_app-b650e3fdffeead07.js:23:6188)
+    at t.error (_app-b650e3fdffeead07.js:23:6741)
+    at e.<anonymous> (_app-b650e3fdffeead07.js:40:251439)
+    at Object.next (_app-b650e3fdffeead07.js:15:97881)
+    at a (_app-b650e3fdffeead07.js:15:96719)Understand this error
+o1151714.ingest.sentry.io/api/6318792/envelope/?sentry_key=8aa91189a4274b5a8c9b7b01d46ea360&sentry_version=7&sentry_client=sentry.javascript.browser%2F7.112.0:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105%2Cretry_count%3A2%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=86595682-ca02-4694-9c2b-7bf7234b15d2:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105%2Cretry_count%3A2%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=9cd9b599-91d2-4967-a2c1-d77dbe3766d4:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+3635-d93e9cfa55c0c7eb.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSWh2REh4QVlTQmdpbGpNakVCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...IUXlVeVJscG1lbmRGTURjeGREWmtlV0ZaYkVKdmRFSnJXSE5EZDBoT01WVnFXa1JrZHpKclQyUTRZMHd5YmtWUGN6VXhja3RyZUV4cWMzbHlRVmwxUmtSaVNFRnVaMkZ0TUVOd2RESk1WSEpxU0Vad2MyMVNjRGxaTUhWTFprWXhVMjV1WVdjMGNXd3hUelpPVkdkTVNYSktWREpWUlUxVVoxaHZiMXBSZUVGS2NIRk1hV3RxUjNKcmRqWXpaa3dsTWtac2VXVm1URk5WYkZOb1YxTnhUVUZSU1dGbmMyWjFaVGxSSlRKR1RXVmlWazVYYkRWak5qVnhReVV5UWxobFpHNXlNbXBrVTFZeE5rSkJVMmRvZHlVelJDVXpSQT09wbwdf-F1XhFxGhryeCLTpOE5ikEGGO76sHRKCKWZSgKDel20KHeJuQ385T7T4lkUx7IQ5XT4zPxqVBeYLMgRCA.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+connect @ 3635-d93e9cfa55c0c7eb.js:1Understand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NAME_NOT_RESOLVEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGEDUnderstand this error
+3635-d93e9cfa55c0c7eb.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSWh2REh4QVlTQmdpbGpNakVCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...IUXlVeVJscG1lbmRGTURjeGREWmtlV0ZaYkVKdmRFSnJXSE5EZDBoT01WVnFXa1JrZHpKclQyUTRZMHd5YmtWUGN6VXhja3RyZUV4cWMzbHlRVmwxUmtSaVNFRnVaMkZ0TUVOd2RESk1WSEpxU0Vad2MyMVNjRGxaTUhWTFprWXhVMjV1WVdjMGNXd3hUelpPVkdkTVNYSktWREpWUlUxVVoxaHZiMXBSZUVGS2NIRk1hV3RxUjNKcmRqWXpaa3dsTWtac2VXVm1URk5WYkZOb1YxTnhUVUZSU1dGbmMyWjFaVGxSSlRKR1RXVmlWazVYYkRWak5qVnhReVV5UWxobFpHNXlNbXBrVTFZeE5rSkJVMmRvZHlVelJDVXpSQT09wbwdf-F1XhFxGhryeCLTpOE5ikEGGO76sHRKCKWZSgKDel20KHeJuQ385T7T4lkUx7IQ5XT4zPxqVBeYLMgRCA.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+connect @ 3635-d93e9cfa55c0c7eb.js:1Understand this error
+3635-d93e9cfa55c0c7eb.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSWh2REh4QVlTQmdpbGpNakVCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...IUXlVeVJscG1lbmRGTURjeGREWmtlV0ZaYkVKdmRFSnJXSE5EZDBoT01WVnFXa1JrZHpKclQyUTRZMHd5YmtWUGN6VXhja3RyZUV4cWMzbHlRVmwxUmtSaVNFRnVaMkZ0TUVOd2RESk1WSEpxU0Vad2MyMVNjRGxaTUhWTFprWXhVMjV1WVdjMGNXd3hUelpPVkdkTVNYSktWREpWUlUxVVoxaHZiMXBSZUVGS2NIRk1hV3RxUjNKcmRqWXpaa3dsTWtac2VXVm1URk5WYkZOb1YxTnhUVUZSU1dGbmMyWjFaVGxSSlRKR1RXVmlWazVYYkRWak5qVnhReVV5UWxobFpHNXlNbXBrVTFZeE5rSkJVMmRvZHlVelJDVXpSQT09wbwdf-F1XhFxGhryeCLTpOE5ikEGGO76sHRKCKWZSgKDel20KHeJuQ385T7T4lkUx7IQ5XT4zPxqVBeYLMgRCA.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+connect @ 3635-d93e9cfa55c0c7eb.js:1Understand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGEDUnderstand this error
+Grammarly-check.js:1 [Violation] Permissions policy violation: unload is not allowed in this document.
+(anonymous) @ Grammarly-check.js:1Understand this error
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alurdun-alyoum.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://medaressa.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alawel-news.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alanbatnews.net&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://www.almamlakatv.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+eruda.js:2 DEBUG: Processing favicon for feed ID 288 Object
+2eruda.js:2 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61Understand this warning
+eruda.js:2 DEBUG: Processing favicon for feed ID 290 Object
+eruda.js:2 DEBUG: Processing favicon for feed ID 294 Object
+t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alanbatnews.net&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://medaressa.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alawel-news.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://www.almamlakatv.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alurdun-alyoum.com&size=32:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+2eruda.js:2 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61Understand this warning
+eruda.js:2 DEBUG: Processing favicon for feed ID 290 Object
+eruda.js:2 DEBUG: Processing favicon for feed ID 288 Object
+eruda.js:2 DEBUG: Processing favicon for feed ID 294 Object
+eruda.js:2 DEBUG: Processing favicon for feed ID 288 Object
+2eruda.js:2 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61Understand this warning
+eruda.js:2 DEBUG: Processing favicon for feed ID 290 Object
+eruda.js:2 DEBUG: Processing favicon for feed ID 294 Object
+eruda.js:2 DEBUG: Processing favicon for feed ID 288 {feedFound: true, feedName: 'الأردن اليوم', totalRssFeeds: 120, subcategoryName: 'الأردن اليوم'}
+eruda.js:2 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+renderIcon @ AdminCountryPage.tsx:370
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this warning
+eruda.js:2 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+getIconComponent @ AdminCountryPage.tsx:216
+renderIcon @ AdminCountryPage.tsx:376
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this warning
+eruda.js:2 DEBUG: Processing favicon for feed ID 290 {feedFound: true, feedName: 'مدار الساعة', totalRssFeeds: 120, subcategoryName: 'مدار الساعة'}
+eruda.js:2 DEBUG: Processing favicon for feed ID 294 {feedFound: true, feedName: 'الأول نيوز ', totalRssFeeds: 120, subcategoryName: 'الأول نيوز'}
+eruda.js:2 DEBUG: Processing favicon for feed ID 288 {feedFound: true, feedName: 'الأردن اليوم', totalRssFeeds: 120, subcategoryName: 'الأردن اليوم'}
+eruda.js:2 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+renderIcon @ AdminCountryPage.tsx:370
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this warning
+eruda.js:2 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+getIconComponent @ AdminCountryPage.tsx:216
+renderIcon @ AdminCountryPage.tsx:376
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this warning
+eruda.js:2 DEBUG: Processing favicon for feed ID 290 {feedFound: true, feedName: 'مدار الساعة', totalRssFeeds: 120, subcategoryName: 'مدار الساعة'}
+eruda.js:2 DEBUG: Processing favicon for feed ID 294 {feedFound: true, feedName: 'الأول نيوز ', totalRssFeeds: 120, subcategoryName: 'الأول نيوز'}
+eruda.js:2 [vite] server connection lost. Polling for restart...
+eruda.js:2  GET https://74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/api/news/subcategory/1081?limit=5 502 (Bad Gateway)
+window.fetch @ Network.js:219
+queryFn @ AdminCountryPage.tsx:517
+fetchFn @ @tanstack_react-query.js?v=0f7efbb4:840
+run @ @tanstack_react-query.js?v=0f7efbb4:494
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+eruda.js:2  GET https://74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/api/news/subcategory/1077?limit=5 502 (Bad Gateway)
+window.fetch @ Network.js:219
+queryFn @ AdminCountryPage.tsx:517
+fetchFn @ @tanstack_react-query.js?v=0f7efbb4:840
+run @ @tanstack_react-query.js?v=0f7efbb4:494
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+eruda.js:2  GET https://74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/api/news/subcategory/1078?limit=5 502 (Bad Gateway)
+window.fetch @ Network.js:219
+queryFn @ AdminCountryPage.tsx:517
+fetchFn @ @tanstack_react-query.js?v=0f7efbb4:840
+run @ @tanstack_react-query.js?v=0f7efbb4:494
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+eruda.js:2  GET https://74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/api/news/subcategory/1082?limit=5 502 (Bad Gateway)
+window.fetch @ Network.js:219
+queryFn @ AdminCountryPage.tsx:517
+fetchFn @ @tanstack_react-query.js?v=0f7efbb4:840
+run @ @tanstack_react-query.js?v=0f7efbb4:494
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+eruda.js:2  GET https://74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/api/news/subcategory/1085?limit=5 502 (Bad Gateway)
+window.fetch @ Network.js:219
+queryFn @ AdminCountryPage.tsx:517
+fetchFn @ @tanstack_react-query.js?v=0f7efbb4:840
+run @ @tanstack_react-query.js?v=0f7efbb4:494
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+eruda.js:2  GET https://74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/api/news/subcategory/1079?limit=5 502 (Bad Gateway)
+window.fetch @ Network.js:219
+queryFn @ AdminCountryPage.tsx:517
+fetchFn @ @tanstack_react-query.js?v=0f7efbb4:840
+run @ @tanstack_react-query.js?v=0f7efbb4:494
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+flushSync @ chunk-RPCDYKBN.js?v=0f7efbb4:18959
+scheduleRefresh @ chunk-RPCDYKBN.js?v=0f7efbb4:20004
+(anonymous) @ @react-refresh:267
+performReactRefresh @ @react-refresh:256
+(anonymous) @ @react-refresh:677
+setTimeout
+(anonymous) @ @react-refresh:666
+validateRefreshBoundaryAndEnqueueUpdate @ @react-refresh:728
+(anonymous) @ AdminCountryPage.tsx:796
+(anonymous) @ client:34
+(anonymous) @ client:218
+(anonymous) @ client:193
+queueUpdate @ client:193
+await in queueUpdate
+(anonymous) @ client:642
+handleMessage @ client:640
+(anonymous) @ client:550Understand this error
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcountries%2Fjordan&id=%3Ar53e%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcountries%2Fjordan&id=%3Ar53e%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'battery'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcountries%2Fjordan&id=%3Ar53e%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcountries%2Fjordan&id=%3Ar53e%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcountries%2Fjordan&id=%3Ar53e%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcountries%2Fjordan&id=%3Ar53e%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcountries%2Fjordan&id=%3Ar53e%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcountries%2Fjordan&id=%3Ar53e%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.Understand this warning
+74fea6c3-3767-4100-8cae-a45a5d28414e-00-2yz9rm1lw1hts.spock.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fcountries%2Fjordan&id=%3Ar53e%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+Console.js:61 DEBUG: Processing favicon for feed ID 288 {feedFound: true, feedName: 'الأردن اليوم', totalRssFeeds: 120, subcategoryName: 'الأردن اليوم'}
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+renderIcon @ AdminCountryPage.tsx:370
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+mountIndeterminateComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14926
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15914
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+getIconComponent @ AdminCountryPage.tsx:216
+renderIcon @ AdminCountryPage.tsx:376
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+mountIndeterminateComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14926
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15914
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 DEBUG: Processing favicon for feed ID 290 {feedFound: true, feedName: 'مدار الساعة', totalRssFeeds: 120, subcategoryName: 'مدار الساعة'}
+Console.js:61 DEBUG: Processing favicon for feed ID 294 {feedFound: true, feedName: 'الأول نيوز ', totalRssFeeds: 120, subcategoryName: 'الأول نيوز'}
+t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alurdun-alyoum.com&size=32:1  GET https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alurdun-alyoum.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+faviconV2:1  GET https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alurdun-alyoum.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js:17920
+commitRootImpl @ chunk-RPCDYKBN.js:19353
+commitRoot @ chunk-RPCDYKBN.js:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+(anonymous) @ chunk-RPCDYKBN.js:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js:555
+flush @ @tanstack_react-query.js:569
+batch @ @tanstack_react-query.js:587
+dispatch_fn @ @tanstack_react-query.js:996
+setData @ @tanstack_react-query.js:696
+onSuccess @ @tanstack_react-query.js:897
+resolve @ @tanstack_react-query.js:456
+Promise.then
+run @ @tanstack_react-query.js:498
+start @ @tanstack_react-query.js:536
+fetch @ @tanstack_react-query.js:926
+executeFetch_fn @ @tanstack_react-query.js:2211
+onSubscribe @ @tanstack_react-query.js:1898
+subscribe @ @tanstack_react-query.js:24
+(anonymous) @ @tanstack_react-query.js:3022
+subscribeToStore @ chunk-RPCDYKBN.js:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+commitRootImpl @ chunk-RPCDYKBN.js:19432
+commitRoot @ chunk-RPCDYKBN.js:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js:18718
+workLoop @ chunk-RPCDYKBN.js:197
+flushWork @ chunk-RPCDYKBN.js:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js:384Understand this error
+faviconV2:1  GET https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alawel-news.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+faviconV2:1  GET https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alawel-news.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js:17920
+commitRootImpl @ chunk-RPCDYKBN.js:19353
+commitRoot @ chunk-RPCDYKBN.js:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+(anonymous) @ chunk-RPCDYKBN.js:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js:555
+flush @ @tanstack_react-query.js:569
+batch @ @tanstack_react-query.js:587
+dispatch_fn @ @tanstack_react-query.js:996
+setData @ @tanstack_react-query.js:696
+onSuccess @ @tanstack_react-query.js:897
+resolve @ @tanstack_react-query.js:456
+Promise.then
+run @ @tanstack_react-query.js:498
+start @ @tanstack_react-query.js:536
+fetch @ @tanstack_react-query.js:926
+executeFetch_fn @ @tanstack_react-query.js:2211
+onSubscribe @ @tanstack_react-query.js:1898
+subscribe @ @tanstack_react-query.js:24
+(anonymous) @ @tanstack_react-query.js:3022
+subscribeToStore @ chunk-RPCDYKBN.js:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+commitRootImpl @ chunk-RPCDYKBN.js:19432
+commitRoot @ chunk-RPCDYKBN.js:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js:18718
+workLoop @ chunk-RPCDYKBN.js:197
+flushWork @ chunk-RPCDYKBN.js:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js:384Understand this error
+faviconV2:1  GET https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://medaressa.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+faviconV2:1  GET https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://medaressa.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js:17920
+commitRootImpl @ chunk-RPCDYKBN.js:19353
+commitRoot @ chunk-RPCDYKBN.js:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+(anonymous) @ chunk-RPCDYKBN.js:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js:555
+flush @ @tanstack_react-query.js:569
+batch @ @tanstack_react-query.js:587
+dispatch_fn @ @tanstack_react-query.js:996
+setData @ @tanstack_react-query.js:696
+onSuccess @ @tanstack_react-query.js:897
+resolve @ @tanstack_react-query.js:456
+Promise.then
+run @ @tanstack_react-query.js:498
+start @ @tanstack_react-query.js:536
+fetch @ @tanstack_react-query.js:926
+executeFetch_fn @ @tanstack_react-query.js:2211
+onSubscribe @ @tanstack_react-query.js:1898
+subscribe @ @tanstack_react-query.js:24
+(anonymous) @ @tanstack_react-query.js:3022
+subscribeToStore @ chunk-RPCDYKBN.js:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+commitRootImpl @ chunk-RPCDYKBN.js:19432
+commitRoot @ chunk-RPCDYKBN.js:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js:18718
+workLoop @ chunk-RPCDYKBN.js:197
+flushWork @ chunk-RPCDYKBN.js:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js:384Understand this error
+faviconV2:1  GET https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://www.almamlakatv.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+faviconV2:1  GET https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://www.almamlakatv.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js:17920
+commitRootImpl @ chunk-RPCDYKBN.js:19353
+commitRoot @ chunk-RPCDYKBN.js:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+(anonymous) @ chunk-RPCDYKBN.js:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js:555
+flush @ @tanstack_react-query.js:569
+batch @ @tanstack_react-query.js:587
+dispatch_fn @ @tanstack_react-query.js:996
+setData @ @tanstack_react-query.js:696
+onSuccess @ @tanstack_react-query.js:897
+resolve @ @tanstack_react-query.js:456
+Promise.then
+run @ @tanstack_react-query.js:498
+start @ @tanstack_react-query.js:536
+fetch @ @tanstack_react-query.js:926
+executeFetch_fn @ @tanstack_react-query.js:2211
+onSubscribe @ @tanstack_react-query.js:1898
+subscribe @ @tanstack_react-query.js:24
+(anonymous) @ @tanstack_react-query.js:3022
+subscribeToStore @ chunk-RPCDYKBN.js:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+commitRootImpl @ chunk-RPCDYKBN.js:19432
+commitRoot @ chunk-RPCDYKBN.js:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js:18718
+workLoop @ chunk-RPCDYKBN.js:197
+flushWork @ chunk-RPCDYKBN.js:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js:384Understand this error
+faviconV2:1  GET https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alanbatnews.net&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+faviconV2:1  GET https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alanbatnews.net&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js:17920
+commitRootImpl @ chunk-RPCDYKBN.js:19353
+commitRoot @ chunk-RPCDYKBN.js:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+(anonymous) @ chunk-RPCDYKBN.js:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js:555
+flush @ @tanstack_react-query.js:569
+batch @ @tanstack_react-query.js:587
+dispatch_fn @ @tanstack_react-query.js:996
+setData @ @tanstack_react-query.js:696
+onSuccess @ @tanstack_react-query.js:897
+resolve @ @tanstack_react-query.js:456
+Promise.then
+run @ @tanstack_react-query.js:498
+start @ @tanstack_react-query.js:536
+fetch @ @tanstack_react-query.js:926
+executeFetch_fn @ @tanstack_react-query.js:2211
+onSubscribe @ @tanstack_react-query.js:1898
+subscribe @ @tanstack_react-query.js:24
+(anonymous) @ @tanstack_react-query.js:3022
+subscribeToStore @ chunk-RPCDYKBN.js:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js:9119
+commitRootImpl @ chunk-RPCDYKBN.js:19432
+commitRoot @ chunk-RPCDYKBN.js:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js:18718
+workLoop @ chunk-RPCDYKBN.js:197
+flushWork @ chunk-RPCDYKBN.js:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js:384Understand this error
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+renderIcon @ AdminCountryPage.tsx:370
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+getIconComponent @ AdminCountryPage.tsx:216
+renderIcon @ AdminCountryPage.tsx:376
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 DEBUG: Processing favicon for feed ID 288 {feedFound: true, feedName: 'الأردن اليوم', totalRssFeeds: 120, subcategoryName: 'الأردن اليوم'}
+Console.js:61 DEBUG: Processing favicon for feed ID 290 {feedFound: true, feedName: 'مدار الساعة', totalRssFeeds: 120, subcategoryName: 'مدار الساعة'}
+Console.js:61 DEBUG: Processing favicon for feed ID 294 {feedFound: true, feedName: 'الأول نيوز ', totalRssFeeds: 120, subcategoryName: 'الأول نيوز'}
+Console.js:61 DEBUG: Processing favicon for feed ID 288 {feedFound: true, feedName: 'الأردن اليوم', totalRssFeeds: 120, subcategoryName: 'الأردن اليوم'}
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+renderIcon @ AdminCountryPage.tsx:370
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+mountIndeterminateComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14926
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15914
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+getIconComponent @ AdminCountryPage.tsx:216
+renderIcon @ AdminCountryPage.tsx:376
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+mountIndeterminateComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14926
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15914
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 DEBUG: Processing favicon for feed ID 290 {feedFound: true, feedName: 'مدار الساعة', totalRssFeeds: 120, subcategoryName: 'مدار الساعة'}
+Console.js:61 DEBUG: Processing favicon for feed ID 294 {feedFound: true, feedName: 'الأول نيوز ', totalRssFeeds: 120, subcategoryName: 'الأول نيوز'}
+faviconV2:1  GET https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://medaressa.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+faviconV2:1  GET https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alawel-news.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+faviconV2:1  GET https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://www.almamlakatv.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+faviconV2:1  GET https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alanbatnews.net&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+faviconV2:1  GET https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://alurdun-alyoum.com&size=32 404 (Not Found)
+Image
+commitMount @ chunk-RPCDYKBN.js?v=0f7efbb4:8412
+commitLayoutEffectOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:17102
+commitLayoutMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:17980
+commitLayoutEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:17969
+commitLayoutEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:17920
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19353
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this error
+Console.js:61 DEBUG: Processing favicon for feed ID 288 {feedFound: true, feedName: 'الأردن اليوم', totalRssFeeds: 120, subcategoryName: 'الأردن اليوم'}
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+renderIcon @ AdminCountryPage.tsx:370
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+getIconComponent @ AdminCountryPage.tsx:216
+renderIcon @ AdminCountryPage.tsx:376
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 DEBUG: Processing favicon for feed ID 290 {feedFound: true, feedName: 'مدار الساعة', totalRssFeeds: 120, subcategoryName: 'مدار الساعة'}
+Console.js:61 DEBUG: Processing favicon for feed ID 288 {feedFound: true, feedName: 'الأردن اليوم', totalRssFeeds: 120, subcategoryName: 'الأردن اليوم'}
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+renderIcon @ AdminCountryPage.tsx:370
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+setOptions @ @tanstack_react-query.js?v=0f7efbb4:1955
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3032
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 RSS feed not found for favicon ID: 292
+Mt.forEach.n.<computed> @ Console.js:61
+getIconComponent @ AdminCountryPage.tsx:216
+renderIcon @ AdminCountryPage.tsx:376
+SubcategoryCard @ AdminCountryPage.tsx:527
+renderWithHooks @ chunk-RPCDYKBN.js?v=0f7efbb4:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=0f7efbb4:14582
+beginWork @ chunk-RPCDYKBN.js?v=0f7efbb4:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=0f7efbb4:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=0f7efbb4:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=0f7efbb4:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+setOptions @ @tanstack_react-query.js?v=0f7efbb4:1955
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3032
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19416
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18895
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=0f7efbb4:18627
+setTimeout
+scheduleFn @ @tanstack_react-query.js?v=0f7efbb4:555
+flush @ @tanstack_react-query.js?v=0f7efbb4:569
+batch @ @tanstack_react-query.js?v=0f7efbb4:587
+dispatch_fn @ @tanstack_react-query.js?v=0f7efbb4:996
+setData @ @tanstack_react-query.js?v=0f7efbb4:696
+onSuccess @ @tanstack_react-query.js?v=0f7efbb4:897
+resolve @ @tanstack_react-query.js?v=0f7efbb4:456
+Promise.then
+run @ @tanstack_react-query.js?v=0f7efbb4:498
+start @ @tanstack_react-query.js?v=0f7efbb4:536
+fetch @ @tanstack_react-query.js?v=0f7efbb4:926
+executeFetch_fn @ @tanstack_react-query.js?v=0f7efbb4:2211
+onSubscribe @ @tanstack_react-query.js?v=0f7efbb4:1898
+subscribe @ @tanstack_react-query.js?v=0f7efbb4:24
+(anonymous) @ @tanstack_react-query.js?v=0f7efbb4:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=0f7efbb4:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=0f7efbb4:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=0f7efbb4:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=0f7efbb4:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=0f7efbb4:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=0f7efbb4:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=0f7efbb4:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=0f7efbb4:19432
+commitRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=0f7efbb4:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=0f7efbb4:18718
+workLoop @ chunk-RPCDYKBN.js?v=0f7efbb4:197
+flushWork @ chunk-RPCDYKBN.js?v=0f7efbb4:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=0f7efbb4:384Understand this warning
+Console.js:61 DEBUG: Processing favicon for feed ID 290 {feedFound: true, feedName: 'مدار الساعة', totalRssFeeds: 120, subcategoryName: 'مدار الساعة'}
+Console.js:61 DEBUG: Processing favicon for feed ID 294 {feedFound: true, feedName: 'الأول نيوز ', totalRssFeeds: 120, subcategoryName: 'الأول نيوز'}
+Console.js:61 DEBUG: Processing favicon for feed ID 294 {feedFound: true, feedName: 'الأول نيوز ', totalRssFeeds: 120, subcategoryName: 'الأول نيوز'}
