@@ -209,6 +209,16 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
     const feedId = parseInt(iconName.replace('favicon-', ''));
     const feed = Array.isArray(rssFeeds) ? rssFeeds.find((f: RSSFeed) => f.id === feedId) : null;
     
+    // Debug logging for the three problem feeds
+    if ([288, 290, 294].includes(feedId)) {
+      console.log(`DEBUG: Processing favicon for feed ID ${feedId}`, {
+        feedFound: !!feed,
+        feedName: feed?.name,
+        totalRssFeeds: rssFeeds?.length,
+        subcategoryName: subcategory?.nameAr
+      });
+    }
+    
     if (feed) {
       try {
         // Enhanced domain mapping for RSS proxy services and direct feeds
