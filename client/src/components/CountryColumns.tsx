@@ -178,8 +178,8 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
           'CNN Arabic': 'cnn.com',
           'France 24': 'france24.com',
           'فرانس 24': 'france24.com',
-          'قناة المملكة': 'almamlakatv.com',
-          'Al Mamlaka TV': 'almamlakatv.com'
+          'قناة المملكة': 'www.almamlakatv.com',
+          'Al Mamlaka TV': 'www.almamlakatv.com'
         };
         
         // Check feed name against known mappings
@@ -200,7 +200,7 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
         if (cleanName.includes('jazeera') || cleanName.includes('جزيرة')) return 'aljazeera.net';
         if (cleanName.includes('sky') || cleanName.includes('سكاي')) return 'skynewsarabia.com';
         if (cleanName.includes('russia') || cleanName.includes('روسيا') || cleanName.includes('rt')) return 'rt.com';
-        if (cleanName.includes('mamlaka') || cleanName.includes('المملكة')) return 'almamlakatv.com';
+        if (cleanName.includes('mamlaka') || cleanName.includes('المملكة')) return 'www.almamlakatv.com';
         
         // Fallback for RSS.app feeds
         return 'rss.app';
