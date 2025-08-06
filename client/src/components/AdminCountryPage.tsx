@@ -168,7 +168,7 @@ const getIconComponent = (iconName: string, rssFeeds?: RSSFeed[]) => {
   return iconData ? iconData.icon : Newspaper;
 }
 
-const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
+const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminSubcategory) => {
   // Check if it's a favicon
   if (iconName && iconName.startsWith('favicon-')) {
     const feedId = parseInt(iconName.replace('favicon-', ''));
@@ -318,6 +318,12 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
     staleTime: 30000,
   });
 
+  // Fetch RSS feeds for favicon handling (same as AdminCategoryPage)
+  const { data: rssFeeds = [] } = useQuery<RSSFeed[]>({
+    queryKey: ['/api/rss-feeds'],
+    staleTime: 300000, // Cache for 5 minutes
+  });
+
   // Filter to get only countries from the unified API response
   const countries = adminCountries.filter(item => item.type === 'country');
   
@@ -389,6 +395,7 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
           key={subcategory.id} 
           subcategory={subcategory} 
           countryName={currentCountry.name}
+          rssFeeds={rssFeeds}
         />
       ))}
       
@@ -406,10 +413,12 @@ export function AdminCountryPage({ countryName, countryNameAr }: AdminCountryPag
 
 function SubcategoryCard({ 
   subcategory, 
-  countryName
+  countryName,
+  rssFeeds = []
 }: { 
   subcategory: AdminSubcategory; 
   countryName: string;
+  rssFeeds?: RSSFeed[];
 }) {
   const { data: news = [], isLoading } = useQuery({
     queryKey: ['/api/news/subcategory', subcategory.id],
@@ -423,7 +432,7 @@ function SubcategoryCard({
       <div className="p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-[#EC4E20] bg-opacity-10 rounded-lg">
-            {renderIcon(subcategory.icon || 'Newspaper', subcategory.rssFeeds)}
+            {renderIcon(subcategory.icon || 'Newspaper', rssFeeds, subcategory)}
           </div>
           <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
             {subcategory.nameAr}
