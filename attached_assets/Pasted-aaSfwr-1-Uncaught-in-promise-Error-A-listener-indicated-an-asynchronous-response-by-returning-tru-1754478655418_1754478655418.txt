@@ -1,0 +1,70 @@
+aaSfwr:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was receivedUnderstand this error
+aaSfwr:1 Access to fetch at 'https://sp.replit.com/v1/m' from origin 'https://replit.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.Understand this error
+sp.replit.com/v1/m:1  Failed to load resource: net::ERR_FAILEDUnderstand this error
+_app-b650e3fdffeead07.js:13 Error sending segment performance metrics TypeError: Failed to fetch
+    at _app-b650e3fdffeead07.js:13:9046
+    at o (sdk.min.js:1:23763)
+    at t.<anonymous> (remote-metrics.ts:138:12)
+    at tslib.es6.js:103:23
+    at Object.next (tslib.es6.js:108:37)
+    at tslib.es6.js:80:8
+    at new Promise (<anonymous>)
+    at u (tslib.es6.js:72:27)
+    at i.148.t.send (sdk.min.js:1:22021)
+    at t.<anonymous> (remote-metrics.ts:125:16)
+    at tslib.es6.js:103:23
+    at Object.next (tslib.es6.js:108:37)
+    at tslib.es6.js:80:8
+    at new Promise (<anonymous>)
+    at u (tslib.es6.js:72:27)
+    at t.flush (sdk.min.js:1:21754)
+    at l (remote-metrics.ts:83:14)
+    at n (_app-b650e3fdffeead07.js:13:2959)
+(anonymous) @ _app-b650e3fdffeead07.js:13Understand this error
+/data/repls/74fea6c3-3767-4100-8cae-a45a5d28414e/get_connection_metadata:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+/graphql:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=a393d608-2480-45aa-b0f5-5b8f366a2124:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=d02c5bf6-c7fe-46d5-b152-a0209b07e1a1:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+/data/repls/74fea6c3-3767-4100-8cae-a45a5d28414e/get_connection_metadata:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+/graphql:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105%2Cretry_count%3A1%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=b9cdec72-3f9a-4837-bbba-9fad9ff08ada:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105%2Cretry_count%3A1%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=ebe7bb7f-1cef-44ce-ae57-2bb371e57021:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+/graphql:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+2_app-b650e3fdffeead07.js:1 Uncaught (in promise) ApolloError: Failed to fetch
+    at new t (_app-b650e3fdffeead07.js:1:132261)
+    at Object.error (_app-b650e3fdffeead07.js:28:59481)
+    at v (_app-b650e3fdffeead07.js:23:5706)
+    at y (_app-b650e3fdffeead07.js:23:6188)
+    at t.error (_app-b650e3fdffeead07.js:23:6741)
+    at Object.error (_app-b650e3fdffeead07.js:28:43377)
+    at v (_app-b650e3fdffeead07.js:23:5706)
+    at y (_app-b650e3fdffeead07.js:23:6188)
+    at t.error (_app-b650e3fdffeead07.js:23:6741)
+    at _app-b650e3fdffeead07.js:15:109835
+    at Array.forEach (<anonymous>)
+    at n (_app-b650e3fdffeead07.js:15:109804)
+    at Object.error (_app-b650e3fdffeead07.js:28:44527)
+    at v (_app-b650e3fdffeead07.js:23:5706)
+    at y (_app-b650e3fdffeead07.js:23:6188)
+    at t.error (_app-b650e3fdffeead07.js:23:6741)
+    at e.<anonymous> (_app-b650e3fdffeead07.js:40:251439)
+    at Object.next (_app-b650e3fdffeead07.js:15:97881)
+    at a (_app-b650e3fdffeead07.js:15:96719)Understand this error
+o1151714.ingest.sentry.io/api/6318792/envelope/?sentry_key=8aa91189a4274b5a8c9b7b01d46ea360&sentry_version=7&sentry_client=sentry.javascript.browser%2F7.112.0:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105%2Cretry_count%3A2%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=86595682-ca02-4694-9c2b-7bf7234b15d2:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A339cc105%2Cretry_count%3A2%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=9cd9b599-91d2-4967-a2c1-d77dbe3766d4:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTEDUnderstand this error
+3635-d93e9cfa55c0c7eb.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSWh2REh4QVlTQmdpbGpNakVCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...IUXlVeVJscG1lbmRGTURjeGREWmtlV0ZaYkVKdmRFSnJXSE5EZDBoT01WVnFXa1JrZHpKclQyUTRZMHd5YmtWUGN6VXhja3RyZUV4cWMzbHlRVmwxUmtSaVNFRnVaMkZ0TUVOd2RESk1WSEpxU0Vad2MyMVNjRGxaTUhWTFprWXhVMjV1WVdjMGNXd3hUelpPVkdkTVNYSktWREpWUlUxVVoxaHZiMXBSZUVGS2NIRk1hV3RxUjNKcmRqWXpaa3dsTWtac2VXVm1URk5WYkZOb1YxTnhUVUZSU1dGbmMyWjFaVGxSSlRKR1RXVmlWazVYYkRWak5qVnhReVV5UWxobFpHNXlNbXBrVTFZeE5rSkJVMmRvZHlVelJDVXpSQT09wbwdf-F1XhFxGhryeCLTpOE5ikEGGO76sHRKCKWZSgKDel20KHeJuQ385T7T4lkUx7IQ5XT4zPxqVBeYLMgRCA.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+connect @ 3635-d93e9cfa55c0c7eb.js:1Understand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NAME_NOT_RESOLVEDUnderstand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGEDUnderstand this error
+3635-d93e9cfa55c0c7eb.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSWh2REh4QVlTQmdpbGpNakVCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...IUXlVeVJscG1lbmRGTURjeGREWmtlV0ZaYkVKdmRFSnJXSE5EZDBoT01WVnFXa1JrZHpKclQyUTRZMHd5YmtWUGN6VXhja3RyZUV4cWMzbHlRVmwxUmtSaVNFRnVaMkZ0TUVOd2RESk1WSEpxU0Vad2MyMVNjRGxaTUhWTFprWXhVMjV1WVdjMGNXd3hUelpPVkdkTVNYSktWREpWUlUxVVoxaHZiMXBSZUVGS2NIRk1hV3RxUjNKcmRqWXpaa3dsTWtac2VXVm1URk5WYkZOb1YxTnhUVUZSU1dGbmMyWjFaVGxSSlRKR1RXVmlWazVYYkRWak5qVnhReVV5UWxobFpHNXlNbXBrVTFZeE5rSkJVMmRvZHlVelJDVXpSQT09wbwdf-F1XhFxGhryeCLTpOE5ikEGGO76sHRKCKWZSgKDel20KHeJuQ385T7T4lkUx7IQ5XT4zPxqVBeYLMgRCA.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+connect @ 3635-d93e9cfa55c0c7eb.js:1Understand this error
+3635-d93e9cfa55c0c7eb.js:1 WebSocket connection to 'wss://eval.spock.platform.replit.com/wsv2/v2.public.Q2dZSWh2REh4QVlTQmdpbGpNakVCaUlGYzNCdlkyc3dBRHJHQVFva056Um1aV0UyWXpNdE16YzJOeTAwTVRBd0xUaGpZV1V0WVRRMVlUVmtNamcwTVRSbEVnTnVhWGdhRjNKbGNHeHBkQzF5WlhCc0xXWnBiR1Z6TFhOd2IyTnJJZ1poWVZObWQzSXFEa0Z6YUhKaFprMWhibk52ZFhJeVFsRUtHSEpsY0d4cGRDMXlaWEJzTFdKc2IyTnJjeTF6Y0c5amF4SVdjbVZ3YkdsMExYSmxjR3d0YldWMFlTMXpjRzlqYXhvZGNtVndiR2wwTFcxaGNtZGhjbWx1WlMxaWJHOWphM010YzNCdlkydEtCd2pabnRVSkVBRlFBRm9JWlhod2JHOXlaWEo0QUZJakNBRVFnSUNBZ0NBWkFBQUFBQUFBRUVBaEFBQUFBQUFBRUVBb2dJQ0F...IUXlVeVJscG1lbmRGTURjeGREWmtlV0ZaYkVKdmRFSnJXSE5EZDBoT01WVnFXa1JrZHpKclQyUTRZMHd5YmtWUGN6VXhja3RyZUV4cWMzbHlRVmwxUmtSaVNFRnVaMkZ0TUVOd2RESk1WSEpxU0Vad2MyMVNjRGxaTUhWTFprWXhVMjV1WVdjMGNXd3hUelpPVkdkTVNYSktWREpWUlUxVVoxaHZiMXBSZUVGS2NIRk1hV3RxUjNKcmRqWXpaa3dsTWtac2VXVm1URk5WYkZOb1YxTnhUVUZSU1dGbmMyWjFaVGxSSlRKR1RXVmlWazVYYkRWak5qVnhReVV5UWxobFpHNXlNbXBrVTFZeE5rSkJVMmRvZHlVelJDVXpSQT09wbwdf-F1XhFxGhryeCLTpOE5ikEGGO76sHRKCKWZSgKDel20KHeJuQ385T7T4lkUx7IQ5XT4zPxqVBeYLMgRCA.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+connect @ 3635-d93e9cfa55c0c7eb.js:1Understand this error
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_NETWORK_CHANGEDUnderstand this error
+Grammarly-check.js:1 [Violation] Permissions policy violation: unload is not allowed in this document.
