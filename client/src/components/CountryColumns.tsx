@@ -86,6 +86,13 @@ const getCountryCategories = (): CountryCategory[] => {
 export function CountryColumns({ countryId }: CountryColumnsProps) {
   const categories = getCountryCategories();
 
+  // Fetch RSS feeds for favicon handling
+  const { data: feeds = [] } = useQuery({
+    queryKey: ['/api/rss-feeds'],
+    queryFn: () => fetch('/api/rss-feeds').then(res => res.json()),
+    staleTime: 300000, // Cache for 5 minutes
+  });
+
   // Fetch news for each category using NewsBeat Protocol country-specific endpoints
   const { data: politicsNews = [], isLoading: politicsLoading } = useQuery({
     queryKey: ['/api/news/category/1/country', countryId],
@@ -143,6 +150,108 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
 
   const isLoading = politicsLoading || sportsLoading || technologyLoading || businessLoading || 
                    healthLoading || entertainmentLoading || scienceLoading || religionLoading || cultureLoading;
+
+  // Enhanced favicon logic
+  const getDomainForFavicon = (feedUrl: string, feedName: string): string => {
+    try {
+      const urlObj = new URL(feedUrl);
+      const hostname = urlObj.hostname;
+      
+      // RSS.app generated feeds - extract original website from feed name
+      if (hostname === 'rss.app') {
+        const nameToFaviconDomain: Record<string, string> = {
+          'المصري اليوم': 'almasryalyoum.com',
+          'Al Masry Al Youm': 'almasryalyoum.com',
+          'الجزيرة': 'aljazeera.net',
+          'Al Jazeera': 'aljazeera.net',
+          'سكاي نيوز عربي': 'skynewsarabia.com',
+          'Sky News Arabia': 'skynewsarabia.com',
+          'بي بي سي عربي': 'bbc.com',
+          'BBC Arabic': 'bbc.com',
+          'العربية': 'alarabiya.net',
+          'Al Arabiya': 'alarabiya.net',
+          'الشرق الأوسط': 'aawsat.com',
+          'Asharq Al-Awsat': 'aawsat.com',
+          'روسيا اليوم': 'rt.com',
+          'Russia Today': 'rt.com',
+          'CNN بالعربية': 'cnn.com',
+          'CNN Arabic': 'cnn.com',
+          'France 24': 'france24.com',
+          'فرانس 24': 'france24.com',
+          'قناة المملكة': 'almamlakatv.com',
+          'Al Mamlaka TV': 'almamlakatv.com'
+        };
+        
+        // Check feed name against known mappings
+        if (nameToFaviconDomain[feedName]) {
+          return nameToFaviconDomain[feedName];
+        }
+        
+        // If no exact match, check partial matches
+        for (const [name, domain] of Object.entries(nameToFaviconDomain)) {
+          if (feedName.includes(name)) {
+            return domain;
+          }
+        }
+        
+        // If no specific mapping found, try to extract from feed name
+        const cleanName = feedName.toLowerCase().replace(/rss|feed|xml|news|أخبار/g, '').trim();
+        if (cleanName.includes('masry') || cleanName.includes('مصري')) return 'almasryalyoum.com';
+        if (cleanName.includes('jazeera') || cleanName.includes('جزيرة')) return 'aljazeera.net';
+        if (cleanName.includes('sky') || cleanName.includes('سكاي')) return 'skynewsarabia.com';
+        if (cleanName.includes('russia') || cleanName.includes('روسيا') || cleanName.includes('rt')) return 'rt.com';
+        if (cleanName.includes('mamlaka') || cleanName.includes('المملكة')) return 'almamlakatv.com';
+        
+        // Fallback for RSS.app feeds
+        return 'rss.app';
+      }
+      
+      // Direct domain mappings for feed proxies
+      const directDomainMapping: Record<string, string> = {
+        'feedfry.com': 'aljazeera.net',
+        'feeds.skynewsarabia.com': 'skynewsarabia.com',
+        'www.bbc.co.uk': 'bbc.com',
+        'feeds.bbci.co.uk': 'bbc.com',
+        'rss.cnn.com': 'cnn.com',
+        'feeds.reuters.com': 'reuters.com',
+        'arabic.cnn.com': 'cnn.com',
+        'www.france24.com': 'france24.com',
+        'france24.com': 'france24.com'
+      };
+      
+      return directDomainMapping[hostname] || hostname;
+    } catch {
+      return 'rss.app';
+    }
+  };
+
+  const renderSourceWithFavicon = (source: string) => {
+    // Find the feed that matches this source
+    const feed = feeds.find((f: any) => f.name === source);
+    if (feed) {
+      try {
+        const faviconDomain = getDomainForFavicon(feed.url, feed.name);
+        const faviconUrl = `https://www.google.com/s2/favicons?domain=${faviconDomain}&sz=16`;
+        return (
+          <div className="flex items-center gap-1">
+            <img 
+              src={faviconUrl} 
+              alt={source}
+              className="h-3 w-3 object-contain"
+              onError={(e) => {
+                const img = e.target as HTMLImageElement;
+                img.style.display = 'none';
+              }}
+            />
+            <span>{source}</span>
+          </div>
+        );
+      } catch (error) {
+        return <span>{source}</span>;
+      }
+    }
+    return <span>{source}</span>;
+  };
 
   const getCategoryNews = (categoryId: string) => {
     switch (categoryId) {
@@ -220,7 +329,7 @@ export function CountryColumns({ countryId }: CountryColumnsProps) {
                       </h4>
                     </LiveArabiaTooltip>
                     <div className="flex items-center justify-between text-xs text-gray-500">
-                      <span>{article.source}</span>
+                      {renderSourceWithFavicon(article.source)}
                       <span>{new Date(article.publishedAt).toLocaleDateString('ar-AE')}</span>
                     </div>
                     {article.excerpt && (
