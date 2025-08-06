@@ -195,7 +195,30 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
               'العربية': 'alarabiya.net',
               'Al Arabiya': 'alarabiya.net',
               'الشرق الأوسط': 'aawsat.com',
-              'Asharq Al-Awsat': 'aawsat.com'
+              'Asharq Al-Awsat': 'aawsat.com',
+              'روسيا اليوم': 'rt.com',
+              'Russia Today': 'rt.com',
+              
+              // Jordanian sources
+              'قناة المملكة': 'www.almamlakatv.com',
+              'Al Mamlaka TV': 'www.almamlakatv.com',
+              'المملكة': 'www.almamlakatv.com',
+              'Mamlaka TV': 'www.almamlakatv.com',
+              'خبرني': 'khaberni.com',
+              'Khaberni': 'khaberni.com',
+              'عمون': 'ammonnews.net',
+              'صحيفة عمون': 'ammonnews.net',
+              'Ammonnews': 'ammonnews.net',
+              'Ammon News': 'ammonnews.net',
+              'رؤيا الإخباري': 'royanews.tv',
+              'Roya News': 'royanews.tv',
+              'هلا أخبار': 'halaakhbar.com',
+              'Hala News': 'halaakhbar.com',
+              'جو 24': 'jo24.net',
+              'Jo24': 'jo24.net',
+              'الدستور الأردني': 'addustour.com',
+              'Ad Dustour': 'addustour.com',
+              'جريدة الدستور': 'addustour.com'
             };
             
             // Check feed name against known mappings
@@ -211,6 +234,12 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[]) => {
             if (cleanName.includes('masry') || cleanName.includes('مصري')) return 'almasryalyoum.com';
             if (cleanName.includes('jazeera') || cleanName.includes('جزيرة')) return 'aljazeera.net';
             if (cleanName.includes('sky') || cleanName.includes('سكاي')) return 'skynewsarabia.com';
+            if (cleanName.includes('russia') || cleanName.includes('روسيا') || cleanName.includes('rt')) return 'rt.com';
+            if (cleanName.includes('cnn') || cleanName.includes('سي إن إن')) return 'cnn.com';
+            if (cleanName.includes('france24') || cleanName.includes('فرانس')) return 'france24.com';
+            if (cleanName.includes('mamlaka') || cleanName.includes('المملكة')) return 'www.almamlakatv.com';
+            if (cleanName.includes('khaberni') || cleanName.includes('خبرني')) return 'khaberni.com';
+            if (cleanName.includes('ammon') || cleanName.includes('عمون')) return 'ammonnews.net';
             
             // Fallback for RSS.app feeds
             return 'rss.app';
