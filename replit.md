@@ -7,6 +7,13 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-06**: Successfully resolved universal favicon display logic issue across all country pages
+  - Fixed favicon processing to use database faviconDomain field (same logic as admin panel)
+  - Added faviconDomain property to AdminSubcategory TypeScript interface
+  - Implemented www. prefix removal for better favicon resolution
+  - Confirmed Jordan page favicons now display correctly for all sources (الأردن اليوم, مدار الساعة, الأول نيوز)
+  - Fixed Ammon News favicon by properly extracting domain from faviconDomain URLs
+  - Debug logs confirm correct domains: alordoon.com, alsaa.net, alawalnews.com, ammonnews.net
 - **2025-08-05**: Fixed admin panel loading issues and updated statistics display
   - Resolved "Loading..." states in admin dashboard by fixing API endpoints
   - Added getTotalNewsCount method to show 11,780 aggregated news headlines
