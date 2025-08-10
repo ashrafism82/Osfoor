@@ -47,7 +47,7 @@ export default function SearchResultsPage() {
     page: number;
     totalPages: number;
   }>({
-    queryKey: ['/api/search', searchQuery, sortBy, filterBy, currentPage],
+    queryKey: ['/api/search', { q: searchQuery, sortBy, filterBy, page: currentPage }],
     enabled: !!searchQuery,
     staleTime: 60000, // Cache for 1 minute
   });

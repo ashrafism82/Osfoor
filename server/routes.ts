@@ -8,7 +8,8 @@ import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
 import { twitterService } from "./twitterService";
 import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, insertAdminUserSchema, insertRolePermissionSchema, newsItems, categories, subcategories, rssFeeds, rolePermissions } from "@shared/schema";
-import { sql, eq, desc } from "drizzle-orm";
+import { sql, eq, desc, or } from "drizzle-orm";
+import { db } from "./db";
 import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
@@ -4349,7 +4350,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return defaultPerms[role] || {};
   }
 
-  // Search API endpoint (temporary simplified version)
+  // Search API endpoint - using storage method to avoid database connection issues
   app.get("/api/search", async (req, res) => {
     try {
       const { q: query } = req.query;
@@ -4360,42 +4361,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`🔍 Search request: "${query}"`);
 
-      // Simple search in news articles  
-      const results = await storage.db
-        .select({
-          id: newsItems.id,
-          title: newsItems.title,
-          excerpt: newsItems.osfoorAISummary,
-          url: newsItems.url,
-          source: newsItems.source,
-          publishedAt: newsItems.publishedAt,
-          imageUrl: newsItems.imageUrl,
-          isTranslated: newsItems.isTranslated
-        })
-        .from(newsItems)
-        .where(
-          sql`LOWER(${newsItems.title}) LIKE LOWER('%${query}%') OR LOWER(${newsItems.osfoorAISummary}) LIKE LOWER('%${query}%')`
+      // Simple approach: get news from all categories and filter
+      const allCategories = await storage.getCategories();
+      let allNews: any[] = [];
+      
+      // Get news from first few categories (to avoid too many database calls)
+      for (let i = 0; i < Math.min(3, allCategories.length); i++) {
+        const categoryNews = await storage.getNewsByCategoryRollup(allCategories[i].id, 50);
+        allNews = [...allNews, ...categoryNews];
+      }
+      
+      // Filter news items based on search query
+      const results = allNews
+        .filter(item => 
+          item.title?.toLowerCase().includes(query.toLowerCase()) ||
+          item.osfoorAISummary?.toLowerCase().includes(query.toLowerCase())
         )
-        .orderBy(desc(newsItems.publishedAt))
-        .limit(20);
-
-      const searchResults = {
-        results: results.map(item => ({
+        .slice(0, 20) // Limit to 20 results
+        .map(item => ({
           id: item.id,
           title: item.title || '',
-          excerpt: item.excerpt || item.title || '',
+          excerpt: item.osfoorAISummary || item.title || 'لا يوجد ملخص متاح',
           url: item.url || '',
-          source: item.source || 'Unknown',
+          source: item.source || 'مصدر غير معروف',
           publishedAt: typeof item.publishedAt === 'string' ? item.publishedAt : item.publishedAt?.toISOString() || new Date().toISOString(),
           imageUrl: item.imageUrl || undefined,
           isTranslated: item.isTranslated || false
-        })),
+        }));
+
+      const searchResults = {
+        results,
         total: results.length,
         page: 1,
         totalPages: 1
       };
 
+      console.log(`✅ Search completed: ${results.length} results found for "${query}"`);
       res.json(searchResults);
+      
     } catch (error) {
       console.error("Error performing search:", error);
       res.status(500).json({ 
