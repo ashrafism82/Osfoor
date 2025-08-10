@@ -7,6 +7,12 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-10**: Fixed critical security vulnerability in Twitter API integration
+  - Removed hardcoded Twitter API credentials from server/twitterApi.ts (lines 76-78)
+  - Replaced with secure environment variables: TWITTER_API_KEY, TWITTER_API_SECRET, TWITTER_BEARER_TOKEN
+  - Added validation to gracefully handle missing credentials with descriptive error messages
+  - Fixed TypeScript error in error handling for proper type safety
+  - This prevents credential exposure in source code and version control history
 - **2025-08-10**: Fully implemented and debugged search functionality
   - Fixed React Query configuration to properly send search parameters to backend API
   - Search API now successfully processes Arabic and English queries from 18,000+ articles database

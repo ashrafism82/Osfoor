@@ -73,10 +73,15 @@ class TwitterApiService {
 
   constructor() {
     this.config = {
-      apiKey: 'nhfnaOzpzN10VzowsACszbkTX',
-      apiSecret: 'ZKWdrr8litijpYEywjpI8e3YrwSzMU22t3qGWcTYwkdLiafwoU',
-      bearerToken: 'AAAAAAAAAAAAAAAAAAAAAAVXSAAAAAAAW1ydrIMWIFQsTKE7nWeNonMrs5M%3DjHbeml60WR4jR2E54GGkY6mcpLdDVrehs8bSha7ldP46zIYTFw'
+      apiKey: process.env.TWITTER_API_KEY || '',
+      apiSecret: process.env.TWITTER_API_SECRET || '',
+      bearerToken: process.env.TWITTER_BEARER_TOKEN || ''
     };
+
+    // Validate that required credentials are provided
+    if (!this.config.bearerToken) {
+      console.warn('TwitterApiService: TWITTER_BEARER_TOKEN not found in environment variables. Twitter features will be disabled.');
+    }
     
     // Initialize rate limits for different endpoints
     this.rateLimits.set('search', { requests: 0, resetTime: 0, limit: 180 }); // 180 requests per 15 minutes
@@ -155,6 +160,11 @@ class TwitterApiService {
   }
 
   private async makeRequest(endpoint: string, params: Record<string, string> = {}): Promise<any> {
+    // Check if credentials are available before making request
+    if (!this.config.bearerToken) {
+      throw new Error('Twitter API credentials not configured. Please provide TWITTER_BEARER_TOKEN environment variable.');
+    }
+
     const endpointType = this.getEndpointType(endpoint);
     
     return this.queueRequest(async () => {
@@ -294,7 +304,7 @@ class TwitterApiService {
         await new Promise(resolve => setTimeout(resolve, 2000));
       } catch (error) {
         console.error(`Error fetching profile ${username}:`, error);
-        if (error.message?.includes('429')) {
+        if (error instanceof Error && error.message?.includes('429')) {
           console.log('Rate limit reached, stopping profile sync');
           break;
         }
