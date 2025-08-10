@@ -165,66 +165,55 @@ export default function SearchResultsPage() {
                 {searchResults.results.map((result) => (
                   <Card key={result.id} className="hover:shadow-lg transition-shadow">
                     <CardContent className="p-6">
-                      <div className="flex gap-4">
-                        {/* Image */}
-                        {result.imageUrl && (
-                          <img
-                            src={result.imageUrl}
-                            alt={result.title}
-                            className="w-24 h-24 object-cover rounded-lg flex-shrink-0"
-                          />
-                        )}
+                      {/* Content - Text only for consistency */}
+                      <div className="text-right">
+                        {/* Title */}
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 hover:text-[#EC4E20] transition-colors">
+                          <a href={result.url} target="_blank" rel="noopener noreferrer">
+                            {result.title}
+                          </a>
+                        </h3>
 
-                        {/* Content */}
-                        <div className="flex-1 text-right">
-                          {/* Title */}
-                          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 hover:text-[#EC4E20] transition-colors">
-                            <a href={result.url} target="_blank" rel="noopener noreferrer">
-                              {result.title}
-                            </a>
-                          </h3>
+                        {/* Excerpt */}
+                        <p className="text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
+                          {result.excerpt}
+                        </p>
 
-                          {/* Excerpt */}
-                          <p className="text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
-                            {result.excerpt}
-                          </p>
-
-                          {/* Metadata */}
-                          <div className="flex flex-wrap gap-3 items-center text-sm text-gray-500 dark:text-gray-400">
-                            <div className="flex items-center gap-1">
-                              <Globe className="h-4 w-4" />
-                              <span>{result.source}</span>
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                              <Clock className="h-4 w-4" />
-                              <span>{formatDate(result.publishedAt)}</span>
-                            </div>
-
-                            {result.categoryName && (
-                              <Badge variant="secondary" className="text-xs">
-                                {result.categoryName}
-                              </Badge>
-                            )}
-
-                            {result.subcategoryName && (
-                              <Badge variant="outline" className="text-xs">
-                                {result.subcategoryName}
-                              </Badge>
-                            )}
-
-                            {result.countryName && (
-                              <Badge variant="outline" className="text-xs">
-                                {result.countryName}
-                              </Badge>
-                            )}
-
-                            {result.isTranslated && (
-                              <Badge className="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                                مترجم
-                              </Badge>
-                            )}
+                        {/* Metadata */}
+                        <div className="flex flex-wrap gap-3 items-center text-sm text-gray-500 dark:text-gray-400">
+                          <div className="flex items-center gap-1">
+                            <Globe className="h-4 w-4" />
+                            <span>{result.source}</span>
                           </div>
+
+                          <div className="flex items-center gap-1">
+                            <Clock className="h-4 w-4" />
+                            <span>{formatDate(result.publishedAt)}</span>
+                          </div>
+
+                          {result.categoryName && (
+                            <Badge variant="secondary" className="text-xs">
+                              {result.categoryName}
+                            </Badge>
+                          )}
+
+                          {result.subcategoryName && (
+                            <Badge variant="outline" className="text-xs">
+                              {result.subcategoryName}
+                            </Badge>
+                          )}
+
+                          {result.countryName && (
+                            <Badge variant="outline" className="text-xs">
+                              {result.countryName}
+                            </Badge>
+                          )}
+
+                          {result.isTranslated && (
+                            <Badge className="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                              مترجم
+                            </Badge>
+                          )}
                         </div>
                       </div>
                     </CardContent>
