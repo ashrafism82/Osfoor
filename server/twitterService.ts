@@ -80,6 +80,8 @@ export class TwitterService {
 
       return tweets.map(tweet => ({
         ...tweet,
+        // Ensure avatar always has a value - use unavatar.io as fallback
+        avatar: tweet.avatar || `https://unavatar.io/twitter/${tweet.username}`,
         source: 'rss'
       }));
     } catch (error) {
@@ -124,6 +126,8 @@ export class TwitterService {
         status: tweet.status,
         hashtags: tweet.hashtags,
         mentions: tweet.mentions,
+        // Ensure avatar always has a value - use unavatar.io as fallback
+        avatar: `https://unavatar.io/twitter/${tweet.username}`,
         source: 'featured'
       }));
     } catch (error) {
@@ -182,6 +186,8 @@ export class TwitterService {
           status: tweet.status,
           hashtags: tweet.hashtags,
           mentions: tweet.mentions,
+          // Use profile avatar or fallback to unavatar.io
+          avatar: profile.avatar || `https://unavatar.io/twitter/${tweet.username}`,
           source: 'rss'
         })));
       } catch (error) {
