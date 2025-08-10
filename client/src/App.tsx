@@ -60,6 +60,7 @@ import AdvertisersPage from "@/pages/AdvertisersPage";
 // Timeline functionality removed per user request
 import { NavigationManagementPage } from "@/pages/admin/NavigationManagementPage";
 import RolePermissionsPage from "@/pages/admin/RolePermissionsPage";
+import SearchResultsPage from "@/pages/SearchResultsPage";
 
 function Router() {
   // Track page views when routes change
@@ -185,6 +186,7 @@ function Router() {
       <Route path="/privacy" component={PrivacyPolicyPage} />
       <Route path="/terms" component={TermsOfServicePage} />
       <Route path="/advertisers" component={AdvertisersPage} />
+      <Route path="/search" component={SearchResultsPage} />
 
       
       {/* Blog Routes - Arabic Blog as Primary */}

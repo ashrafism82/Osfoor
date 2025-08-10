@@ -4349,5 +4349,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return defaultPerms[role] || {};
   }
 
+  // Search API endpoint
+  app.get("/api/search", async (req, res) => {
+    try {
+      const { q: query, sortBy = 'relevance', filterBy = 'all', page = 1 } = req.query;
+      
+      if (!query || typeof query !== 'string') {
+        return res.status(400).json({ message: "Search query is required" });
+      }
+
+      const pageNumber = parseInt(page as string) || 1;
+      const pageSize = 20;
+      const offset = (pageNumber - 1) * pageSize;
+
+      console.log(`🔍 Search request: "${query}" | Sort: ${sortBy} | Filter: ${filterBy} | Page: ${pageNumber}`);
+
+      const searchResults = await storage.searchContent(query.trim(), {
+        sortBy: sortBy as string,
+        filterBy: filterBy as string,
+        limit: pageSize,
+        offset: offset
+      });
+
+      res.json(searchResults);
+    } catch (error) {
+      console.error("Error performing search:", error);
+      res.status(500).json({ 
+        message: "Search failed", 
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
   return httpServer;
 }

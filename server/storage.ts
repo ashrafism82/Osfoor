@@ -208,6 +208,31 @@ export interface IStorage {
   createPageTemplate(template: InsertPageTemplate): Promise<PageTemplate>;
   updatePageTemplate(id: number, updates: Partial<InsertPageTemplate>): Promise<PageTemplate | undefined>;
   deletePageTemplate(id: number): Promise<boolean>;
+
+  // Search functionality
+  searchContent(query: string, options?: {
+    sortBy?: string;
+    filterBy?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{
+    results: Array<{
+      id: number;
+      title: string;
+      excerpt: string;
+      url: string;
+      source: string;
+      publishedAt: string;
+      imageUrl?: string;
+      categoryName?: string;
+      subcategoryName?: string;
+      countryName?: string;
+      isTranslated?: boolean;
+    }>;
+    total: number;
+    page: number;
+    totalPages: number;
+  }>;
 }
 
 // Database storage implementation - Admin panel as single source of truth
@@ -1638,6 +1663,154 @@ class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error deleting page template:', error);
       return false;
+    }
+  }
+
+  // Search functionality implementation
+  async searchContent(query: string, options: {
+    sortBy?: string;
+    filterBy?: string;
+    limit?: number;
+    offset?: number;
+  } = {}): Promise<{
+    results: Array<{
+      id: number;
+      title: string;
+      excerpt: string;
+      url: string;
+      source: string;
+      publishedAt: string;
+      imageUrl?: string;
+      categoryName?: string;
+      subcategoryName?: string;
+      countryName?: string;
+      isTranslated?: boolean;
+    }>;
+    total: number;
+    page: number;
+    totalPages: number;
+  }> {
+    const { sortBy = 'relevance', filterBy = 'all', limit = 20, offset = 0 } = options;
+
+    try {
+      console.log(`🔍 Searching for "${query}" with filters: ${filterBy}, sort: ${sortBy}`);
+
+      // Build search conditions
+      const searchTerms = query.toLowerCase().trim().split(/\s+/);
+      const searchConditions = searchTerms.map(term => 
+        or(
+          like(newsItems.title, `%${term}%`),
+          like(newsItems.osfoorAISummary, `%${term}%`),
+          like(newsItems.content, `%${term}%`)
+        )
+      );
+
+      let baseQuery = db
+        .select({
+          id: newsItems.id,
+          title: newsItems.title,
+          excerpt: newsItems.osfoorAISummary,
+          url: newsItems.url,
+          source: newsItems.source,
+          publishedAt: newsItems.publishedAt,
+          imageUrl: newsItems.imageUrl,
+          categoryName: categories.nameAr,
+          subcategoryName: subcategories.nameAr,
+          countryName: countries.nameAr,
+          isTranslated: newsItems.isTranslated
+        })
+        .from(newsItems)
+        .leftJoin(subcategories, eq(newsItems.subcategoryId, subcategories.id))
+        .leftJoin(categories, eq(subcategories.categoryId, categories.id))
+        .leftJoin(countries, eq(subcategories.countryId, countries.id))
+        .where(
+          and(
+            eq(newsItems.status, 'published'),
+            or(...searchConditions)
+          )
+        );
+
+      // Apply filters
+      if (filterBy !== 'all') {
+        switch (filterBy) {
+          case 'translated':
+            baseQuery = baseQuery.where(and(
+              eq(newsItems.status, 'published'),
+              eq(newsItems.isTranslated, true),
+              or(...searchConditions)
+            ));
+            break;
+          case 'arabic':
+            baseQuery = baseQuery.where(and(
+              eq(newsItems.status, 'published'),
+              or(eq(newsItems.isTranslated, false), sql`${newsItems.isTranslated} IS NULL`),
+              or(...searchConditions)
+            ));
+            break;
+          case 'news':
+            // Filter for news articles (can be expanded based on source classification)
+            break;
+          case 'articles':
+            // Filter for longer form content
+            break;
+        }
+      }
+
+      // Get total count
+      const countQuery = db
+        .select({ count: sql<number>`count(*)` })
+        .from(newsItems)
+        .leftJoin(subcategories, eq(newsItems.subcategoryId, subcategories.id))
+        .leftJoin(categories, eq(subcategories.categoryId, categories.id))
+        .leftJoin(countries, eq(subcategories.countryId, countries.id))
+        .where(
+          and(
+            eq(newsItems.status, 'published'),
+            or(...searchConditions)
+          )
+        );
+
+      // Apply sorting
+      if (sortBy === 'date') {
+        baseQuery = baseQuery.orderBy(desc(newsItems.publishedAt));
+      } else if (sortBy === 'source') {
+        baseQuery = baseQuery.orderBy(asc(newsItems.source));
+      } else {
+        // Default relevance sorting (by published date for now, could be enhanced with scoring)
+        baseQuery = baseQuery.orderBy(desc(newsItems.publishedAt));
+      }
+
+      // Apply pagination
+      const results = await baseQuery.limit(limit).offset(offset);
+      const [{ count: totalCount }] = await countQuery;
+
+      const totalPages = Math.ceil(totalCount / limit);
+      const currentPage = Math.floor(offset / limit) + 1;
+
+      console.log(`✅ Search completed: ${results.length} results found (${totalCount} total)`);
+
+      return {
+        results: results.map(item => ({
+          id: item.id,
+          title: item.title || '',
+          excerpt: item.excerpt || item.title || '',
+          url: item.url || '',
+          source: item.source || 'Unknown',
+          publishedAt: item.publishedAt || new Date().toISOString(),
+          imageUrl: item.imageUrl,
+          categoryName: item.categoryName,
+          subcategoryName: item.subcategoryName,
+          countryName: item.countryName,
+          isTranslated: item.isTranslated || false
+        })),
+        total: totalCount,
+        page: currentPage,
+        totalPages
+      };
+
+    } catch (error) {
+      console.error('Error in searchContent:', error);
+      throw new Error('Failed to perform search');
     }
   }
 }
