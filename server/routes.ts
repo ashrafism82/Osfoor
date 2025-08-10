@@ -8,7 +8,7 @@ import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
 import { twitterService } from "./twitterService";
 import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, insertAdminUserSchema, insertRolePermissionSchema, newsItems, categories, subcategories, rssFeeds, rolePermissions } from "@shared/schema";
-import { sql, eq, desc, or } from "drizzle-orm";
+import { sql, eq, desc, or, ilike } from "drizzle-orm";
 import { db } from "./db";
 import multer from "multer";
 import path from "path";
@@ -4361,22 +4361,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`🔍 Search request: "${query}"`);
 
-      // Simple approach: get news from all categories and filter
-      const allCategories = await storage.getCategories();
-      let allNews: any[] = [];
+      // Use storage method for search - Simple approach
+      const allNews = await storage.searchNewsItems(query, 50);
       
-      // Get news from first few categories (to avoid too many database calls)
-      for (let i = 0; i < Math.min(3, allCategories.length); i++) {
-        const categoryNews = await storage.getNewsByCategoryRollup(allCategories[i].id, 50);
-        allNews = [...allNews, ...categoryNews];
-      }
-      
-      // Filter news items based on search query
+      // Map search results
       const results = allNews
-        .filter(item => 
-          item.title?.toLowerCase().includes(query.toLowerCase()) ||
-          item.osfoorAISummary?.toLowerCase().includes(query.toLowerCase())
-        )
         .slice(0, 20) // Limit to 20 results
         .map(item => ({
           id: item.id,
