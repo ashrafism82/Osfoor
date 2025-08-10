@@ -49,7 +49,7 @@ const menuItems = [
     roles: ['manager', 'editor']
   },
   {
-    title: 'إدارة التنقل',
+    title: 'إدارة القوائم',
     icon: Navigation,
     path: '/admin/navigation',
     roles: ['manager', 'editor']
