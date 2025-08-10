@@ -4349,27 +4349,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return defaultPerms[role] || {};
   }
 
-  // Search API endpoint
+  // Search API endpoint (temporary simplified version)
   app.get("/api/search", async (req, res) => {
     try {
-      const { q: query, sortBy = 'relevance', filterBy = 'all', page = 1 } = req.query;
+      const { q: query } = req.query;
       
       if (!query || typeof query !== 'string') {
         return res.status(400).json({ message: "Search query is required" });
       }
 
-      const pageNumber = parseInt(page as string) || 1;
-      const pageSize = 20;
-      const offset = (pageNumber - 1) * pageSize;
+      console.log(`🔍 Search request: "${query}"`);
 
-      console.log(`🔍 Search request: "${query}" | Sort: ${sortBy} | Filter: ${filterBy} | Page: ${pageNumber}`);
+      // Simple search in news articles  
+      const results = await storage.db
+        .select({
+          id: newsItems.id,
+          title: newsItems.title,
+          excerpt: newsItems.osfoorAISummary,
+          url: newsItems.url,
+          source: newsItems.source,
+          publishedAt: newsItems.publishedAt,
+          imageUrl: newsItems.imageUrl,
+          isTranslated: newsItems.isTranslated
+        })
+        .from(newsItems)
+        .where(
+          sql`LOWER(${newsItems.title}) LIKE LOWER('%${query}%') OR LOWER(${newsItems.osfoorAISummary}) LIKE LOWER('%${query}%')`
+        )
+        .orderBy(desc(newsItems.publishedAt))
+        .limit(20);
 
-      const searchResults = await storage.searchContent(query.trim(), {
-        sortBy: sortBy as string,
-        filterBy: filterBy as string,
-        limit: pageSize,
-        offset: offset
-      });
+      const searchResults = {
+        results: results.map(item => ({
+          id: item.id,
+          title: item.title || '',
+          excerpt: item.excerpt || item.title || '',
+          url: item.url || '',
+          source: item.source || 'Unknown',
+          publishedAt: typeof item.publishedAt === 'string' ? item.publishedAt : item.publishedAt?.toISOString() || new Date().toISOString(),
+          imageUrl: item.imageUrl || undefined,
+          isTranslated: item.isTranslated || false
+        })),
+        total: results.length,
+        page: 1,
+        totalPages: 1
+      };
 
       res.json(searchResults);
     } catch (error) {
