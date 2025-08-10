@@ -4355,14 +4355,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { q: query } = req.query;
       
-      if (!query || typeof query !== 'string') {
+      if (!query || typeof query !== 'string' || query.trim().length === 0) {
         return res.status(400).json({ message: "Search query is required" });
       }
 
-      console.log(`🔍 Search request: "${query}"`);
+      // Sanitize query to prevent XSS
+      const sanitizedQuery = query.trim().replace(/<[^>]*>/g, '').substring(0, 100);
+      
+      console.log(`🔍 Search request: "${sanitizedQuery}"`);
 
       // Use storage method for search - Simple approach
-      const allNews = await storage.searchNewsItems(query, 50);
+      const allNews = await storage.searchNewsItems(sanitizedQuery, 50);
       
       // Map search results
       const results = allNews
