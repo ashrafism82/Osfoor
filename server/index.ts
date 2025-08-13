@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import cookieParser from "cookie-parser";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { initSitemapGeneration } from "./sitemap-generator";
 
 const app = express();
 app.use(express.json());
@@ -87,6 +88,10 @@ app.use((req, res, next) => {
           const { storage } = await import('./storage');
           await storage.initializeExperiments();
           log('✅ Experiments database initialized');
+          
+          // Initialize sitemap generation
+          initSitemapGeneration();
+          log('✅ Sitemap generation initialized');
           
           // Import and initialize FeedAggregator with factory pattern
           log('🔄 Initializing feed aggregator...');
