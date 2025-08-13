@@ -720,8 +720,11 @@ class DatabaseStorage implements IStorage {
   }
 
   async getNewsItemsByCategory(categoryId: number, limit = 20): Promise<NewsItem[]> {
-    // Get all subcategories for this category
-    const subcategories = await this.getSubcategoriesByCategory(categoryId);
+    // Get all subcategories for this category (use Promise.all for parallel execution)
+    const [subcategories, categoryInfo] = await Promise.all([
+      this.getSubcategoriesByCategory(categoryId),
+      db.select().from(categories).where(eq(categories.id, categoryId)).limit(1)
+    ]);
     
     if (subcategories.length === 0) {
       return [];
@@ -738,7 +741,7 @@ class DatabaseStorage implements IStorage {
       return [];
     }
     
-    // Get articles from all feeds in this category
+    // Get articles from all feeds in this category - optimized query with limit
     const allArticles = await db.select({
       id: newsItems.id,
       title: newsItems.title,
@@ -765,7 +768,7 @@ class DatabaseStorage implements IStorage {
       eq(rssFeeds.isActive, true)
     ))
     .orderBy(desc(newsItems.publishedAt))
-    .limit(Math.min(limit * 15, 300)); // Get more articles for better algorithm results
+    .limit(Math.min(limit * 10, 150)); // Reduced limit for faster queries
     
     if (allArticles.length === 0) {
       return [];
@@ -813,7 +816,7 @@ class DatabaseStorage implements IStorage {
       eq(rssFeeds.isActive, true)
     ))
     .orderBy(desc(newsItems.publishedAt))
-    .limit(Math.min(limit * 10, 200)); // Get more articles to apply algorithm
+    .limit(Math.min(limit * 8, 100)); // Optimized limit for performance
     
     if (allArticles.length === 0) {
       return [];

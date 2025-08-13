@@ -1600,6 +1600,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const categoryId = parseInt(req.params.id);
       const limit = parseInt(req.query.limit as string) || 5;
       
+      // Check cache first
+      const { cache, cacheKeys } = await import('./cache');
+      const cacheKey = cacheKeys.categoryNews(categoryId, limit);
+      const cachedData = cache.get(cacheKey);
+      
+      if (cachedData) {
+        res.set('X-Cache', 'HIT');
+        return res.json(cachedData);
+      }
+      
       // Use proper Weighted Round-Robin with Temporal Decay algorithm
       const sortedNews = await storage.getNewsItemsByCategory(categoryId, limit);
       
@@ -1650,6 +1660,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }));
       
+      // Cache the result for 2 minutes
+      cache.set(cacheKey, translatedNews, 120);
+      res.set('X-Cache', 'MISS');
       res.json(translatedNews);
     } catch (error) {
       console.error("Error fetching category rollup news:", error);

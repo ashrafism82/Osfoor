@@ -139,73 +139,73 @@ export function AdminControlledNewsFixed() {
   // Optimized category queries with priority loading and better caching
   const politicsQuery = useQuery({
     queryKey: ['/api/news/category/1/rollup'],
-    queryFn: () => fetch('/api/news/category/1/rollup?limit=4').then(res => res.json()), // Reduced for faster loading
-    staleTime: 120000, // 2 minutes
-    gcTime: 300000, // 5 minutes cache
+    queryFn: () => fetch('/api/news/category/1/rollup?limit=3').then(res => res.json()), // Further reduced for speed
+    staleTime: 180000, // 3 minutes
+    gcTime: 600000, // 10 minutes cache
     enabled: !adminCategoriesLoading,
   });
 
   const sportsQuery = useQuery({
     queryKey: ['/api/news/category/2/rollup'],
-    queryFn: () => fetch('/api/news/category/2/rollup?limit=4').then(res => res.json()),
-    staleTime: 120000,
-    gcTime: 300000,
+    queryFn: () => fetch('/api/news/category/2/rollup?limit=3').then(res => res.json()),
+    staleTime: 180000,
+    gcTime: 600000,
     enabled: !adminCategoriesLoading,
   });
 
   const technologyQuery = useQuery({
     queryKey: ['/api/news/category/3/rollup'],
-    queryFn: () => fetch('/api/news/category/3/rollup?limit=4').then(res => res.json()),
-    staleTime: 120000,
-    gcTime: 300000,
+    queryFn: () => fetch('/api/news/category/3/rollup?limit=3').then(res => res.json()),
+    staleTime: 180000, // 3 minutes
+    gcTime: 600000, // 10 minutes cache
     enabled: !adminCategoriesLoading,
   });
 
   const businessQuery = useQuery({
     queryKey: ['/api/news/category/4/rollup'],
-    queryFn: () => fetch('/api/news/category/4/rollup?limit=4').then(res => res.json()),
-    staleTime: 120000,
-    gcTime: 300000,
+    queryFn: () => fetch('/api/news/category/4/rollup?limit=3').then(res => res.json()),
+    staleTime: 180000,
+    gcTime: 600000,
     enabled: !adminCategoriesLoading,
   });
 
   const healthQuery = useQuery({
     queryKey: ['/api/news/category/5/rollup'],
-    queryFn: () => fetch('/api/news/category/5/rollup?limit=4').then(res => res.json()),
-    staleTime: 120000,
-    gcTime: 300000,
+    queryFn: () => fetch('/api/news/category/5/rollup?limit=3').then(res => res.json()),
+    staleTime: 180000,
+    gcTime: 600000,
     enabled: !adminCategoriesLoading,
   });
 
   const entertainmentQuery = useQuery({
     queryKey: ['/api/news/category/6/rollup'],
-    queryFn: () => fetch('/api/news/category/6/rollup?limit=4').then(res => res.json()),
-    staleTime: 120000,
-    gcTime: 300000,
+    queryFn: () => fetch('/api/news/category/6/rollup?limit=3').then(res => res.json()),
+    staleTime: 180000,
+    gcTime: 600000,
     enabled: !adminCategoriesLoading,
   });
 
   const religionQuery = useQuery({
     queryKey: ['/api/news/category/7/rollup'],
-    queryFn: () => fetch('/api/news/category/7/rollup?limit=4').then(res => res.json()),
-    staleTime: 120000,
-    gcTime: 300000,
+    queryFn: () => fetch('/api/news/category/7/rollup?limit=3').then(res => res.json()),
+    staleTime: 180000,
+    gcTime: 600000,
     enabled: !adminCategoriesLoading,
   });
 
   const scienceQuery = useQuery({
     queryKey: ['/api/news/category/8/rollup'],
-    queryFn: () => fetch('/api/news/category/8/rollup?limit=4').then(res => res.json()),
-    staleTime: 120000,
-    gcTime: 300000,
+    queryFn: () => fetch('/api/news/category/8/rollup?limit=3').then(res => res.json()),
+    staleTime: 180000,
+    gcTime: 600000,
     enabled: !adminCategoriesLoading,
   });
 
   const cultureQuery = useQuery({
     queryKey: ['/api/news/category/9/rollup'],
-    queryFn: () => fetch('/api/news/category/9/rollup?limit=4').then(res => res.json()),
-    staleTime: 120000,
-    gcTime: 300000,
+    queryFn: () => fetch('/api/news/category/9/rollup?limit=3').then(res => res.json()),
+    staleTime: 180000,
+    gcTime: 600000,
     enabled: !adminCategoriesLoading,
   });
 
