@@ -12,7 +12,7 @@ interface SitemapURL {
 }
 
 export async function generateSitemap() {
-  const baseUrl = process.env.SITE_URL || 'https://osfoor.com';
+  const baseUrl = process.env.SITE_URL || 'https://osfoor.news';
   
   const urls: SitemapURL[] = [];
   

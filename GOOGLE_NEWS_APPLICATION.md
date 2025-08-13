@@ -28,7 +28,7 @@
 Fill in the following information:
 
 **Publication Name:** عصفور - Osfoor
-**Publication URL:** https://osfoor.com
+**Publication URL:** https://osfoor.news
 **Primary Language:** Arabic (ar)
 **Country:** Select all 22 Arab countries you cover
 **Time Zone:** UTC+3 (Arabia Standard Time)
@@ -46,8 +46,8 @@ Fill in the following information:
 
 ### Step 4: RSS Feeds
 Add your main RSS feed URLs:
-- Main feed: https://osfoor.com/rss.xml (you'll need to create this)
-- Category feeds: https://osfoor.com/rss/politics.xml, etc.
+- Main feed: https://osfoor.news/rss.xml (you'll need to create this)
+- Category feeds: https://osfoor.news/rss/politics.xml, etc.
 
 ### Step 5: Verification
 Google will verify:
