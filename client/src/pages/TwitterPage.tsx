@@ -123,7 +123,7 @@ export default function TwitterPage() {
 
         {/* Trending Profiles Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">الحسابات الرائجة</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">الحسابات الرائجة</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {trendingProfiles.map((profile: TwitterProfile) => (
               <div key={profile.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
@@ -149,11 +149,11 @@ export default function TwitterPage() {
                     </div>
                   </div>
                   
-                  <h3 className="font-bold text-gray-900 text-lg mb-2" dir="ltr">
+                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-2" dir="ltr">
                     {profile.handle || `@${profile.username}`}
                   </h3>
                   
-                  <div className="flex items-center justify-center text-sm text-gray-600 mb-4 space-x-4 space-x-reverse">
+                  <div className="flex items-center justify-center text-sm text-gray-600 dark:text-gray-300 mb-4 space-x-4 space-x-reverse">
                     <span className="flex items-center">
                       <Users className="h-4 w-4 ml-1" />
                       {formatNumber(profile.followersCount || '0')} متابع
@@ -178,7 +178,7 @@ export default function TwitterPage() {
 
             {trendingProfiles.length === 0 && (
               <div className="col-span-full text-center py-8">
-                <p className="text-gray-500">لا توجد حسابات رائجة حالياً</p>
+                <p className="text-gray-500 dark:text-gray-400">لا توجد حسابات رائجة حالياً</p>
               </div>
             )}
           </div>
@@ -186,7 +186,7 @@ export default function TwitterPage() {
 
         {/* Trending Tweets Section */}
         <section>
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">التغريدات الرائجة</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">التغريدات الرائجة</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {trendingTweets.map((tweet: TwitterTweet) => (
               <div key={tweet.tweetId} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
@@ -215,7 +215,7 @@ export default function TwitterPage() {
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-semibold text-gray-900" dir="ltr">{tweet.handle || `@${tweet.username}`}</h3>
+                          <h3 className="font-semibold text-gray-900 dark:text-white" dir="ltr">{tweet.handle || `@${tweet.username}`}</h3>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-500">
                           <Calendar className="h-4 w-4" />
@@ -246,7 +246,7 @@ export default function TwitterPage() {
                   
 
                   {/* Engagement Stats */}
-                  <div className="flex items-center justify-between text-sm text-gray-500 pt-4 border-t border-gray-100">
+                  <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-100 dark:border-gray-700">
                     <div className="flex items-center gap-4">
                       <span className="flex items-center gap-1">
                         <Heart className="h-4 w-4" />
@@ -268,8 +268,8 @@ export default function TwitterPage() {
 
             {trendingTweets.length === 0 && (
               <div className="col-span-full text-center py-12">
-                <p className="text-gray-500 text-lg">لا توجد تغريدات رائجة حالياً</p>
-                <p className="text-gray-400 text-sm mt-2">تحقق مرة أخرى لاحقاً للحصول على أحدث المحتوى</p>
+                <p className="text-gray-500 dark:text-gray-400 text-lg">لا توجد تغريدات رائجة حالياً</p>
+                <p className="text-gray-400 dark:text-gray-500 text-sm mt-2">تحقق مرة أخرى لاحقاً للحصول على أحدث المحتوى</p>
               </div>
             )}
           </div>

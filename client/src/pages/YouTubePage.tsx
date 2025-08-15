@@ -84,7 +84,7 @@ export default function YouTubePage() {
 
         {/* Trending Channels Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">القنوات الرائجة</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">القنوات الرائجة</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {trendingChannels.map((channel: any) => (
               <div key={channel.channelId} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
@@ -100,7 +100,7 @@ export default function YouTubePage() {
                     />
                   </div>
                   
-                  <h3 className="font-bold text-gray-900 text-lg mb-4">
+                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-4">
                     {channel.nameAr || channel.name}
                   </h3>
                   
@@ -122,8 +122,8 @@ export default function YouTubePage() {
             <div className="text-center py-8">
               <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
                 <Users className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد قنوات متاحة حالياً</h3>
-                <p className="text-gray-600">جاري تحديث المحتوى، يرجى المحاولة لاحقاً</p>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">لا توجد قنوات متاحة حالياً</h3>
+                <p className="text-gray-600 dark:text-gray-300">جاري تحديث المحتوى، يرجى المحاولة لاحقاً</p>
               </div>
             </div>
           )}
@@ -131,7 +131,7 @@ export default function YouTubePage() {
 
         {/* Trending Videos Section */}
         <section>
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">الفيديوهات الرائجة</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">الفيديوهات الرائجة</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {trendingVideos.map((video: any) => (
               <div key={video.videoId} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
@@ -165,11 +165,11 @@ export default function YouTubePage() {
                 </div>
                 
                 <div className="p-4">
-                  <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 text-sm">
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2 text-sm">
                     {video.titleAr || video.title}
                   </h3>
                   
-                  <p className="text-sm text-gray-600 mb-3">
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
                     {video.channelName}
                   </p>
                   
@@ -183,8 +183,8 @@ export default function YouTubePage() {
             <div className="text-center py-12">
               <div className="bg-white dark:bg-gray-800 rounded-xl p-8 border border-gray-200 dark:border-gray-700">
                 <Play className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">لا توجد فيديوهات متاحة حالياً</h3>
-                <p className="text-gray-600">جاري تحديث المحتوى، يرجى المحاولة لاحقاً</p>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">لا توجد فيديوهات متاحة حالياً</h3>
+                <p className="text-gray-600 dark:text-gray-300">جاري تحديث المحتوى، يرجى المحاولة لاحقاً</p>
               </div>
             </div>
           )}
