@@ -5,6 +5,33 @@ import { setupVite, serveStatic, log } from "./vite";
 import { initSitemapGeneration } from "./sitemap-generator";
 
 const app = express();
+
+// SSL/HTTPS redirect middleware - MUST be first
+app.use((req, res, next) => {
+  // Skip SSL redirect in development
+  if (app.get("env") === "development") {
+    return next();
+  }
+
+  // Force HTTPS redirect
+  if (req.header('x-forwarded-proto') !== 'https') {
+    return res.redirect(301, `https://${req.header('host')}${req.url}`);
+  }
+  
+  // Redirect www to non-www for consistent domain
+  if (req.header('host') === 'www.osfoor.news') {
+    return res.redirect(301, `https://osfoor.news${req.url}`);
+  }
+  
+  // Set security headers for HTTPS
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
