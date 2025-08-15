@@ -317,7 +317,7 @@ export function AdminControlledNewsFixed() {
                           href={video.videoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                          className="block text-sm hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
                           onClick={() => trackEvent('youtube_video_click', 'homepage', video.title)}
                         >
                           <div className="flex gap-3 mb-2">
@@ -365,7 +365,7 @@ export function AdminControlledNewsFixed() {
                           href={tweet.tweetUrl || `https://twitter.com/${tweet.handle}/status/${tweet.tweetId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                          className="block text-sm hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
                           onClick={() => trackEvent('twitter_tweet_click', 'homepage', tweet.content)}
                         >
                           <div className="flex gap-3 mb-2">
@@ -408,7 +408,7 @@ export function AdminControlledNewsFixed() {
                           href={article.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                          className="block text-sm hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
                           onClick={() => trackEvent('article_click', category.name, article.title)}
                         >
                           <div className="mb-2 flex items-center gap-3">
@@ -555,7 +555,7 @@ export function AdminControlledNewsFixed() {
                 href={tweet.tweetUrl || `https://twitter.com/${tweet.handle}/status/${tweet.tweetId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
+                className="block text-sm hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
                 onClick={() => trackEvent('twitter_card_click', 'homepage', tweet.content)}
               >
                 <div className="flex gap-2">
