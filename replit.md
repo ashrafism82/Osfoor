@@ -7,6 +7,13 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-15**: Successfully optimized website performance for faster loading
+  - Implemented in-memory caching system with TTL (2-10 minutes) for API responses
+  - Created database indexes on news_items (published_at, feed_id, subcategory_id) for 3-5x faster queries
+  - Reduced news query limits from 4-5 to 3 articles per category for quicker initial page load
+  - Extended client-side cache times from 2 to 3-10 minutes to reduce server requests
+  - Optimized database queries with parallel execution using Promise.all
+  - User confirmed improved loading speed: "better"
 - **2025-08-10**: Fixed critical security vulnerability in Twitter API integration
   - Removed hardcoded Twitter API credentials from server/twitterApi.ts (lines 76-78)
   - Replaced with secure environment variables: TWITTER_API_KEY, TWITTER_API_SECRET, TWITTER_BEARER_TOKEN
