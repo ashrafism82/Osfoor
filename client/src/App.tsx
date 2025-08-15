@@ -24,9 +24,6 @@ import HealthPage from "@/pages/HealthPage";
 import CulturePage from "@/pages/CulturePage";
 import PoliticsPage from "@/pages/PoliticsPage";
 import CountriesPage from "@/pages/CountriesPage";
-import DashboardPage from "@/pages/DashboardPage";
-import UserSettingsPage from "@/pages/UserSettingsPage";
-import ProfilePage from "@/pages/ProfilePage";
 import ContactUsPage from "@/pages/ContactUsPage";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import TermsOfServicePage from "@/pages/TermsOfServicePage";
@@ -179,9 +176,6 @@ function Router() {
       <Route path="/countries/yemen">
         {() => <CountryPage countryId="yemen" />}
       </Route>
-      <Route path="/dashboard" component={DashboardPage} />
-      <Route path="/settings" component={UserSettingsPage} />
-      <Route path="/profile" component={ProfilePage} />
       <Route path="/contact" component={ContactUsPage} />
       <Route path="/privacy" component={PrivacyPolicyPage} />
       <Route path="/terms" component={TermsOfServicePage} />

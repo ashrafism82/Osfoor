@@ -7,6 +7,13 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-15**: Removed user login system for next build phase
+  - Deleted /dashboard, /profile, and /settings routes from the application
+  - Dropped users table and all user-related database tables (user_experiments, experiment_ratings, experiment_feedback)
+  - Cleaned up schema.ts removing all user type definitions and relations
+  - Removed user authentication endpoints from backend while preserving admin authentication
+  - Admin panel remains fully functional with separate authentication system
+  - User login and customization features will be added in the next build phase
 - **2025-08-15**: Successfully optimized website performance for faster loading
   - Implemented in-memory caching system with TTL (2-10 minutes) for API responses
   - Created database indexes on news_items (published_at, feed_id, subcategory_id) for 3-5x faster queries

@@ -15,19 +15,8 @@ import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: varchar("username", { length: 100 }).notNull().unique(),
-  email: varchar("email", { length: 255 }).notNull().unique(),
-  password: text("password").notNull(),
-  isAuthenticated: boolean("is_authenticated").default(false),
-  preferences: json("preferences").$type<{
-    categories: string[];
-    countries: string[];
-    language: string;
-  }>(),
-  createdAt: timestamp("created_at").defaultNow(),
-});
+// User login system removed - will be added in next build phase
+// Only admin authentication remains active
 
 // Admin Users Table with Role-Based Access Control
 export const adminUsers = pgTable("admin_users", {
@@ -213,11 +202,7 @@ export const adminSettings = pgTable("admin_settings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  email: true,
-  password: true,
-});
+// User login schema removed - will be added in next build phase
 
 export const insertAdminUserSchema = createInsertSchema(adminUsers).pick({
   fullName: true,
@@ -456,87 +441,18 @@ export const experiments = pgTable("experiments", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const userExperiments = pgTable("user_experiments", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
-  experimentId: integer("experiment_id").notNull().references(() => experiments.id),
-  isEnabled: boolean("is_enabled").default(true),
-  enabledAt: timestamp("enabled_at").defaultNow(),
-  lastUsed: timestamp("last_used"),
-});
+// User experiments tables removed - will be added in next build phase
+// These tables will handle user-specific experiment preferences and feedback
 
-export const experimentRatings = pgTable("experiment_ratings", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
-  experimentId: integer("experiment_id").notNull().references(() => experiments.id),
-  rating: integer("rating").notNull(), // 1-5 stars
-  comment: text("comment"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const experimentFeedback = pgTable("experiment_feedback", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
-  experimentId: integer("experiment_id").notNull().references(() => experiments.id),
-  feedbackType: varchar("feedback_type", { length: 50 }).notNull(), // bug, suggestion, general
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description").notNull(),
-  priority: varchar("priority", { length: 20 }).default("medium"), // low, medium, high
-  status: varchar("status", { length: 20 }).default("open"), // open, in-progress, resolved
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Experiment Relations
+// Experiment Relations - simplified without user dependencies
 export const experimentsRelations = relations(experiments, ({ many }) => ({
-  userExperiments: many(userExperiments),
-  ratings: many(experimentRatings),
-  feedback: many(experimentFeedback),
-}));
-
-export const userExperimentsRelations = relations(userExperiments, ({ one }) => ({
-  user: one(users, {
-    fields: [userExperiments.userId],
-    references: [users.id],
-  }),
-  experiment: one(experiments, {
-    fields: [userExperiments.experimentId],
-    references: [experiments.id],
-  }),
-}));
-
-export const experimentRatingsRelations = relations(experimentRatings, ({ one }) => ({
-  user: one(users, {
-    fields: [experimentRatings.userId],
-    references: [users.id],
-  }),
-  experiment: one(experiments, {
-    fields: [experimentRatings.experimentId],
-    references: [experiments.id],
-  }),
-}));
-
-export const experimentFeedbackRelations = relations(experimentFeedback, ({ one }) => ({
-  user: one(users, {
-    fields: [experimentFeedback.userId],
-    references: [users.id],
-  }),
-  experiment: one(experiments, {
-    fields: [experimentFeedback.experimentId],
-    references: [experiments.id],
-  }),
+  // User relations will be added in next build phase
 }));
 
 // Experiment Type definitions
 export type Experiment = typeof experiments.$inferSelect;
 export type InsertExperiment = typeof experiments.$inferInsert;
-export type UserExperiment = typeof userExperiments.$inferSelect;
-export type InsertUserExperiment = typeof userExperiments.$inferInsert;
-export type ExperimentRating = typeof experimentRatings.$inferSelect;
-export type InsertExperimentRating = typeof experimentRatings.$inferInsert;
-export type ExperimentFeedback = typeof experimentFeedback.$inferSelect;
-export type InsertExperimentFeedback = typeof experimentFeedback.$inferInsert;
+// User experiment types will be added in next build phase
 
 // Email subscriptions table
 export const emailSubscriptions = pgTable("email_subscriptions", {
@@ -661,10 +577,7 @@ export const blogPostsRelations = relations(blogPosts, ({ one, many }) => ({
     fields: [blogPosts.categoryId],
     references: [blogCategories.id],
   }),
-  author: one(users, {
-    fields: [blogPosts.authorId],
-    references: [users.id],
-  }),
+  // Author relation removed - will be added with user system in next build
   postTags: many(blogPostTags),
 }));
 
@@ -962,8 +875,7 @@ export const insertAdminSettingsSchema = createInsertSchema(adminSettings).pick(
   cacheDuration: true,
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+// User types removed - will be added in next build phase
 export type Category = typeof categories.$inferSelect;
 export type Subcategory = typeof subcategories.$inferSelect;
 export type RssFeed = typeof rssFeeds.$inferSelect;

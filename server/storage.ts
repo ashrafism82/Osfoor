@@ -1,5 +1,4 @@
 import {
-  users,
   adminUsers,
   adminSessions,
   rolePermissions,
@@ -15,8 +14,6 @@ import {
   experiments,
   navigationItems,
   pageTemplates,
-  type User,
-  type InsertUser,
   type AdminUser,
   type InsertAdminUser,
   type AdminSession,
@@ -55,12 +52,8 @@ import { eq, desc, asc, sql, like, and, or } from "drizzle-orm";
 import { isNull, inArray } from "drizzle-orm";
 
 // Storage interface - Admin panel is single source of truth
+// User login system removed - will be added in next build phase
 export interface IStorage {
-  // User operations
-  getUser(id: number): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-  
   // Admin User operations
   getAdminUsers(): Promise<AdminUser[]>;
   getAdminUser(id: number): Promise<AdminUser | undefined>;
@@ -282,20 +275,7 @@ class DatabaseStorage implements IStorage {
   }
 
   // User operations
-  async getUser(id: number): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user || undefined;
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user || undefined;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
-    return user;
-  }
+  // User methods removed - will be added in next build phase
 
   // Admin User operations
   async getAdminUsers(): Promise<AdminUser[]> {
