@@ -614,7 +614,7 @@ export default function AdManagementPageNew() {
                       name="categoryId"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>استهداف فئة (اختياري)</FormLabel>
+                          <FormLabel>استهداف (اختياري) - اختر الصفحة أو الفئة</FormLabel>
                           <Select 
                             onValueChange={(value) => {
                               if (value === 'all') {
@@ -645,8 +645,10 @@ export default function AdManagementPageNew() {
                             </FormControl>
                             <SelectContent>
                               <SelectItem value="all">الصفحة الرئيسية</SelectItem>
-                              <SelectItem value="youtube">يوتيوب</SelectItem>
-                              <SelectItem value="twitter">تويتر</SelectItem>
+                              <div className="px-2 py-1.5 text-xs font-semibold text-gray-500 bg-gray-50 dark:bg-gray-800">صفحات التواصل الاجتماعي</div>
+                              <SelectItem value="youtube">📺 يوتيوب</SelectItem>
+                              <SelectItem value="twitter">🐦 تويتر</SelectItem>
+                              <div className="px-2 py-1.5 text-xs font-semibold text-gray-500 bg-gray-50 dark:bg-gray-800">فئات الأخبار</div>
                               {categories.map((category: any) => (
                                 <SelectItem key={category.id} value={category.id.toString()}>
                                   {category.nameAr}
