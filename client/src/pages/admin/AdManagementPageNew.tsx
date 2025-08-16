@@ -617,6 +617,7 @@ export default function AdManagementPageNew() {
                           <FormLabel>استهداف (اختياري) - اختر الصفحة أو الفئة</FormLabel>
                           <Select 
                             onValueChange={(value) => {
+                              console.log('Selected value:', value);
                               if (value === 'all') {
                                 field.onChange(undefined);
                                 form.setValue('targetPages', undefined);
