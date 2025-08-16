@@ -72,22 +72,8 @@ export default function AdManagementPageNew() {
 
   // Fetch categories for targeting - only visible categories
   const { data: categories = [] } = useQuery({
-    queryKey: ['/api/admin/all-categories'],
-    queryFn: async () => {
-      const response = await fetch('/api/admin/all-categories');
-      const data = await response.json();
-      // Filter only category type items that have pages, excluding Entertainment
-      return data.filter((item: any) => 
-        item.type === 'category' && 
-        item.nameAr && 
-        item.name !== 'Entertainment' && // Exclude entertainment by name
-        item.nameAr !== 'ترفيه' // Also exclude by Arabic name
-      ).map((cat: any) => ({
-        id: parseInt(cat.id.replace('category-', '')),
-        name: cat.name,
-        nameAr: cat.nameAr
-      }));
-    },
+    queryKey: ['/api/admin/categories'],
+    queryFn: () => fetch('/api/admin/categories').then(res => res.json()),
   });
 
   // Fetch countries for targeting - with Arabic names
