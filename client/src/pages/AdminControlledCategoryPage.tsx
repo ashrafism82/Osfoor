@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { AdminCategoryPage } from "@/components/AdminCategoryPage";
+import { BottomAdBanner } from "@/components/AdBanner";
 
 interface AdminControlledCategoryPageProps {
   category: string;
@@ -42,6 +43,20 @@ export default function AdminControlledCategoryPage({ category }: AdminControlle
           />
         </section>
 
+        {/* Bottom Ad Banner for Category */}
+        <section className="mb-12">
+          <BottomAdBanner categoryId={
+            category === 'politics' ? 1 :
+            category === 'sports' ? 2 :
+            category === 'technology' ? 3 :
+            category === 'business' ? 4 :
+            category === 'health' ? 5 :
+            category === 'entertainment' ? 6 :
+            category === 'religion' ? 7 :
+            category === 'science' ? 8 :
+            category === 'culture' ? 9 : 1
+          } />
+        </section>
 
       </main>
       

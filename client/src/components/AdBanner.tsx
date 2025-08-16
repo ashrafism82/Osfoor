@@ -89,7 +89,13 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
   // Only sponsor card is clickable
 
   // Handle sponsored ads differently - they appear as yellow news cards, not banner ads
-  if (isLoading || !selectedAd) {
+  if (isLoading) {
+    return null;
+  }
+  
+  // Show debug info if no ad found
+  if (!selectedAd) {
+    console.log(`No ad found for type: ${adType}, categoryId: ${categoryId}, countryId: ${countryId}`);
     return null;
   }
   
@@ -221,23 +227,25 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
       return (
         <div className={`w-full ${className}`}>
           <div 
-            className="relative overflow-hidden rounded-lg cursor-pointer group transition-all duration-300 hover:shadow-lg h-32 md:h-40"
+            className="relative overflow-hidden rounded-lg cursor-pointer group transition-all duration-300 hover:shadow-lg bg-gray-100 dark:bg-gray-800"
+            style={{ height: '160px', minHeight: '160px' }}
             onClick={handleAdClick}
           >
             {selectedAd.imageUrl && (
               <>
                 {isBannerVideo ? (
                   <video
-                    className="w-full h-full object-cover"
-                    style={{ position: 'absolute', top: 0, left: 0 }}
+                    src={selectedAd.imageUrl}
+                    className="absolute inset-0 w-full h-full object-cover"
                     autoPlay
                     muted
                     loop
                     playsInline
-                    preload="metadata"
-                    poster={selectedAd.imageUrl.replace('.mp4', '.jpg').replace('.webm', '.jpg').replace('.mov', '.jpg').replace('.avi', '.jpg')}
+                    controls={false}
                     onLoadedData={(e) => {
                       console.log('Banner video loaded successfully');
+                      const video = e.target as HTMLVideoElement;
+                      video.play().catch(err => console.log('Video autoplay blocked:', err));
                     }}
                     onError={(e) => {
                       console.error('Banner video failed to load:', selectedAd.imageUrl);
@@ -245,17 +253,14 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                       const videoElement = e.target as HTMLVideoElement;
                       videoElement.style.display = 'none';
                       const parent = videoElement.parentElement;
-                      if (parent) {
+                      if (parent && !parent.querySelector('.fallback-ad')) {
                         const fallbackDiv = document.createElement('div');
-                        fallbackDiv.className = 'absolute inset-0 bg-gray-200 dark:bg-gray-700 flex items-center justify-center';
-                        fallbackDiv.innerHTML = '<span class="text-gray-500">إعلان</span>';
+                        fallbackDiv.className = 'fallback-ad absolute inset-0 bg-gradient-to-r from-orange-500 to-orange-600 flex items-center justify-center';
+                        fallbackDiv.innerHTML = '<span class="text-white text-xl font-bold">إعلان</span>';
                         parent.appendChild(fallbackDiv);
                       }
                     }}
-                  >
-                    <source src={selectedAd.imageUrl} type={`video/${selectedAd.imageUrl.split('.').pop()}`} />
-                    Your browser does not support video.
-                  </video>
+                  />
                 ) : (
                   <img 
                     src={selectedAd.imageUrl}
