@@ -156,6 +156,7 @@ export interface IStorage {
   getAdBannersByCountry(countryId: number): Promise<AdBanner[]>;
   getActiveAdBanners(adType?: string): Promise<AdBanner[]>;
   getFilteredAdBanners(adType: string, categoryId?: number, countryId?: number): Promise<AdBanner[]>;
+  getUnrestrictedAdBanners(adType: string): Promise<AdBanner[]>;
   getAdBannerById(id: number): Promise<AdBanner | undefined>;
   createAdBanner(adBanner: InsertAdBanner): Promise<AdBanner>;
   updateAdBanner(id: number, updates: Partial<InsertAdBanner>): Promise<AdBanner | undefined>;
@@ -1254,6 +1255,18 @@ class DatabaseStorage implements IStorage {
     
     return await db.select().from(adBanners)
       .where(and(...conditions))
+      .orderBy(desc(adBanners.createdAt));
+  }
+
+  async getUnrestrictedAdBanners(adType: string): Promise<AdBanner[]> {
+    // Only return ads with NO category or country restrictions
+    return await db.select().from(adBanners)
+      .where(and(
+        eq(adBanners.isActive, true),
+        eq(adBanners.adType, adType),
+        isNull(adBanners.categoryId),
+        isNull(adBanners.countryId)
+      ))
       .orderBy(desc(adBanners.createdAt));
   }
 

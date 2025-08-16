@@ -3178,12 +3178,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get filtered ads based on provided parameters
       let ads;
-      if (categoryId) {
-        ads = await storage.getFilteredAdBanners(type, categoryId, undefined);
-      } else if (countryId) {
-        ads = await storage.getFilteredAdBanners(type, undefined, countryId);
+      if (categoryId || countryId) {
+        // If specific category or country is requested, get ads that match
+        ads = await storage.getFilteredAdBanners(type, categoryId, countryId);
       } else {
-        ads = await storage.getActiveAdBanners(type);
+        // If no category/country specified (like homepage), only get ads with NO category/country restrictions
+        ads = await storage.getUnrestrictedAdBanners(type);
       }
       
       res.json(ads);
