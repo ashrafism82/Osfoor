@@ -7,6 +7,11 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-16**: Fixed homepage ad targeting system
+  - Corrected ad display logic so homepage only shows ads explicitly targeted to it
+  - Ads with NULL categoryId and countryId are now properly recognized as homepage-targeted
+  - Admin panel dropdown shows "الصفحة الرئيسية" (Homepage) option for targeting homepage
+  - Verified system works: created test ad, displayed on homepage, removed successfully via admin panel
 - **2025-08-15**: Removed user login system for next build phase
   - Deleted /dashboard, /profile, and /settings routes from the application
   - Dropped users table and all user-related database tables (user_experiments, experiment_ratings, experiment_feedback)
