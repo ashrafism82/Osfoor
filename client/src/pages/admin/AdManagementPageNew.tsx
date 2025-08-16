@@ -20,7 +20,7 @@ import type { AdBanner } from "@shared/schema";
 import { AdPreview } from "../../components/AdPreview";
 
 const adFormSchema = z.object({
-  adType: z.enum(['top', 'bottom', 'background', 'sponsored']),
+  adType: z.enum(['top', 'bottom', 'background', 'native']), // Changed 'sponsored' to 'native'
   imageUrl: z.string().optional(),
   title: z.string().optional(),
   headline: z.string().default("المحتوى المدعوم"),
@@ -67,13 +67,26 @@ export default function AdManagementPageNew() {
     queryFn: () => fetch('/api/admin/ads').then(res => res.json()),
   });
 
-  // Fetch categories for targeting
+  // Fetch categories for targeting - only visible categories
   const { data: categories = [] } = useQuery({
-    queryKey: ['/api/admin/categories'],
-    queryFn: () => fetch('/api/admin/categories').then(res => res.json()),
+    queryKey: ['/api/admin/all-categories'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/all-categories');
+      const data = await response.json();
+      // Filter only category type items that have pages
+      return data.filter((item: any) => 
+        item.type === 'category' && 
+        item.nameAr && 
+        item.id !== 'category-6' // Exclude entertainment which was deleted
+      ).map((cat: any) => ({
+        id: parseInt(cat.id.replace('category-', '')),
+        name: cat.name,
+        nameAr: cat.nameAr
+      }));
+    },
   });
 
-  // Fetch countries for targeting
+  // Fetch countries for targeting - with Arabic names
   const { data: countries = [] } = useQuery({
     queryKey: ['/api/admin/countries'],
     queryFn: () => fetch('/api/admin/countries').then(res => res.json()),
@@ -170,7 +183,8 @@ export default function AdManagementPageNew() {
       'top': 'إعلان علوي',
       'bottom': 'إعلان سفلي', 
       'background': 'إعلان خلفية',
-      'sponsored': 'إعلان مدعوم'
+      'native': 'إعلان مدعوم',
+      'sponsored': 'إعلان مدعوم' // Keep for backward compatibility
     };
     return labels[type as keyof typeof labels] || type;
   };
@@ -257,7 +271,7 @@ export default function AdManagementPageNew() {
                             <SelectItem value="top">إعلان علوي</SelectItem>
                             <SelectItem value="bottom">إعلان سفلي</SelectItem>
                             <SelectItem value="background">إعلان خلفية</SelectItem>
-                            <SelectItem value="sponsored">إعلان مدعوم</SelectItem>
+                            <SelectItem value="native">إعلان مدعوم</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -361,8 +375,8 @@ export default function AdManagementPageNew() {
                     </Card>
                   )}
 
-                  {/* Sponsored Ad Fields (text-based) - Matching existing native ads design */}
-                  {form.watch('adType') === 'sponsored' ? (
+                  {/* Native/Sponsored Ad Fields (text-based) - Matching existing native ads design */}
+                  {form.watch('adType') === 'native' ? (
                     <div className="space-y-6" dir="rtl">
                       <div className="text-sm text-gray-600 dark:text-gray-400 text-right">
                         أضف محتوى مدعوم جديد (المحتوى المدعوم) لعرضه في الموقع
@@ -518,8 +532,8 @@ export default function AdManagementPageNew() {
                     />
                   )}
 
-                  {/* Link URL - only for visual ads (not sponsored) */}
-                  {form.watch('adType') !== 'sponsored' && (
+                  {/* Link URL - only for visual ads (not native/sponsored) */}
+                  {form.watch('adType') !== 'native' && (
                     <FormField
                       control={form.control}
                       name="linkUrl"
@@ -606,7 +620,7 @@ export default function AdManagementPageNew() {
                             <SelectContent>
                               {countries.map((country: any) => (
                                 <SelectItem key={country.id} value={country.id.toString()}>
-                                  {country.name}
+                                  {country.nameAr || country.name}
                                 </SelectItem>
                               ))}
                             </SelectContent>

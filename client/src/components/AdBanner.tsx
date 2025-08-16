@@ -107,8 +107,6 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
         selectedAd.imageUrl.includes('.avi')
       );
       
-
-      
       const contrastValue = selectedAd.backgroundContrast || 85;
       
       return (
@@ -118,9 +116,10 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
               {/* Background image/video - behind content */}
               {isVideo ? (
                 <video
-                  className="fixed inset-0 w-full h-full object-cover"
+                  className="fixed inset-0 w-full h-full object-cover pointer-events-none"
                   style={{
                     zIndex: -1,
+                    position: 'fixed',
                     top: 0,
                     left: 0,
                     width: '100vw',
@@ -131,25 +130,42 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
                   muted
                   loop
                   playsInline
-                  preload="auto"
+                  preload="metadata"
+                  onLoadedData={() => {
+                    console.log('Background video loaded successfully');
+                  }}
                   onError={(e) => {
                     console.error('Video background failed to load:', selectedAd.imageUrl);
+                    // Hide video and show fallback
+                    const video = e.target as HTMLVideoElement;
+                    video.style.display = 'none';
                   }}
                 >
-                  <source src={selectedAd.imageUrl} type="video/mp4" />
+                  <source src={selectedAd.imageUrl} type={`video/${selectedAd.imageUrl.split('.').pop()}`} />
                   Your browser does not support video backgrounds.
                 </video>
               ) : (
                 <div 
-                  className="fixed inset-0 z-[-1] bg-cover bg-center bg-no-repeat"
+                  className="fixed inset-0 pointer-events-none"
                   style={{
+                    zIndex: -1,
                     backgroundImage: `url(${selectedAd.imageUrl})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
                     backgroundAttachment: 'fixed'
                   }}
                 />
               )}
               
-              {/* Background ads are not clickable - only sponsor card is clickable */}
+              {/* Overlay for contrast */}
+              <div 
+                className="fixed inset-0 pointer-events-none"
+                style={{
+                  zIndex: -1,
+                  backgroundColor: 'rgba(255, 255, 255, ' + (contrastValue / 100) + ')'
+                }}
+              />
             </>
           )}
           
@@ -210,24 +226,43 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
               <>
                 {isBannerVideo ? (
                   <video
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="w-full h-full object-cover"
+                    style={{ position: 'absolute', top: 0, left: 0 }}
                     autoPlay
                     muted
                     loop
                     playsInline
-                    preload="auto"
+                    preload="metadata"
+                    poster={selectedAd.imageUrl.replace('.mp4', '.jpg').replace('.webm', '.jpg').replace('.mov', '.jpg').replace('.avi', '.jpg')}
+                    onLoadedData={(e) => {
+                      console.log('Banner video loaded successfully');
+                    }}
                     onError={(e) => {
                       console.error('Banner video failed to load:', selectedAd.imageUrl);
+                      // Fallback to a placeholder image if video fails
+                      const videoElement = e.target as HTMLVideoElement;
+                      videoElement.style.display = 'none';
+                      const parent = videoElement.parentElement;
+                      if (parent) {
+                        const fallbackDiv = document.createElement('div');
+                        fallbackDiv.className = 'absolute inset-0 bg-gray-200 dark:bg-gray-700 flex items-center justify-center';
+                        fallbackDiv.innerHTML = '<span class="text-gray-500">إعلان</span>';
+                        parent.appendChild(fallbackDiv);
+                      }
                     }}
                   >
-                    <source src={selectedAd.imageUrl} type="video/mp4" />
+                    <source src={selectedAd.imageUrl} type={`video/${selectedAd.imageUrl.split('.').pop()}`} />
                     Your browser does not support video.
                   </video>
                 ) : (
-                  <div 
-                    className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
-                    style={{
-                      backgroundImage: `url(${selectedAd.imageUrl})`
+                  <img 
+                    src={selectedAd.imageUrl}
+                    alt="Advertisement"
+                    className="w-full h-full object-cover"
+                    style={{ position: 'absolute', top: 0, left: 0 }}
+                    onError={(e) => {
+                      console.error('Banner image failed to load:', selectedAd.imageUrl);
+                      (e.target as HTMLImageElement).src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2VlZSIvPjx0ZXh0IHRleHQtYW5jaG9yPSJtaWRkbGUiIHg9IjIwMCIgeT0iMTAwIiBzdHlsZT0iZmlsbDojYWFhO2ZvbnQtd2VpZ2h0OmJvbGQ7Zm9udC1zaXplOjE5cHg7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7ZG9taW5hbnQtYmFzZWxpbmU6Y2VudHJhbCI+2KXYudmE2KfZhg==</text></svg>';
                     }}
                   />
                 )}
