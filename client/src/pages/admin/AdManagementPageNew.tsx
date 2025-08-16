@@ -632,8 +632,8 @@ export default function AdManagementPageNew() {
                             </FormControl>
                             <SelectContent>
                               <SelectItem value="all">الصفحة الرئيسية</SelectItem>
-                              <SelectItem value="youtube">📺 يوتيوب</SelectItem>
-                              <SelectItem value="twitter">🐦 تويتر</SelectItem>
+                              <SelectItem value="youtube">YouTube</SelectItem>
+                              <SelectItem value="twitter">Twitter</SelectItem>
                               {categories.map((category: any) => (
                                 <SelectItem key={category.id} value={category.id.toString()}>
                                   {category.nameAr}
