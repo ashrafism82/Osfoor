@@ -903,14 +903,19 @@ export const adBanners = pgTable("ad_banners", {
   title: text("title"), // Title for sponsored ads
   headline: text("headline").default("المحتوى المدعوم"), // Headline for sponsored ads section
   url: text("url"), // URL for sponsored ads
-  adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "background", "sponsored"
+  
+  // Native ad content for special pages
+  youtubeVideoUrl: text("youtube_video_url"), // YouTube video URL for native ads on /youtube page
+  tweetUrl: text("tweet_url"), // Tweet URL for native ads on /twitter page
+  
+  adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "background", "native"
   position: varchar("position", { length: 20 }).default("top"), // For banners: "top" or "bottom"
   
   // Targeting options
   categoryId: integer("category_id").references(() => categories.id),
   countryId: integer("country_id").references(() => countries.id),
   subcategoryId: integer("subcategory_id").references(() => subcategories.id),
-  targetPages: text("target_pages").array().default([]), // Specific pages to show on
+  targetPages: text("target_pages").array().default([]), // Specific pages to show on (['youtube', 'twitter'])
   
   // Ad content and styling
   backgroundColor: varchar("background_color", { length: 7 }).default("#EC4E20"),
@@ -986,6 +991,8 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   title: true,
   headline: true,
   url: true,
+  youtubeVideoUrl: true,
+  tweetUrl: true,
   adType: true,
   position: true,
   categoryId: true,

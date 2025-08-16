@@ -25,8 +25,11 @@ const adFormSchema = z.object({
   title: z.string().optional(),
   headline: z.string().default("المحتوى المدعوم"),
   url: z.string().url("يجب أن يكون رابط صحيح").optional().or(z.literal("")),
+  youtubeVideoUrl: z.string().optional(), // YouTube video URL for native ads
+  tweetUrl: z.string().optional(), // Tweet URL for native ads
   categoryId: z.coerce.number().optional(),
   countryId: z.coerce.number().optional(),
+  targetPages: z.array(z.string()).optional(), // ['youtube', 'twitter']
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   sponsorLogo: z.string().optional(),
@@ -160,8 +163,11 @@ export default function AdManagementPageNew() {
       title: ad.title || '',
       headline: ad.headline || 'المحتوى المدعوم',
       url: ad.url || '',
+      youtubeVideoUrl: ad.youtubeVideoUrl || '',
+      tweetUrl: ad.tweetUrl || '',
       categoryId: ad.categoryId || undefined,
       countryId: ad.countryId || undefined,
+      targetPages: ad.targetPages || undefined,
       startDate: ad.startDate ? new Date(ad.startDate).toISOString().split('T')[0] : '',
       endDate: ad.endDate ? new Date(ad.endDate).toISOString().split('T')[0] : '',
       sponsorLogo: ad.sponsorLogo || '',
@@ -376,7 +382,7 @@ export default function AdManagementPageNew() {
                     </Card>
                   )}
 
-                  {/* Native/Sponsored Ad Fields (text-based) - Matching existing native ads design */}
+                  {/* Native/Sponsored Ad Fields (text-based or YouTube/Twitter specific) */}
                   {form.watch('adType') === 'native' ? (
                     <div className="space-y-6" dir="rtl">
                       <div className="text-sm text-gray-600 dark:text-gray-400 text-right">
@@ -384,62 +390,107 @@ export default function AdManagementPageNew() {
                       </div>
                       
                       <div className="space-y-4">
-                        <FormField
-                          control={form.control}
-                          name="title"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-right block text-gray-700 dark:text-gray-300">العنوان</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  {...field} 
-                                  placeholder="عنوان المحتوى المدعوم"
-                                  className="text-right"
-                                  dir="rtl"
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+                        {/* YouTube Video URL field for YouTube page targeting */}
+                        {form.watch('targetPages')?.includes('youtube') ? (
+                          <FormField
+                            control={form.control}
+                            name="youtubeVideoUrl"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-right block text-gray-700 dark:text-gray-300">رابط فيديو يوتيوب</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    {...field} 
+                                    placeholder="https://www.youtube.com/watch?v=..."
+                                    className="text-left"
+                                    dir="ltr"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        ) : form.watch('targetPages')?.includes('twitter') ? (
+                          /* Tweet URL field for Twitter page targeting */
+                          <FormField
+                            control={form.control}
+                            name="tweetUrl"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-right block text-gray-700 dark:text-gray-300">رابط التغريدة</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    {...field} 
+                                    placeholder="https://twitter.com/user/status/..."
+                                    className="text-left"
+                                    dir="ltr"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        ) : (
+                          /* Default text-based native ad fields */
+                          <>
+                            <FormField
+                              control={form.control}
+                              name="title"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-right block text-gray-700 dark:text-gray-300">العنوان</FormLabel>
+                                  <FormControl>
+                                    <Input 
+                                      {...field} 
+                                      placeholder="عنوان المحتوى المدعوم"
+                                      className="text-right"
+                                      dir="rtl"
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
 
-                        <FormField
-                          control={form.control}
-                          name="headline"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-right block text-gray-700 dark:text-gray-300">عنوان القسم</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  {...field} 
-                                  placeholder="المحتوى المدعوم"
-                                  className="text-right"
-                                  dir="rtl"
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        
-                        <FormField
-                          control={form.control}
-                          name="url"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-right block text-gray-700 dark:text-gray-300">الرابط</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  {...field} 
-                                  placeholder="https://example.com"
-                                  className="text-left"
-                                  dir="ltr"
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+                            <FormField
+                              control={form.control}
+                              name="headline"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-right block text-gray-700 dark:text-gray-300">عنوان القسم</FormLabel>
+                                  <FormControl>
+                                    <Input 
+                                      {...field} 
+                                      placeholder="المحتوى المدعوم"
+                                      className="text-right"
+                                      dir="rtl"
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            
+                            <FormField
+                              control={form.control}
+                              name="url"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="text-right block text-gray-700 dark:text-gray-300">الرابط</FormLabel>
+                                  <FormControl>
+                                    <Input 
+                                      {...field} 
+                                      placeholder="https://example.com"
+                                      className="text-left"
+                                      dir="ltr"
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </>
+                        )}
                       </div>
                     </div>
                   ) : (
@@ -566,14 +617,25 @@ export default function AdManagementPageNew() {
                           <FormLabel>استهداف فئة (اختياري)</FormLabel>
                           <Select 
                             onValueChange={(value) => {
-                              const newValue = value === 'all' ? undefined : parseInt(value);
-                              field.onChange(newValue);
-                              // Clear country selection when category is selected
-                              if (newValue) {
+                              if (value === 'all') {
+                                field.onChange(undefined);
+                                form.setValue('targetPages', undefined);
+                              } else if (value === 'youtube' || value === 'twitter') {
+                                field.onChange(undefined);
+                                form.setValue('targetPages', [value]);
+                                form.setValue('countryId', undefined);
+                              } else {
+                                const newValue = parseInt(value);
+                                field.onChange(newValue);
+                                form.setValue('targetPages', undefined);
                                 form.setValue('countryId', undefined);
                               }
                             }} 
-                            value={field.value?.toString() || 'all'}
+                            value={
+                              form.watch('targetPages')?.includes('youtube') ? 'youtube' :
+                              form.watch('targetPages')?.includes('twitter') ? 'twitter' :
+                              field.value?.toString() || 'all'
+                            }
                             disabled={!!form.watch('countryId')}
                           >
                             <FormControl>
@@ -583,6 +645,8 @@ export default function AdManagementPageNew() {
                             </FormControl>
                             <SelectContent>
                               <SelectItem value="all">الصفحة الرئيسية</SelectItem>
+                              <SelectItem value="youtube">يوتيوب</SelectItem>
+                              <SelectItem value="twitter">تويتر</SelectItem>
                               {categories.map((category: any) => (
                                 <SelectItem key={category.id} value={category.id.toString()}>
                                   {category.nameAr}

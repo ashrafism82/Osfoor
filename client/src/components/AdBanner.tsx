@@ -7,19 +7,21 @@ interface AdBannerProps {
   adType: string;
   categoryId?: number;
   countryId?: number;
+  targetPage?: string;
   className?: string;
 }
 
-export function AdBannerComponent({ adType, categoryId, countryId, className = "" }: AdBannerProps) {
+export function AdBannerComponent({ adType, categoryId, countryId, targetPage, className = "" }: AdBannerProps) {
   // Build query parameters for filtering
   const queryParams = new URLSearchParams();
   if (categoryId) queryParams.append('categoryId', categoryId.toString());
   if (countryId) queryParams.append('countryId', countryId.toString());
+  if (targetPage) queryParams.append('targetPage', targetPage);
   const queryString = queryParams.toString() ? `?${queryParams.toString()}` : '';
   
   // Fetch active ads by type with filtering
   const { data: ads = [], isLoading } = useQuery({
-    queryKey: ["/api/ads/active", adType, categoryId, countryId],
+    queryKey: ["/api/ads/active", adType, categoryId, countryId, targetPage],
     queryFn: () => fetch(`/api/ads/active/${adType}${queryString}`).then(res => res.json()),
     refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
     staleTime: 0, // Force fresh data
@@ -347,4 +349,9 @@ export const AdCard = (props: Omit<AdBannerProps, 'adType'>) => (
 
 export const BackgroundAd = (props: Omit<AdBannerProps, 'adType'>) => (
   <AdBannerComponent {...props} adType="background" />
+);
+
+// Generic AdBanner export that takes adType directly
+export const AdBanner = ({ type, ...props }: { type: string } & Omit<AdBannerProps, 'adType'>) => (
+  <AdBannerComponent {...props} adType={type} />
 );

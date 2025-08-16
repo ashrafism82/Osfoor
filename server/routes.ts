@@ -3175,14 +3175,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { type } = req.params;
       const categoryId = req.query.categoryId ? parseInt(req.query.categoryId as string) : undefined;
       const countryId = req.query.countryId ? parseInt(req.query.countryId as string) : undefined;
+      const targetPage = req.query.targetPage as string | undefined;
       
       // Get filtered ads based on provided parameters
       let ads;
-      if (categoryId || countryId) {
+      if (targetPage) {
+        // If a specific page is targeted (youtube/twitter)
+        ads = await storage.getAdBannersByTargetPage(type, targetPage);
+      } else if (categoryId || countryId) {
         // If specific category or country is requested, get ads that match
         ads = await storage.getFilteredAdBanners(type, categoryId, countryId);
       } else {
-        // If no category/country specified (like homepage), only get ads with NO category/country restrictions
+        // If no category/country/page specified (like homepage), only get ads with NO restrictions
         ads = await storage.getUnrestrictedAdBanners(type);
       }
       

@@ -157,6 +157,7 @@ export interface IStorage {
   getActiveAdBanners(adType?: string): Promise<AdBanner[]>;
   getFilteredAdBanners(adType: string, categoryId?: number, countryId?: number): Promise<AdBanner[]>;
   getUnrestrictedAdBanners(adType: string): Promise<AdBanner[]>;
+  getAdBannersByTargetPage(adType: string, targetPage: string): Promise<AdBanner[]>;
   getAdBannerById(id: number): Promise<AdBanner | undefined>;
   createAdBanner(adBanner: InsertAdBanner): Promise<AdBanner>;
   updateAdBanner(id: number, updates: Partial<InsertAdBanner>): Promise<AdBanner | undefined>;
@@ -1259,13 +1260,28 @@ class DatabaseStorage implements IStorage {
   }
 
   async getUnrestrictedAdBanners(adType: string): Promise<AdBanner[]> {
-    // Only return ads with NO category or country restrictions
+    // Only return ads with NO category or country restrictions and NO target pages
     return await db.select().from(adBanners)
       .where(and(
         eq(adBanners.isActive, true),
         eq(adBanners.adType, adType),
         isNull(adBanners.categoryId),
-        isNull(adBanners.countryId)
+        isNull(adBanners.countryId),
+        or(
+          isNull(adBanners.targetPages),
+          eq(sql`array_length(${adBanners.targetPages}, 1)`, 0)
+        )
+      ))
+      .orderBy(desc(adBanners.createdAt));
+  }
+  
+  async getAdBannersByTargetPage(adType: string, targetPage: string): Promise<AdBanner[]> {
+    // Return ads targeted to a specific page (youtube/twitter)
+    return await db.select().from(adBanners)
+      .where(and(
+        eq(adBanners.isActive, true),
+        eq(adBanners.adType, adType),
+        sql`${targetPage} = ANY(${adBanners.targetPages})`
       ))
       .orderBy(desc(adBanners.createdAt));
   }

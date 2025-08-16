@@ -1,5 +1,6 @@
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { AdBanner } from "../components/AdBanner";
 
 import { useState } from "react";
 import { Play, Users, Eye, ThumbsUp, Clock, ExternalLink, Calendar, Lightbulb } from "lucide-react";
@@ -60,6 +61,10 @@ export default function YouTubePage() {
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
       <Header />
+      
+      {/* Top Ad Banner */}
+      <AdBanner type="top" targetPage="youtube" />
+      
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Page Title */}
         <section className="mb-8">
