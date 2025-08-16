@@ -1,7 +1,7 @@
 import { Header } from "./Header";
 import { AdminControlledNewsFixed } from "./AdminControlledNewsFixed";
 import { Footer } from "./Footer";
-import { BottomAdBanner } from "./AdBanner";
+import { BottomAdBanner, BackgroundAd } from "./AdBanner";
 // SignInModal import removed - authentication functionality disabled
 import { useState, useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
@@ -88,6 +88,7 @@ export default function HomePage() {
 
   return (
     <div className="bg-gray-100 dark:bg-gray-900 min-h-screen" dir="rtl">
+      <BackgroundAd />
       <Header />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* News Categories Grid */}
