@@ -73,11 +73,12 @@ export default function AdManagementPageNew() {
     queryFn: async () => {
       const response = await fetch('/api/admin/all-categories');
       const data = await response.json();
-      // Filter only category type items that have pages
+      // Filter only category type items that have pages, excluding Entertainment
       return data.filter((item: any) => 
         item.type === 'category' && 
         item.nameAr && 
-        item.id !== 'category-6' // Exclude entertainment which was deleted
+        item.name !== 'Entertainment' && // Exclude entertainment by name
+        item.nameAr !== 'ترفيه' // Also exclude by Arabic name
       ).map((cat: any) => ({
         id: parseInt(cat.id.replace('category-', '')),
         name: cat.name,

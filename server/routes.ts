@@ -442,23 +442,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ]);
       
       // Transform categories to unified format with subcategories
-      const categoryItems = categories.map((cat: any) => {
-        const categorySubcategories = subcategories.filter((sub: any) => sub.categoryId === cat.id);
-        const subcategoriesWithFeeds = categorySubcategories.map((sub: any) => ({
-          ...sub,
-          rssFeeds: rssFeeds.filter((feed: any) => feed.subcategoryId === sub.id)
-        }));
-        
-        return {
-          id: `category-${cat.id}`,
-          type: 'category',
-          name: cat.nameAr || cat.name,
-          nameEn: cat.name,
-          nameAr: cat.nameAr,
-          originalId: cat.id,
-          subcategories: subcategoriesWithFeeds
-        };
-      });
+      const categoryItems = categories
+        .filter((cat: any) => cat.id !== 6) // Exclude Entertainment category (id=6)
+        .map((cat: any) => {
+          const categorySubcategories = subcategories.filter((sub: any) => sub.categoryId === cat.id);
+          const subcategoriesWithFeeds = categorySubcategories.map((sub: any) => ({
+            ...sub,
+            rssFeeds: rssFeeds.filter((feed: any) => feed.subcategoryId === sub.id)
+          }));
+          
+          return {
+            id: `category-${cat.id}`,
+            type: 'category',
+            name: cat.nameAr || cat.name,
+            nameEn: cat.name,
+            nameAr: cat.nameAr,
+            originalId: cat.id,
+            subcategories: subcategoriesWithFeeds
+          };
+        });
 
       // Transform countries to unified format with subcategories
       // Countries are completely independent - only show subcategories with countryId
