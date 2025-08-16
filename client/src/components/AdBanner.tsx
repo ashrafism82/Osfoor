@@ -21,7 +21,9 @@ export function AdBannerComponent({ adType, categoryId, countryId, className = "
   const { data: ads = [], isLoading } = useQuery({
     queryKey: ["/api/ads/active", adType, categoryId, countryId],
     queryFn: () => fetch(`/api/ads/active/${adType}${queryString}`).then(res => res.json()),
-    refetchInterval: 5 * 60 * 1000 // Refetch every 5 minutes
+    refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
+    staleTime: 0, // Force fresh data
+    gcTime: 0 // Don't cache (was cacheTime in v4)
   });
 
   // Since we're filtering on the server side, use ads directly
