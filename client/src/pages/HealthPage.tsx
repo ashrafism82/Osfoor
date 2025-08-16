@@ -1,7 +1,7 @@
 import { Header } from "../components/Header";
 import { AdminCategoryPage } from "../components/AdminCategoryPage";
 import { Footer } from "../components/Footer";
-import { BackgroundAd } from "../components/AdBanner";
+import { BackgroundAd, BottomAdBanner } from "../components/AdBanner";
 
 export default function HealthPage() {
   return (
@@ -26,6 +26,11 @@ export default function HealthPage() {
           <section className="mb-12">
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">صحة</h1>
             <AdminCategoryPage categoryName="health" categoryNameAr="صحة" />
+          </section>
+          
+          {/* Bottom Ad Banner for Health Category */}
+          <section className="mb-12">
+            <BottomAdBanner categoryId={5} />
           </section>
         </main>
       </div>
