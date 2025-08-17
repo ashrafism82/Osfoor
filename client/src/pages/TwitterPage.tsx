@@ -71,6 +71,13 @@ export default function TwitterPage() {
     refetchInterval: 30 * 60 * 1000, // Refetch every 30 minutes
   });
 
+  // Fetch native ads for Twitter page
+  const { data: nativeAds = [] } = useQuery({
+    queryKey: ['/api/ads/active/native', 'twitter'],
+    queryFn: () => fetch('/api/ads/active/native?targetPage=twitter').then(res => res.json()),
+    refetchInterval: 5 * 60 * 1000
+  });
+
   if (tweetsLoading || profilesLoading) {
     return <LoadingSpinner />;
   }
@@ -193,7 +200,11 @@ export default function TwitterPage() {
         <section>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">التغريدات الرائجة</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {trendingTweets.map((tweet: TwitterTweet) => (
+            {trendingTweets.flatMap((tweet: TwitterTweet, index: number) => {
+              const items = [];
+              
+              // Add the regular tweet card
+              items.push(
               <div key={tweet.tweetId} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="p-6">
                   

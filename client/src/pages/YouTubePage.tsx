@@ -32,6 +32,13 @@ export default function YouTubePage() {
     refetchInterval: 30 * 60 * 1000, // Refetch every 30 minutes
   });
 
+  // Fetch native ads for YouTube page
+  const { data: nativeAds = [] } = useQuery({
+    queryKey: ['/api/ads/active/native', 'youtube'],
+    queryFn: () => fetch('/api/ads/active/native?targetPage=youtube').then(res => res.json()),
+    refetchInterval: 5 * 60 * 1000
+  });
+
   if (videosLoading || channelsLoading) {
     return <LoadingSpinner />;
   }
@@ -138,8 +145,12 @@ export default function YouTubePage() {
         <section>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">الفيديوهات الرائجة</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {trendingVideos.map((video: any) => (
-              <div key={video.videoId} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
+            {trendingVideos.flatMap((video: any, index: number) => {
+              const items = [];
+              
+              // Add the regular video card
+              items.push(
+                <div key={video.videoId} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="relative group">
                   <img 
                     src={video.thumbnail} 
@@ -177,11 +188,64 @@ export default function YouTubePage() {
                   <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
                     {video.channelName}
                   </p>
-                  
-
                 </div>
               </div>
-            ))}
+              );
+              
+              // Insert native ad after every 4th video if available
+              if ((index + 1) % 4 === 0 && nativeAds.length > 0) {
+                const adIndex = Math.floor((index + 1) / 4 - 1) % nativeAds.length;
+                const ad = nativeAds[adIndex];
+                if (ad && ad.youtubeVideoUrl) {
+                  // Extract video ID from YouTube URL
+                  const videoIdMatch = ad.youtubeVideoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/);
+                  const videoId = videoIdMatch ? videoIdMatch[1] : '';
+                  
+                  items.push(
+                    <div key={`ad-${ad.id}`} className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow">
+                      <div className="relative group">
+                        <img 
+                          src={`https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`}
+                          alt={ad.title}
+                          className="w-full aspect-video object-cover"
+                          onError={(e) => {
+                            e.currentTarget.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                          }}
+                        />
+                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                          <a
+                            href={ad.youtubeVideoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-300"
+                            onClick={() => {
+                              // Track ad click
+                              fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
+                            }}
+                          >
+                            <div className="bg-white bg-opacity-90 rounded-full p-3 shadow-lg">
+                              <Play className="h-8 w-8 text-[#EC4E20]" fill="currentColor" />
+                            </div>
+                          </a>
+                        </div>
+                        
+                        <div className="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded font-bold">
+                          {ad.headline || 'محتوى مدعوم'}
+                        </div>
+                      </div>
+                      
+                      <div className="p-4">
+                        <h3 className="font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2 text-sm">
+                          {ad.title}
+                        </h3>
+                      </div>
+                    </div>
+                  );
+                }
+              }
+              
+              return items;
+            })}
           </div>
           
           {trendingVideos.length === 0 && (

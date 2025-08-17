@@ -101,8 +101,8 @@ export function AdBannerComponent({ adType, categoryId, countryId, targetPage, c
     return null;
   }
   
-  // Sponsored ads are handled elsewhere in the news feed display
-  if (selectedAd.adType === 'sponsored') {
+  // Native/Sponsored ads are handled elsewhere in the news feed display
+  if (selectedAd.adType === 'sponsored' || selectedAd.adType === 'native') {
     return null;
   }
 
