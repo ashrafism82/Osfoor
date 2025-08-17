@@ -305,8 +305,22 @@ export default function TwitterPage() {
                       {/* Tweet Header */}
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center space-x-3 space-x-reverse">
-                          <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-br from-[#1DA1F2] to-[#0C85D0] flex items-center justify-center">
-                            <SiX className="h-6 w-6 text-white" />
+                          <div className="w-12 h-12 rounded-full overflow-hidden">
+                            {username === 'SaudiNews50' ? (
+                              <img 
+                                src="https://pbs.twimg.com/profile_images/1553479223979368448/j-kNanwE_400x400.jpg"
+                                alt="الأخبار السعودية"
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                  e.currentTarget.parentElement!.innerHTML = '<div class="w-full h-full bg-gradient-to-br from-[#1DA1F2] to-[#0C85D0] flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>';
+                                }}
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-[#1DA1F2] to-[#0C85D0] flex items-center justify-center">
+                                <SiX className="h-6 w-6 text-white" />
+                              </div>
+                            )}
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
@@ -343,46 +357,32 @@ export default function TwitterPage() {
                       </div>
 
                       {/* Tweet Content */}
-                      <div className="mb-4">
-                        <p className="text-gray-900 dark:text-gray-100 leading-relaxed text-base">
-                          {ad.title || 'محتوى مدعوم من ' + username}
+                      <div>
+                        <p className="text-gray-900 dark:text-gray-100 leading-relaxed text-base mb-4">
+                          {ad.title || 'محتوى مدعوم'}
                         </p>
                         
-                        {/* Add clickable link preview if tweet URL exists */}
+                        {/* Click to view original tweet */}
                         {ad.tweetUrl && (
                           <a 
                             href={ad.tweetUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-3 block border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                            className="inline-block w-full"
                             onClick={() => {
                               fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
                             }}
                           >
-                            <div className="flex items-center gap-2 text-blue-500 text-sm">
-                              <ExternalLink className="h-4 w-4" />
-                              <span>عرض التغريدة الأصلية</span>
+                            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors">
+                              <div className="flex items-center justify-between">
+                                <span className="text-blue-600 dark:text-blue-400 text-sm font-medium">
+                                  عرض التغريدة الأصلية على X
+                                </span>
+                                <ExternalLink className="h-4 w-4 text-blue-500" />
+                              </div>
                             </div>
                           </a>
                         )}
-                      </div>
-
-                      {/* Engagement Stats */}
-                      <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-100 dark:border-gray-700">
-                        <div className="flex items-center gap-4">
-                          <span className="flex items-center gap-1 hover:text-red-500 cursor-pointer">
-                            <Heart className="h-4 w-4" />
-                            {formatNumber(1250)}
-                          </span>
-                          <span className="flex items-center gap-1 hover:text-green-500 cursor-pointer">
-                            <Repeat2 className="h-4 w-4" />
-                            {formatNumber(420)}
-                          </span>
-                          <span className="flex items-center gap-1 hover:text-blue-500 cursor-pointer">
-                            <MessageCircle className="h-4 w-4" />
-                            {formatNumber(85)}
-                          </span>
-                        </div>
                       </div>
                     </div>
                   </div>
