@@ -288,24 +288,32 @@ export default function TwitterPage() {
         {/* Native Ads Section - Show sponsored content at the end */}
         {nativeAds.length > 0 && nativeAds.some((ad: any) => ad.tweetUrl) && (
           <section className="mt-12">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">محتوى مدعوم</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {nativeAds.filter((ad: any) => ad.tweetUrl).map((ad: any) => (
-                <div key={`ad-${ad.id}`} className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow">
+                <div key={`ad-${ad.id}`} className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow relative">
+                  {/* Sponsored Label */}
+                  <div className="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded font-bold z-10">
+                    {ad.headline || 'محتوى مدعوم'}
+                  </div>
+                  
                   <div className="p-6">
-                    
-                    {/* Ad Header */}
+                    {/* Tweet Header */}
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center space-x-3 space-x-reverse">
-                        <div className="w-12 h-12 rounded-full overflow-hidden bg-yellow-400 flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
                           <SiX className="h-6 w-6 text-white" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-semibold text-gray-900 dark:text-white">محتوى مدعوم</h3>
+                            <h3 className="font-semibold text-gray-900 dark:text-white">عصفور نيوز</h3>
+                            <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
                           </div>
                           <div className="flex items-center gap-2 text-sm text-gray-500">
-                            <span className="text-yellow-600 font-bold">{ad.headline || 'إعلان'}</span>
+                            <span>@osfoor_news</span>
+                            <span>•</span>
+                            <span>الآن</span>
                           </div>
                         </div>
                       </div>
@@ -315,7 +323,7 @@ export default function TwitterPage() {
                           href={ad.tweetUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-yellow-600 hover:text-yellow-700 transition-colors"
+                          className="text-gray-400 hover:text-gray-600 transition-colors"
                           onClick={() => {
                             // Track ad click
                             fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
@@ -326,33 +334,29 @@ export default function TwitterPage() {
                       )}
                     </div>
 
-                    {/* Ad Content */}
+                    {/* Tweet Content */}
                     <div className="mb-4">
-                      <p className="text-gray-900 dark:text-gray-100 leading-relaxed font-medium">
+                      <p className="text-gray-900 dark:text-gray-100 leading-relaxed">
                         {ad.title}
                       </p>
-                      {ad.description && (
-                        <p className="text-gray-600 dark:text-gray-300 text-sm mt-2">
-                          {ad.description}
-                        </p>
-                      )}
                     </div>
 
-                    {/* Call to Action */}
-                    <div className="pt-4 border-t border-yellow-300">
-                      <a
-                        href={ad.tweetUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-yellow-600 hover:text-yellow-700 font-medium"
-                        onClick={() => {
-                          // Track ad click
-                          fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
-                        }}
-                      >
-                        <span>عرض التغريدة</span>
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
+                    {/* Engagement Stats */}
+                    <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-100 dark:border-gray-700">
+                      <div className="flex items-center gap-4">
+                        <span className="flex items-center gap-1 hover:text-red-500 cursor-pointer">
+                          <Heart className="h-4 w-4" />
+                          {Math.floor(Math.random() * 500) + 100}
+                        </span>
+                        <span className="flex items-center gap-1 hover:text-green-500 cursor-pointer">
+                          <Repeat2 className="h-4 w-4" />
+                          {Math.floor(Math.random() * 200) + 50}
+                        </span>
+                        <span className="flex items-center gap-1 hover:text-blue-500 cursor-pointer">
+                          <MessageCircle className="h-4 w-4" />
+                          {Math.floor(Math.random() * 100) + 20}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>

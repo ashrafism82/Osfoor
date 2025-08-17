@@ -203,7 +203,6 @@ export default function YouTubePage() {
         {/* Native Ads Section - Show sponsored content at the end */}
         {nativeAds.length > 0 && nativeAds.some((ad: any) => ad.youtubeVideoUrl) && (
           <section className="mt-12">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">محتوى مدعوم</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {nativeAds.filter((ad: any) => ad.youtubeVideoUrl).map((ad: any) => {
                 // Extract video ID from YouTube URL
