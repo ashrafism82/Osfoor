@@ -289,78 +289,105 @@ export default function TwitterPage() {
         {nativeAds.length > 0 && nativeAds.some((ad: any) => ad.tweetUrl) && (
           <section className="mt-12">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {nativeAds.filter((ad: any) => ad.tweetUrl).map((ad: any) => (
-                <div key={`ad-${ad.id}`} className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow relative">
-                  {/* Sponsored Label */}
-                  <div className="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded font-bold z-10">
-                    {ad.headline || 'محتوى مدعوم'}
-                  </div>
-                  
-                  <div className="p-6">
-                    {/* Tweet Header */}
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center space-x-3 space-x-reverse">
-                        <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-                          <SiX className="h-6 w-6 text-white" />
+              {nativeAds.filter((ad: any) => ad.tweetUrl).map((ad: any) => {
+                // Extract username from tweet URL if available
+                const urlMatch = ad.tweetUrl.match(/(?:twitter\.com|x\.com)\/([^\/]+)\/status/);
+                const username = urlMatch ? urlMatch[1] : 'osfoor_news';
+                
+                return (
+                  <div key={`ad-${ad.id}`} className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow relative">
+                    {/* Sponsored Label */}
+                    <div className="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded font-bold z-10">
+                      {ad.headline || 'محتوى مدعوم'}
+                    </div>
+                    
+                    <div className="p-6">
+                      {/* Tweet Header */}
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center space-x-3 space-x-reverse">
+                          <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-br from-[#1DA1F2] to-[#0C85D0] flex items-center justify-center">
+                            <SiX className="h-6 w-6 text-white" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-semibold text-gray-900 dark:text-white">
+                                {username === 'SaudiNews50' ? 'الأخبار السعودية' : 
+                                 username === 'osfoor_news' ? 'عصفور نيوز' : username}
+                              </h3>
+                              <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                              </svg>
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-gray-500">
+                              <span>@{username}</span>
+                              <span>•</span>
+                              <span>منذ ساعات</span>
+                            </div>
+                          </div>
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-semibold text-gray-900 dark:text-white">عصفور نيوز</h3>
-                            <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                            </svg>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm text-gray-500">
-                            <span>@osfoor_news</span>
-                            <span>•</span>
-                            <span>الآن</span>
-                          </div>
+                        
+                        {ad.tweetUrl && (
+                          <a
+                            href={ad.tweetUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-gray-400 hover:text-gray-600 transition-colors"
+                            onClick={() => {
+                              // Track ad click
+                              fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
+                            }}
+                          >
+                            <ExternalLink className="h-5 w-5" />
+                          </a>
+                        )}
+                      </div>
+
+                      {/* Tweet Content */}
+                      <div className="mb-4">
+                        <p className="text-gray-900 dark:text-gray-100 leading-relaxed text-base">
+                          {ad.title || 'محتوى مدعوم من ' + username}
+                        </p>
+                        
+                        {/* Add clickable link preview if tweet URL exists */}
+                        {ad.tweetUrl && (
+                          <a 
+                            href={ad.tweetUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 block border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                            onClick={() => {
+                              fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
+                            }}
+                          >
+                            <div className="flex items-center gap-2 text-blue-500 text-sm">
+                              <ExternalLink className="h-4 w-4" />
+                              <span>عرض التغريدة الأصلية</span>
+                            </div>
+                          </a>
+                        )}
+                      </div>
+
+                      {/* Engagement Stats */}
+                      <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-100 dark:border-gray-700">
+                        <div className="flex items-center gap-4">
+                          <span className="flex items-center gap-1 hover:text-red-500 cursor-pointer">
+                            <Heart className="h-4 w-4" />
+                            {formatNumber(1250)}
+                          </span>
+                          <span className="flex items-center gap-1 hover:text-green-500 cursor-pointer">
+                            <Repeat2 className="h-4 w-4" />
+                            {formatNumber(420)}
+                          </span>
+                          <span className="flex items-center gap-1 hover:text-blue-500 cursor-pointer">
+                            <MessageCircle className="h-4 w-4" />
+                            {formatNumber(85)}
+                          </span>
                         </div>
                       </div>
-                      
-                      {ad.tweetUrl && (
-                        <a
-                          href={ad.tweetUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-gray-400 hover:text-gray-600 transition-colors"
-                          onClick={() => {
-                            // Track ad click
-                            fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
-                          }}
-                        >
-                          <ExternalLink className="h-5 w-5" />
-                        </a>
-                      )}
-                    </div>
-
-                    {/* Tweet Content */}
-                    <div className="mb-4">
-                      <p className="text-gray-900 dark:text-gray-100 leading-relaxed">
-                        {ad.title}
-                      </p>
-                    </div>
-
-                    {/* Engagement Stats */}
-                    <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-100 dark:border-gray-700">
-                      <div className="flex items-center gap-4">
-                        <span className="flex items-center gap-1 hover:text-red-500 cursor-pointer">
-                          <Heart className="h-4 w-4" />
-                          {Math.floor(Math.random() * 500) + 100}
-                        </span>
-                        <span className="flex items-center gap-1 hover:text-green-500 cursor-pointer">
-                          <Repeat2 className="h-4 w-4" />
-                          {Math.floor(Math.random() * 200) + 50}
-                        </span>
-                        <span className="flex items-center gap-1 hover:text-blue-500 cursor-pointer">
-                          <MessageCircle className="h-4 w-4" />
-                          {Math.floor(Math.random() * 100) + 20}
-                        </span>
-                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
