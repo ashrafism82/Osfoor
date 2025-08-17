@@ -286,11 +286,11 @@ export default function TwitterPage() {
         </section>
 
         {/* Native Ads Section - Show sponsored content at the end */}
-        {nativeAds.length > 0 && nativeAds.some((ad: any) => ad.twitterTweetUrl) && (
+        {nativeAds.length > 0 && nativeAds.some((ad: any) => ad.tweetUrl) && (
           <section className="mt-12">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">محتوى مدعوم</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {nativeAds.filter((ad: any) => ad.twitterTweetUrl).map((ad: any) => (
+              {nativeAds.filter((ad: any) => ad.tweetUrl).map((ad: any) => (
                 <div key={`ad-${ad.id}`} className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow">
                   <div className="p-6">
                     
@@ -310,9 +310,9 @@ export default function TwitterPage() {
                         </div>
                       </div>
                       
-                      {ad.twitterTweetUrl && (
+                      {ad.tweetUrl && (
                         <a
-                          href={ad.twitterTweetUrl}
+                          href={ad.tweetUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-yellow-600 hover:text-yellow-700 transition-colors"
@@ -341,7 +341,7 @@ export default function TwitterPage() {
                     {/* Call to Action */}
                     <div className="pt-4 border-t border-yellow-300">
                       <a
-                        href={ad.twitterTweetUrl}
+                        href={ad.tweetUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 text-yellow-600 hover:text-yellow-700 font-medium"
