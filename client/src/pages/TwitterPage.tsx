@@ -286,11 +286,11 @@ export default function TwitterPage() {
         </section>
 
         {/* Native Ads Section - Show sponsored content at the end */}
-        {nativeAds.length > 0 && nativeAds[0]?.twitterTweetUrl && (
+        {nativeAds.length > 0 && nativeAds.some((ad: any) => ad.twitterTweetUrl) && (
           <section className="mt-12">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">محتوى مدعوم</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {nativeAds.slice(0, 1).map((ad: any) => (
+              {nativeAds.filter((ad: any) => ad.twitterTweetUrl).map((ad: any) => (
                 <div key={`ad-${ad.id}`} className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow">
                   <div className="p-6">
                     

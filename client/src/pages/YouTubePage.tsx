@@ -201,11 +201,11 @@ export default function YouTubePage() {
         </section>
 
         {/* Native Ads Section - Show sponsored content at the end */}
-        {nativeAds.length > 0 && nativeAds[0]?.youtubeVideoUrl && (
+        {nativeAds.length > 0 && nativeAds.some((ad: any) => ad.youtubeVideoUrl) && (
           <section className="mt-12">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">محتوى مدعوم</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {nativeAds.slice(0, 1).map((ad: any) => {
+              {nativeAds.filter((ad: any) => ad.youtubeVideoUrl).map((ad: any) => {
                 // Extract video ID from YouTube URL
                 const videoIdMatch = ad.youtubeVideoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/);
                 const videoId = videoIdMatch ? videoIdMatch[1] : '';

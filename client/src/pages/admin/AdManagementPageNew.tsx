@@ -26,7 +26,7 @@ const adFormSchema = z.object({
   headline: z.string().default("المحتوى المدعوم"),
   url: z.string().url("يجب أن يكون رابط صحيح").optional().or(z.literal("")),
   youtubeVideoUrl: z.string().optional(), // YouTube video URL for native ads
-  tweetUrl: z.string().optional(), // Tweet URL for native ads
+  twitterTweetUrl: z.string().optional(), // Twitter tweet URL for native ads
   categoryId: z.coerce.number().optional(),
   countryId: z.coerce.number().optional(),
   targetPages: z.array(z.string()).optional(), // ['youtube', 'twitter']
@@ -134,10 +134,17 @@ export default function AdManagementPageNew() {
   });
 
   const onSubmit = (data: AdFormData) => {
+    // Map form data to API format
+    const apiData = {
+      ...data,
+      tweetUrl: data.twitterTweetUrl, // Map twitterTweetUrl to tweetUrl for API
+    };
+    delete (apiData as any).twitterTweetUrl; // Remove the form field name
+    
     if (editingAd) {
-      updateAdMutation.mutate({ id: editingAd.id, data });
+      updateAdMutation.mutate({ id: editingAd.id, data: apiData });
     } else {
-      createAdMutation.mutate(data);
+      createAdMutation.mutate(apiData as AdFormData);
     }
   };
 
@@ -150,7 +157,7 @@ export default function AdManagementPageNew() {
       headline: ad.headline || 'المحتوى المدعوم',
       url: ad.url || '',
       youtubeVideoUrl: ad.youtubeVideoUrl || '',
-      tweetUrl: ad.tweetUrl || '',
+      twitterTweetUrl: ad.tweetUrl || '',  // Fix: map tweetUrl to twitterTweetUrl
       categoryId: ad.categoryId || undefined,
       countryId: ad.countryId || undefined,
       targetPages: ad.targetPages || undefined,
@@ -159,7 +166,7 @@ export default function AdManagementPageNew() {
       sponsorLogo: ad.sponsorLogo || '',
       sponsorLinkUrl: ad.sponsorLinkUrl || '',
       backgroundContrast: ad.backgroundContrast || 85,
-      isActive: ad.isActive || false,
+      isActive: ad.isActive !== undefined ? ad.isActive : true,  // Fix: proper default value
       googleAdsense: ad.googleAdsense || false,
       adsenseCode: ad.adsenseCode || '',
     });
@@ -400,7 +407,7 @@ export default function AdManagementPageNew() {
                           /* Tweet URL field for Twitter page targeting */
                           <FormField
                             control={form.control}
-                            name="tweetUrl"
+                            name="twitterTweetUrl"
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel className="text-right block text-gray-700 dark:text-gray-300">رابط التغريدة</FormLabel>
