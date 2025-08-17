@@ -259,8 +259,6 @@ export default function TwitterPage() {
                     </p>
                   </div>
 
-                  
-
                   {/* Engagement Stats */}
                   <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-100 dark:border-gray-700">
                     <div className="flex items-center gap-4">
@@ -280,7 +278,10 @@ export default function TwitterPage() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+              
+              return items;
+            })}
 
             {trendingTweets.length === 0 && (
               <div className="col-span-full text-center py-12">
