@@ -176,8 +176,8 @@ export default function AdManagementPageNew() {
       'top': 'إعلان علوي',
       'bottom': 'إعلان سفلي', 
       'background': 'إعلان خلفية',
-      'native': 'إعلان مدعوم',
-      'sponsored': 'إعلان مدعوم' // Keep for backward compatibility
+      'native': 'محتوى مدعوم',
+      'sponsored': 'محتوى مدعوم' // Keep for backward compatibility
     };
     return labels[type as keyof typeof labels] || type;
   };
@@ -261,10 +261,10 @@ export default function AdManagementPageNew() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="top">إعلان علوي</SelectItem>
-                            <SelectItem value="bottom">إعلان سفلي</SelectItem>
+                            <SelectItem value="top">إعلان علوي (Banner)</SelectItem>
+                            <SelectItem value="bottom">إعلان سفلي (Banner)</SelectItem>
                             <SelectItem value="background">إعلان خلفية</SelectItem>
-                            <SelectItem value="native">إعلان مدعوم</SelectItem>
+                            <SelectItem value="native">محتوى مدعوم</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -632,8 +632,8 @@ export default function AdManagementPageNew() {
                             </FormControl>
                             <SelectContent>
                               <SelectItem value="all">الصفحة الرئيسية</SelectItem>
-                              <SelectItem value="youtube">YouTube</SelectItem>
-                              <SelectItem value="twitter">Twitter</SelectItem>
+                              <SelectItem value="youtube">يوتيوب</SelectItem>
+                              <SelectItem value="twitter">تويتر</SelectItem>
                               {categories.map((category: any) => (
                                 <SelectItem key={category.id} value={category.id.toString()}>
                                   {category.nameAr}

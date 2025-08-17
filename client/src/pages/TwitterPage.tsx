@@ -200,11 +200,7 @@ export default function TwitterPage() {
         <section>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">التغريدات الرائجة</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {trendingTweets.flatMap((tweet: TwitterTweet, index: number) => {
-              const items = [];
-              
-              // Add the regular tweet card
-              items.push(
+            {trendingTweets.map((tweet: TwitterTweet) => (
               <div key={tweet.tweetId} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="p-6">
                   
@@ -278,10 +274,7 @@ export default function TwitterPage() {
                   </div>
                 </div>
               </div>
-              );
-              
-              return items;
-            })}
+            ))}
 
             {trendingTweets.length === 0 && (
               <div className="col-span-full text-center py-12">
@@ -291,6 +284,82 @@ export default function TwitterPage() {
             )}
           </div>
         </section>
+
+        {/* Native Ads Section - Show sponsored content at the end */}
+        {nativeAds.length > 0 && nativeAds[0]?.twitterTweetUrl && (
+          <section className="mt-12">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">محتوى مدعوم</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {nativeAds.slice(0, 1).map((ad: any) => (
+                <div key={`ad-${ad.id}`} className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow">
+                  <div className="p-6">
+                    
+                    {/* Ad Header */}
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center space-x-3 space-x-reverse">
+                        <div className="w-12 h-12 rounded-full overflow-hidden bg-yellow-400 flex items-center justify-center">
+                          <SiX className="h-6 w-6 text-white" />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-semibold text-gray-900 dark:text-white">محتوى مدعوم</h3>
+                          </div>
+                          <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <span className="text-yellow-600 font-bold">{ad.headline || 'إعلان'}</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {ad.twitterTweetUrl && (
+                        <a
+                          href={ad.twitterTweetUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-yellow-600 hover:text-yellow-700 transition-colors"
+                          onClick={() => {
+                            // Track ad click
+                            fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
+                          }}
+                        >
+                          <ExternalLink className="h-5 w-5" />
+                        </a>
+                      )}
+                    </div>
+
+                    {/* Ad Content */}
+                    <div className="mb-4">
+                      <p className="text-gray-900 dark:text-gray-100 leading-relaxed font-medium">
+                        {ad.title}
+                      </p>
+                      {ad.description && (
+                        <p className="text-gray-600 dark:text-gray-300 text-sm mt-2">
+                          {ad.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Call to Action */}
+                    <div className="pt-4 border-t border-yellow-300">
+                      <a
+                        href={ad.twitterTweetUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-yellow-600 hover:text-yellow-700 font-medium"
+                        onClick={() => {
+                          // Track ad click
+                          fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
+                        }}
+                      >
+                        <span>عرض التغريدة</span>
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
       <Footer />
     </div>
