@@ -35,7 +35,12 @@ export default function SimpleTwitterManagementPage() {
   const queryClient = useQueryClient();
 
   // Fetch Twitter statistics
-  const { data: twitterStats, isLoading: loadingStats } = useQuery({
+  const { data: twitterStats, isLoading: loadingStats } = useQuery<{
+    profiles?: { total: number; active: number };
+    tweets?: { total: number; trending: number };
+    hashtags?: { total: number; trending: number };
+    engagement?: { rate: number; change: number };
+  }>({
     queryKey: ['/api/admin/twitter/stats'],
     refetchInterval: 30000,
   });
@@ -104,31 +109,7 @@ export default function SimpleTwitterManagementPage() {
     });
   };
 
-  const handleFetchProfilePhoto = () => {
-    // Extract username from profile URL
-    const urlMatch = editFormData.profileUrl.match(/x\.com\/([^/?]+)/);
-    if (urlMatch && urlMatch[1]) {
-      const username = urlMatch[1];
-      // Use Twitter/X photo URL pattern
-      const photoUrl = `https://pbs.twimg.com/profile_images/${username}_400x400.jpg`;
-      // For now, we'll use unavatar as fallback but with the actual username
-      const avatarUrl = `https://unavatar.io/twitter/${username}`;
-      setEditFormData({
-        ...editFormData,
-        avatar: avatarUrl
-      });
-      toast({
-        title: 'تم جلب الصورة',
-        description: 'تم تحديث رابط صورة الحساب'
-      });
-    } else {
-      toast({
-        title: 'خطأ',
-        description: 'تأكد من إدخال رابط حساب X صحيح',
-        variant: 'destructive'
-      });
-    }
-  };
+
 
   const formatNumber = (num: number) => {
     if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
@@ -468,25 +449,16 @@ export default function SimpleTwitterManagementPage() {
 
             <div>
               <Label htmlFor="avatar">رابط صورة الحساب</Label>
-              <div className="flex gap-2 mt-1">
-                <Input
-                  id="avatar"
-                  value={editFormData.avatar}
-                  onChange={(e) => setEditFormData({...editFormData, avatar: e.target.value})}
-                  placeholder="رابط صورة الحساب"
-                  dir="ltr"
-                />
-                <Button 
-                  type="button"
-                  onClick={handleFetchProfilePhoto}
-                  variant="outline"
-                  className="whitespace-nowrap"
-                >
-                  جلب الصورة من X
-                </Button>
-              </div>
+              <Input
+                id="avatar"
+                value={editFormData.avatar}
+                onChange={(e) => setEditFormData({...editFormData, avatar: e.target.value})}
+                placeholder="أدخل رابط صورة الحساب"
+                className="mt-1"
+                dir="ltr"
+              />
               <p className="text-sm text-gray-500 mt-1">
-                انقر على "جلب الصورة من X" لمحاولة جلب صورة الحساب تلقائياً
+                أدخل رابط مباشر لصورة الحساب (يمكنك رفع الصورة على موقع مثل imgur.com أو استخدام رابط مباشر)
               </p>
             </div>
 
