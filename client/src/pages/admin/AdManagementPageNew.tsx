@@ -5,7 +5,7 @@ import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../../components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../../components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../../components/ui/form";
 import { Input } from "../../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 import { Switch } from "../../components/ui/switch";
@@ -26,7 +26,7 @@ const adFormSchema = z.object({
   headline: z.string().default("المحتوى المدعوم"),
   url: z.string().url("يجب أن يكون رابط صحيح").optional().or(z.literal("")),
   youtubeVideoUrl: z.string().optional(), // YouTube video URL for native ads
-  twitterTweetUrl: z.string().optional(), // Twitter tweet URL for native ads
+  embedCode: z.string().optional(), // HTML embed code for native ads on Twitter
   categoryId: z.coerce.number().optional(),
   countryId: z.coerce.number().optional(),
   targetPages: z.array(z.string()).optional(), // ['youtube', 'twitter']
@@ -134,17 +134,10 @@ export default function AdManagementPageNew() {
   });
 
   const onSubmit = (data: AdFormData) => {
-    // Map form data to API format
-    const apiData = {
-      ...data,
-      tweetUrl: data.twitterTweetUrl, // Map twitterTweetUrl to tweetUrl for API
-    };
-    delete (apiData as any).twitterTweetUrl; // Remove the form field name
-    
     if (editingAd) {
-      updateAdMutation.mutate({ id: editingAd.id, data: apiData });
+      updateAdMutation.mutate({ id: editingAd.id, data });
     } else {
-      createAdMutation.mutate(apiData as AdFormData);
+      createAdMutation.mutate(data);
     }
   };
 
@@ -157,7 +150,7 @@ export default function AdManagementPageNew() {
       headline: ad.headline || 'المحتوى المدعوم',
       url: ad.url || '',
       youtubeVideoUrl: ad.youtubeVideoUrl || '',
-      twitterTweetUrl: ad.tweetUrl || '',  // Fix: map tweetUrl to twitterTweetUrl
+      embedCode: ad.embedCode || '',
       categoryId: ad.categoryId || undefined,
       countryId: ad.countryId || undefined,
       targetPages: ad.targetPages || undefined,
@@ -404,21 +397,24 @@ export default function AdManagementPageNew() {
                             )}
                           />
                         ) : form.watch('targetPages')?.includes('twitter') ? (
-                          /* Tweet URL field for Twitter page targeting */
+                          /* Embed Code field for Twitter page targeting */
                           <FormField
                             control={form.control}
-                            name="twitterTweetUrl"
+                            name="embedCode"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel className="text-right block text-gray-700 dark:text-gray-300">رابط التغريدة</FormLabel>
+                                <FormLabel className="text-right block text-gray-700 dark:text-gray-300">كود التضمين</FormLabel>
                                 <FormControl>
-                                  <Input 
+                                  <Textarea 
                                     {...field} 
-                                    placeholder="https://twitter.com/user/status/..."
-                                    className="text-left"
+                                    placeholder="الصق كود HTML لتضمين التغريدة هنا..."
+                                    className="min-h-[150px]"
                                     dir="ltr"
                                   />
                                 </FormControl>
+                                <FormDescription className="text-right text-xs text-gray-500">
+                                  انسخ كود التضمين من تويتر عبر النقر على "Embed Post" في قائمة الخيارات
+                                </FormDescription>
                                 <FormMessage />
                               </FormItem>
                             )}

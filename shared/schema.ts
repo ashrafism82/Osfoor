@@ -906,7 +906,7 @@ export const adBanners = pgTable("ad_banners", {
   
   // Native ad content for special pages
   youtubeVideoUrl: text("youtube_video_url"), // YouTube video URL for native ads on /youtube page
-  tweetUrl: text("tweet_url"), // Tweet URL for native ads on /twitter page
+  embedCode: text("embed_code"), // HTML embed code for native ads on /twitter page
   
   adType: varchar("ad_type", { length: 20 }).notNull(), // "top", "bottom", "background", "native"
   position: varchar("position", { length: 20 }).default("top"), // For banners: "top" or "bottom"
@@ -992,7 +992,7 @@ export const insertAdBannerSchema = createInsertSchema(adBanners).pick({
   headline: true,
   url: true,
   youtubeVideoUrl: true,
-  tweetUrl: true,
+  embedCode: true,
   adType: true,
   position: true,
   categoryId: true,
