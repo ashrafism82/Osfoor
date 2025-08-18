@@ -11,7 +11,6 @@ import { toast } from '@/hooks/use-toast';
 import { 
   Users, 
   MessageSquare, 
-  Hash, 
   TrendingUp, 
   Settings, 
   BarChart3,
@@ -37,7 +36,6 @@ export default function SimpleTwitterManagementPage() {
   const { data: twitterStats, isLoading: loadingStats } = useQuery<{
     profiles?: { total: number; active: number };
     tweets?: { total: number; trending: number };
-    hashtags?: { total: number; trending: number };
     engagement?: { rate: number; change: number };
   }>({
     queryKey: ['/api/admin/twitter/stats'],
@@ -56,11 +54,7 @@ export default function SimpleTwitterManagementPage() {
     refetchInterval: 60000,
   });
 
-  // Fetch Twitter hashtags
-  const { data: hashtags, isLoading: loadingHashtags } = useQuery({
-    queryKey: ['/api/admin/twitter/hashtags'],
-    refetchInterval: 60000,
-  });
+
 
   // Update profile mutation
   const updateProfileMutation = useMutation({
@@ -141,16 +135,15 @@ export default function SimpleTwitterManagementPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="overview">نظرة عامة</TabsTrigger>
-            <TabsTrigger value="profiles">الحسابات</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="tweets">التغريدات</TabsTrigger>
-            <TabsTrigger value="hashtags">الهاشتاغات</TabsTrigger>
+            <TabsTrigger value="profiles">الحسابات</TabsTrigger>
+            <TabsTrigger value="overview">نظرة عامة</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
           <TabsContent value="overview">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">إجمالي الحسابات</CardTitle>
@@ -177,18 +170,7 @@ export default function SimpleTwitterManagementPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">الهاشتاغات</CardTitle>
-                  <Hash className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{formatNumber(twitterStats?.hashtags?.total || 0)}</div>
-                  <p className="text-xs text-muted-foreground">
-                    الرائجة: {formatNumber(twitterStats?.hashtags?.trending || 0)}
-                  </p>
-                </CardContent>
-              </Card>
+
 
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -261,9 +243,9 @@ export default function SimpleTwitterManagementPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-4 p-3 bg-yellow-50 rounded-lg">
-                    <Hash className="w-5 h-5 text-yellow-600" />
+                    <TrendingUp className="w-5 h-5 text-yellow-600" />
                     <div className="flex-1">
-                      <p className="font-medium">5 هاشتاغات في انتظار المراجعة</p>
+                      <p className="font-medium">زيادة 15% في معدل التفاعل</p>
                       <p className="text-sm text-gray-500">منذ 15 دقيقة</p>
                     </div>
                   </div>
@@ -397,42 +379,7 @@ export default function SimpleTwitterManagementPage() {
             </Card>
           </TabsContent>
 
-          {/* Hashtags Tab */}
-          <TabsContent value="hashtags">
-            <Card>
-              <CardHeader>
-                <CardTitle>إدارة الهاشتاغات</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {loadingHashtags ? (
-                  <div className="text-center py-8">
-                    <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2" />
-                    <p>جاري التحميل...</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {Array.isArray(hashtags) && hashtags.length > 0 ? (
-                      hashtags.slice(0, 12).map((hashtag: any, index: number) => (
-                        <div key={index} className="p-4 border rounded-lg text-center">
-                          <div className="font-medium text-lg">#{hashtag.tag || 'hashtag'}</div>
-                          <div className="text-sm text-gray-500 mt-1">
-                            {hashtag.count || 0} تغريدة
-                          </div>
-                          <Badge className="mt-2" variant={hashtag.trending ? "default" : "secondary"}>
-                            {hashtag.trending ? 'رائج' : 'عادي'}
-                          </Badge>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="col-span-full text-center py-8 text-gray-500">
-                        لا توجد هاشتاغات متاحة
-                      </div>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
+
         </Tabs>
       </div>
 

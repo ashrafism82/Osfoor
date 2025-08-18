@@ -7,6 +7,11 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-18**: Twitter admin panel layout adjusted with hashtags tab removed
+  - Reordered tabs from right-to-left following Arabic reading direction: التغريدات (Tweets), الحسابات (Accounts), نظرة عامة (Overview)
+  - Completely removed hashtags tab since there's no reliable way to fetch hashtag data
+  - Updated overview grid from 4 columns to 3 columns for better layout
+  - Replaced hashtag activity in recent activities with engagement rate increase notification
 - **2025-08-18**: Twitter profile photo management updated to manual system
   - Removed unavatar.io integration and automatic photo fetching
   - Simplified to manual photo URL input field only
