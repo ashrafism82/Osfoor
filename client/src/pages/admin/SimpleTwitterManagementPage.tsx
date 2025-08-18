@@ -30,7 +30,7 @@ export default function SimpleTwitterManagementPage() {
     displayName: '',
     bio: '',
     profileUrl: '',
-    featuredTweetEmbedCode: ''
+    avatar: ''
   });
   const queryClient = useQueryClient();
 
@@ -93,7 +93,7 @@ export default function SimpleTwitterManagementPage() {
       displayName: profile.displayName || '',
       bio: profile.bio || '',
       profileUrl: profile.profileUrl || '',
-      featuredTweetEmbedCode: profile.featuredTweetEmbedCode || ''
+      avatar: profile.avatar || ''
     });
   };
 
@@ -102,6 +102,32 @@ export default function SimpleTwitterManagementPage() {
       id: editingProfile.id,
       ...editFormData
     });
+  };
+
+  const handleFetchProfilePhoto = () => {
+    // Extract username from profile URL
+    const urlMatch = editFormData.profileUrl.match(/x\.com\/([^/?]+)/);
+    if (urlMatch && urlMatch[1]) {
+      const username = urlMatch[1];
+      // Use Twitter/X photo URL pattern
+      const photoUrl = `https://pbs.twimg.com/profile_images/${username}_400x400.jpg`;
+      // For now, we'll use unavatar as fallback but with the actual username
+      const avatarUrl = `https://unavatar.io/twitter/${username}`;
+      setEditFormData({
+        ...editFormData,
+        avatar: avatarUrl
+      });
+      toast({
+        title: 'تم جلب الصورة',
+        description: 'تم تحديث رابط صورة الحساب'
+      });
+    } else {
+      toast({
+        title: 'خطأ',
+        description: 'تأكد من إدخال رابط حساب X صحيح',
+        variant: 'destructive'
+      });
+    }
   };
 
   const formatNumber = (num: number) => {
@@ -429,29 +455,38 @@ export default function SimpleTwitterManagementPage() {
             </div>
 
             <div>
-              <Label htmlFor="profileUrl">رابط الحساب على تويتر</Label>
+              <Label htmlFor="profileUrl">رابط الحساب على X</Label>
               <Input
                 id="profileUrl"
                 value={editFormData.profileUrl}
                 onChange={(e) => setEditFormData({...editFormData, profileUrl: e.target.value})}
-                placeholder="https://twitter.com/username"
+                placeholder="https://x.com/username"
                 className="mt-1"
                 dir="ltr"
               />
             </div>
 
             <div>
-              <Label htmlFor="featuredTweetEmbedCode">كود تضمين التغريدة المميزة</Label>
-              <textarea
-                id="featuredTweetEmbedCode"
-                value={editFormData.featuredTweetEmbedCode}
-                onChange={(e) => setEditFormData({...editFormData, featuredTweetEmbedCode: e.target.value})}
-                placeholder="الصق كود HTML للتغريدة من خيار Embed Post في تويتر"
-                className="w-full min-h-[100px] p-2 border rounded-md mt-1"
-                dir="ltr"
-              />
+              <Label htmlFor="avatar">رابط صورة الحساب</Label>
+              <div className="flex gap-2 mt-1">
+                <Input
+                  id="avatar"
+                  value={editFormData.avatar}
+                  onChange={(e) => setEditFormData({...editFormData, avatar: e.target.value})}
+                  placeholder="رابط صورة الحساب"
+                  dir="ltr"
+                />
+                <Button 
+                  type="button"
+                  onClick={handleFetchProfilePhoto}
+                  variant="outline"
+                  className="whitespace-nowrap"
+                >
+                  جلب الصورة من X
+                </Button>
+              </div>
               <p className="text-sm text-gray-500 mt-1">
-                انسخ كود التضمين من تويتر عبر النقر على النقاط الثلاث في التغريدة واختيار "Embed Post"
+                انقر على "جلب الصورة من X" لمحاولة جلب صورة الحساب تلقائياً
               </p>
             </div>
 
