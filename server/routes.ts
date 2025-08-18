@@ -8,7 +8,7 @@ import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
 import { twitterService } from "./twitterService";
 import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, insertAdminUserSchema, insertRolePermissionSchema, newsItems, categories, subcategories, rssFeeds, rolePermissions, twitterTweets, twitterProfiles } from "@shared/schema";
-import { sql, eq, desc, or, ilike } from "drizzle-orm";
+import { sql, eq, desc, or, ilike, and } from "drizzle-orm";
 import { db } from "./db";
 import multer from "multer";
 import path from "path";
@@ -1979,7 +1979,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const tweets = await db.select()
         .from(twitterTweets)
-        .where(eq(twitterTweets.source, 'rss'))
         .orderBy(desc(twitterTweets.publishedAt))
         .limit(100);
       
@@ -2057,16 +2056,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const parser = new Parser();
       const parsedFeed = await parser.parseURL(feed[0].url);
       
+      console.log(`Parsed RSS feed: ${parsedFeed.items.length} items found`);
+      
       let newTweets = 0;
       
       for (const item of parsedFeed.items.slice(0, 50)) {
+        console.log('Processing RSS item:', {
+          title: item.title,
+          link: item.link,
+          creator: item.creator || item['dc:creator'],
+          pubDate: item.pubDate
+        });
         const tweetUrl = item.link || '';
         const tweetIdMatch = tweetUrl.match(/status\/(\d+)/);
         const tweetId = tweetIdMatch ? tweetIdMatch[1] : `rss_${Date.now()}_${Math.random()}`;
         
-        // Extract username from URL
-        const usernameMatch = tweetUrl.match(/(?:twitter\.com|x\.com)\/([^\/]+)\//);
-        const username = usernameMatch ? usernameMatch[1] : 'unknown';
+        console.log(`Extracted tweet ID: ${tweetId} from URL: ${tweetUrl}`);
+        
+        // Extract username from creator field or URL
+        const creator = item.creator || item['dc:creator'] || '';
+        let username = creator.replace('@', '') || 'unknown';
+        
+        if (!username || username === 'unknown') {
+          const usernameMatch = tweetUrl.match(/(?:twitter\.com|x\.com)\/([^\/]+)\//);
+          username = usernameMatch ? usernameMatch[1] : 'unknown';
+        }
+        
+        // Extract tweet text from title or description
+        const tweetText = item.title || '';
+        
+        // Parse the HTML content to extract the actual tweet embed code
+        const htmlContent = item.content || item.description || '';
         
         // Check if tweet already exists
         const existing = await db.select()
@@ -2074,22 +2094,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .where(eq(twitterTweets.tweetId, tweetId))
           .limit(1);
         
+        console.log(`Checking if tweet exists: ${existing.length > 0 ? 'Yes' : 'No'}`);
+        
         if (existing.length === 0) {
-          // Insert new tweet
-          await db.insert(twitterTweets).values({
+          // Insert new tweet with embed code
+          const tweetData = {
             tweetId,
             username,
             handle: username,
-            content: item.contentSnippet || item.content || '',
-            contentAr: item.contentSnippet || item.content || '', 
+            content: tweetText,
+            contentAr: tweetText, 
             tweetUrl,
+            embedCode: htmlContent, // Store the full HTML embed code
             publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
             source: 'rss',
             isApproved: false,
             isActive: true,
             status: 'pending'
-          });
+          };
+          
+          console.log('Inserting tweet:', tweetData);
+          
+          await db.insert(twitterTweets).values(tweetData);
           newTweets++;
+          console.log(`✅ Imported tweet from @${username}: ${tweetText.substring(0, 50)}...`);
+        } else {
+          console.log(`Tweet already exists: ${tweetId}`);
         }
       }
       
