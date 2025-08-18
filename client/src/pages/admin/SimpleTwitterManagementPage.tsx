@@ -42,13 +42,13 @@ export default function SimpleTwitterManagementPage() {
 
   // Fetch Twitter profiles
   const { data: profiles, isLoading: loadingProfiles } = useQuery({
-    queryKey: ['/api/admin/twitter/profiles'],
+    queryKey: ['/api/twitter/profiles'],
     refetchInterval: 60000,
   });
 
   // Fetch Twitter tweets
   const { data: tweets, isLoading: loadingTweets } = useQuery({
-    queryKey: ['/api/admin/twitter/tweets'],
+    queryKey: ['/api/twitter/tweets'],
     refetchInterval: 60000,
   });
 
@@ -75,7 +75,7 @@ export default function SimpleTwitterManagementPage() {
         title: 'تم التحديث',
         description: 'تم تحديث معلومات الحساب بنجاح'
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/profiles'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
       setEditingProfile(null);
     },
     onError: () => {
