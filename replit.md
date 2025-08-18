@@ -7,11 +7,12 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
-- **2025-08-18**: Fixed admin panel layouts and date formatting issues
+- **2025-08-18**: Fixed admin panel layouts and authentication tracking
   - Enforced Gregorian calendar dates (en-GB format) across all admin panels - no more Hijri dates
   - Fixed Twitter admin panel tabs to be RTL with correct order: نظرة عامة (Overview), الحسابات (Accounts), التغريدات (Tweets)
   - Fixed Product Blog tabs to be RTL with correct order: التحليلات (Analytics), المقالات (Articles), التصنيفات (Categories), التجارب (Experiments), الإعدادات (Settings)
   - Removed duplicate RSS configuration from Twitter Overview tab - only kept the functional one in Tweets tab
+  - Fixed tweet approval to show real admin username (full name or email) instead of generic 'admin'
 - **2025-08-18**: Twitter admin panel layout adjusted with hashtags tab removed
   - Completely removed hashtags tab since there's no reliable way to fetch hashtag data
   - Updated overview grid from 4 columns to 3 columns for better layout

@@ -571,7 +571,7 @@ export const ProductBlogManagementPage = () => {
         </div>
       </div>
 
-      <Tabs defaultValue="analytics" className="space-y-6">
+      <Tabs defaultValue="analytics" className="space-y-6" dir="rtl">
         <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="analytics">التحليلات</TabsTrigger>
           <TabsTrigger value="posts">المقالات</TabsTrigger>

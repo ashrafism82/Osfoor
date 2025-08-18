@@ -2157,12 +2157,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/twitter/tweets/:tweetId/approve", async (req, res) => {
     try {
       const { tweetId } = req.params;
-      const adminUser = req.session?.admin?.email || 'admin';
+      
+      // Get the admin user from session cookie
+      const sessionId = req.cookies.admin_session;
+      let adminUsername = 'admin'; // default fallback
+      
+      if (sessionId) {
+        const session = await storage.getAdminSession(sessionId);
+        if (session && session.expiresAt > new Date()) {
+          const adminUser = await storage.getAdminUser(session.adminUserId!);
+          if (adminUser) {
+            // Use the full name or email of the admin
+            adminUsername = adminUser.fullName || adminUser.email;
+          }
+        }
+      }
 
       await db.update(twitterTweets)
         .set({ 
           isApproved: true,
-          approvedBy: adminUser,
+          approvedBy: adminUsername,
           approvedAt: new Date()
         })
         .where(eq(twitterTweets.tweetId, tweetId));
