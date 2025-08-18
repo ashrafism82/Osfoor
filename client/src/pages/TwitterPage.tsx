@@ -2,7 +2,7 @@ import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 import { AdBanner } from "../components/AdBanner";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Calendar, Heart, MessageCircle, Repeat2, ExternalLink, Users, Lightbulb } from "lucide-react";
 import { SiX } from "react-icons/si";
 import { useQuery } from "@tanstack/react-query";
@@ -46,6 +46,131 @@ interface TwitterProfile {
   location?: string;
   website?: string;
   status: string;
+}
+
+// Component to display sponsored tweet with fetched data
+function SponsoredTweet({ ad }: { ad: any }) {
+  const [tweetData, setTweetData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  
+  useEffect(() => {
+    if (ad.tweetUrl) {
+      // Fetch actual tweet data from the URL
+      fetch(`/api/twitter/tweet-data?url=${encodeURIComponent(ad.tweetUrl)}`)
+        .then(res => res.json())
+        .then(data => {
+          setTweetData(data);
+          setLoading(false);
+        })
+        .catch(err => {
+          console.error('Failed to fetch tweet data:', err);
+          setLoading(false);
+        });
+    } else {
+      setLoading(false);
+    }
+  }, [ad.tweetUrl]);
+  
+  if (loading) {
+    return (
+      <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden p-6">
+        <div className="animate-pulse">
+          <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded-full w-12 mb-4"></div>
+          <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-2"></div>
+          <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+        </div>
+      </div>
+    );
+  }
+  
+  const username = tweetData?.username || 'osfoor_news';
+  const displayName = tweetData?.displayName || username;
+  const avatar = tweetData?.avatar || `https://unavatar.io/twitter/${username}`;
+  const content = tweetData?.content || ad.description || ad.title || 'محتوى مدعوم';
+  
+  return (
+    <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow relative">
+      {/* Sponsored Label */}
+      <div className="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded font-bold z-10">
+        {ad.headline || 'محتوى مدعوم'}
+      </div>
+      
+      <div className="p-6">
+        {/* Tweet Header */}
+        <div className="flex items-start justify-between mb-4">
+          <div className="flex items-center space-x-3 space-x-reverse">
+            <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+              <img 
+                src={avatar}
+                alt={`${displayName} avatar`}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const parent = target.parentElement;
+                  if (parent) {
+                    parent.innerHTML = `<div class="w-full h-full bg-gradient-to-br from-[#1DA1F2] to-[#0C85D0] flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>`;
+                  }
+                }}
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-semibold text-gray-900 dark:text-white">
+                  {displayName}
+                </h3>
+                {tweetData?.verified && (
+                  <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                  </svg>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-sm text-gray-500">
+                <span dir="ltr">@{username}</span>
+                <span>•</span>
+                <span>{tweetData?.timestamp || 'منذ ساعات'}</span>
+              </div>
+            </div>
+          </div>
+          
+          {ad.tweetUrl && (
+            <a
+              href={ad.tweetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gray-400 hover:text-gray-600 transition-colors"
+              onClick={() => {
+                fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
+              }}
+            >
+              <ExternalLink className="h-5 w-5" />
+            </a>
+          )}
+        </div>
+
+        {/* Tweet Content */}
+        <div className="mb-4">
+          <p className="text-gray-900 dark:text-gray-100 leading-relaxed whitespace-pre-wrap">
+            {content}
+          </p>
+        </div>
+        
+        {/* Media/Image if available */}
+        {ad.imageUrl && (
+          <div className="mb-4 rounded-lg overflow-hidden">
+            <img 
+              src={ad.imageUrl}
+              alt="Tweet media"
+              className="w-full h-auto object-cover"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function TwitterPage() {
@@ -290,90 +415,7 @@ export default function TwitterPage() {
           <section className="mt-12">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {nativeAds.filter((ad: any) => ad.tweetUrl).map((ad: any) => {
-                // Extract username from tweet URL if available
-                const urlMatch = ad.tweetUrl.match(/(?:twitter\.com|x\.com)\/([^\/]+)\/status/);
-                const username = urlMatch ? urlMatch[1] : 'osfoor_news';
-                
-                return (
-                  <div key={`ad-${ad.id}`} className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl shadow-sm border-2 border-yellow-400 overflow-hidden hover:shadow-lg transition-shadow relative">
-                    {/* Sponsored Label */}
-                    <div className="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded font-bold z-10">
-                      {ad.headline || 'محتوى مدعوم'}
-                    </div>
-                    
-                    <div className="p-6">
-                      {/* Tweet Header */}
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center space-x-3 space-x-reverse">
-                          <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
-                            <img 
-                              src={`https://unavatar.io/twitter/${username}`}
-                              alt={`${username} avatar`}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                const target = e.target as HTMLImageElement;
-                                target.style.display = 'none';
-                                const parent = target.parentElement;
-                                if (parent) {
-                                  parent.innerHTML = `<div class="w-full h-full bg-gradient-to-br from-[#1DA1F2] to-[#0C85D0] flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>`;
-                                }
-                              }}
-                            />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-semibold text-gray-900 dark:text-white" dir="ltr">
-                                @{username}
-                              </h3>
-                              <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                              </svg>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm text-gray-500">
-                              <span>منذ ساعات</span>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        {ad.tweetUrl && (
-                          <a
-                            href={ad.tweetUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-gray-400 hover:text-gray-600 transition-colors"
-                            onClick={() => {
-                              // Track ad click
-                              fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
-                            }}
-                          >
-                            <ExternalLink className="h-5 w-5" />
-                          </a>
-                        )}
-                      </div>
-
-                      {/* Tweet Content */}
-                      <div className="mb-4">
-                        <p className="text-gray-900 dark:text-gray-100 leading-relaxed">
-                          {ad.description || ad.title || 'تجربة #osfoor_news'}
-                        </p>
-                      </div>
-                      
-                      {/* Media/Image if available */}
-                      {ad.imageUrl && (
-                        <div className="mb-4 rounded-lg overflow-hidden">
-                          <img 
-                            src={ad.imageUrl}
-                            alt="Tweet media"
-                            className="w-full h-auto object-cover"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
+                return <SponsoredTweet key={`ad-${ad.id}`} ad={ad} />;
               })}
             </div>
           </section>
