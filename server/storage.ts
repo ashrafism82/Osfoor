@@ -1659,7 +1659,7 @@ class DatabaseStorage implements IStorage {
   }
 
   // Twitter Profile implementation
-  async updateTwitterProfile(id: number, updates: { displayName?: string; bio?: string; profileUrl?: string; avatar?: string }): Promise<any> {
+  async updateTwitterProfile(id: number, updates: { displayName?: string; profileUrl?: string; avatar?: string }): Promise<any> {
     try {
       const [result] = await db.update(twitterProfiles).set(updates).where(eq(twitterProfiles.id, id)).returning();
       return result;

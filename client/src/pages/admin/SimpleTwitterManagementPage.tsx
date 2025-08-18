@@ -28,7 +28,6 @@ export default function SimpleTwitterManagementPage() {
   const [editingProfile, setEditingProfile] = useState<any>(null);
   const [editFormData, setEditFormData] = useState({
     displayName: '',
-    bio: '',
     profileUrl: '',
     avatar: ''
   });
@@ -96,7 +95,6 @@ export default function SimpleTwitterManagementPage() {
     setEditingProfile(profile);
     setEditFormData({
       displayName: profile.displayName || '',
-      bio: profile.bio || '',
       profileUrl: profile.profileUrl || '',
       avatar: profile.avatar || ''
     });
@@ -422,17 +420,6 @@ export default function SimpleTwitterManagementPage() {
               <p className="text-sm text-gray-500 mt-1">
                 هذا الاسم سيظهر في صفحة تويتر بدلاً من اسم المستخدم
               </p>
-            </div>
-
-            <div>
-              <Label htmlFor="bio">الوصف</Label>
-              <Input
-                id="bio"
-                value={editFormData.bio}
-                onChange={(e) => setEditFormData({...editFormData, bio: e.target.value})}
-                placeholder="وصف مختصر للحساب"
-                className="mt-1"
-              />
             </div>
 
             <div>

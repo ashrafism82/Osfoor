@@ -1811,11 +1811,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/admin/twitter/profiles/:id", async (req, res) => {
     try {
       const profileId = parseInt(req.params.id);
-      const { displayName, bio, profileUrl, avatar } = req.body;
+      const { displayName, profileUrl, avatar } = req.body;
       
       const updatedProfile = await storage.updateTwitterProfile(profileId, {
         displayName,
-        bio,
         profileUrl,
         avatar
       });
