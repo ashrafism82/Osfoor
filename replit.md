@@ -121,7 +121,7 @@ Preferred communication style: Simple, everyday language.
 - **LiveArabia Protocol**: AI-based contextual English-to-Arabic translation service for foreign news sources, including paywall detection.
 - **Content Management System (CMS)**: Comprehensive administration for news categories, subcategories, RSS feeds, product blogs (CRUD for posts, categories, tags), and advertisement management (banners, native ads with targeting, scheduling, analytics). Includes full category creation and deletion with cascade cleanup.
 - **Social Media Integration**: Aggregation of trending Arabic YouTube content and Twitter monitoring, without API dependencies. Both YouTube and Twitter use direct RSS feed fetching (YouTube RSS feeds and Nitter instances respectively). Admin panels provide accurate system information reflecting automated RSS fetching.
-- **Content Creator Feature Request**: Hashtag-based system (#عصفور) for content creators to request featuring in the platform.
+- **Featured Tweets System**: RSS feed configured to fetch tweets with #osfoor_news hashtag automatically. Content creators can use this hashtag to request featuring on the platform. The RSS feed URL needs to be configured through rss.app to monitor this hashtag.
 - **Multilingual Support**: Full RTL layout, automated translation, and bilingual content support.
 - **Weighted Round-Robin with Temporal Decay**: Algorithm for news display, balancing feed weights, article freshness, and source diversity.
 - **Favicon Integration**: Displays real website favicons for RSS feeds, supporting domain mapping.

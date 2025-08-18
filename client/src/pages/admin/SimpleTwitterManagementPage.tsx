@@ -206,6 +206,42 @@ export default function SimpleTwitterManagementPage() {
 
             <Card className="mt-6">
               <CardHeader>
+                <CardTitle>إعدادات RSS للتغريدات المميزة</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="rss-url">رابط RSS لـ #osfoor_news</Label>
+                    <div className="flex gap-2 mt-1">
+                      <Input
+                        id="rss-url"
+                        placeholder="https://rss.app/feeds/YOUR_FEED_ID.xml"
+                        defaultValue="https://rss.app/feeds/YOUR_FEED_ID_HERE.xml"
+                        dir="ltr"
+                        className="flex-1"
+                      />
+                      <Button variant="outline" size="sm">
+                        حفظ الرابط
+                      </Button>
+                    </div>
+                    <p className="text-sm text-gray-500 mt-2">
+                      قم بإعداد RSS feed على rss.app لمراقبة التغريدات التي تحتوي على #osfoor_news
+                      <br />
+                      1. اذهب إلى rss.app وأنشئ حساب
+                      <br />
+                      2. أنشئ Twitter/X RSS feed جديد
+                      <br />
+                      3. أضف فلتر للبحث عن #osfoor_news
+                      <br />
+                      4. انسخ رابط RSS والصقه هنا
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="mt-6">
+              <CardHeader>
                 <CardTitle>النشاطات الأخيرة</CardTitle>
               </CardHeader>
               <CardContent>
