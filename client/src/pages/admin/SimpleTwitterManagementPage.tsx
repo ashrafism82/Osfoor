@@ -205,11 +205,27 @@ export default function SimpleTwitterManagementPage() {
                         <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                              <Users className="w-5 h-5 text-blue-600" />
+                              {profile.avatar ? (
+                                <img 
+                                  src={profile.avatar} 
+                                  alt={profile.displayName}
+                                  className="w-full h-full rounded-full object-cover"
+                                  onError={(e) => {
+                                    const target = e.target as HTMLImageElement;
+                                    target.style.display = 'none';
+                                    const parent = target.parentElement;
+                                    if (parent) {
+                                      parent.innerHTML = `<div class="w-full h-full bg-blue-100 rounded-full flex items-center justify-center"><span class="text-blue-600 font-semibold">${profile.displayName?.charAt(0)?.toUpperCase() || profile.username?.charAt(0)?.toUpperCase() || 'T'}</span></div>`;
+                                    }
+                                  }}
+                                />
+                              ) : (
+                                <Users className="w-5 h-5 text-blue-600" />
+                              )}
                             </div>
                             <div>
-                              <div className="font-medium">{profile.displayName || 'حساب تويتر'}</div>
-                              <div className="text-sm text-gray-500">@{profile.handle || 'username'}</div>
+                              <div className="font-medium">{profile.displayName || profile.username || 'حساب تويتر'}</div>
+                              <div className="text-sm text-gray-500">@{profile.username || 'username'}</div>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">

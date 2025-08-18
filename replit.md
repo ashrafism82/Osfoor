@@ -7,6 +7,12 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-08-18**: Twitter system improvements and limitations acknowledgment
+  - Upgraded sponsored content to use HTML embed codes for accurate tweet display
+  - Fixed profile display to show names instead of just handles
+  - Removed follower counts from both admin and public pages due to lack of Twitter API access
+  - Profile photos use fallback system with first letter when unavatar.io service fails
+  - Note: Without Twitter API access ($5000+/month), real-time profile data cannot be fetched automatically
 - **2025-08-18**: Upgraded Twitter sponsored content system to use HTML embed codes
   - Replaced tweet URL field with embedCode field in database schema for more accurate tweet display
   - Updated admin panel to accept full Twitter HTML embed codes instead of just URLs

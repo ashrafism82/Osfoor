@@ -220,12 +220,7 @@ export default function TwitterPage() {
                     @{profile.username}
                   </p>
                   
-                  <div className="flex items-center justify-center text-sm text-gray-600 dark:text-gray-300 mb-4 space-x-4 space-x-reverse">
-                    <span className="flex items-center">
-                      <Users className="h-4 w-4 ml-1" />
-                      {formatNumber(profile.followersCount || '0')} متابع
-                    </span>
-                  </div>
+
 
                   
 
