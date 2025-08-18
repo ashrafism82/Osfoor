@@ -204,21 +204,21 @@ export default function TwitterPage() {
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
                           target.style.display = 'none';
-                          const nextElement = target.nextElementSibling as HTMLElement;
-                          if (nextElement) {
-                            nextElement.style.display = 'flex';
+                          const parent = target.parentElement;
+                          if (parent) {
+                            parent.innerHTML = `<div class="w-full h-full bg-gradient-to-br from-[#1DA1F2] to-[#0C85D0] flex items-center justify-center"><span class="text-white font-bold text-2xl">${profile.displayName?.charAt(0)?.toUpperCase() || profile.username?.charAt(0)?.toUpperCase() || 'X'}</span></div>`;
                           }
                         }}
                       />
-                      <span className="text-gray-600 font-medium text-xl hidden">
-                        {profile.username.charAt(0).toUpperCase()}
-                      </span>
                     </div>
                   </div>
                   
-                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-2" dir="ltr">
-                    {profile.handle || `@${profile.username}`}
+                  <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-1">
+                    {profile.displayName || profile.username}
                   </h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-2" dir="ltr">
+                    @{profile.username}
+                  </p>
                   
                   <div className="flex items-center justify-center text-sm text-gray-600 dark:text-gray-300 mb-4 space-x-4 space-x-reverse">
                     <span className="flex items-center">

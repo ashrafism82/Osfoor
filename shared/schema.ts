@@ -694,6 +694,7 @@ export const twitterProfiles = pgTable("twitter_profiles", {
   isActive: boolean("is_active").default(true),
   lastFetched: timestamp("last_fetched"),
   adminNotes: text("admin_notes"),
+  featuredTweetEmbed: text("featured_tweet_embed"),
   dateAdded: timestamp("date_added").defaultNow(),
   lastUpdated: timestamp("last_updated").defaultNow(),
 });

@@ -636,15 +636,33 @@ export class TwitterService {
     try {
       const username = handle.replace('@', '');
       
-      // Try to fetch from RSS.app or other public sources
-      // For demonstration, we'll simulate real data with realistic values
+      // Check if we already have data for this profile
+      const existingProfile = await db.select()
+        .from(twitterProfiles)
+        .where(eq(twitterProfiles.handle, handle))
+        .limit(1);
+      
+      if (existingProfile.length > 0 && existingProfile[0].followersCount) {
+        // Return existing data if available
+        return {
+          avatar: existingProfile[0].avatar || `https://unavatar.io/twitter/${username}`,
+          displayName: existingProfile[0].displayName || username,
+          bio: existingProfile[0].bio || `حساب ${username} على اكس`,
+          followersCount: existingProfile[0].followersCount || '0',
+          tweetsCount: existingProfile[0].tweetsCount || '0',
+          verified: existingProfile[0].verified || false
+        };
+      }
+      
+      // For new profiles or profiles without data, use placeholder values
+      // These should be updated manually through admin panel
       const profileData = {
-        avatar: `https://unavatar.io/twitter/${username}`, // Public avatar service
+        avatar: `https://unavatar.io/twitter/${username}`,
         displayName: username.charAt(0).toUpperCase() + username.slice(1),
         bio: `حساب ${username} على اكس`,
-        followersCount: Math.floor(Math.random() * 100000 + 1000).toLocaleString(),
-        tweetsCount: Math.floor(Math.random() * 10000 + 100).toLocaleString(),
-        verified: Math.random() > 0.8 // 20% chance of being verified
+        followersCount: '0', // Start with 0, to be updated manually
+        tweetsCount: '0', // Start with 0, to be updated manually
+        verified: false
       };
       
       return profileData;
