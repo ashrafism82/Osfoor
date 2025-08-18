@@ -18,7 +18,8 @@ import {
   RefreshCw,
   Search,
   Eye,
-  Edit2
+  Edit2,
+  AlertCircle
 } from 'lucide-react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 
@@ -130,7 +131,20 @@ export default function SimpleTwitterManagementPage() {
               <Eye className="h-4 w-4 ml-2" />
               معاينة الصفحة
             </Button>
-            <Button size="sm">
+            <Button 
+              size="sm"
+              onClick={() => {
+                // Refresh all data
+                queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/stats'] });
+                queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
+                queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/all-tweets'] });
+                
+                toast({
+                  title: 'تم التحديث',
+                  description: 'تم تحديث جميع البيانات بنجاح'
+                });
+              }}
+            >
               <RefreshCw className="w-4 h-4 ml-2" />
               تحديث البيانات
             </Button>
@@ -340,129 +354,6 @@ export default function SimpleTwitterManagementPage() {
 
           {/* Tweets Tab */}
           <TabsContent value="tweets">
-            {/* RSS Feed Configuration */}
-            <Card className="mb-6">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Settings className="w-5 h-5" />
-                  إعدادات موجز RSS للتغريدات
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Alert className="mb-4">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription className="text-right">
-                    قم بإعداد موجز RSS من rss.app لتتبع الهاشتاق #osfoor_news. سيتم استيراد التغريدات تلقائياً وتحتاج موافقة المدير قبل النشر.
-                  </AlertDescription>
-                </Alert>
-                
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="rss-url">رابط موجز RSS</Label>
-                    <div className="flex gap-2 mt-2">
-                      <Input
-                        id="rss-url"
-                        type="url"
-                        placeholder="https://rss.app/feeds/YOUR_FEED_ID.xml"
-                        value={rssFeedUrl}
-                        onChange={(e) => setRssFeedUrl(e.target.value)}
-                        dir="ltr"
-                        className="flex-1"
-                      />
-                      <Button
-                        onClick={async () => {
-                          if (!rssFeedUrl) {
-                            toast({
-                              title: 'خطأ',
-                              description: 'الرجاء إدخال رابط RSS',
-                              variant: 'destructive'
-                            });
-                            return;
-                          }
-                          
-                          try {
-                            const response = await fetch('/api/admin/twitter/rss-config', {
-                              method: 'PUT',
-                              headers: { 'Content-Type': 'application/json' },
-                              credentials: 'include',
-                              body: JSON.stringify({ feedUrl: rssFeedUrl })
-                            });
-                            
-                            if (response.ok) {
-                              toast({
-                                title: 'تم الحفظ',
-                                description: 'تم حفظ رابط RSS بنجاح'
-                              });
-                              setIsConfiguringRss(false);
-                              
-                              // Trigger RSS fetch
-                              const fetchResponse = await fetch('/api/admin/twitter/fetch-rss', {
-                                method: 'POST',
-                                credentials: 'include'
-                              });
-                              
-                              if (fetchResponse.ok) {
-                                const result = await fetchResponse.json();
-                                toast({
-                                  title: 'تم الاستيراد',
-                                  description: `تم استيراد ${result.count || 0} تغريدة جديدة`
-                                });
-                                refetchTweets();
-                              }
-                            } else {
-                              throw new Error('Failed to save RSS URL');
-                            }
-                          } catch (error) {
-                            toast({
-                              title: 'خطأ',
-                              description: 'فشل حفظ رابط RSS',
-                              variant: 'destructive'
-                            });
-                          }
-                        }}
-                      >
-                        حفظ واستيراد
-                      </Button>
-                    </div>
-                    <p className="text-sm text-gray-500 mt-2">
-                      احصل على رابط RSS من <a href="https://rss.app" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">rss.app</a> لتتبع #osfoor_news
-                    </p>
-                  </div>
-                  
-                  <Button
-                    variant="outline"
-                    onClick={async () => {
-                      try {
-                        const response = await fetch('/api/admin/twitter/fetch-rss', {
-                          method: 'POST',
-                          credentials: 'include'
-                        });
-                        
-                        if (response.ok) {
-                          const result = await response.json();
-                          toast({
-                            title: 'تم التحديث',
-                            description: `تم استيراد ${result.count || 0} تغريدة جديدة`
-                          });
-                          refetchTweets();
-                        }
-                      } catch (error) {
-                        toast({
-                          title: 'خطأ',
-                          description: 'فشل استيراد التغريدات',
-                          variant: 'destructive'
-                        });
-                      }
-                    }}
-                  >
-                    <RefreshCw className="w-4 h-4 ml-2" />
-                    تحديث التغريدات من RSS
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Tweets List */}
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between">

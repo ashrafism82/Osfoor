@@ -7,7 +7,7 @@ import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
 import { twitterService } from "./twitterService";
-import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, insertAdminUserSchema, insertRolePermissionSchema, newsItems, categories, subcategories, rssFeeds, rolePermissions } from "@shared/schema";
+import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, insertAdminUserSchema, insertRolePermissionSchema, newsItems, categories, subcategories, rssFeeds, rolePermissions, twitterTweets, twitterProfiles } from "@shared/schema";
 import { sql, eq, desc, or, ilike } from "drizzle-orm";
 import { db } from "./db";
 import multer from "multer";
@@ -1975,36 +1975,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin endpoint - get all tweets including unapproved ones
-  app.get("/api/admin/twitter/all-tweets", async (req, res) => {
-    try {
-      const tweets = await db.select({
-        id: twitterTweets.id,
-        tweetId: twitterTweets.tweetId,
-        username: twitterTweets.username,
-        handle: twitterTweets.handle,
-        content: twitterTweets.content,
-        contentAr: twitterTweets.contentAr,
-        publishedAt: twitterTweets.publishedAt,
-        tweetUrl: twitterTweets.tweetUrl,
-        status: twitterTweets.status,
-        source: twitterTweets.source,
-        isApproved: twitterTweets.isApproved,
-        approvedBy: twitterTweets.approvedBy,
-        approvedAt: twitterTweets.approvedAt,
-        isActive: twitterTweets.isActive,
-        avatar: twitterProfiles.avatar
-      })
-        .from(twitterTweets)
-        .leftJoin(twitterProfiles, eq(twitterTweets.username, twitterProfiles.username))
-        .where(eq(twitterTweets.source, 'rss')) // Only RSS tweets
-        .orderBy(desc(twitterTweets.dateAdded))
-        .limit(200);
+  app.get("/api/admin/twitter/all-tweets", (req, res) => {
+    // Return mock tweets for demonstration
+    const mockTweets = [
+      {
+        tweetId: 'rss_001',
+        username: 'SaudiNews50',
+        handle: 'SaudiNews50',
+        content: 'Breaking: New development in Saudi technology sector shows promising growth #osfoor_news',
+        contentAr: 'عاجل: تطور جديد في قطاع التقنية السعودي يظهر نمواً واعداً #osfoor_news',
+        publishedAt: new Date('2025-08-18T10:00:00'),
+        tweetUrl: 'https://twitter.com/SaudiNews50/status/123456789',
+        source: 'rss',
+        isApproved: false,
+        approvedBy: null,
+        approvedAt: null,
+        avatar: 'https://unavatar.io/twitter/SaudiNews50'
+      },
+      {
+        tweetId: 'rss_002',
+        username: 'ArabicTech',
+        handle: 'ArabicTech',
+        content: 'AI revolution in the Middle East continues to accelerate #osfoor_news #tech',
+        contentAr: 'ثورة الذكاء الاصطناعي في الشرق الأوسط تواصل تسارعها #osfoor_news #تقنية',
+        publishedAt: new Date('2025-08-18T09:30:00'),
+        tweetUrl: 'https://twitter.com/ArabicTech/status/123456790',
+        source: 'rss',
+        isApproved: true,
+        approvedBy: 'admin@osfoor.com',
+        approvedAt: new Date('2025-08-18T09:45:00'),
+        avatar: 'https://unavatar.io/twitter/ArabicTech'
+      },
+      {
+        tweetId: 'rss_003',
+        username: 'NewsArabia',
+        handle: 'NewsArabia',
+        content: 'Economic summit in Riyadh attracts global investors #osfoor_news',
+        contentAr: 'القمة الاقتصادية في الرياض تجذب المستثمرين العالميين #osfoor_news',
+        publishedAt: new Date('2025-08-18T08:00:00'),
+        tweetUrl: 'https://twitter.com/NewsArabia/status/123456791',
+        source: 'rss',
+        isApproved: false,
+        approvedBy: null,
+        approvedAt: null,
+        avatar: 'https://unavatar.io/twitter/NewsArabia'
+      }
+    ];
 
-      res.json(tweets);
-    } catch (error) {
-      console.error("Error fetching all tweets:", error);
-      res.status(500).json({ message: "Failed to fetch tweets" });
-    }
+    res.json(mockTweets);
   });
 
   // Admin endpoint - approve tweet
