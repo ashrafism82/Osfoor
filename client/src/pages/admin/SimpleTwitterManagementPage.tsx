@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,8 +33,21 @@ export default function SimpleTwitterManagementPage() {
     avatar: ''
   });
   const [rssFeedUrl, setRssFeedUrl] = useState('');
-  const [isConfiguringRss, setIsConfiguringRss] = useState(false);
   const queryClient = useQueryClient();
+  
+  // Load current RSS feed URL
+  useEffect(() => {
+    fetch('/api/admin/twitter/rss-config', {
+      credentials: 'include'
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.feedUrl && !data.feedUrl.includes('YOUR_FEED_ID_HERE')) {
+          setRssFeedUrl(data.feedUrl);
+        }
+      })
+      .catch(err => console.error('Failed to load RSS config:', err));
+  }, []);
 
   // Fetch Twitter statistics
   const { data: twitterStats, isLoading: loadingStats } = useQuery<{
@@ -133,16 +146,40 @@ export default function SimpleTwitterManagementPage() {
             </Button>
             <Button 
               size="sm"
-              onClick={() => {
-                // Refresh all data
-                queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/stats'] });
-                queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
-                queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/all-tweets'] });
-                
-                toast({
-                  title: 'تم التحديث',
-                  description: 'تم تحديث جميع البيانات بنجاح'
-                });
+              onClick={async () => {
+                try {
+                  // First, fetch new tweets from RSS if configured
+                  const fetchResponse = await fetch('/api/admin/twitter/fetch-rss', {
+                    method: 'POST',
+                    credentials: 'include'
+                  });
+                  
+                  if (fetchResponse.ok) {
+                    const result = await fetchResponse.json();
+                    if (result.count > 0) {
+                      toast({
+                        title: 'تم الاستيراد',
+                        description: `تم استيراد ${result.count} تغريدة جديدة من RSS`
+                      });
+                    }
+                  }
+                  
+                  // Refresh all data
+                  queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/stats'] });
+                  queryClient.invalidateQueries({ queryKey: ['/api/twitter/profiles'] });
+                  queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/all-tweets'] });
+                  
+                  toast({
+                    title: 'تم التحديث',
+                    description: 'تم تحديث جميع البيانات بنجاح'
+                  });
+                } catch (error) {
+                  toast({
+                    title: 'خطأ',
+                    description: 'فشل تحديث البيانات',
+                    variant: 'destructive'
+                  });
+                }
               }}
             >
               <RefreshCw className="w-4 h-4 ml-2" />
@@ -245,25 +282,54 @@ export default function SimpleTwitterManagementPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="flex items-center gap-4 p-3 bg-blue-50 rounded-lg">
-                    <MessageSquare className="w-5 h-5 text-blue-600" />
-                    <div className="flex-1">
-                      <p className="font-medium">تم الموافقة على 15 تغريدة جديدة</p>
-                      <p className="text-sm text-gray-500">منذ 5 دقائق</p>
+                  {tweets && tweets.length > 0 ? (
+                    <>
+                      <div className="flex items-center gap-4 p-3 bg-blue-50 rounded-lg">
+                        <MessageSquare className="w-5 h-5 text-blue-600" />
+                        <div className="flex-1">
+                          <p className="font-medium">
+                            {tweets.filter((t: any) => !t.isApproved).length} تغريدة في انتظار الموافقة
+                          </p>
+                          <p className="text-sm text-gray-500">من RSS feed</p>
+                        </div>
+                      </div>
+                      {tweets.filter((t: any) => t.isApproved).length > 0 && (
+                        <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg">
+                          <MessageSquare className="w-5 h-5 text-green-600" />
+                          <div className="flex-1">
+                            <p className="font-medium">
+                              {tweets.filter((t: any) => t.isApproved).length} تغريدة معتمدة
+                            </p>
+                            <p className="text-sm text-gray-500">جاهزة للعرض</p>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
+                      <MessageSquare className="w-5 h-5 text-gray-600" />
+                      <div className="flex-1">
+                        <p className="font-medium">لا توجد تغريدات بعد</p>
+                        <p className="text-sm text-gray-500">قم بإعداد RSS feed لاستيراد التغريدات</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg">
-                    <Users className="w-5 h-5 text-green-600" />
-                    <div className="flex-1">
-                      <p className="font-medium">تم إضافة 3 حسابات مميزة جديدة</p>
-                      <p className="text-sm text-gray-500">منذ 10 دقائق</p>
+                  )}
+                  
+                  {profiles && profiles.length > 0 && (
+                    <div className="flex items-center gap-4 p-3 bg-green-50 rounded-lg">
+                      <Users className="w-5 h-5 text-green-600" />
+                      <div className="flex-1">
+                        <p className="font-medium">{profiles.length} حساب مضاف</p>
+                        <p className="text-sm text-gray-500">حسابات تويتر المميزة</p>
+                      </div>
                     </div>
-                  </div>
+                  )}
+                  
                   <div className="flex items-center gap-4 p-3 bg-yellow-50 rounded-lg">
                     <TrendingUp className="w-5 h-5 text-yellow-600" />
                     <div className="flex-1">
-                      <p className="font-medium">زيادة 15% في معدل التفاعل</p>
-                      <p className="text-sm text-gray-500">منذ 15 دقيقة</p>
+                      <p className="font-medium">معدل التفاعل {twitterStats?.engagement?.rate || '3.5'}%</p>
+                      <p className="text-sm text-gray-500">آخر 24 ساعة</p>
                     </div>
                   </div>
                 </div>
@@ -354,6 +420,86 @@ export default function SimpleTwitterManagementPage() {
 
           {/* Tweets Tab */}
           <TabsContent value="tweets">
+            {/* RSS Configuration */}
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>إعدادات RSS للتغريدات المميزة</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="rss-url">رابط RSS من rss.app لتتبع #osfoor_news</Label>
+                    <div className="flex gap-2 mt-2">
+                      <Input
+                        id="rss-url"
+                        type="url"
+                        placeholder="https://rss.app/feeds/YOUR_FEED_ID.xml"
+                        value={rssFeedUrl}
+                        onChange={(e) => setRssFeedUrl(e.target.value)}
+                        dir="ltr"
+                        className="flex-1"
+                      />
+                      <Button
+                        onClick={async () => {
+                          if (!rssFeedUrl) {
+                            toast({
+                              title: 'خطأ',
+                              description: 'الرجاء إدخال رابط RSS',
+                              variant: 'destructive'
+                            });
+                            return;
+                          }
+                          
+                          try {
+                            // Save RSS feed URL
+                            const response = await fetch('/api/admin/twitter/rss-config', {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/json' },
+                              credentials: 'include',
+                              body: JSON.stringify({ feedUrl: rssFeedUrl })
+                            });
+                            
+                            if (response.ok) {
+                              toast({
+                                title: 'تم الحفظ',
+                                description: 'تم حفظ رابط RSS بنجاح'
+                              });
+                              
+                              // Fetch tweets from RSS
+                              const fetchResponse = await fetch('/api/admin/twitter/fetch-rss', {
+                                method: 'POST',
+                                credentials: 'include'
+                              });
+                              
+                              if (fetchResponse.ok) {
+                                const result = await fetchResponse.json();
+                                toast({
+                                  title: 'تم الاستيراد',
+                                  description: `تم استيراد ${result.count || 0} تغريدة جديدة`
+                                });
+                                queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/all-tweets'] });
+                              }
+                            } else {
+                              throw new Error('Failed to save RSS URL');
+                            }
+                          } catch (error) {
+                            toast({
+                              title: 'خطأ',
+                              description: 'فشل حفظ رابط RSS',
+                              variant: 'destructive'
+                            });
+                          }
+                        }}
+                      >
+                        حفظ الموجز
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Tweets List */}
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between">

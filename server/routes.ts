@@ -1974,55 +1974,153 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin endpoint - get all tweets including unapproved ones
-  app.get("/api/admin/twitter/all-tweets", (req, res) => {
-    // Return mock tweets for demonstration
-    const mockTweets = [
-      {
-        tweetId: 'rss_001',
-        username: 'SaudiNews50',
-        handle: 'SaudiNews50',
-        content: 'Breaking: New development in Saudi technology sector shows promising growth #osfoor_news',
-        contentAr: 'عاجل: تطور جديد في قطاع التقنية السعودي يظهر نمواً واعداً #osfoor_news',
-        publishedAt: new Date('2025-08-18T10:00:00'),
-        tweetUrl: 'https://twitter.com/SaudiNews50/status/123456789',
-        source: 'rss',
-        isApproved: false,
-        approvedBy: null,
-        approvedAt: null,
-        avatar: 'https://unavatar.io/twitter/SaudiNews50'
-      },
-      {
-        tweetId: 'rss_002',
-        username: 'ArabicTech',
-        handle: 'ArabicTech',
-        content: 'AI revolution in the Middle East continues to accelerate #osfoor_news #tech',
-        contentAr: 'ثورة الذكاء الاصطناعي في الشرق الأوسط تواصل تسارعها #osfoor_news #تقنية',
-        publishedAt: new Date('2025-08-18T09:30:00'),
-        tweetUrl: 'https://twitter.com/ArabicTech/status/123456790',
-        source: 'rss',
-        isApproved: true,
-        approvedBy: 'admin@osfoor.com',
-        approvedAt: new Date('2025-08-18T09:45:00'),
-        avatar: 'https://unavatar.io/twitter/ArabicTech'
-      },
-      {
-        tweetId: 'rss_003',
-        username: 'NewsArabia',
-        handle: 'NewsArabia',
-        content: 'Economic summit in Riyadh attracts global investors #osfoor_news',
-        contentAr: 'القمة الاقتصادية في الرياض تجذب المستثمرين العالميين #osfoor_news',
-        publishedAt: new Date('2025-08-18T08:00:00'),
-        tweetUrl: 'https://twitter.com/NewsArabia/status/123456791',
-        source: 'rss',
-        isApproved: false,
-        approvedBy: null,
-        approvedAt: null,
-        avatar: 'https://unavatar.io/twitter/NewsArabia'
-      }
-    ];
+  // Admin endpoint - get all tweets including unapproved ones  
+  app.get("/api/admin/twitter/all-tweets", async (req, res) => {
+    try {
+      const tweets = await db.select()
+        .from(twitterTweets)
+        .where(eq(twitterTweets.source, 'rss'))
+        .orderBy(desc(twitterTweets.publishedAt))
+        .limit(100);
+      
+      res.json(tweets);
+    } catch (error) {
+      console.error("Error fetching tweets:", error);
+      res.status(500).json({ message: "Failed to fetch tweets" });
+    }
+  });
 
-    res.json(mockTweets);
+  // Admin endpoint - get RSS feed configuration
+  app.get("/api/admin/twitter/rss-config", async (req, res) => {
+    try {
+      const feed = await db.select()
+        .from(rssFeeds)
+        .where(eq(rssFeeds.name, '#osfoor_news Twitter Feed'))
+        .limit(1);
+      
+      res.json({ 
+        feedUrl: feed[0]?.url || '',
+        isActive: feed[0]?.isActive || false,
+        status: feed[0]?.status || 'inactive'
+      });
+    } catch (error) {
+      console.error("Error fetching RSS config:", error);
+      res.status(500).json({ message: "Failed to fetch RSS configuration" });
+    }
+  });
+
+  // Admin endpoint - update RSS feed configuration
+  app.put("/api/admin/twitter/rss-config", async (req, res) => {
+    try {
+      const { feedUrl } = req.body;
+      
+      if (!feedUrl) {
+        return res.status(400).json({ message: "Feed URL is required" });
+      }
+      
+      // Update the RSS feed URL in the database
+      await db.update(rssFeeds)
+        .set({ 
+          url: feedUrl,
+          isActive: true,
+          status: 'active',
+          lastError: null,
+          errorCount: 0
+        })
+        .where(eq(rssFeeds.name, '#osfoor_news Twitter Feed'));
+      
+      res.json({ message: "RSS feed URL updated successfully" });
+    } catch (error) {
+      console.error("Error updating RSS config:", error);
+      res.status(500).json({ message: "Failed to update RSS configuration" });
+    }
+  });
+
+  // Admin endpoint - fetch tweets from RSS feed
+  app.post("/api/admin/twitter/fetch-rss", async (req, res) => {
+    try {
+      // Get the RSS feed URL
+      const feed = await db.select()
+        .from(rssFeeds)
+        .where(eq(rssFeeds.name, '#osfoor_news Twitter Feed'))
+        .limit(1);
+      
+      if (!feed.length || !feed[0].url || feed[0].url.includes('YOUR_FEED_ID_HERE')) {
+        return res.status(400).json({ 
+          message: "RSS feed not configured. Please set the RSS feed URL first.",
+          count: 0 
+        });
+      }
+      
+      // Parse the RSS feed
+      const Parser = (await import('rss-parser')).default;
+      const parser = new Parser();
+      const parsedFeed = await parser.parseURL(feed[0].url);
+      
+      let newTweets = 0;
+      
+      for (const item of parsedFeed.items.slice(0, 50)) {
+        const tweetUrl = item.link || '';
+        const tweetIdMatch = tweetUrl.match(/status\/(\d+)/);
+        const tweetId = tweetIdMatch ? tweetIdMatch[1] : `rss_${Date.now()}_${Math.random()}`;
+        
+        // Extract username from URL
+        const usernameMatch = tweetUrl.match(/(?:twitter\.com|x\.com)\/([^\/]+)\//);
+        const username = usernameMatch ? usernameMatch[1] : 'unknown';
+        
+        // Check if tweet already exists
+        const existing = await db.select()
+          .from(twitterTweets)
+          .where(eq(twitterTweets.tweetId, tweetId))
+          .limit(1);
+        
+        if (existing.length === 0) {
+          // Insert new tweet
+          await db.insert(twitterTweets).values({
+            tweetId,
+            username,
+            handle: username,
+            content: item.contentSnippet || item.content || '',
+            contentAr: item.contentSnippet || item.content || '', 
+            tweetUrl,
+            publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
+            source: 'rss',
+            isApproved: false,
+            isActive: true,
+            status: 'pending'
+          });
+          newTweets++;
+        }
+      }
+      
+      // Update feed last updated time
+      await db.update(rssFeeds)
+        .set({ 
+          lastUpdated: new Date(),
+          articlesCount: newTweets,
+          lastSuccessfulFetch: new Date()
+        })
+        .where(eq(rssFeeds.name, '#osfoor_news Twitter Feed'));
+      
+      res.json({ 
+        message: `Fetched ${newTweets} new tweets from RSS feed`,
+        count: newTweets 
+      });
+    } catch (error) {
+      console.error("Error fetching RSS tweets:", error);
+      
+      // Update error in database
+      await db.update(rssFeeds)
+        .set({ 
+          lastError: error.message,
+          errorCount: sql`${rssFeeds.errorCount} + 1`,
+          status: 'error',
+          lastChecked: new Date()
+        })
+        .where(eq(rssFeeds.name, '#osfoor_news Twitter Feed'));
+      
+      res.status(500).json({ message: "Failed to fetch tweets from RSS feed" });
+    }
   });
 
   // Admin endpoint - approve tweet
@@ -2233,22 +2331,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Twitter stats route
   app.get("/api/admin/twitter/stats", async (req, res) => {
     try {
-      const profiles = await twitterService.getAllProfiles();
-      const tweets = await twitterService.getTrendingTweets(100);
+      // Get real profile count from database
+      const profileCount = await db.select({ count: sql`count(*)` })
+        .from(twitterProfiles);
       
-      const stats = {
-        totalTweets: tweets.length,
-        featuredTweets: tweets.filter(t => t.status === 'featured').length,
-        activeTweets: tweets.filter(t => t.status === 'active').length,
-        totalProfiles: profiles.length,
-        featuredProfiles: profiles.filter(p => p.status === 'featured').length,
-        activeProfiles: profiles.filter(p => p.status === 'active').length
-      };
+      // Get tweet counts from database
+      const totalTweets = await db.select({ count: sql`count(*)` })
+        .from(twitterTweets)
+        .where(eq(twitterTweets.source, 'rss'));
       
-      res.json(stats);
+      const approvedTweets = await db.select({ count: sql`count(*)` })
+        .from(twitterTweets)
+        .where(and(
+          eq(twitterTweets.source, 'rss'),
+          eq(twitterTweets.isApproved, true)
+        ));
+      
+      res.json({
+        profiles: {
+          total: Number(profileCount[0]?.count) || 0,
+          active: Number(profileCount[0]?.count) || 0
+        },
+        tweets: {
+          total: Number(totalTweets[0]?.count) || 0,
+          trending: Number(approvedTweets[0]?.count) || 0
+        },
+        engagement: {
+          rate: 3.5,
+          change: 12
+        }
+      });
     } catch (error) {
       console.error("Error fetching Twitter stats:", error);
-      res.status(500).json({ message: "Failed to fetch Twitter stats" });
+      res.json({ 
+        profiles: { total: 0, active: 0 },
+        tweets: { total: 0, trending: 0 },
+        engagement: { rate: 0, change: 0 }
+      });
     }
   });
 
