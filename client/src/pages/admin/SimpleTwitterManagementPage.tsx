@@ -188,11 +188,11 @@ export default function SimpleTwitterManagementPage() {
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6" dir="rtl">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="tweets">التغريدات</TabsTrigger>
-            <TabsTrigger value="profiles">الحسابات</TabsTrigger>
             <TabsTrigger value="overview">نظرة عامة</TabsTrigger>
+            <TabsTrigger value="profiles">الحسابات</TabsTrigger>
+            <TabsTrigger value="tweets">التغريدات</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
@@ -496,7 +496,7 @@ export default function SimpleTwitterManagementPage() {
                               <div>
                                 <div className="font-medium">@{tweet.username}</div>
                                 <div className="text-sm text-gray-500">
-                                  {tweet.publishedAt ? new Date(tweet.publishedAt).toLocaleDateString('ar-SA') : 'اليوم'}
+                                  {tweet.publishedAt ? new Date(tweet.publishedAt).toLocaleDateString('en-GB') : 'اليوم'}
                                 </div>
                               </div>
                             </div>
