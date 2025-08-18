@@ -732,6 +732,10 @@ export const twitterTweets = pgTable("twitter_tweets", {
   hashtags: text("hashtags").array(),
   mentions: text("mentions").array(),
   adminNotes: text("admin_notes"),
+  source: varchar("source", { length: 50 }).default("rss"), // rss, manual, api
+  isApproved: boolean("is_approved").default(false), // Admin approval status
+  approvedBy: varchar("approved_by", { length: 100 }), // Admin who approved
+  approvedAt: timestamp("approved_at"), // When it was approved
   dateAdded: timestamp("date_added").defaultNow(),
   lastUpdated: timestamp("last_updated").defaultNow(),
 });

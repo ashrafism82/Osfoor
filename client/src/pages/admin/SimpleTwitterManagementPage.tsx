@@ -48,10 +48,10 @@ export default function SimpleTwitterManagementPage() {
     refetchInterval: 60000,
   });
 
-  // Fetch Twitter tweets
-  const { data: tweets, isLoading: loadingTweets } = useQuery({
-    queryKey: ['/api/twitter/tweets'],
-    refetchInterval: 60000,
+  // Fetch all tweets including unapproved ones (for admin)
+  const { data: tweets, isLoading: loadingTweets, refetch: refetchTweets } = useQuery({
+    queryKey: ['/api/admin/twitter/all-tweets'],
+    refetchInterval: 30000,
   });
 
 
@@ -339,7 +339,12 @@ export default function SimpleTwitterManagementPage() {
           <TabsContent value="tweets">
             <Card>
               <CardHeader>
-                <CardTitle>إدارة التغريدات</CardTitle>
+                <div className="flex items-center justify-between">
+                  <CardTitle>إدارة التغريدات من RSS</CardTitle>
+                  <Badge variant="secondary">
+                    {tweets?.filter((t: any) => !t.isApproved).length || 0} في انتظار الموافقة
+                  </Badge>
+                </div>
               </CardHeader>
               <CardContent>
                 {loadingTweets ? (
@@ -350,27 +355,155 @@ export default function SimpleTwitterManagementPage() {
                 ) : (
                   <div className="space-y-4">
                     {Array.isArray(tweets) && tweets.length > 0 ? (
-                      tweets.slice(0, 10).map((tweet: any, index: number) => (
-                        <div key={index} className="flex items-start justify-between p-4 border rounded-lg">
-                          <div className="flex-1">
-                            <div className="font-medium mb-2">{tweet.text || 'نص التغريدة'}</div>
-                            <div className="text-sm text-gray-500">
-                              بواسطة @{tweet.username || 'username'} • {tweet.createdAt || 'اليوم'}
+                      tweets.map((tweet: any) => (
+                        <div key={tweet.tweetId} className="p-4 border rounded-lg">
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-center gap-3">
+                              {tweet.avatar && (
+                                <img 
+                                  src={tweet.avatar} 
+                                  alt={tweet.username}
+                                  className="w-10 h-10 rounded-full"
+                                />
+                              )}
+                              <div>
+                                <div className="font-medium">@{tweet.username}</div>
+                                <div className="text-sm text-gray-500">
+                                  {tweet.publishedAt ? new Date(tweet.publishedAt).toLocaleDateString('ar-SA') : 'اليوم'}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {tweet.isApproved ? (
+                                <Badge variant="default" className="bg-green-500">
+                                  موافق عليه
+                                </Badge>
+                              ) : (
+                                <Badge variant="secondary">
+                                  في انتظار الموافقة
+                                </Badge>
+                              )}
+                              <Badge variant="outline">RSS</Badge>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <Badge variant="outline">
-                              {tweet.likes || 0} إعجاب
-                            </Badge>
-                            <Badge variant="outline">
-                              {tweet.retweets || 0} إعادة تغريد
-                            </Badge>
+                          
+                          <div className="mb-3 text-right" dir="rtl">
+                            {tweet.contentAr || tweet.content}
+                          </div>
+                          
+                          {tweet.tweetUrl && (
+                            <a 
+                              href={tweet.tweetUrl} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="text-blue-500 hover:underline text-sm mb-3 block"
+                            >
+                              عرض التغريدة الأصلية ↗
+                            </a>
+                          )}
+                          
+                          <div className="flex items-center justify-between border-t pt-3">
+                            <div className="flex items-center gap-4 text-sm text-gray-500">
+                              {tweet.approvedBy && (
+                                <span>تمت الموافقة بواسطة: {tweet.approvedBy}</span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {!tweet.isApproved ? (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    variant="default"
+                                    className="bg-green-600 hover:bg-green-700"
+                                    onClick={async () => {
+                                      try {
+                                        const response = await fetch(`/api/admin/twitter/tweets/${tweet.tweetId}/approve`, {
+                                          method: 'POST',
+                                          credentials: 'include'
+                                        });
+                                        if (response.ok) {
+                                          toast({
+                                            title: 'تمت الموافقة',
+                                            description: 'تمت الموافقة على التغريدة بنجاح'
+                                          });
+                                          refetchTweets();
+                                        }
+                                      } catch (error) {
+                                        toast({
+                                          title: 'خطأ',
+                                          description: 'فشلت الموافقة على التغريدة',
+                                          variant: 'destructive'
+                                        });
+                                      }
+                                    }}
+                                  >
+                                    موافقة
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    onClick={async () => {
+                                      try {
+                                        const response = await fetch(`/api/admin/twitter/tweets/${tweet.tweetId}`, {
+                                          method: 'DELETE',
+                                          credentials: 'include'
+                                        });
+                                        if (response.ok) {
+                                          toast({
+                                            title: 'تم الحذف',
+                                            description: 'تم حذف التغريدة بنجاح'
+                                          });
+                                          refetchTweets();
+                                        }
+                                      } catch (error) {
+                                        toast({
+                                          title: 'خطأ',
+                                          description: 'فشل حذف التغريدة',
+                                          variant: 'destructive'
+                                        });
+                                      }
+                                    }}
+                                  >
+                                    حذف
+                                  </Button>
+                                </>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={async () => {
+                                    try {
+                                      const response = await fetch(`/api/admin/twitter/tweets/${tweet.tweetId}/reject`, {
+                                        method: 'POST',
+                                        credentials: 'include'
+                                      });
+                                      if (response.ok) {
+                                        toast({
+                                          title: 'تم الإلغاء',
+                                          description: 'تم إلغاء الموافقة على التغريدة'
+                                        });
+                                        refetchTweets();
+                                      }
+                                    } catch (error) {
+                                      toast({
+                                        title: 'خطأ',
+                                        description: 'فشل إلغاء الموافقة',
+                                        variant: 'destructive'
+                                      });
+                                    }
+                                  }}
+                                >
+                                  إلغاء الموافقة
+                                </Button>
+                              )}
+                            </div>
                           </div>
                         </div>
                       ))
                     ) : (
                       <div className="text-center py-8 text-gray-500">
-                        لا توجد تغريدات متاحة
+                        <p className="mb-2">لا توجد تغريدات من RSS</p>
+                        <p className="text-sm">قم بإعداد موجز RSS لـ #osfoor_news للبدء</p>
                       </div>
                     )}
                   </div>

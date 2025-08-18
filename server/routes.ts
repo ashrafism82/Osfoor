@@ -1748,7 +1748,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/twitter/tweets", async (req, res) => {
     try {
-      // For admin management - get all tweets
+      // For public display - get only approved RSS tweets
       const tweets = await twitterService.getTrendingTweets(100); // Get more for admin
       res.json(tweets);
     } catch (error) {
@@ -1971,6 +1971,95 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching tweet data:", error);
       res.status(500).json({ message: "Failed to fetch tweet data" });
+    }
+  });
+
+  // Admin endpoint - get all tweets including unapproved ones
+  app.get("/api/admin/twitter/all-tweets", async (req, res) => {
+    try {
+      const tweets = await db.select({
+        id: twitterTweets.id,
+        tweetId: twitterTweets.tweetId,
+        username: twitterTweets.username,
+        handle: twitterTweets.handle,
+        content: twitterTweets.content,
+        contentAr: twitterTweets.contentAr,
+        publishedAt: twitterTweets.publishedAt,
+        tweetUrl: twitterTweets.tweetUrl,
+        status: twitterTweets.status,
+        source: twitterTweets.source,
+        isApproved: twitterTweets.isApproved,
+        approvedBy: twitterTweets.approvedBy,
+        approvedAt: twitterTweets.approvedAt,
+        isActive: twitterTweets.isActive,
+        avatar: twitterProfiles.avatar
+      })
+        .from(twitterTweets)
+        .leftJoin(twitterProfiles, eq(twitterTweets.username, twitterProfiles.username))
+        .where(eq(twitterTweets.source, 'rss')) // Only RSS tweets
+        .orderBy(desc(twitterTweets.dateAdded))
+        .limit(200);
+
+      res.json(tweets);
+    } catch (error) {
+      console.error("Error fetching all tweets:", error);
+      res.status(500).json({ message: "Failed to fetch tweets" });
+    }
+  });
+
+  // Admin endpoint - approve tweet
+  app.post("/api/admin/twitter/tweets/:tweetId/approve", async (req, res) => {
+    try {
+      const { tweetId } = req.params;
+      const adminUser = req.session?.admin?.email || 'admin';
+
+      await db.update(twitterTweets)
+        .set({ 
+          isApproved: true,
+          approvedBy: adminUser,
+          approvedAt: new Date()
+        })
+        .where(eq(twitterTweets.tweetId, tweetId));
+
+      res.json({ message: "Tweet approved successfully" });
+    } catch (error) {
+      console.error("Error approving tweet:", error);
+      res.status(500).json({ message: "Failed to approve tweet" });
+    }
+  });
+
+  // Admin endpoint - reject/disapprove tweet
+  app.post("/api/admin/twitter/tweets/:tweetId/reject", async (req, res) => {
+    try {
+      const { tweetId } = req.params;
+
+      await db.update(twitterTweets)
+        .set({ 
+          isApproved: false,
+          approvedBy: null,
+          approvedAt: null
+        })
+        .where(eq(twitterTweets.tweetId, tweetId));
+
+      res.json({ message: "Tweet rejected successfully" });
+    } catch (error) {
+      console.error("Error rejecting tweet:", error);
+      res.status(500).json({ message: "Failed to reject tweet" });
+    }
+  });
+
+  // Admin endpoint - delete tweet
+  app.delete("/api/admin/twitter/tweets/:tweetId", async (req, res) => {
+    try {
+      const { tweetId } = req.params;
+
+      await db.delete(twitterTweets)
+        .where(eq(twitterTweets.tweetId, tweetId));
+
+      res.json({ message: "Tweet deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting tweet:", error);
+      res.status(500).json({ message: "Failed to delete tweet" });
     }
   });
 

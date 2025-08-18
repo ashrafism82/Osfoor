@@ -64,7 +64,7 @@ export class TwitterFeaturedService {
           .limit(1);
         
         if (existing.length === 0) {
-          // Save new featured tweet
+          // Save new featured tweet - starts as not approved
           await db.insert(twitterTweets).values({
             tweetId,
             username,
@@ -72,11 +72,13 @@ export class TwitterFeaturedService {
             content,
             contentAr: content, // Assuming Arabic content
             tweetUrl,
-            publishedAt: item.pubDate || new Date().toISOString(),
+            publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
             status: 'featured',
             isActive: true,
             hashtags: ['osfoor_news'],
-            language: 'ar'
+            language: 'ar',
+            source: 'rss',
+            isApproved: false // New tweets need admin approval
           });
           
           tweets.push({

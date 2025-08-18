@@ -74,7 +74,11 @@ export class TwitterService {
       })
         .from(twitterTweets)
         .leftJoin(twitterProfiles, eq(twitterTweets.username, twitterProfiles.username))
-        .where(eq(twitterTweets.isActive, true))
+        .where(and(
+          eq(twitterTweets.isActive, true),
+          eq(twitterTweets.isApproved, true), // Only show approved tweets
+          eq(twitterTweets.source, 'rss') // Only show RSS tweets
+        ))
         .orderBy(desc(twitterTweets.publishedAt))
         .limit(limit);
 
