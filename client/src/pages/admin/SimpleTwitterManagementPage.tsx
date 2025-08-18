@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { toast } from '@/hooks/use-toast';
 import { 
   Users, 
   MessageSquare, 
@@ -14,13 +17,22 @@ import {
   BarChart3,
   RefreshCw,
   Search,
-  Eye
+  Eye,
+  Edit2
 } from 'lucide-react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 
 export default function SimpleTwitterManagementPage() {
   const [activeTab, setActiveTab] = useState('overview');
   const [searchQuery, setSearchQuery] = useState('');
+  const [editingProfile, setEditingProfile] = useState<any>(null);
+  const [editFormData, setEditFormData] = useState({
+    displayName: '',
+    bio: '',
+    profileUrl: '',
+    featuredTweetEmbedCode: ''
+  });
+  const queryClient = useQueryClient();
 
   // Fetch Twitter statistics
   const { data: twitterStats, isLoading: loadingStats } = useQuery({
@@ -45,6 +57,52 @@ export default function SimpleTwitterManagementPage() {
     queryKey: ['/api/admin/twitter/hashtags'],
     refetchInterval: 60000,
   });
+
+  // Update profile mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await fetch(`/api/admin/twitter/profiles/${data.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Failed to update profile');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: 'تم التحديث',
+        description: 'تم تحديث معلومات الحساب بنجاح'
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/twitter/profiles'] });
+      setEditingProfile(null);
+    },
+    onError: () => {
+      toast({
+        title: 'خطأ',
+        description: 'فشل تحديث معلومات الحساب',
+        variant: 'destructive'
+      });
+    }
+  });
+
+  const handleEditProfile = (profile: any) => {
+    setEditingProfile(profile);
+    setEditFormData({
+      displayName: profile.displayName || '',
+      bio: profile.bio || '',
+      profileUrl: profile.profileUrl || '',
+      featuredTweetEmbedCode: profile.featuredTweetEmbedCode || ''
+    });
+  };
+
+  const handleSaveProfile = () => {
+    updateProfileMutation.mutate({
+      id: editingProfile.id,
+      ...editFormData
+    });
+  };
 
   const formatNumber = (num: number) => {
     if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
@@ -229,6 +287,14 @@ export default function SimpleTwitterManagementPage() {
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleEditProfile(profile)}
+                            >
+                              <Edit2 className="w-4 h-4 ml-1" />
+                              تعديل
+                            </Button>
                             <Badge variant={profile.status === 'active' ? "default" : "secondary"}>
                               {profile.status === 'active' ? 'نشط' : 'غير نشط'}
                             </Badge>
@@ -328,6 +394,81 @@ export default function SimpleTwitterManagementPage() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Edit Profile Dialog */}
+      <Dialog open={!!editingProfile} onOpenChange={() => setEditingProfile(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>تعديل معلومات الحساب</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-4">
+            <div>
+              <Label htmlFor="displayName">اسم الحساب</Label>
+              <Input
+                id="displayName"
+                value={editFormData.displayName}
+                onChange={(e) => setEditFormData({...editFormData, displayName: e.target.value})}
+                placeholder="أدخل اسم الحساب الصحيح"
+                className="mt-1"
+              />
+              <p className="text-sm text-gray-500 mt-1">
+                هذا الاسم سيظهر في صفحة تويتر بدلاً من اسم المستخدم
+              </p>
+            </div>
+
+            <div>
+              <Label htmlFor="bio">الوصف</Label>
+              <Input
+                id="bio"
+                value={editFormData.bio}
+                onChange={(e) => setEditFormData({...editFormData, bio: e.target.value})}
+                placeholder="وصف مختصر للحساب"
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="profileUrl">رابط الحساب على تويتر</Label>
+              <Input
+                id="profileUrl"
+                value={editFormData.profileUrl}
+                onChange={(e) => setEditFormData({...editFormData, profileUrl: e.target.value})}
+                placeholder="https://twitter.com/username"
+                className="mt-1"
+                dir="ltr"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="featuredTweetEmbedCode">كود تضمين التغريدة المميزة</Label>
+              <textarea
+                id="featuredTweetEmbedCode"
+                value={editFormData.featuredTweetEmbedCode}
+                onChange={(e) => setEditFormData({...editFormData, featuredTweetEmbedCode: e.target.value})}
+                placeholder="الصق كود HTML للتغريدة من خيار Embed Post في تويتر"
+                className="w-full min-h-[100px] p-2 border rounded-md mt-1"
+                dir="ltr"
+              />
+              <p className="text-sm text-gray-500 mt-1">
+                انسخ كود التضمين من تويتر عبر النقر على النقاط الثلاث في التغريدة واختيار "Embed Post"
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => setEditingProfile(null)}>
+                إلغاء
+              </Button>
+              <Button 
+                onClick={handleSaveProfile}
+                disabled={updateProfileMutation.isPending}
+              >
+                {updateProfileMutation.isPending ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }

@@ -14,6 +14,7 @@ import {
   experiments,
   navigationItems,
   pageTemplates,
+  twitterProfiles,
   type AdminUser,
   type InsertAdminUser,
   type AdminSession,
@@ -204,6 +205,8 @@ export interface IStorage {
   updatePageTemplate(id: number, updates: Partial<InsertPageTemplate>): Promise<PageTemplate | undefined>;
   deletePageTemplate(id: number): Promise<boolean>;
 
+  // Twitter Profile operations
+  updateTwitterProfile(id: number, updates: { displayName?: string; bio?: string; profileUrl?: string; featuredTweetEmbedCode?: string }): Promise<any>;
 
 }
 
@@ -1655,6 +1658,16 @@ class DatabaseStorage implements IStorage {
     }
   }
 
+  // Twitter Profile implementation
+  async updateTwitterProfile(id: number, updates: { displayName?: string; bio?: string; profileUrl?: string; featuredTweetEmbedCode?: string }): Promise<any> {
+    try {
+      const [result] = await db.update(twitterProfiles).set(updates).where(eq(twitterProfiles.id, id)).returning();
+      return result;
+    } catch (error) {
+      console.error('Error updating Twitter profile:', error);
+      return null;
+    }
+  }
 
 }
 

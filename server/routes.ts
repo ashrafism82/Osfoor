@@ -1807,6 +1807,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update profile details (admin)
+  app.put("/api/admin/twitter/profiles/:id", async (req, res) => {
+    try {
+      const profileId = parseInt(req.params.id);
+      const { displayName, bio, profileUrl, featuredTweetEmbedCode } = req.body;
+      
+      const updatedProfile = await storage.updateTwitterProfile(profileId, {
+        displayName,
+        bio,
+        profileUrl,
+        featuredTweetEmbedCode
+      });
+      
+      if (updatedProfile) {
+        res.json({ message: "Profile updated successfully", profile: updatedProfile });
+      } else {
+        res.status(404).json({ message: "Profile not found" });
+      }
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   // Delete profile
   app.delete("/api/twitter/profiles/:handle", async (req, res) => {
     try {
