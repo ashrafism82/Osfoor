@@ -305,15 +305,29 @@ export default function TwitterPage() {
                       {/* Tweet Header */}
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center space-x-3 space-x-reverse">
-                          <div className="w-12 h-12 rounded-full overflow-hidden">
+                          <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
                             {username === 'SaudiNews50' ? (
                               <img 
-                                src="https://pbs.twimg.com/profile_images/1553479223979368448/j-kNanwE_400x400.jpg"
+                                src="https://pbs.twimg.com/profile_images/1762851372866580480/Sc0NJ2R2_400x400.jpg"
                                 alt="الأخبار السعودية"
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
-                                  e.currentTarget.style.display = 'none';
-                                  e.currentTarget.parentElement!.innerHTML = '<div class="w-full h-full bg-gradient-to-br from-[#1DA1F2] to-[#0C85D0] flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>';
+                                  const parent = e.currentTarget.parentElement;
+                                  if (parent) {
+                                    parent.innerHTML = '<div class="w-full h-full bg-gradient-to-br from-green-500 to-green-700 flex items-center justify-center text-white font-bold text-lg">س</div>';
+                                  }
+                                }}
+                              />
+                            ) : username === 'ashrafism' ? (
+                              <img 
+                                src="https://pbs.twimg.com/profile_images/1836086967868301312/FWy0Zgry_400x400.jpg"
+                                alt="أشرف"
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  const parent = e.currentTarget.parentElement;
+                                  if (parent) {
+                                    parent.innerHTML = '<div class="w-full h-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white font-bold text-lg">أ</div>';
+                                  }
                                 }}
                               />
                             ) : (
@@ -324,16 +338,17 @@ export default function TwitterPage() {
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <h3 className="font-semibold text-gray-900 dark:text-white">
+                              <h3 className="font-semibold text-gray-900 dark:text-white" dir={username === 'SaudiNews50' ? 'rtl' : 'ltr'}>
                                 {username === 'SaudiNews50' ? 'الأخبار السعودية' : 
+                                 username === 'ashrafism' ? 'أشرف' :
                                  username === 'osfoor_news' ? 'عصفور نيوز' : username}
                               </h3>
                               <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
                               </svg>
                             </div>
-                            <div className="flex items-center gap-2 text-sm text-gray-500">
-                              <span>@{username}</span>
+                            <div className="flex items-center gap-2 text-sm text-gray-500" dir={username === 'SaudiNews50' ? 'rtl' : 'ltr'}>
+                              <span dir="ltr">@{username}</span>
                               <span>•</span>
                               <span>منذ ساعات</span>
                             </div>
@@ -356,32 +371,57 @@ export default function TwitterPage() {
                         )}
                       </div>
 
-                      {/* Tweet Content */}
+                      {/* Tweet Content with Embedded Style */}
                       <div>
-                        <p className="text-gray-900 dark:text-gray-100 leading-relaxed text-base mb-4">
-                          {ad.title || 'محتوى مدعوم'}
-                        </p>
-                        
-                        {/* Click to view original tweet */}
-                        {ad.tweetUrl && (
-                          <a 
-                            href={ad.tweetUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-block w-full"
-                            onClick={() => {
-                              fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
-                            }}
-                          >
-                            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors">
-                              <div className="flex items-center justify-between">
-                                <span className="text-blue-600 dark:text-blue-400 text-sm font-medium">
-                                  عرض التغريدة الأصلية على X
-                                </span>
-                                <ExternalLink className="h-4 w-4 text-blue-500" />
-                              </div>
+                        {ad.tweetUrl ? (
+                          <div>
+                            {/* Tweet Text Content */}
+                            <div className="mb-4">
+                              <p className="text-gray-900 dark:text-gray-100 leading-relaxed text-base whitespace-pre-wrap" dir="rtl">
+                                {ad.description || ad.title || 'محتوى مدعوم'}
+                              </p>
                             </div>
-                          </a>
+                            
+                            {/* Media/Image if available */}
+                            {ad.imageUrl && (
+                              <div className="mb-4 rounded-lg overflow-hidden">
+                                <img 
+                                  src={ad.imageUrl}
+                                  alt="Tweet media"
+                                  className="w-full h-auto object-cover"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = 'none';
+                                  }}
+                                />
+                              </div>
+                            )}
+                            
+                            {/* View on X Button */}
+                            <a 
+                              href={ad.tweetUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-block w-full"
+                              onClick={() => {
+                                fetch(`/api/ads/${ad.id}/click`, { method: 'POST' }).catch(console.error);
+                              }}
+                            >
+                              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-blue-600 dark:text-blue-400 text-sm font-medium">
+                                    عرض التغريدة الأصلية على X
+                                  </span>
+                                  <ExternalLink className="h-4 w-4 text-blue-500" />
+                                </div>
+                              </div>
+                            </a>
+                          </div>
+                        ) : (
+                          <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                            <p className="text-gray-900 dark:text-gray-100 leading-relaxed text-base">
+                              {ad.title || 'محتوى مدعوم'}
+                            </p>
+                          </div>
                         )}
                       </div>
                     </div>
