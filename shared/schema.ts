@@ -142,6 +142,7 @@ export const newsItems = pgTable("news_items", {
   title: varchar("title", { length: 500 }).notNull(),
   excerpt: text("excerpt"),
   content: text("content"),
+  fullContent: text("full_content"), // Full scraped article content for article pages
   url: varchar("url", { length: 1000 }).notNull().unique(),
   source: varchar("source", { length: 200 }),
   sourceUrl: varchar("source_url", { length: 1000 }),
@@ -151,9 +152,14 @@ export const newsItems = pgTable("news_items", {
   countryId: integer("country_id").references(() => countries.id),
   feedId: integer("feed_id").references(() => rssFeeds.id),
   imageUrl: varchar("image_url", { length: 1000 }),
+  featuredImageCaption: text("featured_image_caption"), // Caption for featured image
   publishedAt: timestamp("published_at"),
   views: integer("views").default(0),
   isActive: boolean("is_active").default(true),
+  // Article page specific fields
+  arabicSlug: varchar("arabic_slug", { length: 200 }), // SEO-friendly Arabic URL slug
+  wordCount: integer("word_count").default(0),
+  readingTime: integer("reading_time").default(1), // Reading time in minutes
   // LiveArabia Protocol fields
   language: varchar("language", { length: 5 }).default("ar"),
   isTranslated: boolean("is_translated").default(false),
@@ -165,7 +171,11 @@ export const newsItems = pgTable("news_items", {
   lastDisplayed: timestamp("last_displayed"),
   displayCount: integer("display_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("news_items_arabic_slug_idx").on(table.arabicSlug),
+  index("news_items_views_idx").on(table.views),
+  index("news_items_reading_time_idx").on(table.readingTime),
+]);
 
 export const contactMessages = pgTable("contact_messages", {
   id: serial("id").primaryKey(),
@@ -271,6 +281,7 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   title: true,
   excerpt: true,
   content: true,
+  fullContent: true,
   url: true,
   source: true,
   sourceUrl: true,
@@ -280,8 +291,12 @@ export const insertNewsItemSchema = createInsertSchema(newsItems).pick({
   countryId: true,
   feedId: true,
   imageUrl: true,
+  featuredImageCaption: true,
   publishedAt: true,
   isActive: true,
+  arabicSlug: true,
+  wordCount: true,
+  readingTime: true,
   language: true,
   isTranslated: true,
   originalLanguage: true,
@@ -1089,6 +1104,32 @@ export const pageTemplates = pgTable("page_templates", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+// Article Views Tracking for analytics
+export const articleViews = pgTable("article_views", {
+  id: serial("id").primaryKey(),
+  articleId: integer("article_id").references(() => newsItems.id).notNull(),
+  userIp: varchar("user_ip", { length: 45 }),
+  viewDate: timestamp("view_date").defaultNow(),
+  userAgent: text("user_agent"),
+  referrer: varchar("referrer", { length: 500 }),
+  sessionId: varchar("session_id", { length: 128 }),
+}, (table) => [
+  index("article_views_article_id_idx").on(table.articleId),
+  index("article_views_date_idx").on(table.viewDate),
+]);
+
+// Related Articles Cache for improved performance
+export const relatedArticlesCache = pgTable("related_articles_cache", {
+  id: serial("id").primaryKey(),
+  articleId: integer("article_id").references(() => newsItems.id).notNull(),
+  relatedArticleId: integer("related_article_id").references(() => newsItems.id).notNull(),
+  relevanceScore: numeric("relevance_score", { precision: 5, scale: 3 }).default("0.5"),
+  calculatedAt: timestamp("calculated_at").defaultNow(),
+}, (table) => [
+  index("related_articles_article_id_idx").on(table.articleId),
+  index("related_articles_score_idx").on(table.relevanceScore),
+]);
 
 // Navigation Relations
 export const navigationItemsRelations = relations(navigationItems, ({ one, many }) => ({

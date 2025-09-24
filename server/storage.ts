@@ -125,8 +125,15 @@ export interface IStorage {
   getNewsItemsByCountry(countryId: number, limit?: number): Promise<NewsItem[]>;
   getNewsItemById(id: number): Promise<NewsItem | undefined>;
   createNewsItem(newsItem: InsertNewsItem): Promise<NewsItem>;
+  updateNewsItem(id: number, updates: Partial<NewsItem>): Promise<NewsItem | undefined>;
   searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
   categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem>;
+  
+  // Article page specific operations
+  incrementArticleViews(id: number): Promise<void>;
+  getRelatedArticles(articleId: number, limit?: number): Promise<NewsItem[]>;
+  trackArticleView(articleId: number, viewData: { userIp: string; userAgent: string; referrer: string }): Promise<void>;
+  getNewsItemBySlug(slug: string): Promise<NewsItem | undefined>;
   getCategoryRollupNews(categoryId: number, limit?: number): Promise<NewsItem[]>;
   deleteOldArticles(cutoffDate: Date): Promise<number>;
   getTotalNewsCount(): Promise<number>;
@@ -926,6 +933,95 @@ class DatabaseStorage implements IStorage {
     
     const [item] = await db.insert(newsItems).values([insertData]).returning();
     return item;
+  }
+
+  async updateNewsItem(id: number, updates: Partial<NewsItem>): Promise<NewsItem | undefined> {
+    try {
+      const [item] = await db.update(newsItems)
+        .set(updates)
+        .where(eq(newsItems.id, id))
+        .returning();
+      return item || undefined;
+    } catch (error) {
+      console.error('Error updating news item:', error);
+      return undefined;
+    }
+  }
+
+  async incrementArticleViews(id: number): Promise<void> {
+    try {
+      await db.update(newsItems)
+        .set({ views: sql`${newsItems.views} + 1` })
+        .where(eq(newsItems.id, id));
+    } catch (error) {
+      console.error('Error incrementing article views:', error);
+    }
+  }
+
+  async getRelatedArticles(articleId: number, limit: number = 6): Promise<NewsItem[]> {
+    try {
+      // Get the original article to find related ones
+      const [originalArticle] = await db.select().from(newsItems)
+        .where(eq(newsItems.id, articleId))
+        .limit(1);
+
+      if (!originalArticle) {
+        return [];
+      }
+
+      // Find related articles by same category/subcategory, excluding the original
+      const relatedArticles = await db.select().from(newsItems)
+        .where(
+          and(
+            eq(newsItems.subcategoryId, originalArticle.subcategoryId),
+            sql`${newsItems.id} != ${articleId}`,
+            eq(newsItems.isActive, true)
+          )
+        )
+        .orderBy(desc(newsItems.publishedAt))
+        .limit(limit);
+
+      return relatedArticles;
+    } catch (error) {
+      console.error('Error fetching related articles:', error);
+      return [];
+    }
+  }
+
+  async trackArticleView(articleId: number, viewData: { userIp: string; userAgent: string; referrer: string }): Promise<void> {
+    try {
+      // For now, just increment the view count since we don't have the article_views table created yet
+      await this.incrementArticleViews(articleId);
+      
+      // TODO: Once article_views table is created, also insert view tracking record:
+      // await db.insert(articleViews).values({
+      //   articleId,
+      //   userIp: viewData.userIp,
+      //   userAgent: viewData.userAgent,
+      //   referrer: viewData.referrer,
+      //   viewDate: new Date()
+      // });
+    } catch (error) {
+      console.error('Error tracking article view:', error);
+    }
+  }
+
+  async getNewsItemBySlug(slug: string): Promise<NewsItem | undefined> {
+    try {
+      // For now, search by Arabic slug if it exists in the future
+      // Since we don't have the arabicSlug field in the current DB, return undefined
+      // TODO: Once arabicSlug field is added to the database:
+      // const [item] = await db.select().from(newsItems)
+      //   .where(eq(newsItems.arabicSlug, slug))
+      //   .limit(1);
+      // return item || undefined;
+      
+      console.log('getNewsItemBySlug called with slug:', slug);
+      return undefined;
+    } catch (error) {
+      console.error('Error fetching news item by slug:', error);
+      return undefined;
+    }
   }
 
   async searchNewsItems(query: string, limit = 20): Promise<NewsItem[]> {

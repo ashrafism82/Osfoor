@@ -6,6 +6,7 @@ import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { z } from "zod";
 import { feedAggregator } from "./feedAggregator";
 import { liveArabiaProtocol } from "./liveArabiaProtocol";
+import { ContentExtractor } from "./contentExtractor";
 import { twitterService } from "./twitterService";
 import { insertAdBannerSchema, insertAdCampaignSchema, insertNavigationItemSchema, insertPageTemplateSchema, insertAdminUserSchema, insertRolePermissionSchema, newsItems, categories, subcategories, rssFeeds, rolePermissions, twitterTweets, twitterProfiles } from "@shared/schema";
 import { sql, eq, desc, or, ilike, and } from "drizzle-orm";
@@ -4747,6 +4748,177 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Search failed", 
         error: error instanceof Error ? error.message : 'Unknown error' 
       });
+    }
+  });
+
+  // Initialize content extractor
+  const contentExtractor = new ContentExtractor();
+
+  // Article Page API Endpoints
+  
+  // Get full article with content for article page
+  app.get("/api/article/:id", async (req, res) => {
+    try {
+      const articleId = parseInt(req.params.id);
+      
+      if (isNaN(articleId)) {
+        return res.status(400).json({ message: "Invalid article ID" });
+      }
+
+      // Get article from database
+      const article = await storage.getNewsItemById(articleId);
+      
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+
+      // If no full content exists, try to extract it
+      if (!article.fullContent && article.url) {
+        console.log(`Extracting full content for article ${articleId}`);
+        
+        const extracted = await contentExtractor.extractArticleContent(article.url);
+        if (extracted) {
+          // Generate Arabic slug if not exists
+          const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
+          
+          // Update article with extracted content
+          await storage.updateNewsItem(articleId, {
+            fullContent: extracted.fullContent,
+            wordCount: extracted.wordCount,
+            readingTime: extracted.readingTime,
+            featuredImageCaption: extracted.featuredImageCaption,
+            arabicSlug
+          });
+
+          // Update the article object with new data
+          article.fullContent = extracted.fullContent;
+          article.wordCount = extracted.wordCount;
+          article.readingTime = extracted.readingTime;
+          article.featuredImageCaption = extracted.featuredImageCaption;
+          article.arabicSlug = arabicSlug;
+        }
+      }
+
+      // Increment view count
+      await storage.incrementArticleViews(articleId);
+
+      res.json({
+        id: article.id,
+        title: article.title,
+        excerpt: article.excerpt || article.osfoorAISummary,
+        content: article.fullContent || article.content,
+        url: article.url,
+        source: article.source,
+        sourceUrl: article.sourceUrl,
+        author: article.author,
+        tags: article.tags || [],
+        imageUrl: article.imageUrl,
+        featuredImageCaption: article.featuredImageCaption,
+        publishedAt: article.publishedAt,
+        views: (article.views || 0) + 1,
+        wordCount: article.wordCount || 0,
+        readingTime: article.readingTime || 1,
+        arabicSlug: article.arabicSlug,
+        language: article.language,
+        isTranslated: article.isTranslated,
+        translationConfidence: article.translationConfidence,
+        category: article.subcategoryId,
+        createdAt: article.createdAt
+      });
+
+    } catch (error) {
+      console.error("Error fetching article:", error);
+      res.status(500).json({ message: "Failed to fetch article" });
+    }
+  });
+
+  // Get related articles
+  app.get("/api/article/:id/related", async (req, res) => {
+    try {
+      const articleId = parseInt(req.params.id);
+      const limit = parseInt(req.query.limit as string) || 6;
+      
+      if (isNaN(articleId)) {
+        return res.status(400).json({ message: "Invalid article ID" });
+      }
+
+      // Get the original article to find related ones
+      const article = await storage.getNewsItemById(articleId);
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+
+      // Find related articles using category and tags
+      const relatedArticles = await storage.getRelatedArticles(articleId, limit);
+
+      const results = relatedArticles.map(item => ({
+        id: item.id,
+        title: item.title,
+        source: item.source,
+        publishedAt: item.publishedAt,
+        imageUrl: item.imageUrl,
+        category: item.subcategoryId,
+        views: item.views || 0,
+        readingTime: item.readingTime || 1
+      }));
+
+      res.json(results);
+
+    } catch (error) {
+      console.error("Error fetching related articles:", error);
+      res.status(500).json({ message: "Failed to fetch related articles" });
+    }
+  });
+
+  // Track article view
+  app.post("/api/article/:id/view", async (req, res) => {
+    try {
+      const articleId = parseInt(req.params.id);
+      
+      if (isNaN(articleId)) {
+        return res.status(400).json({ message: "Invalid article ID" });
+      }
+
+      // Track the view with basic analytics
+      const userIp = req.ip || req.connection.remoteAddress || '';
+      const userAgent = req.get('User-Agent') || '';
+      const referrer = req.get('Referer') || '';
+
+      await storage.trackArticleView(articleId, {
+        userIp,
+        userAgent,
+        referrer
+      });
+
+      res.json({ success: true });
+
+    } catch (error) {
+      console.error("Error tracking article view:", error);
+      res.status(500).json({ message: "Failed to track view" });
+    }
+  });
+
+  // Get article by Arabic slug (for SEO-friendly URLs)
+  app.get("/api/article/slug/:slug", async (req, res) => {
+    try {
+      const slug = req.params.slug;
+      
+      if (!slug) {
+        return res.status(400).json({ message: "Slug is required" });
+      }
+
+      const article = await storage.getNewsItemBySlug(slug);
+      
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+
+      // Redirect to the full article endpoint
+      res.redirect(`/api/article/${article.id}`);
+
+    } catch (error) {
+      console.error("Error fetching article by slug:", error);
+      res.status(500).json({ message: "Failed to fetch article" });
     }
   });
 

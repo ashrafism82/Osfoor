@@ -60,6 +60,7 @@ import { NavigationManagementPage } from "@/pages/admin/NavigationManagementPage
 import RolePermissionsPage from "@/pages/admin/RolePermissionsPage";
 import SearchResultsPage from "@/pages/SearchResultsPage";
 import ArticlePageMockup from "@/pages/ArticlePageMockup";
+import { ArticlePage } from "@/pages/ArticlePage";
 
 function Router() {
   // Track page views when routes change
@@ -184,7 +185,10 @@ function Router() {
       <Route path="/advertisers" component={AdvertisersPage} />
       <Route path="/search" component={SearchResultsPage} />
       
-      {/* Article Page Mockup - for demonstration */}
+      {/* Article Pages */}
+      <Route path="/مقال/:id">
+        {(params) => <ArticlePage />}
+      </Route>
       <Route path="/مقال/mockup" component={ArticlePageMockup} />
 
       
