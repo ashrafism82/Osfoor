@@ -59,6 +59,7 @@ import AdvertisersPage from "@/pages/AdvertisersPage";
 import { NavigationManagementPage } from "@/pages/admin/NavigationManagementPage";
 import RolePermissionsPage from "@/pages/admin/RolePermissionsPage";
 import SearchResultsPage from "@/pages/SearchResultsPage";
+import ArticlePageMockup from "@/pages/ArticlePageMockup";
 
 function Router() {
   // Track page views when routes change
@@ -182,6 +183,9 @@ function Router() {
       <Route path="/terms" component={TermsOfServicePage} />
       <Route path="/advertisers" component={AdvertisersPage} />
       <Route path="/search" component={SearchResultsPage} />
+      
+      {/* Article Page Mockup - for demonstration */}
+      <Route path="/مقال/mockup" component={ArticlePageMockup} />
 
       
       {/* Blog Routes - Arabic Blog as Primary */}
