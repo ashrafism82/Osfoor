@@ -403,7 +403,7 @@ export function CategoryColumns() {
                     const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
                     
                     const articleElement = (
-                      <a 
+                      <Link 
                         key={article.id}
                         href={`/مقال/${article.id}`}
                         className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
@@ -421,7 +421,7 @@ export function CategoryColumns() {
                         <p className="text-gray-600 text-xs">
                           {article.source} • {formatArabicTime(article.publishedAt || article.createdAt)}
                         </p>
-                      </a>
+                      </Link>
                     );
 
                     // Wrap translated articles with LiveArabia tooltip
