@@ -403,11 +403,9 @@ export function AdminControlledNewsFixed() {
                       const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
                       
                       const articleElement = (
-                        <a 
+                        <Link 
                           key={article.id}
-                          href={article.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          to={`/مقال/${article.id}`}
                           className="block text-sm hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
                           onClick={() => trackEvent('article_click', category.name, article.title)}
                         >
@@ -423,7 +421,7 @@ export function AdminControlledNewsFixed() {
                           <p className="text-gray-600 dark:text-gray-300 text-xs">
                             {article.source} • {formatArabicTime(article.publishedAt || article.createdAt)}
                           </p>
-                        </a>
+                        </Link>
                       );
 
                       // Wrap translated articles with LiveArabia tooltip

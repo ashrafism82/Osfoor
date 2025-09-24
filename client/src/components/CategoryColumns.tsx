@@ -405,7 +405,7 @@ export function CategoryColumns() {
                     const articleElement = (
                       <Link 
                         key={article.id}
-                        href={`/مقال/${article.id}`}
+                        to={`/مقال/${article.id}`}
                         className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
                         onClick={() => trackEvent('article_page_click', category.nameEn || category.name, article.title)}
                       >
