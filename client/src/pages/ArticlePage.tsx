@@ -80,13 +80,13 @@ export function ArticlePage() {
 
   // Fetch article data
   const { data: article, isLoading: articleLoading, error: articleError } = useQuery<ArticleData>({
-    queryKey: ['/api/article', articleId],
+    queryKey: [`/api/article/${articleId}`],
     enabled: !!articleId,
   });
 
   // Fetch related articles
   const { data: relatedArticles = [] } = useQuery<RelatedArticle[]>({
-    queryKey: ['/api/article', articleId, 'related'],
+    queryKey: [`/api/article/${articleId}/related`],
     enabled: !!articleId,
   });
 
