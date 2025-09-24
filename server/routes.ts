@@ -4802,6 +4802,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Increment view count
       await storage.incrementArticleViews(articleId);
 
+      // Get category and subcategory names
+      let categoryName = '';
+      let subcategoryName = '';
+      
+      if (article.subcategoryId) {
+        const subcategoryData = await storage.getSubcategoryById(article.subcategoryId);
+        if (subcategoryData) {
+          subcategoryName = subcategoryData.nameAr || subcategoryData.name;
+          
+          // Get parent category name
+          if (subcategoryData.categoryId) {
+            const categoryData = await storage.getCategoryById(subcategoryData.categoryId);
+            if (categoryData) {
+              categoryName = categoryData.nameAr || categoryData.name;
+            }
+          }
+        }
+      }
+
       res.json({
         id: article.id,
         title: article.title,
@@ -4822,7 +4841,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         language: article.language,
         isTranslated: article.isTranslated,
         translationConfidence: article.translationConfidence,
-        category: article.subcategoryId,
+        category: categoryName,
+        subcategory: subcategoryName,
         createdAt: article.createdAt
       });
 
