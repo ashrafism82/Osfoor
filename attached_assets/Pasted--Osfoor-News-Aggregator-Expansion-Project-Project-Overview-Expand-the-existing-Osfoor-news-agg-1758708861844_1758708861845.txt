@@ -1,0 +1,309 @@
+# Osfoor News Aggregator Expansion Project
+
+## Project Overview
+
+Expand the existing Osfoor news aggregator (https://osfoor.com) to keep users on the platform when they click on news headlines, instead of redirecting them to external source websites. Create a dedicated article page that displays full news content with Osfoor branding while maintaining proper attribution to original sources.
+
+## Current System Analysis Required
+
+1. **Analyze existing codebase structure**
+   - Identify current tech stack (frontend/backend frameworks)
+   - Map existing database schema
+   - Review current news aggregation methodology
+   - Document existing URL routing patterns
+   - Assess current responsive design implementation
+
+2. **Create initial layout mockup** for approval before development begins
+
+## New Article Page Requirements
+
+### Core Page Elements (Mandatory)
+
+1. **Header & Navigation**
+   - Osfoor logo (clickable, returns to homepage)
+   - Main navigation menu consistent with existing site
+   - Breadcrumb navigation (Category > Article Title)
+   - Search functionality integration
+
+2. **Article Source Attribution**
+   - Prominent source box showing original publisher
+   - Source logo (if available) and publication name
+   - Clickable link to original source (opens in new tab)
+   - Publication date and time
+   - Author name (if available)
+
+3. **Social Sharing Toolkit**
+   - Facebook, Twitter/X, LinkedIn, Instagram sharing
+   - WhatsApp and Telegram sharing (mobile-optimized)
+   - Copy link functionality
+   - Print article option
+   - Email sharing option
+   - Share counter (optional)
+
+4. **Article Content Display**
+   - Clean, reading-focused typography
+   - Full article text with proper formatting
+   - Featured image with caption and attribution
+   - Additional images within article content
+   - Proper Arabic/English text direction support
+
+5. **Related News Section**
+   - Minimum 4-6 related articles from Osfoor database
+   - Algorithm: same category + tag matching + recency
+   - Thumbnail images and brief excerpts
+   - Click tracking for recommendations
+
+### Enhanced User Experience Features
+
+6. **Reading Experience Enhancements**
+   - Adjustable font size controls
+   - Dark/Light mode toggle
+   - Estimated reading time display
+   - Progress indicator while scrolling
+   - "Back to Top" floating button
+   - Mobile-first responsive design
+
+7. **Engagement Features**
+   - Article bookmark/save functionality
+   - Recently viewed articles (session-based)
+   - Newsletter subscription prompt (subtle)
+   - Popular articles sidebar
+
+8. **Footer Integration**
+   - Consistent with existing Osfoor footer
+   - Additional navigation links
+   - Copyright and legal information
+
+## Technical Implementation Requirements
+
+### Backend Development
+
+1. **Database Schema Expansion**
+   ```sql
+   -- Example structure (adjust based on existing schema)
+   ALTER TABLE articles ADD COLUMN full_content LONGTEXT;
+   ALTER TABLE articles ADD COLUMN featured_image_url VARCHAR(500);
+   ALTER TABLE articles ADD COLUMN word_count INT;
+   ALTER TABLE articles ADD COLUMN reading_time_minutes INT;
+   
+   CREATE TABLE article_views (
+       id INT PRIMARY KEY AUTO_INCREMENT,
+       article_id INT,
+       user_ip VARCHAR(45),
+       view_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+       user_agent TEXT,
+       FOREIGN KEY (article_id) REFERENCES articles(id)
+   );
+   
+   CREATE TABLE related_articles_cache (
+       article_id INT,
+       related_article_id INT,
+       relevance_score DECIMAL(3,2),
+       PRIMARY KEY (article_id, related_article_id)
+   );
+   ```
+
+2. **Content Extraction System**
+   - Implement web scraping for full article content
+   - Use libraries like Newspaper3k, BeautifulSoup, or similar
+   - Handle different website structures
+   - Content cleaning and formatting
+   - Image extraction and local caching
+   - Error handling for blocked/restricted sources
+
+3. **New API Endpoints**
+   ```
+   GET /api/مقال/{article_id} - Full article data
+   GET /api/مقال/{article_id}/مقالات-ذات-صلة - Related articles
+   POST /api/مقال/{article_id}/مشاهدة - Track page view
+   GET /api/مقال/{article_id}/مشاركات - Social share metrics
+   
+   Alternative English endpoints for API consistency:
+   GET /api/article/{article_id} - Full article data
+   GET /api/article/{article_id}/related - Related articles
+   POST /api/article/{article_id}/view - Track page view
+   GET /api/article/{article_id}/share-count - Social share metrics
+   ```
+
+4. **Caching Strategy**
+   - Redis/Memcached for frequently accessed articles
+   - Related articles caching (refresh every 6 hours)
+   - Image caching with CDN integration
+
+### Frontend Development
+
+1. **New Route Structure**
+   ```
+   Current: /category/subcategory (listings)
+   New: /مقال/{article_id}/{arabic-seo-friendly-title}
+   Example: /مقال/12345/الاقتصاد-السعودي-ينمو-بقوة-في-الربع-الثالث
+   Maintain: All existing routes unchanged
+   ```
+
+2. **Article Page Components**
+   - ArticleHeader component
+   - ArticleContent component  
+   - SocialSharing component
+   - RelatedNews component
+   - ProgressBar component
+   - FontControls component
+
+3. **Responsive Design Requirements**
+   - Mobile-first approach
+   - Tablet optimization
+   - Desktop reading experience
+   - Touch-friendly social sharing buttons
+   - Smooth scrolling and transitions
+
+4. **Performance Optimization**
+   - Lazy loading for images
+   - Code splitting for article pages
+   - Preloading for related articles
+   - Optimized font loading
+   - Compressed images with WebP support
+
+### URL Structure and SEO (Arabic-Focused)
+
+1. **Arabic SEO-Friendly URLs**
+   ```
+   Article URLs: /مقال/{article_id}/{arabic-slug}
+   Examples:
+   - /مقال/12345/السعودية-تطلق-مشروع-نيوم-الجديد
+   - /مقال/67890/مصر-تفوز-في-كأس-الأمم-الأفريقية
+   - /مقال/11111/الإمارات-تستثمر-في-الطاقة-المتجددة
+   
+   Category URLs (maintain existing):
+   - /سياسة (Politics)
+   - /رياضة (Sports) 
+   - /اقتصاد (Business)
+   ```
+
+2. **URL Generation Algorithm**
+   - Extract article title in Arabic
+   - Remove diacritics (تشكيل) for cleaner URLs
+   - Replace spaces with hyphens
+   - Remove special characters except hyphens
+   - Ensure UTF-8 encoding compatibility
+   - Maximum 80 characters for SEO optimization
+
+3. **Database Schema for Arabic URLs**
+   ```sql
+   ALTER TABLE articles ADD COLUMN arabic_slug VARCHAR(200);
+   ALTER TABLE articles ADD COLUMN original_title_arabic VARCHAR(500);
+   
+   CREATE INDEX idx_arabic_slug ON articles(arabic_slug);
+   
+   -- Example slug generation function
+   CREATE TABLE url_redirects (
+       id INT PRIMARY KEY AUTO_INCREMENT,
+       old_url VARCHAR(500),
+       new_url VARCHAR(500),
+       redirect_type INT DEFAULT 301,
+       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+   );
+   ```
+
+1. **SEO Enhancement**
+   - Dynamic meta titles and descriptions
+   - Open Graph tags for social sharing
+   - Twitter Card implementation
+   - Structured data markup (Article schema)
+   - Canonical URL management
+   - XML sitemap updates
+
+2. **Analytics Integration**
+   - Page view tracking
+   - Reading time analytics
+   - Social share tracking
+   - Popular articles identification
+   - User engagement metrics
+
+## Content Scraping Strategy
+
+### Ethical and Legal Considerations
+- Implement proper attribution
+- Respect robots.txt files
+- Add rate limiting to prevent server overload
+- Include "View Original" links prominently
+- Consider fair use guidelines
+- Implement content freshness checks
+
+### Technical Implementation
+- Headless browser integration for dynamic content
+- Multiple fallback extraction methods
+- Content quality validation
+- Duplicate content detection
+- Automatic content updates for breaking news
+
+## Development Phases
+
+### Phase 1: Planning and Design
+1. **Create detailed wireframes** for article page layout
+2. **Present interactive mockup** for approval
+3. **Allow layout modifications** before development
+4. **Finalize technical architecture** decisions
+
+### Phase 2: Backend Foundation
+1. Database schema updates
+2. Content extraction system
+3. API endpoint development
+4. Caching implementation
+
+### Phase 3: Frontend Development
+1. Article page components
+2. Routing updates
+3. Responsive design implementation
+4. Social sharing integration
+
+### Phase 4: Integration and Testing
+1. End-to-end testing
+2. Performance optimization
+3. SEO implementation
+4. Analytics setup
+
+### Phase 5: Deployment and Monitoring
+1. Production deployment
+2. Monitoring setup
+3. Performance tracking
+4. User feedback collection
+
+## Quality Assurance Requirements
+
+- Cross-browser compatibility testing (especially Arabic URL rendering)
+- Mobile device testing across different screen sizes
+- Arabic/RTL text rendering verification with Arabic URLs
+- Social sharing functionality testing with Arabic links
+- Load testing for high-traffic scenarios
+- Content extraction accuracy validation
+- Arabic URL encoding/decoding testing across different browsers
+- Search engine indexing verification for Arabic URLs
+
+## Success Metrics
+
+- Increased time spent on site
+- Reduced bounce rate
+- Higher page views per session
+- Social sharing engagement
+- Return visitor rate improvement
+
+## Important Notes
+
+1. **Preserve existing functionality** - All current features must remain intact
+2. **Maintain site performance** - New features shouldn't slow down existing pages
+3. **Respect source attribution** - Always provide clear attribution to original publishers
+4. **Mobile optimization** - Ensure excellent mobile reading experience
+5. **SEO preservation** - Maintain or improve current search rankings
+
+## Deliverables Expected
+
+1. Interactive layout mockup for approval
+2. Complete technical documentation
+3. Database migration scripts
+4. Full application code with comments
+5. Testing documentation
+6. Deployment instructions
+7. User manual for content management
+
+---
+
+**Please start by analyzing the existing codebase and creating an interactive layout mockup for the new article page. Present this mockup for review and approval before proceeding with development. Include options for layout variations and be prepared to iterate on the design based on feedback.**
