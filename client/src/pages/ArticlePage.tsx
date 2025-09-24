@@ -75,6 +75,7 @@ export function ArticlePage() {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   const articleId = params.id ? parseInt(params.id) : null;
 
@@ -106,10 +107,15 @@ export function ArticlePage() {
     }
   }, [articleId, article]);
 
-  // Scroll to top button visibility
+  // Scroll to top button visibility and progress bar
   useEffect(() => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 400);
+      
+      // Update progress bar
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrolled = (window.scrollY / scrollHeight) * 100;
+      setScrollProgress(Math.min(100, Math.max(0, scrolled)));
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -209,6 +215,14 @@ export function ArticlePage() {
 
   return (
     <div className={`min-h-screen bg-gray-50 dark:bg-gray-900 ${isDarkMode ? 'dark' : ''}`}>
+      {/* Reading Progress Bar */}
+      <div className="fixed top-0 left-0 w-full h-1 bg-gray-200 z-50">
+        <div 
+          className="h-full bg-[#EC4E20] transition-all duration-300"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+      
       <Header />
       
       {/* Breadcrumb */}
@@ -219,60 +233,43 @@ export function ArticlePage() {
               variant="ghost"
               size="sm"
               onClick={() => setLocation('/')}
-              className="p-1 h-auto text-gray-600 dark:text-gray-400 hover:text-orange-500"
+              className="p-1 h-auto text-gray-600 dark:text-gray-400 hover:text-[#EC4E20]"
             >
               <Home className="h-4 w-4" />
             </Button>
             <ChevronRight className="h-4 w-4" />
-            <span className="hover:text-orange-500 cursor-pointer">
+            <span className="hover:text-[#EC4E20] cursor-pointer">
               {article.category}
             </span>
             <ChevronRight className="h-4 w-4" />
-            <span className="hover:text-orange-500 cursor-pointer">
+            <span className="hover:text-[#EC4E20] cursor-pointer">
               {article.subcategory}
             </span>
             <ChevronRight className="h-4 w-4" />
-            <span className="text-orange-500">المقال</span>
+            <span className="text-[#EC4E20]">المقال</span>
           </nav>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <div className="container mx-auto px-4 py-8 max-w-6xl">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-3">
-            <Card className="p-8 bg-white dark:bg-gray-800">
+            <Card className="p-6 bg-white dark:bg-gray-800 shadow-lg">
               {/* Article Header */}
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
+                    <Badge className="bg-[#EC4E20] text-white uppercase font-bold px-3 py-1">
                       {article.category}
                     </Badge>
                     <Badge variant="outline">
                       {article.subcategory}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setFontSize(prev => Math.max(12, prev - 2))}
-                      className="p-2"
-                    >
-                      <Type className="h-4 w-4" />
-                      <span className="sr-only">تصغير الخط</span>
-                    </Button>
-                    <span className="text-sm text-gray-500">{fontSize}px</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setFontSize(prev => Math.min(24, prev + 2))}
-                      className="p-2"
-                    >
-                      <Type className="h-4 w-4" />
-                      <span className="sr-only">تكبير الخط</span>
-                    </Button>
+                  <div className="flex items-center gap-1">
+                    <Eye className="h-4 w-4 text-gray-500" />
+                    <span className="text-sm text-gray-500">{article.views.toLocaleString()}</span>
                   </div>
                 </div>
                 
@@ -332,7 +329,7 @@ export function ArticlePage() {
 
               {/* Featured Image */}
               {article.imageUrl && (
-                <div className="mb-8">
+                <div className="mb-8 relative">
                   <img 
                     src={article.imageUrl} 
                     alt={article.title}
@@ -341,8 +338,86 @@ export function ArticlePage() {
                       e.currentTarget.style.display = 'none';
                     }}
                   />
+                  {article.featuredImageCaption && (
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 rounded-b-lg">
+                      <p className="text-white text-sm">{article.featuredImageCaption}</p>
+                    </div>
+                  )}
                 </div>
               )}
+              
+              {/* Reading Controls - Inline */}
+              <div className="flex items-center justify-between mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <div className="flex items-center gap-4">
+                  {/* Font Size Controls */}
+                  <div className="flex items-center gap-2 border-r border-gray-300 dark:border-gray-600 pr-4">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">حجم الخط:</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setFontSize(prev => Math.max(12, prev - 2))}
+                      className="h-8 w-8 p-0"
+                    >
+                      <Type className="h-4 w-4" />
+                    </Button>
+                    <span className="text-sm text-gray-500 min-w-[40px] text-center">{fontSize}px</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setFontSize(prev => Math.min(24, prev + 2))}
+                      className="h-8 w-8 p-0"
+                    >
+                      <Type className="h-5 w-5" />
+                    </Button>
+                  </div>
+                  
+                  {/* Dark Mode Toggle */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsDarkMode(!isDarkMode)}
+                    className="h-8 w-8 p-0"
+                  >
+                    {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                  </Button>
+                </div>
+                
+                {/* Share Buttons - Inline */}
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleShare('facebook')}
+                    className="h-8 w-8 p-0 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-600"
+                  >
+                    <Facebook className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleShare('twitter')}
+                    className="h-8 w-8 p-0 hover:bg-sky-50 hover:text-sky-500 hover:border-sky-500"
+                  >
+                    <Twitter className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleShare('whatsapp')}
+                    className="h-8 w-8 p-0 hover:bg-green-50 hover:text-green-600 hover:border-green-600"
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={copyToClipboard}
+                    className="h-8 w-8 p-0 hover:bg-gray-50"
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
 
               {/* Article Content */}
               <div 
@@ -374,7 +449,7 @@ export function ArticlePage() {
 
               {/* Source Attribution */}
               <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-                <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg">
+                <div className="bg-[#EC4E20]/10 dark:bg-[#EC4E20]/20 p-4 rounded-lg border border-[#EC4E20]/20">
                   <div className="flex items-center gap-2 mb-2">
                     <Globe className="h-5 w-5 text-orange-600 dark:text-orange-400" />
                     <span className="font-semibold text-orange-800 dark:text-orange-200">المصدر الأصلي</span>
@@ -392,13 +467,11 @@ export function ArticlePage() {
                       <span className="text-orange-700 dark:text-orange-300 font-medium">{article.source}</span>
                     </div>
                     <Button
-                      variant="outline"
-                      size="sm"
                       onClick={() => window.open(article.url, '_blank')}
-                      className="text-orange-600 dark:text-orange-400 border-orange-200 dark:border-orange-700 hover:bg-orange-50 dark:hover:bg-orange-900/30"
+                      className="bg-[#EC4E20] text-white hover:bg-[#D4451C] rounded-lg px-4 py-2"
                     >
-                      <ExternalLink className="h-4 w-4 ml-2" />
                       زيارة المصدر
+                      <ExternalLink className="h-4 w-4 mr-2" />
                     </Button>
                   </div>
                 </div>
@@ -406,98 +479,16 @@ export function ArticlePage() {
             </Card>
           </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-1 space-y-6">
-            {/* Reading Controls */}
-            <Card className="p-4">
-              <h3 className="font-semibold mb-4">أدوات القراءة</h3>
-              <div className="space-y-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsBookmarked(!isBookmarked)}
-                  className="w-full justify-start"
-                >
-                  <BookmarkPlus className={`h-4 w-4 ml-2 ${isBookmarked ? 'fill-current' : ''}`} />
-                  {isBookmarked ? 'تمت الإضافة للمفضلة' : 'إضافة للمفضلة'}
-                </Button>
-                
-                <div className="relative">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowShareMenu(!showShareMenu)}
-                    className="w-full justify-start"
-                  >
-                    <Share2 className="h-4 w-4 ml-2" />
-                    مشاركة المقال
-                  </Button>
-                  
-                  {showShareMenu && (
-                    <div className="absolute top-full mt-2 left-0 right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg p-2 z-10">
-                      <div className="grid grid-cols-2 gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleShare('facebook')}
-                          className="justify-start text-blue-600"
-                        >
-                          <Facebook className="h-4 w-4 ml-2" />
-                          فيسبوك
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleShare('twitter')}
-                          className="justify-start text-sky-500"
-                        >
-                          <Twitter className="h-4 w-4 ml-2" />
-                          تويتر
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleShare('whatsapp')}
-                          className="justify-start text-green-600"
-                        >
-                          <MessageSquare className="h-4 w-4 ml-2" />
-                          واتساب
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={copyToClipboard}
-                          className="justify-start text-gray-600"
-                        >
-                          <Copy className="h-4 w-4 ml-2" />
-                          نسخ الرابط
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={printArticle}
-                  className="w-full justify-start"
-                >
-                  <Printer className="h-4 w-4 ml-2" />
-                  طباعة المقال
-                </Button>
-              </div>
-            </Card>
-
-            {/* Related Articles */}
+          {/* Related Articles Section */}
+          <div className="lg:col-span-1">
             {relatedArticles.length > 0 && (
-              <Card className="p-4">
-                <h3 className="font-semibold mb-4">مقالات ذات صلة</h3>
+              <div>
+                <h3 className="text-lg font-bold mb-4">مقالات ذات صلة</h3>
                 <div className="space-y-4">
-                  {relatedArticles.slice(0, 5).map((relatedArticle) => (
-                    <div 
+                  {relatedArticles.slice(0, 4).map((relatedArticle) => (
+                    <Card 
                       key={relatedArticle.id}
-                      className="group cursor-pointer"
+                      className="p-3 cursor-pointer hover:shadow-md transition-shadow"
                       onClick={() => setLocation(`/مقال/${relatedArticle.id}`)}
                     >
                       <div className="flex gap-3">
@@ -505,27 +496,25 @@ export function ArticlePage() {
                           <img 
                             src={relatedArticle.imageUrl} 
                             alt={relatedArticle.title}
-                            className="w-16 h-12 object-cover rounded flex-shrink-0"
+                            className="w-20 h-16 object-cover rounded"
                             onError={(e) => {
                               e.currentTarget.style.display = 'none';
                             }}
                           />
                         )}
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-sm font-medium line-clamp-2 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                        <div className="flex-1">
+                          <h4 className="text-sm font-medium line-clamp-2 hover:text-[#EC4E20] transition-colors">
                             {relatedArticle.title}
                           </h4>
-                          <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            <span>{relatedArticle.source}</span>
-                            <span>•</span>
-                            <span>{formatDate(relatedArticle.publishedAt)}</span>
-                          </div>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {relatedArticle.source}
+                          </p>
                         </div>
                       </div>
-                    </div>
+                    </Card>
                   ))}
                 </div>
-              </Card>
+              </div>
             )}
           </div>
         </div>
