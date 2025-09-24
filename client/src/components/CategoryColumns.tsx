@@ -405,11 +405,9 @@ export function CategoryColumns() {
                     const articleElement = (
                       <a 
                         key={article.id}
-                        href={article.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={`/مقال/${article.id}`}
                         className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
-                        onClick={() => trackEvent('article_click', category.nameEn || category.name, article.title)}
+                        onClick={() => trackEvent('article_page_click', category.nameEn || category.name, article.title)}
                       >
                         <div className="mb-2 flex items-center gap-3">
                           <h3 className="font-medium text-gray-900 leading-tight line-clamp-2 flex-1">
