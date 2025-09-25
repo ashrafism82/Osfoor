@@ -7,6 +7,12 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-09-25**: Successfully implemented article pages with full content display
+  - Added dedicated article pages with Arabic SEO-friendly URLs (/مقال/:id)
+  - Fixed RSS content extraction to pull full article HTML from content:encoded field
+  - Implemented Osfoor-branded article page design with reading progress bar
+  - Integrated homepage links to navigate to internal article pages instead of external sources
+  - Added proper RTL support and Arabic typography throughout article interface
 - **2025-08-18**: Fixed admin panel layouts and authentication tracking
   - Enforced Gregorian calendar dates (en-GB format) across all admin panels - no more Hijri dates
   - Fixed Twitter admin panel tabs to be RTL with correct order: نظرة عامة (Overview), الحسابات (Accounts), التغريدات (Tweets)
