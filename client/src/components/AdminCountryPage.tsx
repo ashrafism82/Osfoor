@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Eye, Clock, ExternalLink, Newspaper, Globe, Trophy, Briefcase, GraduationCap, Stethoscope, Smartphone, Camera, Music, Film, Car, Plane, Building2, ShoppingBag, Utensils, Home, Users, Map, BookOpen, Heart, Laptop, Gamepad2, Scale, Gavel, Shield, Tag } from "lucide-react";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
+import { Link } from "wouter";
 
 interface AdminCountryPageProps {
   countryName: string;
@@ -580,11 +581,9 @@ function SubcategoryCard({
               const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
               
               const articleElement = (
-                <a 
+                <Link 
                   key={article.id}
-                  href={article.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  to={`/مقال/${article.id}`}
                   className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0"
                 >
                   <div className="flex justify-between items-start gap-2 mb-1">
@@ -611,7 +610,7 @@ function SubcategoryCard({
                       </>
                     )}
                   </div>
-                </a>
+                </Link>
               );
 
               // Show LiveArabia tooltip for translated content
