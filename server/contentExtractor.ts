@@ -41,22 +41,41 @@ export class ContentExtractor {
 
       const $ = cheerio.load(response.data);
       
-      // Remove unwanted elements
-      $('script, style, nav, header, footer, .comments, .social-share, .advertisements, .ads, .sidebar').remove();
+      // Remove unwanted elements (expanded for Arabic news sites)
+      $('script, style, nav, header, footer, .comments, .social-share, .advertisements, .ads, .sidebar, .related-articles, .newsletter, .popup, iframe, .video-player, .twitter-tweet, .instagram-media').remove();
       
-      // Try multiple selectors for article content
+      // Try multiple selectors for article content (expanded for Arabic sites)
       const contentSelectors = [
+        // Common Arabic news site selectors
+        '.article-content',
+        '.news-content',
+        '.story-body',
+        '.article__content',
+        '.post__content',
+        '.content__body',
+        '.news-body',
+        '.story-content',
+        '.article-text',
+        '.text-content',
+        
+        // RT Arabic specific
+        '.article__text',
+        '.article__summary',
+        
+        // Generic selectors
         'article .content',
         'article .entry-content', 
         'article .post-content',
-        'article .article-content',
         '.article-body',
         '.post-body',
         '.entry-content',
         '.content',
         'article p',
         '.main-content',
-        '[role="main"]'
+        '[role="main"]',
+        '.detail-content',
+        '.body-content',
+        'main article'
       ];
 
       let fullContent = '';
