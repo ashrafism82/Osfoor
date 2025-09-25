@@ -243,9 +243,13 @@ function Router() {
 function App() {
   // Initialize Google Analytics when app loads
   useEffect(() => {
-    // Verify required environment variable is present
-    if (!import.meta.env.VITE_GA_MEASUREMENT_ID) {
-      console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
+    // Verify required environment variable is present (support multiple names)
+    const hasGAKey = import.meta.env.VITE_GA_MEASUREMENT_ID || 
+                     import.meta.env.VITE_GA_ID ||
+                     import.meta.env.VITE_GTAG_ID;
+    
+    if (!hasGAKey) {
+      console.warn('Missing required Google Analytics key: Set VITE_GA_MEASUREMENT_ID, VITE_GA_ID, or VITE_GTAG_ID');
     } else {
       initGA();
     }

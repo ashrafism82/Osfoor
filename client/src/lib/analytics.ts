@@ -8,12 +8,17 @@ declare global {
 
 // Initialize Google Analytics
 export const initGA = () => {
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+  // Support multiple measurement IDs based on environment
+  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID || 
+                       import.meta.env.VITE_GA_ID ||
+                       import.meta.env.VITE_GTAG_ID;
 
   if (!measurementId) {
-    console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
+    console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID, VITE_GA_ID, or VITE_GTAG_ID');
     return;
   }
+  
+  console.log('Initializing Google Analytics for this deployment');
 
   try {
     // Add Google Analytics script to the head
@@ -54,7 +59,10 @@ export const initGA = () => {
 export const trackPageView = (url: string) => {
   if (typeof window === 'undefined' || !window.gtag) return;
   
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+  // Support multiple measurement IDs based on environment
+  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID || 
+                       import.meta.env.VITE_GA_ID ||
+                       import.meta.env.VITE_GTAG_ID;
   if (!measurementId) return;
   
   window.gtag('config', measurementId, {
