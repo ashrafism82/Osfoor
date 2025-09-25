@@ -291,8 +291,10 @@ class FeedAggregator {
           console.log(`Old article from ${publishedAt.toLocaleString()}: ${item.title?.substring(0, 50)}...`);
         }
         
-        const content = item.content || item.description || '';
-        const excerpt = this.cleanText(item.description || content || '').substring(0, 300);
+        // RSS.app provides full content in content:encoded field
+        const fullContent = item['content:encoded'] || item.contentEncoded || item.content || item.description || '';
+        const content = fullContent;
+        const excerpt = this.cleanText(item.description || item.summary || content || '').substring(0, 300);
         
         // Clean and validate URL
         const cleanedUrl = this.cleanUrl(item.link);
@@ -307,7 +309,8 @@ class FeedAggregator {
           excerpt: excerpt,
           url: cleanedUrl,
           publishedAt,
-          imageUrl: item.enclosure?.url || item.image?.url || undefined,
+          // Extract image from multiple possible RSS sources
+          imageUrl: item.enclosure?.url || item.image?.url || item['media:thumbnail']?.$ ?.url || item['media:content']?.[0]?.$ ?.url || undefined,
           author: item.author || item.creator || undefined,
           source: feedConfig.name,
           categoryId: feedConfig.categoryId,
@@ -383,8 +386,10 @@ class FeedAggregator {
           if (!item.title || !item.link) continue;
           
           const publishedAt = item.pubDate ? new Date(item.pubDate) : new Date();
-          const content = item.content || item.description || '';
-          const excerpt = this.cleanText(item.description || content || '').substring(0, 300);
+          // RSS.app provides full content in content:encoded field  
+          const fullContent = item['content:encoded'] || item.contentEncoded || item.content || item.description || '';
+          const content = fullContent;
+          const excerpt = this.cleanText(item.description || item.summary || content || '').substring(0, 300);
           
           const cleanedUrl = this.cleanUrl(item.link);
           if (!cleanedUrl || !this.isValidUrl(cleanedUrl)) continue;
@@ -395,7 +400,8 @@ class FeedAggregator {
             excerpt: excerpt,
             url: cleanedUrl,
             publishedAt,
-            imageUrl: item.enclosure?.url || item.image?.url || undefined,
+            // Extract image from multiple possible RSS sources
+          imageUrl: item.enclosure?.url || item.image?.url || item['media:thumbnail']?.$ ?.url || item['media:content']?.[0]?.$ ?.url || undefined,
             author: item.author || item.creator || undefined,
             source: feedConfig.name,
             categoryId: feedConfig.categoryId,
