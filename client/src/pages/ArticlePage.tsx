@@ -37,6 +37,7 @@ import {
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
+import { useTheme } from "@/contexts/ThemeContext";
 
 interface ArticleData {
   id: number;
@@ -71,7 +72,7 @@ export function ArticlePage() {
   const params = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
   const [fontSize, setFontSize] = useState(16);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const { theme, setTheme, actualTheme } = useTheme();
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -214,7 +215,7 @@ export function ArticlePage() {
   };
 
   return (
-    <div className={`min-h-screen bg-gray-50 dark:bg-gray-900 ${isDarkMode ? 'dark' : ''}`}>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Reading Progress Bar */}
       <div className="fixed top-0 left-0 w-full h-1 bg-gray-200 z-50">
         <div 
@@ -375,10 +376,10 @@ export function ArticlePage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setIsDarkMode(!isDarkMode)}
+                    onClick={() => setTheme(actualTheme === 'dark' ? 'light' : 'dark')}
                     className="h-8 w-8 p-0"
                   >
-                    {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                    {actualTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                   </Button>
                 </div>
                 
