@@ -4774,13 +4774,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Always try to extract full content from URL for complete articles
       if (!article.fullContent && article.url) {
-        console.log(`Extracting full content for article ${articleId}`);
-        console.log(`Extracting content from: ${article.url}`);
+        console.log(`Starting extraction for article ${articleId} from: ${article.url}`);
         
         try {
           const extracted = await contentExtractor.extractArticleContent(article.url);
-          if (extracted && extracted.fullContent && extracted.fullContent.length > 500) {
-            // Use extracted content if it's substantial (more than 500 chars)
+          console.log(`Extraction result: content length=${extracted?.fullContent?.length || 0}, wordCount=${extracted?.wordCount || 0}`);
+          
+          if (extracted && extracted.fullContent) {
+            // Accept any extracted content for now to debug
             const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
             
             await storage.updateNewsItem(articleId, {
@@ -4796,7 +4797,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             article.readingTime = extracted.readingTime;
             article.featuredImageCaption = extracted.featuredImageCaption || null;
             article.arabicSlug = arabicSlug;
-            console.log(`Successfully extracted ${extracted.wordCount} words from ${article.url}`);
+            console.log(`Successfully saved ${extracted.wordCount} words for article ${articleId}`);
           } else {
             // Extraction failed or content too short, use RSS content as fallback
             if (article.content && article.content.length > (article.excerpt?.length || 0)) {
