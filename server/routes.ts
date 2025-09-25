@@ -4772,30 +4772,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Article not found" });
       }
 
-      // If no full content exists, try to extract it
-      if (!article.fullContent && article.url) {
-        console.log(`Extracting full content for article ${articleId}`);
-        
-        const extracted = await contentExtractor.extractArticleContent(article.url);
-        if (extracted) {
-          // Generate Arabic slug if not exists
+      // Use RSS content if available, otherwise try to extract from URL
+      if (!article.fullContent) {
+        // First check if we have RSS content
+        if (article.content) {
+          console.log(`Using RSS content for article ${articleId}`);
+          
+          // Calculate reading time (assuming 250 words per minute in Arabic)
+          const wordCount = article.content.split(/\s+/).length;
+          const readingTime = Math.ceil(wordCount / 250);
           const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
           
-          // Update article with extracted content
+          // Update article with RSS content as fullContent
           await storage.updateNewsItem(articleId, {
-            fullContent: extracted.fullContent,
-            wordCount: extracted.wordCount,
-            readingTime: extracted.readingTime,
-            featuredImageCaption: extracted.featuredImageCaption,
+            fullContent: article.content,
+            wordCount,
+            readingTime,
             arabicSlug
           });
 
-          // Update the article object with new data
-          article.fullContent = extracted.fullContent;
-          article.wordCount = extracted.wordCount;
-          article.readingTime = extracted.readingTime;
-          article.featuredImageCaption = extracted.featuredImageCaption;
+          // Update the article object
+          article.fullContent = article.content;
+          article.wordCount = wordCount;
+          article.readingTime = readingTime;
           article.arabicSlug = arabicSlug;
+          
+        } else if (article.url) {
+          // Fallback: Try to extract from URL if no RSS content
+          console.log(`Extracting full content for article ${articleId}`);
+          console.log(`Extracting content from: ${article.url}`);
+          
+          try {
+            const extracted = await contentExtractor.extractArticleContent(article.url);
+            if (extracted) {
+              const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
+              
+              await storage.updateNewsItem(articleId, {
+                fullContent: extracted.fullContent,
+                wordCount: extracted.wordCount,
+                readingTime: extracted.readingTime,
+                featuredImageCaption: extracted.featuredImageCaption || null,
+                arabicSlug
+              });
+
+              article.fullContent = extracted.fullContent;
+              article.wordCount = extracted.wordCount;
+              article.readingTime = extracted.readingTime;
+              article.featuredImageCaption = extracted.featuredImageCaption;
+              article.arabicSlug = arabicSlug;
+            }
+          } catch (error) {
+            console.error(`Failed to extract content from URL: ${error}`);
+            // Use excerpt as fallback if extraction fails
+            if (article.excerpt) {
+              article.fullContent = article.excerpt;
+              article.wordCount = article.excerpt.split(/\s+/).length;
+              article.readingTime = Math.ceil(article.wordCount / 250);
+            }
+          }
         }
       }
 
