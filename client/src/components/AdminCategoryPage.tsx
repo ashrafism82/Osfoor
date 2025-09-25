@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { LiveArabiaTooltip } from "./LiveArabiaTooltip";
-import { Link } from "wouter";
 
 // Utility function for time formatting - matches homepage format
 const formatTimeAgo = (dateString: string) => {
@@ -384,9 +383,11 @@ function SubcategoryCard({
               const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
               
               const articleElement = (
-                <Link 
+                <a 
                   key={article.id}
-                  to={`/مقال/${article.id}`}
+                  href={article.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
                   onClick={() => trackEvent('article_click', categoryName, article.title)}
                 >
@@ -406,7 +407,7 @@ function SubcategoryCard({
                   <div className="text-xs text-gray-600">
                     {article.source} • {formatTimeAgo(article.publishedAt)}
                   </div>
-                </Link>
+                </a>
               );
 
               return isTranslated ? (

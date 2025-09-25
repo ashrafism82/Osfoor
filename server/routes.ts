@@ -4772,74 +4772,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Article not found" });
       }
 
-      // Always try to extract full content from URL for complete articles
+      // If no full content exists, try to extract it
       if (!article.fullContent && article.url) {
-        console.log(`Starting extraction for article ${articleId} from: ${article.url}`);
+        console.log(`Extracting full content for article ${articleId}`);
         
-        try {
-          const extracted = await contentExtractor.extractArticleContent(article.url);
-          console.log(`Extraction result: content length=${extracted?.fullContent?.length || 0}, wordCount=${extracted?.wordCount || 0}`);
+        const extracted = await contentExtractor.extractArticleContent(article.url);
+        if (extracted) {
+          // Generate Arabic slug if not exists
+          const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
           
-          if (extracted && extracted.fullContent) {
-            // Accept any extracted content for now to debug
-            const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
-            
-            await storage.updateNewsItem(articleId, {
-              fullContent: extracted.fullContent,
-              wordCount: extracted.wordCount,
-              readingTime: extracted.readingTime,
-              featuredImageCaption: extracted.featuredImageCaption || null,
-              arabicSlug
-            });
+          // Update article with extracted content
+          await storage.updateNewsItem(articleId, {
+            fullContent: extracted.fullContent,
+            wordCount: extracted.wordCount,
+            readingTime: extracted.readingTime,
+            featuredImageCaption: extracted.featuredImageCaption,
+            arabicSlug
+          });
 
-            article.fullContent = extracted.fullContent;
-            article.wordCount = extracted.wordCount;
-            article.readingTime = extracted.readingTime;
-            article.featuredImageCaption = extracted.featuredImageCaption || null;
-            article.arabicSlug = arabicSlug;
-            console.log(`Successfully saved ${extracted.wordCount} words for article ${articleId}`);
-          } else {
-            // Extraction failed or content too short, use RSS content as fallback
-            if (article.content && article.content.length > (article.excerpt?.length || 0)) {
-              console.log(`Extraction failed, using RSS content for article ${articleId}`);
-              
-              const wordCount = article.content.split(/\s+/).length;
-              const readingTime = Math.ceil(wordCount / 250);
-              const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
-              
-              await storage.updateNewsItem(articleId, {
-                fullContent: article.content,
-                wordCount,
-                readingTime,
-                arabicSlug
-              });
-
-              article.fullContent = article.content;
-              article.wordCount = wordCount;
-              article.readingTime = readingTime;
-              article.arabicSlug = arabicSlug;
-            } else if (article.excerpt) {
-              // Last resort: use excerpt
-              article.fullContent = article.excerpt;
-              article.wordCount = article.excerpt.split(/\s+/).length;
-              article.readingTime = Math.ceil(article.wordCount / 250);
-            }
-          }
-        } catch (error) {
-          console.error(`Failed to extract content from URL: ${error}`);
-          // Use RSS content or excerpt as fallback
-          if (article.content && article.content.length > 100) {
-            const wordCount = article.content.split(/\s+/).length;
-            const readingTime = Math.ceil(wordCount / 250);
-            
-            article.fullContent = article.content;
-            article.wordCount = wordCount;
-            article.readingTime = readingTime;
-          } else if (article.excerpt) {
-            article.fullContent = article.excerpt;
-            article.wordCount = article.excerpt.split(/\s+/).length;
-            article.readingTime = Math.ceil(article.wordCount / 250);
-          }
+          // Update the article object with new data
+          article.fullContent = extracted.fullContent;
+          article.wordCount = extracted.wordCount;
+          article.readingTime = extracted.readingTime;
+          article.featuredImageCaption = extracted.featuredImageCaption;
+          article.arabicSlug = arabicSlug;
         }
       }
 

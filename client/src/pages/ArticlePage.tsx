@@ -21,7 +21,6 @@ import {
   Clock,
   Globe,
   BookmarkPlus,
-  Info,
   MessageSquare,
   Heart,
   Send,
@@ -340,6 +339,11 @@ export function ArticlePage() {
                       e.currentTarget.style.display = 'none';
                     }}
                   />
+                  {article.featuredImageCaption && (
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 rounded-b-lg">
+                      <p className="text-white text-sm">{article.featuredImageCaption}</p>
+                    </div>
+                  )}
                 </div>
               )}
               
@@ -425,26 +429,6 @@ export function ArticlePage() {
                   __html: article.fullContent || article.content 
                 }}
               />
-              
-              {/* Show message if content is too short (likely just a summary) */}
-              {(article.fullContent || article.content || '').length < 500 && (
-                <div className="mt-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Info className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                    <span className="font-semibold text-amber-800 dark:text-amber-200">ملخص المقال فقط</span>
-                  </div>
-                  <p className="text-amber-700 dark:text-amber-300 text-sm mb-3">
-                    يوفر المصدر ملخصًا فقط في موجز RSS. لقراءة المقال الكامل، يرجى زيارة الموقع الأصلي.
-                  </p>
-                  <Button
-                    onClick={() => window.open(article.url, '_blank')}
-                    className="bg-amber-600 text-white hover:bg-amber-700 rounded-lg px-4 py-2"
-                  >
-                    قراءة المقال الكامل
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                  </Button>
-                </div>
-              )}
 
               {/* Tags */}
               {article.tags && article.tags.length > 0 && (

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -169,11 +168,11 @@ export default function SearchResultsPage() {
                       {/* Content - Text only for consistency */}
                       <div className="text-right">
                         {/* Title */}
-                        <Link to={`/مقال/${result.id}`} className="block">
-                          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 hover:text-[#EC4E20] transition-colors cursor-pointer">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 hover:text-[#EC4E20] transition-colors">
+                          <a href={result.url} target="_blank" rel="noopener noreferrer">
                             {result.title}
-                          </h3>
-                        </Link>
+                          </a>
+                        </h3>
 
                         {/* Excerpt */}
                         <p className="text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
