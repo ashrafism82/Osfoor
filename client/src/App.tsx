@@ -7,7 +7,9 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 // AuthProvider import removed - authentication disabled
 import { useEffect } from "react";
 import { initGA } from "./lib/analytics";
+import { initGTM } from "./lib/gtm";
 import { useAnalytics } from "./hooks/use-analytics";
+import { useGTM } from "./hooks/use-gtm";
 import HomePage from "@/components/HomePage";
 import NotFound from "@/pages/not-found";
 import SimpleCategoryPage from "@/pages/SimpleCategoryPage";
@@ -65,6 +67,7 @@ import { ArticlePage } from "@/pages/ArticlePage";
 function Router() {
   // Track page views when routes change
   useAnalytics();
+  useGTM();
   
   return (
     <Switch>
@@ -241,16 +244,17 @@ function Router() {
 }
 
 function App() {
-  // Initialize Google Analytics when app loads
+  // Initialize Google Tag Manager and Analytics when app loads
   useEffect(() => {
-    // Verify required environment variable is present (support multiple names)
+    // Initialize Google Tag Manager
+    initGTM();
+    
+    // Also initialize Google Analytics if configured
     const hasGAKey = import.meta.env.VITE_GA_MEASUREMENT_ID || 
                      import.meta.env.VITE_GA_ID ||
                      import.meta.env.VITE_GTAG_ID;
     
-    if (!hasGAKey) {
-      console.warn('Missing required Google Analytics key: Set VITE_GA_MEASUREMENT_ID, VITE_GA_ID, or VITE_GTAG_ID');
-    } else {
+    if (hasGAKey) {
       initGA();
     }
   }, []);
