@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LiveArabiaTooltip } from "@/components/LiveArabiaTooltip";
 import { trackEvent } from "@/lib/analytics";
+import { useLocation } from "wouter";
 
 interface CategoryPageProps {
   categoryId: string;
@@ -18,6 +19,8 @@ interface Category {
 }
 
 export default function CategoryPage({ categoryId }: CategoryPageProps) {
+  const [, setLocation] = useLocation();
+  
   // Fetch specific category data
   const { data: category } = useQuery<Category>({
     queryKey: [`/api/categories/${categoryId}`],
@@ -121,7 +124,7 @@ export default function CategoryPage({ categoryId }: CategoryPageProps) {
                 <button 
                   onClick={() => {
                     trackEvent('article_click', 'category_page', category?.nameAr || category?.name || '');
-                    window.open(article.url, '_blank');
+                    setLocation(`/مقال/${article.id}`);
                   }}
                   className="text-[#EC4E20] hover:text-[#FF9505] flex items-center text-sm font-medium transition-colors"
                 >
