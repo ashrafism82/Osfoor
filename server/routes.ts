@@ -2137,13 +2137,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: `Fetched ${newTweets} new tweets from RSS feed`,
         count: newTweets 
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching RSS tweets:", error);
       
       // Update error in database
       await db.update(rssFeeds)
         .set({ 
-          lastError: error.message,
+          lastError: error.message || 'Unknown error',
           errorCount: sql`${rssFeeds.errorCount} + 1`,
           status: 'error',
           lastChecked: new Date()
@@ -4772,12 +4772,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Article not found" });
       }
 
-      // Disabled ContentExtractor to prevent corrupted HTML from being saved
-      // The RSS feeds already provide sufficient content for display
-      // If we need full content in the future, we should improve the ContentExtractor
-      // to better handle Arabic news sites and avoid returning minimal/corrupted HTML
+      // Try to extract full content if not available, but with safeguards
+      if (!article.fullContent && article.url) {
+        console.log(`Attempting to extract full content for article ${articleId}`);
+        
+        try {
+          const extracted = await contentExtractor.extractArticleContent(article.url);
+          
+          if (extracted && extracted.fullContent && extracted.wordCount > 100) {
+            // Only save if we got substantial content (not corrupted minimal HTML)
+            const plainText = extracted.fullContent
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+            
+            // Check for corrupted content patterns
+            const isCorrupted = plainText.length < 100 && 
+                               plainText.includes('العملية العسكرية الروسية في أوكرانيا');
+            
+            if (!isCorrupted) {
+              // Generate Arabic slug if not exists
+              const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
+              
+              // Update article with extracted content
+              await storage.updateNewsItem(articleId, {
+                fullContent: extracted.fullContent,
+                wordCount: extracted.wordCount,
+                readingTime: extracted.readingTime,
+                featuredImageCaption: extracted.featuredImageCaption,
+                arabicSlug
+              });
+
+              // Update the article object with new data
+              article.fullContent = extracted.fullContent;
+              article.wordCount = extracted.wordCount;
+              article.readingTime = extracted.readingTime;
+              article.featuredImageCaption = extracted.featuredImageCaption || null;
+              article.arabicSlug = arabicSlug;
+              
+              console.log(`Successfully extracted ${extracted.wordCount} words for article ${articleId}`);
+            } else {
+              console.log(`Detected corrupted content for article ${articleId}, skipping`);
+            }
+          } else {
+            console.log(`Extraction returned insufficient content for article ${articleId}`);
+          }
+        } catch (error: any) {
+          console.error(`Error extracting content for article ${articleId}:`, error.message || error);
+        }
+      }
       
-      // Generate Arabic slug if not exists (without using ContentExtractor)
+      // Generate Arabic slug if still missing
       if (!article.arabicSlug && article.title) {
         const arabicSlug = article.title
           .trim()
@@ -4787,7 +4832,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .replace(/^-+|-+$/g, '') // Remove leading/trailing hyphens
           .substring(0, 80); // Limit length
         
-        // Update the database with the slug
         await storage.updateNewsItem(articleId, { arabicSlug });
         article.arabicSlug = arabicSlug;
       }
