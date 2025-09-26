@@ -25,6 +25,7 @@ export class ContentExtractor {
   
   // Domain-specific extraction rules for major Arabic news sites
   private domainConfigs: Record<string, DomainConfig> = {
+    // RT Arabic
     'arabic.rt.com': {
       contentSelectors: [
         '.main-article__editor-content',
@@ -38,11 +39,7 @@ export class ContentExtractor {
         '.main-article__block--banner',
         '.main-article__block--buttons',
         '.main-article__share-block',
-        '.main-article__tags',
-        '.article-media-social',
-        '.article__related',
-        '.read-more',
-        '.popular-press__article'
+        '.main-article__tags'
       ],
       imageSelectors: [
         '.main-article__main-figure img',
@@ -50,13 +47,16 @@ export class ContentExtractor {
         '.media__item img'
       ]
     },
+    
+    // Al Masry Al Youm - Most common source
     'www.almasryalyoum.com': {
       contentSelectors: [
         '.ArticleDetails',
-        '.article-content',
+        '.article_content',
         '.content-body',
         'div#divAdding',
-        '.body-content'
+        '.body-content',
+        '.article_details_content'
       ],
       removeSelectors: [
         '.ads-container',
@@ -65,44 +65,335 @@ export class ContentExtractor {
       ],
       imageSelectors: [
         '.main-image img',
+        '.article-image img',
+        '.article_img img'
+      ]
+    },
+    
+    // Sky News Arabia
+    'www.skynewsarabia.com': {
+      contentSelectors: [
+        '.article-content',
+        '.content-body',
+        'div.wysiwyg',
+        '.article-summary',
+        '.sna-article-body-wrapper'
+      ],
+      removeSelectors: [
+        '.social-share',
+        '.ads-placeholder',
+        '.related-articles',
+        '.newsletter-signup'
+      ],
+      imageSelectors: [
+        '.article-featured-image img',
+        '.main-img img',
+        '.sna-article-media img'
+      ]
+    },
+    
+    // Shorouk News
+    'www.shorouknews.com': {
+      contentSelectors: [
+        '.article-content',
+        '.content-details',
+        '.news-content',
+        '#content-body',
+        '.details'
+      ],
+      removeSelectors: [
+        '.social-plugins',
+        '.advertisement',
+        '.newsletter'
+      ],
+      imageSelectors: [
+        '.article-img img',
+        '.main-image img'
+      ]
+    },
+    
+    // Veto Gate
+    'www.vetogate.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-details',
+        '.content-wrapper',
+        '#news-body',
+        '.news_details'
+      ],
+      removeSelectors: [
+        '.social-icons',
+        '.advertisement-box'
+      ],
+      imageSelectors: [
+        '.news-image img',
+        '.featured-image img'
+      ]
+    },
+    
+    // Mubasher
+    'www.mubasher.info': {
+      contentSelectors: [
+        '.article-content',
+        '.news-details',
+        '.content-text',
+        '#article-body',
+        '.article-text'
+      ],
+      removeSelectors: [
+        '.share-tools',
+        '.ads-space'
+      ],
+      imageSelectors: [
         '.article-image img'
       ]
     },
+    
+    // CNN Business Arabic
+    'cnnbusinessarabic.com': {
+      contentSelectors: [
+        '.article-content',
+        '.content-body',
+        'div[itemprop="articleBody"]',
+        '.story-body',
+        '.article__content'
+      ],
+      removeSelectors: [
+        '.social-share',
+        '.advertisement',
+        '.newsletter-form'
+      ],
+      imageSelectors: [
+        '.article-hero img',
+        '.main-visual img'
+      ]
+    },
+    
+    // Sabq
+    'sabq.org': {
+      contentSelectors: [
+        '.article-content',
+        '.news-body',
+        'div.content',
+        '.article-details',
+        '.news_content'
+      ],
+      removeSelectors: [
+        '.share-buttons',
+        '.ads-container'
+      ],
+      imageSelectors: [
+        '.article-media img',
+        '.main-image img'
+      ]
+    },
+    
+    // Dar El Hilal
+    'darelhilal.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-content',
+        '.content-area',
+        '.post-content',
+        '.entry-content'
+      ],
+      removeSelectors: [
+        '.share-section',
+        '.ads-section'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        '.article-image img'
+      ]
+    },
+    
+    // Youm7
     'www.youm7.com': {
       contentSelectors: [
+        '#articleBody',
         '.articleBody',
         '.article-body-content',
-        '#articleBody',
-        '.story-body'
+        '.story-body',
+        '.article__body'
       ],
       removeSelectors: [
         '.advertisement',
         '.share-container',
-        '.tags-section'
+        '.tags-section',
+        '#divAdv'
       ],
       imageSelectors: [
         '.imageCntnr img',
         '.article-img img'
       ]
     },
-    'www.skynewsarabia.com': {
+    
+    // El Balad
+    'www.elbalad.news': {
+      contentSelectors: [
+        '.news-content',
+        '.article-body',
+        '.content-text',
+        '#article-content',
+        '.details-content'
+      ],
+      removeSelectors: [
+        '.share-box',
+        '.ads-box',
+        '.newsletter'
+      ],
+      imageSelectors: [
+        '.article-image img',
+        '.featured-img img'
+      ]
+    },
+    
+    // Ajel Saudi Arabia
+    'ajel.sa': {
       contentSelectors: [
         '.article-content',
-        '.content-body',
-        'div.wysiwyg',
-        '.article-summary'
+        '.news-content',
+        '.content-area',
+        '.post-content',
+        '.article-text'
+      ],
+      removeSelectors: [
+        '.share-section',
+        '.ads-section'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        '.article-image img'
+      ]
+    },
+    
+    // FilGoal
+    'www.filgoal.com': {
+      contentSelectors: [
+        '.article-content',
+        '.match-article',
+        '.news-content',
+        '.content-body'
       ],
       removeSelectors: [
         '.social-share',
-        '.ads-placeholder',
-        '.related-articles'
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-img img',
+        '.main-image img'
+      ]
+    },
+    
+    // Forbes Middle East
+    'www.forbesmiddleeast.com': {
+      contentSelectors: [
+        '.article-content',
+        '.entry-content',
+        '.post-content',
+        '.content-area'
+      ],
+      removeSelectors: [
+        '.share-buttons',
+        '.newsletter-signup'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        'article img:first'
+      ]
+    },
+    
+    // Al Jazeera
+    'www.aljazeera.net': {
+      contentSelectors: [
+        '.wysiwyg',
+        '.article-body',
+        '.content-body',
+        'div[itemprop="articleBody"]'
+      ],
+      removeSelectors: [
+        '.social-share',
+        '.newsletter'
       ],
       imageSelectors: [
         '.article-featured-image img',
         '.main-img img'
       ]
     },
-    'www.shorouknews.com': {
+    
+    // Yemen Press
+    'yemen-press.net': {
+      contentSelectors: [
+        '.entry-content',
+        '.post-content',
+        '.article-content',
+        'article .content',
+        '.td-post-content'
+      ],
+      removeSelectors: [
+        '.sharedaddy',
+        '.jp-relatedposts'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        'article img:first'
+      ]
+    },
+    
+    // Ammon News Jordan
+    'www.ammonnews.net': {
+      contentSelectors: [
+        '.article-content',
+        '.news-content',
+        '.content-body',
+        '#article-body'
+      ],
+      removeSelectors: [
+        '.share-tools',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
+    },
+    
+    // Al-Jarida Kuwait
+    'al-jareeda.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-details',
+        '.content-text',
+        '#content'
+      ],
+      removeSelectors: [
+        '.social-icons',
+        '.ads-container'
+      ],
+      imageSelectors: [
+        '.news-image img'
+      ]
+    },
+    
+    // Goal.com
+    'www.goal.com': {
+      contentSelectors: [
+        '.article-content',
+        '.body-content',
+        '[itemprop="articleBody"]',
+        '.content-body'
+      ],
+      removeSelectors: [
+        '.social-share',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-hero img',
+        '.main-image img'
+      ]
+    },
+    
+    // Masrawy
+    'www.masrawy.com': {
       contentSelectors: [
         '.article-content',
         '.content-details',
@@ -118,23 +409,79 @@ export class ContentExtractor {
         '.main-image img'
       ]
     },
-    'www.elbalad.news': {
+    
+    // Kooora
+    'www.kooora.com': {
       contentSelectors: [
+        '.article-content',
         '.news-content',
-        '.article-body',
-        '.content-text',
-        '#article-content'
+        '.content-body',
+        '#article-text'
       ],
       removeSelectors: [
-        '.share-box',
-        '.ads-box'
+        '.share-buttons',
+        '.ads'
       ],
       imageSelectors: [
-        '.article-image img',
-        '.featured-img img'
+        '.article-image img'
       ]
     },
-    'www.vetogate.com': {
+    
+    // Mosaic FM Tunisia
+    'www.mosaiquefm.net': {
+      contentSelectors: [
+        '.article-content',
+        '.content-body',
+        '.news-content',
+        '.entry-content'
+      ],
+      removeSelectors: [
+        '.social-share',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        '.article-img img'
+      ]
+    },
+    
+    // Al-Madina Saudi
+    'www.al-madina.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-body',
+        '.content-area',
+        '.post-content'
+      ],
+      removeSelectors: [
+        '.share-section',
+        '.ads-section'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        '.article-image img'
+      ]
+    },
+    
+    // Al Sharq Al Awsat
+    'aawsat.com': {
+      contentSelectors: [
+        '.article-content',
+        '.article_content_body',
+        '.content-body',
+        '#article-body'
+      ],
+      removeSelectors: [
+        '.share-tools',
+        '.ads-space'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
+    },
+    
+    // Al Riyadh
+    'www.alriyadh.com': {
       contentSelectors: [
         '.article-content',
         '.news-details',
@@ -149,39 +496,9 @@ export class ContentExtractor {
         '.news-image img'
       ]
     },
-    'yemen-press.net': {
-      contentSelectors: [
-        '.entry-content',
-        '.post-content',
-        '.article-content',
-        'article .content'
-      ],
-      removeSelectors: [
-        '.sharedaddy',
-        '.jp-relatedposts'
-      ],
-      imageSelectors: [
-        '.featured-image img',
-        'article img:first'
-      ]
-    },
-    'sabq.org': {
-      contentSelectors: [
-        '.article-content',
-        '.news-body',
-        'div.content',
-        '.article-details'
-      ],
-      removeSelectors: [
-        '.share-buttons',
-        '.ads-container'
-      ],
-      imageSelectors: [
-        '.article-media img',
-        '.main-image img'
-      ]
-    },
-    'ajel.sa': {
+    
+    // Okaz
+    'www.okaz.com.sa': {
       contentSelectors: [
         '.article-content',
         '.news-content',
@@ -197,23 +514,26 @@ export class ContentExtractor {
         '.article-image img'
       ]
     },
-    'cnnbusinessarabic.com': {
+    
+    // Al Bilad Press Bahrain
+    'www.albiladpress.com': {
       contentSelectors: [
         '.article-content',
+        '.news-content',
         '.content-body',
-        'div[itemprop="articleBody"]',
-        '.story-body'
+        '#article-text'
       ],
       removeSelectors: [
-        '.social-share',
-        '.advertisement'
+        '.share-buttons',
+        '.ads'
       ],
       imageSelectors: [
-        '.article-hero img',
-        '.main-visual img'
+        '.article-image img'
       ]
     },
-    'www.mubasher.info': {
+    
+    // El Watan Egypt
+    'www.elwatannews.com': {
       contentSelectors: [
         '.article-content',
         '.news-details',
@@ -227,11 +547,271 @@ export class ContentExtractor {
       imageSelectors: [
         '.article-image img'
       ]
+    },
+    
+    // Argaam Saudi
+    'www.argaam.com': {
+      contentSelectors: [
+        '.article-content',
+        '.content-body',
+        '.news-content',
+        '#article-text'
+      ],
+      removeSelectors: [
+        '.share-buttons',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
+    },
+    
+    // Erem Business
+    'www.erembusiness.com': {
+      contentSelectors: [
+        '.article-content',
+        '.entry-content',
+        '.post-content',
+        '.content-area'
+      ],
+      removeSelectors: [
+        '.share-buttons',
+        '.newsletter-signup'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        'article img:first'
+      ]
+    },
+    
+    // Al-Quds Palestine
+    'www.alquds.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-content',
+        '.content-body',
+        '#article-body'
+      ],
+      removeSelectors: [
+        '.share-tools',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
+    },
+    
+    // Yalla Kora
+    'www.yallakora.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-content',
+        '.content-body',
+        '#article-text'
+      ],
+      removeSelectors: [
+        '.share-buttons',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
+    },
+    
+    // Libya Akhbar
+    'www.libyaakhbar.com': {
+      contentSelectors: [
+        '.entry-content',
+        '.post-content',
+        '.article-content',
+        'article .content'
+      ],
+      removeSelectors: [
+        '.sharedaddy',
+        '.jp-relatedposts'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        'article img:first'
+      ]
+    },
+    
+    // Khaberni Jordan
+    'www.khaberni.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-content',
+        '.content-body',
+        '#article-body'
+      ],
+      removeSelectors: [
+        '.share-tools',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
+    },
+    
+    // Al-Rai Jordan
+    'alrai.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-details',
+        '.content-text',
+        '#content'
+      ],
+      removeSelectors: [
+        '.social-icons',
+        '.ads-container'
+      ],
+      imageSelectors: [
+        '.news-image img'
+      ]
+    },
+    
+    // Lebanon 24
+    'www.lebanon24.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-content',
+        '.content-body',
+        '#article-text'
+      ],
+      removeSelectors: [
+        '.share-buttons',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
+    },
+    
+    // Palestine Online
+    'felesteen.news': {
+      contentSelectors: [
+        '.entry-content',
+        '.post-content',
+        '.article-content',
+        'article .content'
+      ],
+      removeSelectors: [
+        '.sharedaddy',
+        '.jp-relatedposts'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        'article img:first'
+      ]
+    },
+    
+    // Al-Ittihad UAE
+    'www.aletihad.ae': {
+      contentSelectors: [
+        '.article-content',
+        '.content-body',
+        '.news-content',
+        '#article-text'
+      ],
+      removeSelectors: [
+        '.share-buttons',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
+    },
+    
+    // Al-Mamlaka TV Jordan
+    'www.almamlakatv.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-content',
+        '.content-body',
+        '#article-body'
+      ],
+      removeSelectors: [
+        '.share-tools',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
+    },
+    
+    // Al Ahram Egypt
+    'gate.ahram.org.eg': {
+      contentSelectors: [
+        '.article-content',
+        '.content-details',
+        '.news-content',
+        '#content-body'
+      ],
+      removeSelectors: [
+        '.social-plugins',
+        '.advertisement'
+      ],
+      imageSelectors: [
+        '.article-img img',
+        '.main-image img'
+      ]
+    },
+    
+    // Al Dustour Jordan
+    'www.addustour.com': {
+      contentSelectors: [
+        '.article-content',
+        '.news-details',
+        '.content-text',
+        '#content'
+      ],
+      removeSelectors: [
+        '.social-icons',
+        '.ads-container'
+      ],
+      imageSelectors: [
+        '.news-image img'
+      ]
+    },
+    
+    // Al-Mashhad Yemen
+    'www.almashhad.news': {
+      contentSelectors: [
+        '.entry-content',
+        '.post-content',
+        '.article-content',
+        'article .content'
+      ],
+      removeSelectors: [
+        '.sharedaddy',
+        '.jp-relatedposts'
+      ],
+      imageSelectors: [
+        '.featured-image img',
+        'article img:first'
+      ]
+    },
+    
+    // Al Bayan UAE
+    'www.albayan.ae': {
+      contentSelectors: [
+        '.article-content',
+        '.content-body',
+        '.news-content',
+        '#article-text'
+      ],
+      removeSelectors: [
+        '.share-buttons',
+        '.ads'
+      ],
+      imageSelectors: [
+        '.article-image img'
+      ]
     }
   };
   
   /**
-   * Extract full article content from a URL with improved Arabic site support
+   * Extract full article content from a URL with comprehensive support for Arabic news sites
    */
   async extractArticleContent(url: string): Promise<ExtractedContent | null> {
     try {
@@ -270,33 +850,88 @@ export class ContentExtractor {
       const domain = new URL(url).hostname.toLowerCase();
       const config = this.getDomainConfig(domain);
       
-      // Remove unwanted elements first
-      const removeSelectors = [
-        'script', 'style', 'nav', 'header', 'footer', 
-        '.comments', '.comment', '.social-share', '.advertisements', 
-        '.ads', '.sidebar', '.related-articles', '.newsletter',
-        '.popup', '.modal', '.banner', '.promo',
+      // Universal selectors to remove (signup forms, newsletters, footers, navigation)
+      const universalRemoveSelectors = [
+        // Scripts and styles
+        'script', 'style', 'noscript',
+        
+        // Navigation and headers
+        'nav', 'header', 'footer', '.nav', '.navigation', '.menu', '.sidebar',
+        '.breadcrumb', '.breadcrumbs',
+        
+        // Comments and social
+        '.comments', '.comment', '.comment-form', '#comments', '#disqus_thread',
+        '.social-share', '.share', '.sharing', '.social-buttons', '.social-icons',
+        '.social-media', '.share-buttons', '.share-box', '.share-tools',
+        
+        // Advertisements
+        '.advertisement', '.ads', '.ad', '.banner', '.adsense', '.adsbygoogle',
+        '.ads-container', '.ads-space', '.ads-box', '.advertisement-box',
+        '[class*="advertisement"]', '[id*="advertisement"]',
+        '[class*="adsense"]', '[id*="adsense"]',
+        
+        // Signup forms and newsletters
+        '.newsletter', '.newsletter-signup', '.newsletter-form', '.subscribe',
+        '.subscription', '.signup', '.signup-form', '.email-signup',
+        '[class*="newsletter"]', '[id*="newsletter"]',
+        '[class*="subscribe"]', '[id*="subscribe"]',
+        '[class*="signup"]', '[id*="signup"]',
+        'form[action*="subscribe"]', 'form[action*="newsletter"]',
+        
+        // Popups and modals
+        '.popup', '.modal', '.overlay', '.lightbox',
+        '[class*="popup"]', '[id*="popup"]',
+        '[class*="modal"]', '[id*="modal"]',
+        
+        // Related content
+        '.related-articles', '.related-posts', '.related-news',
+        '.recommended', '.suggestions', '.also-read',
+        '[class*="related"]', '[id*="related"]',
+        
+        // Footers and bottom content
+        '.footer', '#footer', '.site-footer', '.page-footer',
+        '.copyright', '.footer-content', '.bottom',
+        '[class*="footer"]', '[id*="footer"]',
+        
+        // Tags and metadata
+        '.tags', '.tag-list', '.post-tags', '.article-tags',
+        
+        // Author bio and profiles
+        '.author-bio', '.author-box', '.author-info',
+        
+        // Promotional content
+        '.promo', '.promotion', '.offer', '.discount',
+        '[class*="promo"]', '[id*="promo"]',
+        
+        // Cookie notices
+        '.cookie', '.cookies', '#cookie-notice',
+        '[class*="cookie"]', '[id*="cookie"]',
+        
+        // Additional domain-specific removals
         ...(config.removeSelectors || [])
       ];
       
-      $(removeSelectors.join(', ')).remove();
+      // Remove all unwanted elements
+      $(universalRemoveSelectors.join(', ')).remove();
       
       // Try domain-specific selectors first
       let fullContent = '';
       let $contentElement: cheerio.Cheerio<any> | null = null;
 
       // Try domain-specific selectors
-      for (const selector of config.contentSelectors) {
-        $contentElement = $(selector);
-        if ($contentElement.length > 0) {
-          const content = $contentElement.html() || '';
-          const textLength = $contentElement.text().trim().length;
-          
-          // Ensure we have substantial content (at least 200 characters)
-          if (textLength > 200) {
-            fullContent = content;
-            console.log(`Found content with domain-specific selector: ${selector} (${textLength} chars)`);
-            break;
+      if (config.contentSelectors.length > 0) {
+        for (const selector of config.contentSelectors) {
+          $contentElement = $(selector);
+          if ($contentElement.length > 0) {
+            const content = $contentElement.html() || '';
+            const textLength = $contentElement.text().trim().length;
+            
+            // Ensure we have substantial content (at least 200 characters)
+            if (textLength > 200) {
+              fullContent = content;
+              console.log(`Found content with domain-specific selector: ${selector} (${textLength} chars)`);
+              break;
+            }
           }
         }
       }
@@ -304,23 +939,65 @@ export class ContentExtractor {
       // If domain-specific selectors fail, try generic selectors
       if (!fullContent) {
         const genericSelectors = [
+          // Article containers
           'article .content',
           'article .entry-content',
           'article .post-content',
           'article .article-content',
+          'article .article-body',
+          'article .article-text',
+          'article .news-content',
+          'article .story-body',
+          
+          // Common content selectors
           '.article-body',
+          '.article-content',
+          '.article-text',
           '.post-body',
+          '.post-content',
           '.entry-content',
           '.content-body',
           '.story-body',
-          '.article-text',
+          '.news-content',
+          '.news-body',
+          '.news-details',
+          '.content-text',
+          '.content-area',
+          '.content-wrapper',
+          '.details',
+          '.detail',
+          '.body-content',
+          '.main-content',
+          
+          // ID-based selectors
+          '#article-content',
+          '#article-body',
+          '#content-body',
+          '#news-body',
+          '#articleBody',
+          '#content',
+          
+          // Schema.org markup
           'article [itemprop="articleBody"]',
           'div[itemprop="articleBody"]',
-          '.main-content article',
+          '[itemprop="text"]',
+          
+          // CMS-specific
+          '.wysiwyg',
+          '.rich-text',
+          '.prose',
+          '.editor-content',
           '.article-wrapper',
+          
+          // Role-based
           '[role="main"] .content',
           'main article',
-          'article'
+          'main .content',
+          
+          // Last resort
+          'article',
+          '.main',
+          'main'
         ];
 
         for (const selector of genericSelectors) {
@@ -343,7 +1020,7 @@ export class ContentExtractor {
         console.log('Using intelligent paragraph extraction as fallback');
         
         // Find the main content area
-        const contentAreas = ['main', 'article', '#content', '.content', '[role="main"]'];
+        const contentAreas = ['main', 'article', '#content', '.content', '[role="main"]', 'body'];
         let $mainArea: cheerio.Cheerio<any> = $('body');
         
         for (const area of contentAreas) {
@@ -361,18 +1038,35 @@ export class ContentExtractor {
           
           // Filter out short paragraphs and common non-content text
           if (text.length > 50 && 
-              !text.includes('cookie') && 
-              !text.includes('subscribe') &&
-              !text.includes('newsletter') &&
-              !text.includes('advertisement')) {
+              !text.toLowerCase().includes('cookie') && 
+              !text.toLowerCase().includes('subscribe') &&
+              !text.toLowerCase().includes('newsletter') &&
+              !text.toLowerCase().includes('sign up') &&
+              !text.toLowerCase().includes('advertisement')) {
             return $p.html();
           }
           return null;
         }).get().filter(Boolean);
         
-        if (paragraphs.length >= 2) {
-          fullContent = paragraphs.map(p => `<p>${p}</p>`).join('\n');
-          console.log(`Extracted ${paragraphs.length} paragraphs`);
+        // Also get any div elements with substantial text
+        const divs = $mainArea.find('div').map((_, el) => {
+          const $div = $(el);
+          // Only get divs that have text directly (not in child elements)
+          const directText = $div.clone().children().remove().end().text().trim();
+          
+          if (directText.length > 100 && 
+              !directText.toLowerCase().includes('cookie') && 
+              !directText.toLowerCase().includes('subscribe')) {
+            return `<p>${directText}</p>`;
+          }
+          return null;
+        }).get().filter(Boolean);
+        
+        const allContent = [...paragraphs, ...divs];
+        
+        if (allContent.length >= 2) {
+          fullContent = allContent.join('\n');
+          console.log(`Extracted ${allContent.length} content blocks`);
         }
       }
 
@@ -389,9 +1083,13 @@ export class ContentExtractor {
         '.featured-image img',
         '.article-image img',
         '.post-image img',
-        'img[class*="featured"]',
         '.main-image img',
-        'figure img:first'
+        'img[class*="featured"]',
+        'figure img:first',
+        '.article-hero img',
+        '.article-img img',
+        '.news-image img',
+        'img.wp-post-image'
       ];
 
       for (const selector of imageSelectors) {
@@ -478,7 +1176,7 @@ export class ContentExtractor {
       return this.domainConfigs[domainWithoutWww];
     }
     
-    // Return default config
+    // Return default config for unknown domains
     return {
       contentSelectors: [],
       removeSelectors: [],
@@ -494,6 +1192,25 @@ export class ContentExtractor {
     
     // Remove all script and style tags again (in case they're nested)
     $('script, style, iframe, embed, object').remove();
+    
+    // Remove any remaining signup forms, newsletters, or promotional content
+    const removePatterns = [
+      '*[class*="newsletter"]',
+      '*[class*="subscribe"]',
+      '*[class*="signup"]',
+      '*[class*="footer"]',
+      '*[class*="social"]',
+      '*[class*="share"]',
+      '*[class*="comment"]',
+      '*[class*="related"]',
+      '*[class*="advertisement"]',
+      '*[class*="promo"]',
+      'form',
+      'input',
+      'button[type="submit"]'
+    ];
+    
+    $(removePatterns.join(', ')).remove();
     
     // Remove attributes that might cause styling issues
     $('*').each((_, element) => {
@@ -557,20 +1274,26 @@ export class ContentExtractor {
             // Keep original if conversion fails
           }
         }
+        
+        // Ensure images are responsive
+        $img.removeAttr('width').removeAttr('height');
+        $img.css('max-width', '100%');
+        $img.css('height', 'auto');
       });
     }
     
     // Ensure RTL text direction for Arabic content
     const arabicPattern = /[\u0600-\u06FF]/;
+    const content = $.html();
+    
     if (arabicPattern.test($.text())) {
       // Wrap content in RTL div if not already
-      const content = $.html();
       if (!content.includes('dir="rtl"')) {
         return `<div dir="rtl">${content}</div>`;
       }
     }
 
-    return $.html();
+    return content;
   }
 
   /**
@@ -628,7 +1351,9 @@ export class ContentExtractor {
         'youtube.com',
         'tiktok.com',
         'x.com',
-        'threads.net'
+        'threads.net',
+        'snapchat.com',
+        'pinterest.com'
       ];
 
       return !problematicDomains.some(d => domain.includes(d));
