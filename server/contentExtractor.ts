@@ -27,21 +27,26 @@ export class ContentExtractor {
   private domainConfigs: Record<string, DomainConfig> = {
     'arabic.rt.com': {
       contentSelectors: [
-        '.article__text',
-        '.article__summary',
-        '.article__body',
-        'div.article__text div.text',
-        '[data-type="article-text"]'
+        '.main-article__editor-content',
+        '.main-article__summary + .main-article__editor-content',
+        '.main-article__intro-text + .main-article__editor-content',
+        'article.main-article .main-article__editor-content',
+        '.editor-content'
       ],
       removeSelectors: [
-        '.article__share',
-        '.article__tags',
+        '.main-article__block--stories',
+        '.main-article__block--banner',
+        '.main-article__block--buttons',
+        '.main-article__share-block',
+        '.main-article__tags',
         '.article-media-social',
-        '.article__related'
+        '.article__related',
+        '.read-more',
+        '.popular-press__article'
       ],
       imageSelectors: [
-        '.article__cover-image img',
-        '.article__main-image img',
+        '.main-article__main-figure img',
+        '.main-figure img',
         '.media__item img'
       ]
     },
