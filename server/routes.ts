@@ -4772,14 +4772,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Article not found" });
       }
 
-      // Try to extract full content if not available, but with safeguards
-      if (!article.fullContent && article.url) {
-        console.log(`Attempting to extract full content for article ${articleId}`);
+      // Try to extract full content if not available or too short, but with safeguards
+      const currentWordCount = article.wordCount || 0;
+      const hasContent = article.fullContent && typeof article.fullContent === 'string' && article.fullContent.trim().length > 0;
+      const hasSubstantialContent = hasContent && article.fullContent!.length > 500; // At least 500 chars for substantial content
+      const needsExtraction = !hasSubstantialContent && article.url && article.url.trim().length > 0;
+      
+      console.log(`Article ${articleId}: fullContent=${article.fullContent ? article.fullContent.length + ' chars' : 'null'}, hasContent=${hasContent}, hasSubstantialContent=${hasSubstantialContent}, needsExtraction=${needsExtraction}, url=${article.url ? 'present' : 'missing'}`);
+      
+      if (needsExtraction) {
+        console.log(`Attempting to extract full content for article ${articleId} from URL: ${article.url}`);
         
         try {
-          const extracted = await contentExtractor.extractArticleContent(article.url);
+          const extracted = await contentExtractor.extractArticleContent(article.url, article.fullContent || undefined);
           
-          if (extracted && extracted.fullContent && extracted.wordCount > 100) {
+          if (extracted && extracted.fullContent && extracted.wordCount > currentWordCount) {
             // Only save if we got substantial content (not corrupted minimal HTML)
             const plainText = extracted.fullContent
               .replace(/<[^>]+>/g, ' ')

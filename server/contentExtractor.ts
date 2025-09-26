@@ -16,10 +16,23 @@ const ARABIC_READING_SPEED = 200;
 export class ContentExtractor {
   
   /**
+   * Generate Arabic-friendly URL slug
+   */
+  public generateArabicSlug(title: string): string {
+    return title
+      .trim()
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '') // Remove diacritics
+      .replace(/[\s\u060C\u061B\u061F\u06D4]+/g, '-') // Replace spaces and punctuation
+      .replace(/-+/g, '-') // Remove multiple hyphens
+      .replace(/^-+|-+$/g, '') // Remove leading/trailing hyphens
+      .substring(0, 80); // Limit length
+  }
+  
+  /**
    * Extract clean article content using a Safari Reader-like approach
    * This is inspired by Fivefilters Full-Text RSS methodology
    */
-  public async extractArticleContent(url: string, existingContent?: string): Promise<ExtractedContent> {
+  public async extractArticleContent(url: string, existingContent?: string | null): Promise<ExtractedContent> {
     try {
       // Fetch the webpage
       const response = await axios.get(url, {
