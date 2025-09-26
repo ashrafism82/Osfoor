@@ -22,6 +22,7 @@ interface FeedConfig {
 interface ParsedArticle {
   title: string;
   content?: string;
+  fullContent?: string;
   excerpt?: string;
   url: string;
   publishedAt: Date;
@@ -293,8 +294,10 @@ class FeedAggregator {
         
         // RSS.app provides full content in content:encoded field
         const fullContent = item['content:encoded'] || item.contentEncoded || item.content || item.description || '';
-        const content = fullContent;
-        const excerpt = this.cleanText(item.description || item.summary || content || '').substring(0, 300);
+        // Create a summary for listing pages (content field) - max 500 chars
+        const summaryText = this.cleanText(item.description || item.summary || fullContent || '');
+        const content = summaryText.substring(0, 500);
+        const excerpt = summaryText.substring(0, 300);
         
         // Clean and validate URL
         const cleanedUrl = this.cleanUrl(item.link);
@@ -305,7 +308,8 @@ class FeedAggregator {
         
         const article: ParsedArticle = {
           title: this.cleanText(item.title),
-          content: this.cleanText(content),
+          content: content,  // Summary for listing pages
+          fullContent: this.cleanText(fullContent),  // Full RSS content for article pages
           excerpt: excerpt,
           url: cleanedUrl,
           publishedAt,
@@ -388,15 +392,18 @@ class FeedAggregator {
           const publishedAt = item.pubDate ? new Date(item.pubDate) : new Date();
           // RSS.app provides full content in content:encoded field  
           const fullContent = item['content:encoded'] || item.contentEncoded || item.content || item.description || '';
-          const content = fullContent;
-          const excerpt = this.cleanText(item.description || item.summary || content || '').substring(0, 300);
+          // Create a summary for listing pages (content field) - max 500 chars
+          const summaryText = this.cleanText(item.description || item.summary || fullContent || '');
+          const content = summaryText.substring(0, 500);
+          const excerpt = summaryText.substring(0, 300);
           
           const cleanedUrl = this.cleanUrl(item.link);
           if (!cleanedUrl || !this.isValidUrl(cleanedUrl)) continue;
           
           const article: ParsedArticle = {
             title: this.cleanText(item.title),
-            content: this.cleanText(content),
+            content: content,  // Summary for listing pages
+            fullContent: this.cleanText(fullContent),  // Full RSS content for article pages
             excerpt: excerpt,
             url: cleanedUrl,
             publishedAt,
@@ -462,6 +469,7 @@ class FeedAggregator {
         url: processedArticle.url,
         excerpt: processedArticle.excerpt,
         content: processedArticle.content,
+        fullContent: processedArticle.fullContent,  // Add full content for article pages
         source: processedArticle.source,
         sourceUrl: processedArticle.url,
         author: processedArticle.author,
