@@ -4772,31 +4772,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Article not found" });
       }
 
-      // If no full content exists, try to extract it
-      if (!article.fullContent && article.url) {
-        console.log(`Extracting full content for article ${articleId}`);
+      // Disabled ContentExtractor to prevent corrupted HTML from being saved
+      // The RSS feeds already provide sufficient content for display
+      // If we need full content in the future, we should improve the ContentExtractor
+      // to better handle Arabic news sites and avoid returning minimal/corrupted HTML
+      
+      // Generate Arabic slug if not exists (without using ContentExtractor)
+      if (!article.arabicSlug && article.title) {
+        const arabicSlug = article.title
+          .trim()
+          .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '') // Remove diacritics
+          .replace(/[\s\u060C\u061B\u061F\u06D4]+/g, '-') // Replace spaces and punctuation
+          .replace(/-+/g, '-') // Remove multiple hyphens
+          .replace(/^-+|-+$/g, '') // Remove leading/trailing hyphens
+          .substring(0, 80); // Limit length
         
-        const extracted = await contentExtractor.extractArticleContent(article.url);
-        if (extracted) {
-          // Generate Arabic slug if not exists
-          const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
-          
-          // Update article with extracted content
-          await storage.updateNewsItem(articleId, {
-            fullContent: extracted.fullContent,
-            wordCount: extracted.wordCount,
-            readingTime: extracted.readingTime,
-            featuredImageCaption: extracted.featuredImageCaption,
-            arabicSlug
-          });
-
-          // Update the article object with new data
-          article.fullContent = extracted.fullContent;
-          article.wordCount = extracted.wordCount;
-          article.readingTime = extracted.readingTime;
-          article.featuredImageCaption = extracted.featuredImageCaption;
-          article.arabicSlug = arabicSlug;
-        }
+        // Update the database with the slug
+        await storage.updateNewsItem(articleId, { arabicSlug });
+        article.arabicSlug = arabicSlug;
       }
 
       // Increment view count

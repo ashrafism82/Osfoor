@@ -7,6 +7,12 @@ Osfoor is a comprehensive Arabic news aggregation platform designed to be the le
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **2025-09-26**: Fixed article content corruption issue caused by ContentExtractor
+  - Disabled automatic ContentExtractor calls in article API endpoint that were corrupting article content
+  - ContentExtractor was returning minimal/corrupted HTML for Arabic news sites instead of proper content
+  - Articles now display RSS feed content directly, which provides sufficient content for readers
+  - Cleaned database of all corrupted HTML entries that contained unrelated content
+  - Arabic slug generation still works but without relying on ContentExtractor
 - **2025-09-25**: Successfully implemented article pages with full content display
   - Added dedicated article pages with Arabic SEO-friendly URLs (/مقال/:id)
   - Fixed RSS content extraction to pull full article HTML from content:encoded field
