@@ -349,9 +349,23 @@ function SubcategoryCard({
   const [, setLocation] = useLocation();
   const { data: news = [], isLoading } = useQuery({
     queryKey: ['/api/news/subcategory', subcategory.id],
-    queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=5`).then(res => res.json()),
+    queryFn: async () => {
+      try {
+        const res = await fetch(`/api/news/subcategory/${subcategory.id}?limit=5`);
+        if (!res.ok) {
+          console.error(`Failed to fetch news for subcategory ${subcategory.id}: HTTP ${res.status}`);
+          return [];
+        }
+        return await res.json();
+      } catch (error) {
+        console.error(`Failed to fetch news for subcategory ${subcategory.id}:`, error);
+        return [];
+      }
+    },
     staleTime: 30000,
     enabled: !!subcategory.id && subcategory.rssFeeds.length > 0,
+    retry: 1,
+    retryDelay: 1000
   });
 
   return (
