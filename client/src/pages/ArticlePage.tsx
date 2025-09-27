@@ -10,8 +10,6 @@ import {
   ChevronRight, 
   Home, 
   Share2, 
-  Facebook, 
-  Twitter, 
   Linkedin, 
   Mail,
   Link as LinkIcon,
@@ -21,7 +19,6 @@ import {
   Clock,
   Globe,
   BookmarkPlus,
-  MessageSquare,
   Heart,
   Send,
   Copy,
@@ -34,6 +31,7 @@ import {
   Loader2,
   AlertCircle
 } from "lucide-react";
+import { SiWhatsapp, SiTelegram, SiX, SiFacebook } from "react-icons/si";
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
@@ -137,6 +135,7 @@ export function ArticlePage() {
       linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
       email: `mailto:?subject=${encodedText}&body=${encodedUrl}`,
       whatsapp: `https://wa.me/?text=${encodedText} ${encodedUrl}`,
+      telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
     };
 
     if (shareUrls[platform]) {
@@ -388,34 +387,47 @@ export function ArticlePage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleShare('facebook')}
-                    className="h-8 w-8 p-0 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-600"
+                    onClick={copyToClipboard}
+                    className="h-8 w-8 p-0 hover:bg-gray-50"
+                    title="نسخ الرابط"
                   >
-                    <Facebook className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleShare('twitter')}
-                    className="h-8 w-8 p-0 hover:bg-sky-50 hover:text-sky-500 hover:border-sky-500"
-                  >
-                    <Twitter className="h-4 w-4" />
+                    <Copy className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handleShare('whatsapp')}
                     className="h-8 w-8 p-0 hover:bg-green-50 hover:text-green-600 hover:border-green-600"
+                    title="مشاركة على واتساب"
                   >
-                    <MessageSquare className="h-4 w-4" />
+                    <SiWhatsapp className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={copyToClipboard}
-                    className="h-8 w-8 p-0 hover:bg-gray-50"
+                    onClick={() => handleShare('telegram')}
+                    className="h-8 w-8 p-0 hover:bg-sky-50 hover:text-sky-600 hover:border-sky-600"
+                    title="مشاركة على تيليجرام"
                   >
-                    <Copy className="h-4 w-4" />
+                    <SiTelegram className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleShare('twitter')}
+                    className="h-8 w-8 p-0 hover:bg-gray-50 hover:text-gray-900 hover:border-gray-900"
+                    title="مشاركة على X"
+                  >
+                    <SiX className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleShare('facebook')}
+                    className="h-8 w-8 p-0 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-600"
+                    title="مشاركة على فيسبوك"
+                  >
+                    <SiFacebook className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
