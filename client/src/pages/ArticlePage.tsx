@@ -50,6 +50,8 @@ interface ArticleData {
   imageUrl?: string;
   category: string;
   subcategory: string;
+  countryId?: number;
+  countryName?: string;
   tags: string[];
   views: number;
   readingTime?: number;
@@ -237,6 +239,14 @@ export function ArticlePage() {
             >
               <Home className="h-4 w-4" />
             </Button>
+            {article.countryName ? (
+              <>
+                <ChevronRight className="h-4 w-4" />
+                <span className="hover:text-[#EC4E20] cursor-pointer">
+                  {article.countryName}
+                </span>
+              </>
+            ) : null}
             <ChevronRight className="h-4 w-4" />
             <span className="hover:text-[#EC4E20] cursor-pointer">
               {article.category}

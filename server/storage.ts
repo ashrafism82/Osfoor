@@ -931,6 +931,14 @@ class DatabaseStorage implements IStorage {
       insertData.tags = [insertNewsItem.tags];
     }
     
+    // If subcategoryId is provided but countryId is not, get countryId from subcategory
+    if (insertData.subcategoryId && !insertData.countryId) {
+      const subcategory = await this.getSubcategoryById(insertData.subcategoryId);
+      if (subcategory && subcategory.countryId) {
+        insertData.countryId = subcategory.countryId;
+      }
+    }
+    
     const [item] = await db.insert(newsItems).values([insertData]).returning();
     return item;
   }

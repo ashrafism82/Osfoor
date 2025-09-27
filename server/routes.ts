@@ -4864,6 +4864,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
       }
+      
+      // Get country name if countryId exists
+      let countryName = '';
+      if (article.countryId) {
+        const countryData = await storage.getCountryById(article.countryId);
+        if (countryData) {
+          countryName = countryData.nameAr || countryData.name;
+        }
+      }
 
       res.json({
         id: article.id,
@@ -4887,6 +4896,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         translationConfidence: article.translationConfidence,
         category: categoryName,
         subcategory: subcategoryName,
+        countryId: article.countryId,
+        countryName: countryName,
         createdAt: article.createdAt
       });
 
