@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from 'wouter';
 import { 
   AlertCircle, Trophy, Laptop, Film, Briefcase, Youtube, Twitter, Star,
   Newspaper, Globe, GraduationCap, Stethoscope, Smartphone, Camera, Music, 
@@ -217,6 +218,7 @@ const renderIcon = (iconName: string, rssFeeds?: RSSFeed[], subcategory?: AdminS
 };
 
 export function AdminCategoryPage({ categoryName, categoryNameAr }: AdminCategoryPageProps) {
+  const [, setLocation] = useLocation();
   // Fetch admin-controlled categories and subcategories
   const { data: adminCategories = [], isLoading: adminCategoriesLoading } = useQuery<AdminCategory[]>({
     queryKey: ['/api/admin/categories-with-subcategories'],
@@ -344,6 +346,7 @@ function SubcategoryCard({
   subcategory: AdminSubcategory; 
   categoryName: string;
 }) {
+  const [, setLocation] = useLocation();
   const { data: news = [], isLoading } = useQuery({
     queryKey: ['/api/news/subcategory', subcategory.id],
     queryFn: () => fetch(`/api/news/subcategory/${subcategory.id}?limit=5`).then(res => res.json()),
@@ -383,13 +386,13 @@ function SubcategoryCard({
               const isTranslated = article.isTranslated === true && article.originalLanguage === 'en';
               
               const articleElement = (
-                <a 
+                <button
                   key={article.id}
-                  href={article.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
-                  onClick={() => trackEvent('article_click', categoryName, article.title)}
+                  onClick={() => {
+                    trackEvent('article_click', categoryName, article.title);
+                    setLocation(`/مقال/${article.id}`);
+                  }}
+                  className="block w-full text-right text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
                 >
                   <div className="font-medium text-gray-900 dark:text-white leading-tight mb-1">
                     <div className="flex items-start gap-2">
@@ -407,7 +410,7 @@ function SubcategoryCard({
                   <div className="text-xs text-gray-600">
                     {article.source} • {formatTimeAgo(article.publishedAt)}
                   </div>
-                </a>
+                </button>
               );
 
               return isTranslated ? (

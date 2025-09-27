@@ -9,6 +9,7 @@ import {
   Waves
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from 'wouter';
 
 const sportsCategories = [
   {
@@ -58,6 +59,7 @@ const sportsCategories = [
 ];
 
 export function SportsColumns() {
+  const [, setLocation] = useLocation();
   // Use RSS-validated subcategory endpoints
   const { data: footballNews = [] } = useQuery({
     queryKey: ['/api/news/subcategory/955'],
@@ -119,12 +121,10 @@ export function SportsColumns() {
               <div className="space-y-4">
                 {latestNews.length > 0 ? (
                   latestNews.map((article: any) => (
-                    <a 
+                    <button
                       key={article.id}
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block border-b border-gray-100 last:border-b-0 pb-3 last:pb-0"
+                      onClick={() => setLocation(`/مقال/${article.id}`)}
+                      className="block w-full text-right border-b border-gray-100 last:border-b-0 pb-3 last:pb-0"
                     >
                       <h4 className="text-sm font-semibold text-gray-900 leading-5 mb-2 hover:text-[#EC4E20] cursor-pointer transition-colors line-clamp-2">
                         {article.title}
@@ -133,7 +133,7 @@ export function SportsColumns() {
                         <span className="text-xs text-gray-500">{article.source}</span>
                         <span className="text-xs text-gray-400">منذ ساعات</span>
                       </div>
-                    </a>
+                    </button>
                   ))
                 ) : (
                   <div className="text-center text-gray-500 py-4">

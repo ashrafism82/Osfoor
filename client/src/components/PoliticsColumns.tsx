@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { MapPin, Users, TrendingUp, Globe, Target, Building2, Earth } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
@@ -73,6 +73,7 @@ const politicsCategories = [
 
 
 export function PoliticsColumns() {
+  const [, setLocation] = useLocation();
   // Use RSS-validated subcategory endpoints instead of filtering all news
   const { data: localPoliticsNews = [] } = useQuery({
     queryKey: ['/api/news/subcategory/951'],
@@ -134,17 +135,17 @@ export function PoliticsColumns() {
             <div className="space-y-3">
               {latestNews.length > 0 ? (
                 latestNews.map((article: any) => (
-                  <a 
+                  <button 
                     key={article.id}
-                    href={article.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
-                    onClick={() => trackEvent('article_click', category.nameEn, article.title)}
+                    onClick={() => {
+                      trackEvent('article_click', category.nameEn, article.title);
+                      setLocation(`/مقال/${article.id}`);
+                    }}
+                    className="block w-full text-right text-sm hover:bg-gray-50 p-2 rounded cursor-pointer transition-colors"
                   >
                     <h3 className="font-medium text-gray-900 leading-tight mb-1 line-clamp-2">{article.title}</h3>
                     <p className="text-gray-600 text-xs">{article.source}</p>
-                  </a>
+                  </button>
                 ))
               ) : (
                 <div className="space-y-2">

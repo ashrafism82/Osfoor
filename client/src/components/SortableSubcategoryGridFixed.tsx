@@ -19,6 +19,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { Globe, Eye, GripVertical } from 'lucide-react';
 import { LiveArabiaTooltip } from './LiveArabiaTooltip';
 
@@ -117,6 +118,7 @@ function AdCard({ ad }: { ad: any }) {
 }
 
 function SubcategoryCard({ subcategory, countryName }: { subcategory: any; countryName: string }) {
+  const [, setLocation] = useLocation();
   const getIconComponent = (iconName: string) => {
     if (iconName?.startsWith('favicon-')) {
       const domain = iconName.replace('favicon-', '');
@@ -177,12 +179,10 @@ function SubcategoryCard({ subcategory, countryName }: { subcategory: any; count
               const isTranslated = article.originalTitle && article.originalTitle !== article.title;
               
               const articleElement = (
-                <a 
+                <button
                   key={article.id}
-                  href={article.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0"
+                  onClick={() => setLocation(`/مقال/${article.id}`)}
+                  className="block w-full text-right text-sm hover:bg-gray-50 dark:hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors border-b border-gray-100 dark:border-gray-700 last:border-0"
                 >
                   <div className="flex justify-between items-start gap-2 mb-1">
                     <h4 className="font-medium text-gray-900 dark:text-white leading-tight line-clamp-2 flex-1">
@@ -208,7 +208,7 @@ function SubcategoryCard({ subcategory, countryName }: { subcategory: any; count
                       </>
                     )}
                   </div>
-                </a>
+                </button>
               );
 
             if (isTranslated && article.osfoorAISummary) {
@@ -240,6 +240,7 @@ function SubcategoryCard({ subcategory, countryName }: { subcategory: any; count
 }
 
 export function SortableSubcategoryGrid({ countryName, countryNameAr, countryId }: SortableSubcategoryGridProps) {
+  const [, setLocation] = useLocation();
   const [items, setItems] = useState<SortableItem[]>([]);
   
   const sensors = useSensors(

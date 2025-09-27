@@ -9,6 +9,7 @@ import {
   Calendar
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from 'wouter';
 
 const cultureCategories = [
   {
@@ -110,6 +111,7 @@ const cultureCategories = [
 ];
 
 export function CultureColumns() {
+  const [, setLocation] = useLocation();
   const { data: allNews = [] } = useQuery({
     queryKey: ['/api/news'],
   });
@@ -134,18 +136,23 @@ export function CultureColumns() {
             
             <div className="space-y-3">
               {latestNews.length > 0 ? (
-                latestNews.map((article: any) => (
-                  <a 
-                    key={article.id}
-                    href={article.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block border-b border-gray-100 pb-3 last:border-0 last:pb-0 hover:bg-gray-50 p-2 rounded transition-colors"
-                  >
-                    <h3 className="text-sm font-medium text-gray-900 mb-1 line-clamp-2">{article.title}</h3>
-                    <p className="text-xs text-gray-500">{article.source}</p>
-                  </a>
-                ))
+                latestNews.map((article: any, index: number) => 
+                  article.id ? (
+                    <button 
+                      key={article.id}
+                      onClick={() => setLocation(`/مقال/${article.id}`)}
+                      className="block w-full text-right border-b border-gray-100 pb-3 last:border-0 last:pb-0 hover:bg-gray-50 p-2 rounded transition-colors"
+                    >
+                      <h3 className="text-sm font-medium text-gray-900 mb-1 line-clamp-2">{article.title}</h3>
+                      <p className="text-xs text-gray-500">{article.source}</p>
+                    </button>
+                  ) : (
+                    <div key={index} className="block border-b border-gray-100 pb-3 last:border-0 last:pb-0 p-2">
+                      <h3 className="text-sm font-medium text-gray-900 mb-1 line-clamp-2">{article.title}</h3>
+                      <p className="text-xs text-gray-500">{article.source}</p>
+                    </div>
+                  )
+                )
               ) : (
                 category.articles.map((article, index) => (
                   <div key={index} className="border-b border-gray-100 pb-3 last:border-0 last:pb-0">
