@@ -83,7 +83,14 @@ export class ContentExtractor {
           const cleanedText = this.cleanText(cleanContent);
           const wordCount = this.countWords(cleanedText);
           
-          console.log(`Readability extraction succeeded: wordCount=${wordCount}, content length=${cleanContent.length}`);
+          console.log(`Readability extraction: wordCount=${wordCount}, content length=${cleanContent.length}`);
+          
+          // If Readability returns empty content, treat it as a failure
+          // This happens when all content was wrapped in removed tags
+          if (wordCount === 0 || cleanContent.length < 50) {
+            console.log('Readability returned empty content, falling back to custom extraction');
+            throw new Error('Empty Readability result');
+          }
           
           return {
             fullContent: cleanContent,
@@ -96,7 +103,7 @@ export class ContentExtractor {
             extractionMethod: 'readability'
           };
         } else {
-          console.log('Readability failed to extract article content');
+          console.log('Readability failed to parse article');
         }
       } catch (readabilityError) {
         console.error('Readability extraction failed, falling back to custom extraction:', readabilityError);
@@ -187,16 +194,22 @@ export class ContentExtractor {
       const tagName = (elem as any).tagName?.toLowerCase();
       
       // Keep only essential tags
-      if (!['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'strong', 'em', 'b', 'i', 'br'].includes(tagName)) {
-        // Replace div and section with their content
-        if (['div', 'section', 'article', 'main', 'span'].includes(tagName)) {
+      if (!['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'strong', 'em', 'b', 'i', 'br', 'img', 'table', 'thead', 'tbody', 'tr', 'td', 'th'].includes(tagName)) {
+        // Unwrap these tags to preserve their text content
+        if (['div', 'section', 'article', 'main', 'span', 'a', 'figure', 'figcaption', 'time', 'cite', 'small', 'mark', 'sub', 'sup', 'u'].includes(tagName)) {
           const content = $elem.html();
           if (content) {
             $elem.replaceWith(content);
           }
         } else {
-          // Remove completely
-          $elem.remove();
+          // For any other unknown tags, unwrap them to preserve text content
+          // This is critical for Arabic sites that wrap text in custom tags
+          const content = $elem.html();
+          if (content && content.trim()) {
+            $elem.replaceWith(content);
+          } else {
+            $elem.remove();
+          }
         }
       } else {
         // Remove all attributes from allowed tags

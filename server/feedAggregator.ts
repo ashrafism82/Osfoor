@@ -4,6 +4,7 @@ import * as cron from 'node-cron';
 import { storage } from './storage';
 import { liveArabiaProtocol } from './liveArabiaProtocol';
 import { ContentExtractor } from './contentExtractor';
+import type { NewsItem } from '@shared/schema';
 
 interface FeedConfig {
   id: string;
@@ -186,6 +187,93 @@ class FeedAggregator {
     }, 2000); // Shorter delay since we're already initialized
   }
 
+  /**
+   * Extract content for articles that don't have fullContent yet
+   */
+  async extractMissingContent(limit: number = 100): Promise<void> {
+    try {
+      console.log(`🔍 Looking for articles without full content (limit: ${limit})...`);
+      
+      // Get articles without fullContent
+      const articles = await storage.getArticlesWithoutContent(limit);
+      
+      if (articles.length === 0) {
+        console.log('✅ All articles have full content!');
+        return;
+      }
+      
+      console.log(`📥 Found ${articles.length} articles needing content extraction`);
+      
+      // Process articles in parallel batches of 10
+      const batchSize = 10;
+      for (let i = 0; i < articles.length; i += batchSize) {
+        const batch = articles.slice(i, i + batchSize);
+        
+        await Promise.all(batch.map(async (article: NewsItem) => {
+          if (article.id && article.url) {
+            try {
+              console.log(`Extracting content for article ${article.id}: ${article.title?.substring(0, 50)}...`);
+              
+              // Use the ContentExtractor to get full article content
+              const extractedContent = await this.contentExtractor.extractArticleContent(
+                article.url, 
+                article.content || undefined
+              );
+              
+              if (extractedContent.fullContent && extractedContent.fullContent.length > 0) {
+                // Update article with extracted content
+                await storage.updateNewsItemContent(article.id, {
+                  fullContent: extractedContent.fullContent,
+                  wordCount: extractedContent.wordCount,
+                  readingTime: extractedContent.readingTime,
+                  featuredImage: extractedContent.featuredImage || undefined,
+                  featuredImageCaption: extractedContent.featuredImageCaption || undefined
+                });
+                
+                console.log(`✅ Extracted ${extractedContent.wordCount} words for article ${article.id} (${extractedContent.extractionMethod})`);
+              } else if (article.content) {
+                // Fallback to RSS content if extraction failed
+                const wordCount = this.countWords(article.content);
+                await storage.updateNewsItemContent(article.id, {
+                  fullContent: article.content,
+                  wordCount: wordCount,
+                  readingTime: Math.ceil(wordCount / 200)
+                });
+                console.log(`📰 Used RSS content fallback for article ${article.id}`);
+              }
+            } catch (error: any) {
+              console.error(`Failed to extract content for article ${article.id}:`, error?.message || error);
+              
+              // Apply RSS fallback on error
+              if (article.content) {
+                try {
+                  const wordCount = this.countWords(article.content);
+                  await storage.updateNewsItemContent(article.id, {
+                    fullContent: article.content,
+                    wordCount: wordCount,
+                    readingTime: Math.ceil(wordCount / 200)
+                  });
+                  console.log(`📰 Applied RSS fallback after error for article ${article.id}`);
+                } catch (fallbackError) {
+                  console.error(`Failed to apply fallback for article ${article.id}:`, fallbackError);
+                }
+              }
+            }
+          }
+        }));
+        
+        // Small delay between batches to avoid overwhelming servers
+        if (i + batchSize < articles.length) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+      }
+      
+      console.log(`✅ Content extraction completed for ${articles.length} articles`);
+    } catch (error) {
+      console.error('Error in batch content extraction:', error);
+    }
+  }
+
   async updateAllFeeds(): Promise<void> {
     await this.ensureInitialized();
     
@@ -204,6 +292,14 @@ class FeedAggregator {
     try {
       await Promise.allSettled(updatePromises);
       console.log(`Feed update cycle completed - processed ${activeFeeds.length} feeds`);
+      
+      // After updating feeds, extract content for articles that don't have it yet
+      console.log('Starting background content extraction for articles...');
+      this.extractMissingContent(50).then(() => {
+        console.log('Background content extraction completed');
+      }).catch(error => {
+        console.error('Background content extraction failed:', error);
+      });
     } catch (error) {
       console.error('Error updating feeds:', error);
     }
@@ -510,12 +606,16 @@ class FeedAggregator {
       
       // Schedule content extraction asynchronously (non-blocking)
       // This ensures RSS aggregation stays fast while full content is extracted in background
-      if (savedArticle && processedArticle.url) {
+      if (savedArticle && savedArticle.id && processedArticle.url) {
+        console.log(`Saved article: ${savedArticle.title?.substring(0, 50)}...`);
         this.scheduleContentExtraction(savedArticle.id, processedArticle.url, processedArticle.content);
       }
       
-    } catch (error) {
-      // Ignore duplicates, just continue
+    } catch (error: any) {
+      // Log only non-duplicate errors
+      if (!error?.message?.includes('duplicate') && !error?.message?.includes('unique')) {
+        console.error('Error saving article:', error?.message || error);
+      }
     }
   }
 

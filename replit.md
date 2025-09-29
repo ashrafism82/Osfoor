@@ -31,7 +31,8 @@ Preferred communication style: Simple, everyday language.
 - **ORM**: Drizzle ORM.
 
 ### Key Features
-- **News Aggregation**: Automated RSS feed parsing, content extraction using a Universal ContentExtractor with domain-specific rules, and intelligent content classification. Includes direct YouTube RSS parsing and Nitter instances for Twitter, eliminating reliance on external APIs.
+- **News Aggregation**: Automated RSS feed parsing with proactive full-article content extraction using Mozilla Readability technology. Extracts complete article text from source websites, not just RSS summaries. Includes intelligent fallback extraction methods and RSS content when sites block access. Direct YouTube RSS parsing and Nitter instances for Twitter, eliminating reliance on external APIs.
+- **Content Extraction**: Proactive extraction runs automatically after RSS feed updates, processing articles in parallel batches. Uses Mozilla Readability (Firefox Reader View technology) with custom post-processing optimized for Arabic content. Properly handles Arabic sites that wrap content in anchor tags and custom elements. Extraction runs in background to maintain fast feed update speeds.
 - **LiveArabia Protocol**: AI-based contextual English-to-Arabic translation service for foreign news sources, including paywall detection.
 - **Content Management System (CMS)**: Comprehensive administration for news categories, subcategories, RSS feeds, product blogs (CRUD), advertisement management (banners, native ads with targeting, scheduling, analytics), and homepage visibility control.
 - **Social Media Integration**: Aggregation of trending Arabic YouTube content and Twitter monitoring via direct RSS feeds. Featured Tweets system uses an RSS feed configured to fetch tweets with a specific hashtag.

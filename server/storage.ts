@@ -49,8 +49,7 @@ import {
   type InsertPageTemplate,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, asc, sql, like, and, or } from "drizzle-orm";
-import { isNull, inArray } from "drizzle-orm";
+import { eq, desc, asc, sql, like, and, or, isNull, inArray } from "drizzle-orm";
 
 // Storage interface - Admin panel is single source of truth
 // User login system removed - will be added in next build phase
@@ -133,6 +132,7 @@ export interface IStorage {
     featuredImage?: string;
     featuredImageCaption?: string;
   }): Promise<void>;
+  getArticlesWithoutContent(limit?: number): Promise<NewsItem[]>;
   searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
   categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem>;
   
@@ -983,6 +983,23 @@ class DatabaseStorage implements IStorage {
         .where(eq(newsItems.id, id));
     } catch (error) {
       console.error(`Error updating news item content for ID ${id}:`, error);
+    }
+  }
+  
+  async getArticlesWithoutContent(limit: number = 100): Promise<NewsItem[]> {
+    try {
+      const articles = await db.query.newsItems.findMany({
+        where: or(
+          isNull(newsItems.fullContent),
+          eq(newsItems.fullContent, '')
+        ),
+        limit: limit,
+        orderBy: desc(newsItems.createdAt)
+      });
+      return articles || [];
+    } catch (error) {
+      console.error('Error getting articles without content:', error);
+      return [];
     }
   }
 
