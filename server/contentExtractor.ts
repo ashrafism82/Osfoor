@@ -271,6 +271,12 @@ export class ContentExtractor {
     
     // Common article content selectors (in priority order)
     const contentSelectors = [
+      // AlJazeera specific selectors
+      '.wysiwyg-content',  // AlJazeera main content
+      '.article-body .wysiwyg',
+      '.article__body',
+      '.content-body .wysiwyg-content',
+      
       'main article',
       'article[role="main"]',
       'article',

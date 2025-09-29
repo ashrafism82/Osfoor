@@ -4800,13 +4800,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Article not found" });
       }
 
-      // Try to extract full content if not available or too short, but with safeguards
-      const currentWordCount = article.wordCount || 0;
-      const hasContent = article.fullContent && typeof article.fullContent === 'string' && article.fullContent.trim().length > 0;
-      const hasSubstantialContent = hasContent && article.fullContent!.length > 300; // Lowered to 300 chars for better extraction
-      const needsExtraction = !hasSubstantialContent && article.url && article.url.trim().length > 0;
+      // Always extract if we don't have fullContent (separate from RSS content)
+      const hasFullContent = article.fullContent && typeof article.fullContent === 'string' && article.fullContent.trim().length > 0;
+      const needsExtraction = !hasFullContent && article.url && article.url.trim().length > 0;
       
-      console.log(`Article ${articleId}: fullContent=${article.fullContent ? article.fullContent.length + ' chars' : 'null'}, hasContent=${hasContent}, hasSubstantialContent=${hasSubstantialContent}, needsExtraction=${needsExtraction}, url=${article.url ? 'present' : 'missing'}`);
+      console.log(`Article ${articleId}: fullContent=${article.fullContent ? article.fullContent.length + ' chars' : 'null'}, hasFullContent=${hasFullContent}, needsExtraction=${needsExtraction}, url=${article.url ? 'present' : 'missing'}`);
       
       if (needsExtraction) {
         console.log(`Attempting to extract full content for article ${articleId} from URL: ${article.url}`);
@@ -4814,20 +4812,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           const extracted = await contentExtractor.extractArticleContent(article.url, article.fullContent || undefined);
           
-          if (extracted && extracted.fullContent) {
-            // Save if we got more content than we currently have
+          if (extracted && extracted.fullContent && extracted.wordCount > 0) {
+            // Save if we got actual article content (not just an error page)
             const plainText = extracted.fullContent
               .replace(/<[^>]+>/g, ' ')
               .replace(/\s+/g, ' ')
               .trim();
             
-            // Check for corrupted content patterns
+            // Check for corrupted content patterns or error pages
             const isCorrupted = plainText.length < 50 && 
                                plainText.includes('العملية العسكرية الروسية في أوكرانيا');
             
-            // Save if: extracted content is longer than current OR we have no content at all
-            const currentContentLength = article.fullContent ? article.fullContent.length : 0;
-            const shouldSave = !isCorrupted && extracted.fullContent.length > currentContentLength;
+            // Always save extracted content (we only extract when fullContent is empty)
+            const shouldSave = !isCorrupted && extracted.wordCount > 10;
             
             if (shouldSave) {
               // Generate Arabic slug if not exists

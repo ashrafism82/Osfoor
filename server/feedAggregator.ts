@@ -292,10 +292,11 @@ class FeedAggregator {
           console.log(`Old article from ${publishedAt.toLocaleString()}: ${item.title?.substring(0, 50)}...`);
         }
         
-        // RSS.app provides full content in content:encoded field
-        const fullContent = item['content:encoded'] || item.contentEncoded || item.content || item.description || '';
+        // RSS content should go to content field for summaries, NOT fullContent
+        // fullContent should only be populated by actual article extraction
+        const rssContent = item['content:encoded'] || item.contentEncoded || item.content || item.description || '';
         // Create a summary for listing pages (content field) - max 500 chars
-        const summaryText = this.cleanText(item.description || item.summary || fullContent || '');
+        const summaryText = this.cleanText(item.description || item.summary || rssContent || '');
         const content = summaryText.substring(0, 500);
         const excerpt = summaryText.substring(0, 300);
         
@@ -309,7 +310,7 @@ class FeedAggregator {
         const article: ParsedArticle = {
           title: this.cleanText(item.title),
           content: content,  // Summary for listing pages
-          fullContent: this.cleanText(fullContent),  // Full RSS content for article pages
+          fullContent: undefined,  // fullContent should only come from article extraction, not RSS
           excerpt: excerpt,
           url: cleanedUrl,
           publishedAt,
@@ -390,10 +391,11 @@ class FeedAggregator {
           if (!item.title || !item.link) continue;
           
           const publishedAt = item.pubDate ? new Date(item.pubDate) : new Date();
-          // RSS.app provides full content in content:encoded field  
-          const fullContent = item['content:encoded'] || item.contentEncoded || item.content || item.description || '';
+          // RSS content should go to content field for summaries, NOT fullContent
+          // fullContent should only be populated by actual article extraction
+          const rssContent = item['content:encoded'] || item.contentEncoded || item.content || item.description || '';
           // Create a summary for listing pages (content field) - max 500 chars
-          const summaryText = this.cleanText(item.description || item.summary || fullContent || '');
+          const summaryText = this.cleanText(item.description || item.summary || rssContent || '');
           const content = summaryText.substring(0, 500);
           const excerpt = summaryText.substring(0, 300);
           
@@ -403,7 +405,7 @@ class FeedAggregator {
           const article: ParsedArticle = {
             title: this.cleanText(item.title),
             content: content,  // Summary for listing pages
-            fullContent: this.cleanText(fullContent),  // Full RSS content for article pages
+            fullContent: undefined,  // fullContent should only come from article extraction, not RSS
             excerpt: excerpt,
             url: cleanedUrl,
             publishedAt,
@@ -469,7 +471,7 @@ class FeedAggregator {
         url: processedArticle.url,
         excerpt: processedArticle.excerpt,
         content: processedArticle.content,
-        fullContent: processedArticle.fullContent,  // Add full content for article pages
+        fullContent: undefined,  // fullContent should only come from article extraction, not RSS
         source: processedArticle.source,
         sourceUrl: processedArticle.url,
         author: processedArticle.author,
