@@ -126,6 +126,13 @@ export interface IStorage {
   getNewsItemById(id: number): Promise<NewsItem | undefined>;
   createNewsItem(newsItem: InsertNewsItem): Promise<NewsItem>;
   updateNewsItem(id: number, updates: Partial<NewsItem>): Promise<NewsItem | undefined>;
+  updateNewsItemContent(id: number, contentData: { 
+    fullContent?: string; 
+    wordCount?: number; 
+    readingTime?: number;
+    featuredImage?: string;
+    featuredImageCaption?: string;
+  }): Promise<void>;
   searchNewsItems(query: string, limit?: number): Promise<NewsItem[]>;
   categorizeNewsItem(newsItemId: number, subcategoryId: number): Promise<NewsItem>;
   
@@ -953,6 +960,29 @@ class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error updating news item:', error);
       return undefined;
+    }
+  }
+  
+  async updateNewsItemContent(id: number, contentData: { 
+    fullContent?: string; 
+    wordCount?: number; 
+    readingTime?: number;
+    featuredImage?: string;
+    featuredImageCaption?: string;
+  }): Promise<void> {
+    try {
+      await db.update(newsItems)
+        .set({
+          fullContent: contentData.fullContent,
+          wordCount: contentData.wordCount,
+          readingTime: contentData.readingTime,
+          featuredImage: contentData.featuredImage,
+          featuredImageCaption: contentData.featuredImageCaption,
+          updatedAt: new Date()
+        })
+        .where(eq(newsItems.id, id));
+    } catch (error) {
+      console.error(`Error updating news item content for ID ${id}:`, error);
     }
   }
 

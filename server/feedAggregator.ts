@@ -3,6 +3,7 @@ import axios from 'axios';
 import * as cron from 'node-cron';
 import { storage } from './storage';
 import { liveArabiaProtocol } from './liveArabiaProtocol';
+import { ContentExtractor } from './contentExtractor';
 
 interface FeedConfig {
   id: string;
@@ -48,6 +49,8 @@ class FeedAggregator {
   private lastUpdateTime: Map<string, Date> = new Map();
   private isInitialized = false;
   private initializationPromise: Promise<void> | null = null;
+  private contentExtractor: ContentExtractor;
+  private extractionQueue: Set<number> = new Set(); // Track articles being extracted
 
   private constructor() {
     this.parser = new Parser({
@@ -58,6 +61,7 @@ class FeedAggregator {
         },
       },
     });
+    this.contentExtractor = new ContentExtractor();
   }
 
   static async create(): Promise<FeedAggregator> {
@@ -471,13 +475,13 @@ class FeedAggregator {
         url: processedArticle.url,
         excerpt: processedArticle.excerpt,
         content: processedArticle.content,
-        fullContent: undefined,  // fullContent should only come from article extraction, not RSS
+        fullContent: undefined,  // Will be populated by content extraction below
         source: processedArticle.source,
         sourceUrl: processedArticle.url,
         author: processedArticle.author,
         imageUrl: processedArticle.imageUrl,
 
-        subcategoryId: processedArticle.subcategoryId || 993, // Default to بي بي سي بالعربي subcategory if not specified
+        subcategoryId: processedArticle.subcategoryId || 993, // Default to بي بي سي بالعربی subcategory if not specified
         countryId: processedArticle.countryId,
         feedId: feedId, // Track which RSS feed this article came from
         publishedAt: processedArticle.publishedAt,
@@ -501,10 +505,93 @@ class FeedAggregator {
         });
       }
 
-      await storage.createNewsItem(articleData);
+      // Save the article first with basic RSS data
+      const savedArticle = await storage.createNewsItem(articleData);
+      
+      // Schedule content extraction asynchronously (non-blocking)
+      // This ensures RSS aggregation stays fast while full content is extracted in background
+      if (savedArticle && processedArticle.url) {
+        this.scheduleContentExtraction(savedArticle.id, processedArticle.url, processedArticle.content);
+      }
+      
     } catch (error) {
       // Ignore duplicates, just continue
     }
+  }
+
+  /**
+   * Schedule content extraction to run asynchronously
+   * This allows RSS aggregation to complete quickly while full content is extracted in background
+   */
+  private async scheduleContentExtraction(articleId: number, url: string, rssContent?: string): Promise<void> {
+    // Prevent duplicate extraction attempts
+    if (this.extractionQueue.has(articleId)) {
+      return;
+    }
+    
+    this.extractionQueue.add(articleId);
+    
+    // Execute extraction asynchronously (non-blocking)
+    setImmediate(async () => {
+      try {
+        console.log(`📥 Extracting full content for article ${articleId} from ${url}`);
+        
+        // Use the ContentExtractor to get full article content
+        const extractedContent = await this.contentExtractor.extractArticleContent(url, rssContent);
+        
+        if (extractedContent.fullContent && extractedContent.fullContent.length > 0) {
+          // Update article with extracted content
+          await storage.updateNewsItemContent(articleId, {
+            fullContent: extractedContent.fullContent,
+            wordCount: extractedContent.wordCount,
+            readingTime: extractedContent.readingTime,
+            featuredImage: extractedContent.featuredImage || undefined,
+            featuredImageCaption: extractedContent.featuredImageCaption || undefined
+          });
+          
+          console.log(`✅ Extracted ${extractedContent.wordCount} words for article ${articleId} (${extractedContent.extractionMethod})`);
+        } else if (rssContent) {
+          // Fallback to RSS content if extraction failed
+          const wordCount = this.countWords(rssContent);
+          await storage.updateNewsItemContent(articleId, {
+            fullContent: rssContent,
+            wordCount: wordCount,
+            readingTime: Math.ceil(wordCount / 200) // Arabic reading speed
+          });
+          console.log(`📰 Using RSS content fallback for article ${articleId} (${rssContent.length} chars)`);
+        }
+      } catch (error: any) {
+        console.error(`Failed to extract content for article ${articleId}:`, error?.message || error);
+        
+        // If extraction fails completely, use RSS content as fallback
+        if (rssContent) {
+          try {
+            const wordCount = this.countWords(rssContent);
+            await storage.updateNewsItemContent(articleId, {
+              fullContent: rssContent,
+              wordCount: wordCount,
+              readingTime: Math.ceil(wordCount / 200)
+            });
+            console.log(`📰 Applied RSS fallback after extraction error for article ${articleId}`);
+          } catch (fallbackError) {
+            console.error(`Failed to apply RSS fallback for article ${articleId}:`, fallbackError);
+          }
+        }
+      } finally {
+        this.extractionQueue.delete(articleId);
+      }
+    });
+  }
+  
+  /**
+   * Count words in text (used for fallback content)
+   */
+  private countWords(text: string): number {
+    if (!text) return 0;
+    // Remove HTML tags and count words
+    const plainText = text.replace(/<[^>]*>/g, '').trim();
+    const words = plainText.split(/\s+/).filter(word => word.length > 0);
+    return words.length;
   }
 
   private cleanText(text: string): string {
