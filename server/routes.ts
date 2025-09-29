@@ -4754,6 +4754,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize content extractor
   const contentExtractor = new ContentExtractor();
 
+  // Test extraction endpoint (for debugging)
+  app.post("/api/test-extraction", async (req, res) => {
+    try {
+      const { url } = req.body;
+      if (!url) {
+        return res.status(400).json({ error: "URL is required" });
+      }
+      
+      console.log(`Testing extraction for URL: ${url}`);
+      const result = await contentExtractor.extractArticleContent(url);
+      
+      res.json({
+        url,
+        fullContentLength: result.fullContent ? result.fullContent.length : 0,
+        wordCount: result.wordCount,
+        extractionMethod: result.extractionMethod,
+        isFullArticle: result.isFullArticle,
+        preview: result.fullContent ? result.fullContent.substring(0, 500) : null
+      });
+    } catch (error: any) {
+      console.error("Test extraction error:", error);
+      res.status(500).json({ 
+        error: "Extraction failed", 
+        message: error.message || error 
+      });
+    }
+  });
+
   // Article Page API Endpoints
   
   // Get full article with content for article page
@@ -4775,7 +4803,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Try to extract full content if not available or too short, but with safeguards
       const currentWordCount = article.wordCount || 0;
       const hasContent = article.fullContent && typeof article.fullContent === 'string' && article.fullContent.trim().length > 0;
-      const hasSubstantialContent = hasContent && article.fullContent!.length > 500; // At least 500 chars for substantial content
+      const hasSubstantialContent = hasContent && article.fullContent!.length > 300; // Lowered to 300 chars for better extraction
       const needsExtraction = !hasSubstantialContent && article.url && article.url.trim().length > 0;
       
       console.log(`Article ${articleId}: fullContent=${article.fullContent ? article.fullContent.length + ' chars' : 'null'}, hasContent=${hasContent}, hasSubstantialContent=${hasSubstantialContent}, needsExtraction=${needsExtraction}, url=${article.url ? 'present' : 'missing'}`);
@@ -4786,18 +4814,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           const extracted = await contentExtractor.extractArticleContent(article.url, article.fullContent || undefined);
           
-          if (extracted && extracted.fullContent && extracted.wordCount > currentWordCount) {
-            // Only save if we got substantial content (not corrupted minimal HTML)
+          if (extracted && extracted.fullContent) {
+            // Save if we got more content than we currently have
             const plainText = extracted.fullContent
               .replace(/<[^>]+>/g, ' ')
               .replace(/\s+/g, ' ')
               .trim();
             
             // Check for corrupted content patterns
-            const isCorrupted = plainText.length < 100 && 
+            const isCorrupted = plainText.length < 50 && 
                                plainText.includes('العملية العسكرية الروسية في أوكرانيا');
             
-            if (!isCorrupted) {
+            // Save if: extracted content is longer than current OR we have no content at all
+            const currentContentLength = article.fullContent ? article.fullContent.length : 0;
+            const shouldSave = !isCorrupted && extracted.fullContent.length > currentContentLength;
+            
+            if (shouldSave) {
               // Generate Arabic slug if not exists
               const arabicSlug = article.arabicSlug || contentExtractor.generateArabicSlug(article.title);
               

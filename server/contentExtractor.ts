@@ -38,15 +38,22 @@ export class ContentExtractor {
    */
   public async extractArticleContent(url: string, existingContent?: string | null): Promise<ExtractedContent> {
     try {
+      // Use different user agents for different domains
+      const userAgent = url.includes('rt.com') 
+        ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.1 Safari/605.1.15'
+        : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+      
       // Fetch the webpage
       const response = await axios.get(url, {
         headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+          'User-Agent': userAgent,
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8',
           'Accept-Language': 'ar,en;q=0.9',
           'Accept-Encoding': 'gzip, deflate, br',
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache',
         },
-        timeout: 15000,
+        timeout: 20000,
         maxRedirects: 5,
       });
 
@@ -63,7 +70,7 @@ export class ContentExtractor {
           debug: false,
           maxElemsToParse: 0, // No limit
           nbTopCandidates: 5,
-          charThreshold: 500, // Minimum characters for valid article
+          charThreshold: 100, // Lowered threshold to capture more articles
           keepClasses: false, // Remove all classes for cleaner content
           disableJSONLD: false
         });
@@ -76,6 +83,8 @@ export class ContentExtractor {
           const cleanedText = this.cleanText(cleanContent);
           const wordCount = this.countWords(cleanedText);
           
+          console.log(`Readability extraction succeeded: wordCount=${wordCount}, content length=${cleanContent.length}`);
+          
           return {
             fullContent: cleanContent,
             wordCount,
@@ -86,6 +95,8 @@ export class ContentExtractor {
             isFullArticle: true,
             extractionMethod: 'readability'
           };
+        } else {
+          console.log('Readability failed to extract article content');
         }
       } catch (readabilityError) {
         console.error('Readability extraction failed, falling back to custom extraction:', readabilityError);
@@ -111,6 +122,9 @@ export class ContentExtractor {
       const wordCount = this.countWords(cleanedContent);
       const readingTime = Math.ceil(wordCount / ARABIC_READING_SPEED);
       
+      // Log extraction details for debugging
+      console.log(`Fallback extraction: content length=${content.length}, wordCount=${wordCount}, cleanedContent length=${cleanedContent.length}`);
+      
       return {
         fullContent: content,
         wordCount,
@@ -118,12 +132,17 @@ export class ContentExtractor {
         featuredImage,
         featuredImageCaption,
         cleanedContent,
-        isFullArticle: wordCount > 300, // Consider it a full article if > 300 words
+        isFullArticle: wordCount > 50, // Lowered threshold for full article detection
         extractionMethod: 'fallback'
       };
       
-    } catch (error) {
-      console.error(`Error extracting content from ${url}:`, error);
+    } catch (error: any) {
+      // Log the error with more details
+      if (error.response?.status === 404) {
+        console.log(`Article not found (404) at ${url}`);
+      } else {
+        console.error(`Error extracting content from ${url}:`, error.message || error);
+      }
       
       // Fallback to existing content if extraction fails
       if (existingContent) {
@@ -263,10 +282,19 @@ export class ContentExtractor {
       '.content-body',
       '.story-body',
       '.article-text',
+      '.article__text', // RT Arabic specific
+      '.article_text', // Alternative RT Arabic
+      '[itemprop="articleBody"]', // Schema.org markup
+      '.field-name-body', // Drupal sites
+      '.td-post-content', // TagDiv/Newspaper theme
+      '.entry-content-wrapper',
       'main',
       '[role="main"]',
       '#main-content',
-      '.main-content'
+      '.main-content',
+      '.post-body',
+      '.news-content',
+      '.detail-content' // Common in Arabic news sites
     ];
     
     // Try known content selectors first
@@ -274,7 +302,7 @@ export class ContentExtractor {
       const element = $(selector).first();
       if (element.length > 0) {
         const text = element.text().trim();
-        if (text.length > 200) { // Minimum content length
+        if (text.length > 100) { // Lowered minimum content length for better extraction
           content = element.html() || '';
           break;
         }
