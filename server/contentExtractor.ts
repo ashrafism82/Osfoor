@@ -1,5 +1,7 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
+import { Readability } from '@mozilla/readability';
+import { JSDOM } from 'jsdom';
 
 interface ExtractedContent {
   fullContent: string;
@@ -8,6 +10,8 @@ interface ExtractedContent {
   featuredImage?: string;
   featuredImageCaption?: string;
   cleanedContent: string;
+  isFullArticle?: boolean;
+  extractionMethod?: 'readability' | 'fallback' | 'rss';
 }
 
 // Arabic reading speed: approximately 200 words per minute
@@ -29,8 +33,8 @@ export class ContentExtractor {
   }
   
   /**
-   * Extract clean article content using a Safari Reader-like approach
-   * This is inspired by Fivefilters Full-Text RSS methodology
+   * Extract clean article content using Mozilla Readability for optimal extraction
+   * Falls back to custom extraction methods if Readability fails
    */
   public async extractArticleContent(url: string, existingContent?: string | null): Promise<ExtractedContent> {
     try {
@@ -46,12 +50,54 @@ export class ContentExtractor {
         maxRedirects: 5,
       });
 
+      // First, try Mozilla Readability for best extraction
+      try {
+        const dom = new JSDOM(response.data, {
+          url: url,
+          contentType: "text/html",
+          includeNodeLocations: false,
+          storageQuota: 10000000
+        });
+
+        const reader = new Readability(dom.window.document, {
+          debug: false,
+          maxElemsToParse: 0, // No limit
+          nbTopCandidates: 5,
+          charThreshold: 500, // Minimum characters for valid article
+          keepClasses: false, // Remove all classes for cleaner content
+          disableJSONLD: false
+        });
+
+        const article = reader.parse();
+        
+        if (article && article.content) {
+          // Clean up the content to be text-only (reader mode style)
+          const cleanContent = this.cleanReadabilityContent(article.content);
+          const cleanedText = this.cleanText(cleanContent);
+          const wordCount = this.countWords(cleanedText);
+          
+          return {
+            fullContent: cleanContent,
+            wordCount,
+            readingTime: Math.ceil(wordCount / ARABIC_READING_SPEED),
+            featuredImage: this.extractFeaturedImageFromHTML(article.content),
+            featuredImageCaption: article.excerpt || undefined,
+            cleanedContent: cleanedText,
+            isFullArticle: true,
+            extractionMethod: 'readability'
+          };
+        }
+      } catch (readabilityError) {
+        console.error('Readability extraction failed, falling back to custom extraction:', readabilityError);
+      }
+
+      // Fallback to custom extraction if Readability fails
       const $ = cheerio.load(response.data);
       
-      // Remove unwanted elements that are never part of article content
+      // Remove unwanted elements
       this.removeUnwantedElements($);
       
-      // Find the main content using heuristics similar to Safari Reader
+      // Find the main content using our heuristics
       const content = this.findMainContent($);
       
       // Extract featured image
@@ -71,7 +117,9 @@ export class ContentExtractor {
         readingTime,
         featuredImage,
         featuredImageCaption,
-        cleanedContent
+        cleanedContent,
+        isFullArticle: wordCount > 300, // Consider it a full article if > 300 words
+        extractionMethod: 'fallback'
       };
       
     } catch (error) {
@@ -84,7 +132,9 @@ export class ContentExtractor {
           fullContent: existingContent,
           wordCount,
           readingTime: Math.ceil(wordCount / ARABIC_READING_SPEED),
-          cleanedContent: this.cleanText(existingContent)
+          cleanedContent: this.cleanText(existingContent),
+          isFullArticle: false,
+          extractionMethod: 'rss'
         };
       }
       
@@ -92,9 +142,70 @@ export class ContentExtractor {
         fullContent: '',
         wordCount: 0,
         readingTime: 0,
-        cleanedContent: ''
+        cleanedContent: '',
+        isFullArticle: false,
+        extractionMethod: 'rss'
       };
     }
+  }
+  
+  /**
+   * Clean content extracted by Readability to remove all non-text elements
+   * Similar to Mozilla Reader mode
+   */
+  private cleanReadabilityContent(htmlContent: string): string {
+    const $ = cheerio.load(htmlContent);
+    
+    // Remove all unwanted elements completely
+    $('script, style, iframe, embed, object, video, audio, canvas').remove();
+    $('form, input, button, select, textarea').remove();
+    $('.ad, .ads, .advertisement, [class*="social"]').remove();
+    $('[class*="share"], [class*="comment"], [class*="related"]').remove();
+    
+    // Remove all attributes except for basic structure
+    $('*').each((_, elem) => {
+      const $elem = $(elem);
+      const tagName = (elem as any).tagName?.toLowerCase();
+      
+      // Keep only essential tags
+      if (!['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'strong', 'em', 'b', 'i', 'br'].includes(tagName)) {
+        // Replace div and section with their content
+        if (['div', 'section', 'article', 'main', 'span'].includes(tagName)) {
+          const content = $elem.html();
+          if (content) {
+            $elem.replaceWith(content);
+          }
+        } else {
+          // Remove completely
+          $elem.remove();
+        }
+      } else {
+        // Remove all attributes from allowed tags
+        const attributes = Object.keys((elem as any).attribs || {});
+        attributes.forEach(attr => {
+          $elem.removeAttr(attr);
+        });
+      }
+    });
+    
+    // Clean up empty elements
+    $('p, h1, h2, h3, h4, h5, h6').each((_, elem) => {
+      const $elem = $(elem);
+      if ($elem.text().trim().length === 0) {
+        $elem.remove();
+      }
+    });
+    
+    return $.html();
+  }
+  
+  /**
+   * Extract featured image from HTML content
+   */
+  private extractFeaturedImageFromHTML(htmlContent: string): string | undefined {
+    const $ = cheerio.load(htmlContent);
+    const img = $('img').first();
+    return img.attr('src');
   }
   
   /**

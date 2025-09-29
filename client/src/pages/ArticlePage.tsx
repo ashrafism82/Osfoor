@@ -48,6 +48,7 @@ interface ArticleData {
   author?: string;
   publishedAt: string;
   imageUrl?: string;
+  featuredImageCaption?: string;
   category: string;
   subcategory: string;
   countryId?: number;
