@@ -4800,8 +4800,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Article not found" });
       }
 
-      // Always extract if we don't have fullContent (separate from RSS content)
-      const hasFullContent = article.fullContent && typeof article.fullContent === 'string' && article.fullContent.trim().length > 0;
+      // Extract if we don't have substantial fullContent (minimum 500 chars for real article)
+      const hasFullContent = article.fullContent && 
+                           typeof article.fullContent === 'string' && 
+                           article.fullContent.trim().length > 500; // Real articles should be >500 chars
       const needsExtraction = !hasFullContent && article.url && article.url.trim().length > 0;
       
       console.log(`Article ${articleId}: fullContent=${article.fullContent ? article.fullContent.length + ' chars' : 'null'}, hasFullContent=${hasFullContent}, needsExtraction=${needsExtraction}, url=${article.url ? 'present' : 'missing'}`);
@@ -4849,12 +4851,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
               console.log(`Successfully extracted ${extracted.wordCount} words for article ${articleId}`);
             } else {
               console.log(`Detected corrupted content for article ${articleId}, skipping`);
+              // Fallback to RSS content
+              if (article.content && article.content.length > 100 && !article.fullContent) {
+                await storage.updateNewsItem(articleId, {
+                  fullContent: article.content,
+                  wordCount: article.content.split(/\s+/).length,
+                  readingTime: Math.ceil(article.content.split(/\s+/).length / 200)
+                });
+                article.fullContent = article.content;
+                console.log(`Using RSS content as fallback for article ${articleId} (corrupted extraction)`);
+              }
             }
           } else {
             console.log(`Extraction returned insufficient content for article ${articleId}`);
+            console.log(`Checking fallback - article.content exists: ${!!article.content}, length: ${article.content ? article.content.length : 0}`);
+            // Fallback to RSS content when extraction returns no content
+            if (article.content && article.content.length > 50) { // Lowered threshold to 50 chars
+              console.log(`Applying RSS content fallback for article ${articleId}`);
+              await storage.updateNewsItem(articleId, {
+                fullContent: article.content,
+                wordCount: article.content.split(/\s+/).length,
+                readingTime: Math.ceil(article.content.split(/\s+/).length / 200)
+              });
+              article.fullContent = article.content;
+              article.wordCount = article.content.split(/\s+/).length;
+              article.readingTime = Math.ceil(article.content.split(/\s+/).length / 200);
+              console.log(`Successfully used RSS content as fallback for article ${articleId} (${article.content.length} chars)`);
+            } else {
+              console.log(`Cannot use RSS fallback - content missing or too short for article ${articleId}`);
+            }
           }
         } catch (error: any) {
           console.error(`Error extracting content for article ${articleId}:`, error.message || error);
+          // Fallback to RSS content on extraction error
+          if (article.content && article.content.length > 100) {
+            await storage.updateNewsItem(articleId, {
+              fullContent: article.content,
+              wordCount: article.content.split(/\s+/).length,
+              readingTime: Math.ceil(article.content.split(/\s+/).length / 200)
+            });
+            article.fullContent = article.content;
+            article.wordCount = article.content.split(/\s+/).length;
+            article.readingTime = Math.ceil(article.content.split(/\s+/).length / 200);
+            console.log(`Using RSS content as fallback for article ${articleId} (extraction error)`);
+          }
         }
       }
       

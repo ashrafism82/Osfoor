@@ -277,6 +277,26 @@ export class ContentExtractor {
       '.article__body',
       '.content-body .wysiwyg-content',
       
+      // FilGoal (sports) specific
+      '.article-body__content',
+      '.article__content',
+      
+      // RT Arabic specific
+      '.article__text',
+      '.article_text',
+      '.article__summary',
+      
+      // AIT News specific
+      '.entry-content',
+      '.post-entry',
+      '.single-content',
+      
+      // Technianews specific
+      '.td-post-content',
+      '.tdb-block-inner',
+      '.tdb_single_content',
+      
+      // General Arabic news selectors
       'main article',
       'article[role="main"]',
       'article',
@@ -284,15 +304,11 @@ export class ContentExtractor {
       '.article-content',
       '.article-body', 
       '.post-content',
-      '.entry-content',
       '.content-body',
       '.story-body',
       '.article-text',
-      '.article__text', // RT Arabic specific
-      '.article_text', // Alternative RT Arabic
       '[itemprop="articleBody"]', // Schema.org markup
       '.field-name-body', // Drupal sites
-      '.td-post-content', // TagDiv/Newspaper theme
       '.entry-content-wrapper',
       'main',
       '[role="main"]',
@@ -300,7 +316,10 @@ export class ContentExtractor {
       '.main-content',
       '.post-body',
       '.news-content',
-      '.detail-content' // Common in Arabic news sites
+      '.detail-content', // Common in Arabic news sites
+      '.news-body',
+      '.news-details',
+      '.article-details'
     ];
     
     // Try known content selectors first
