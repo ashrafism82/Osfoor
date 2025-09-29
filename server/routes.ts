@@ -4800,13 +4800,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Article not found" });
       }
 
-      // Extract if we don't have substantial fullContent (minimum 500 chars for real article)
-      const hasFullContent = article.fullContent && 
-                           typeof article.fullContent === 'string' && 
-                           article.fullContent.trim().length > 500; // Real articles should be >500 chars
-      const needsExtraction = !hasFullContent && article.url && article.url.trim().length > 0;
+      // Check if we have any fullContent (even RSS fallback)
+      const hasAnyFullContent = article.fullContent && 
+                              typeof article.fullContent === 'string' && 
+                              article.fullContent.trim().length > 0;
       
-      console.log(`Article ${articleId}: fullContent=${article.fullContent ? article.fullContent.length + ' chars' : 'null'}, hasFullContent=${hasFullContent}, needsExtraction=${needsExtraction}, url=${article.url ? 'present' : 'missing'}`);
+      // Only extract if we have NO fullContent at all (prevents re-extracting RSS fallbacks)
+      const needsExtraction = !hasAnyFullContent && article.url && article.url.trim().length > 0;
+      
       
       if (needsExtraction) {
         console.log(`Attempting to extract full content for article ${articleId} from URL: ${article.url}`);
