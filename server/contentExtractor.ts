@@ -2,6 +2,17 @@ import axios from 'axios';
 import * as cheerio from 'cheerio';
 import { Readability } from '@mozilla/readability';
 import { JSDOM } from 'jsdom';
+import Mercury from '@postlight/mercury-parser';
+
+// Puppeteer import with optional support
+let puppeteer: any;
+let isPuppeteerAvailable = false;
+try {
+  puppeteer = require('puppeteer');
+  isPuppeteerAvailable = true;
+} catch (e) {
+  console.log('⚠️ Puppeteer not available - browser extraction disabled');
+}
 
 interface ExtractedContent {
   fullContent: string;
@@ -11,14 +22,169 @@ interface ExtractedContent {
   featuredImageCaption?: string;
   cleanedContent: string;
   isFullArticle?: boolean;
-  extractionMethod?: 'readability' | 'fallback' | 'rss';
+  extractionMethod?: 'mercury' | 'readability' | 'puppeteer' | 'fallback' | 'rss';
 }
 
 // Arabic reading speed: approximately 200 words per minute
 const ARABIC_READING_SPEED = 200;
 
 export class ContentExtractor {
-  
+
+  /**
+   * Extract content using Mercury Parser
+   * Mercury is better than Readability for many sites
+   */
+  private async extractWithMercury(url: string): Promise<ExtractedContent | null> {
+    try {
+      console.log('🔍 Attempting Mercury Parser extraction...');
+
+      const result = await Mercury.parse(url, {
+        contentType: 'html',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+        }
+      });
+
+      if (result && result.content) {
+        const cleanContent = this.cleanReadabilityContent(result.content);
+        const cleanedText = this.cleanText(cleanContent);
+        const wordCount = this.countWords(cleanedText);
+
+        console.log(`✅ Mercury extraction: wordCount=${wordCount}, content length=${cleanContent.length}`);
+
+        // Validate content quality
+        if (wordCount < 100 || cleanContent.length < 200) {
+          console.log('⚠️ Mercury returned insufficient content');
+          return null;
+        }
+
+        return {
+          fullContent: cleanContent,
+          wordCount,
+          readingTime: Math.ceil(wordCount / ARABIC_READING_SPEED),
+          featuredImage: result.lead_image_url || undefined,
+          featuredImageCaption: result.excerpt || undefined,
+          cleanedContent: cleanedText,
+          isFullArticle: true,
+          extractionMethod: 'mercury'
+        };
+      }
+
+      return null;
+    } catch (error: any) {
+      console.error('Mercury extraction failed:', error?.message || error);
+      return null;
+    }
+  }
+
+  /**
+   * Extract content using Puppeteer (headless browser)
+   * This method can handle JavaScript-rendered content
+   */
+  private async extractWithBrowser(url: string): Promise<ExtractedContent | null> {
+    if (!isPuppeteerAvailable) {
+      console.log('⚠️ Puppeteer not available, skipping browser extraction');
+      return null;
+    }
+
+    let browser;
+    try {
+      console.log('🌐 Attempting browser extraction with Puppeteer...');
+
+      // Launch browser with optimized settings
+      browser = await puppeteer.launch({
+        headless: true,
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-accelerated-2d-canvas',
+          '--disable-gpu',
+          '--window-size=1920x1080',
+          '--disable-web-security',
+          '--disable-features=IsolateOrigins,site-per-process'
+        ],
+        executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined
+      });
+
+      const page = await browser.newPage();
+
+      // Set user agent and viewport
+      await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+      await page.setViewport({ width: 1920, height: 1080 });
+
+      // Navigate to page with timeout
+      await page.goto(url, {
+        waitUntil: 'networkidle2',
+        timeout: 30000
+      });
+
+      // Wait for main content to load
+      try {
+        await page.waitForSelector('article, .article-body, .article-content, main, [role="main"]', {
+          timeout: 5000
+        });
+      } catch (e) {
+        console.log('No specific content selector found, using full page');
+      }
+
+      // Get the fully rendered HTML
+      const html = await page.content();
+      await browser.close();
+      browser = null;
+
+      // Use Readability on the rendered HTML
+      const dom = new JSDOM(html, { url });
+      const reader = new Readability(dom.window.document, {
+        debug: false,
+        maxElemsToParse: 0,
+        nbTopCandidates: 5,
+        charThreshold: 100,
+        keepClasses: false
+      });
+
+      const article = reader.parse();
+
+      if (article && article.content) {
+        const cleanContent = this.cleanReadabilityContent(article.content);
+        const cleanedText = this.cleanText(cleanContent);
+        const wordCount = this.countWords(cleanedText);
+
+        console.log(`✅ Browser extraction: wordCount=${wordCount}, content length=${cleanContent.length}`);
+
+        // Validate content quality
+        if (wordCount < 100 || cleanContent.length < 200) {
+          console.log('⚠️ Browser extraction returned insufficient content');
+          return null;
+        }
+
+        return {
+          fullContent: cleanContent,
+          wordCount,
+          readingTime: Math.ceil(wordCount / ARABIC_READING_SPEED),
+          featuredImage: article.excerpt || undefined,
+          featuredImageCaption: article.excerpt || undefined,
+          cleanedContent: cleanedText,
+          isFullArticle: true,
+          extractionMethod: 'puppeteer'
+        };
+      }
+
+      return null;
+    } catch (error: any) {
+      console.error('Browser extraction failed:', error?.message || error);
+      return null;
+    } finally {
+      if (browser) {
+        try {
+          await browser.close();
+        } catch (e) {
+          console.error('Error closing browser:', e);
+        }
+      }
+    }
+  }
+
   /**
    * Generate Arabic-friendly URL slug
    */
@@ -33,17 +199,107 @@ export class ContentExtractor {
   }
   
   /**
-   * Extract clean article content using Mozilla Readability for optimal extraction
-   * Falls back to custom extraction methods if Readability fails
+   * HYBRID EXTRACTION: Intelligent multi-method content extraction
+   * Tries multiple extraction methods in priority order for best results
+   *
+   * Extraction Chain:
+   * 1. Mercury Parser (best balance of quality and speed)
+   * 2. Mozilla Readability (good for standard sites)
+   * 3. Puppeteer Browser (handles JavaScript-rendered content)
+   * 4. Custom Cheerio extraction (site-specific selectors)
+   * 5. RSS content fallback (last resort)
    */
   public async extractArticleContent(url: string, existingContent?: string | null): Promise<ExtractedContent> {
+    console.log(`\n🔄 Starting HYBRID extraction for: ${url.substring(0, 80)}...`);
+
+    // STEP 1: Try Mercury Parser (best overall quality)
     try {
+      const mercuryResult = await this.extractWithMercury(url);
+      if (mercuryResult && mercuryResult.wordCount >= 100) {
+        console.log(`✅ SUCCESS: Mercury extraction returned ${mercuryResult.wordCount} words`);
+        return mercuryResult;
+      }
+      console.log('⚠️ Mercury extraction insufficient, trying next method...');
+    } catch (error: any) {
+      console.log('⚠️ Mercury extraction failed:', error?.message);
+    }
+
+    // STEP 2: Try Readability (fast, reliable for standard sites)
+    try {
+      const readabilityResult = await this.extractWithReadability(url);
+      if (readabilityResult && readabilityResult.wordCount >= 100) {
+        console.log(`✅ SUCCESS: Readability extraction returned ${readabilityResult.wordCount} words`);
+        return readabilityResult;
+      }
+      console.log('⚠️ Readability extraction insufficient, trying next method...');
+    } catch (error: any) {
+      console.log('⚠️ Readability extraction failed:', error?.message);
+    }
+
+    // STEP 3: Try Puppeteer (handles JavaScript-heavy sites)
+    if (isPuppeteerAvailable) {
+      try {
+        const browserResult = await this.extractWithBrowser(url);
+        if (browserResult && browserResult.wordCount >= 100) {
+          console.log(`✅ SUCCESS: Browser extraction returned ${browserResult.wordCount} words`);
+          return browserResult;
+        }
+        console.log('⚠️ Browser extraction insufficient, trying next method...');
+      } catch (error: any) {
+        console.log('⚠️ Browser extraction failed:', error?.message);
+      }
+    } else {
+      console.log('⏭️ Skipping browser extraction (Puppeteer not available)');
+    }
+
+    // STEP 4: Try custom Cheerio extraction (site-specific selectors)
+    try {
+      const cheerioResult = await this.extractWithCheerio(url);
+      if (cheerioResult && cheerioResult.wordCount >= 50) { // Lower threshold for fallback
+        console.log(`✅ SUCCESS: Custom extraction returned ${cheerioResult.wordCount} words`);
+        return cheerioResult;
+      }
+      console.log('⚠️ Custom extraction insufficient, using RSS fallback...');
+    } catch (error: any) {
+      console.log('⚠️ Custom extraction failed:', error?.message);
+    }
+
+    // STEP 5: Final fallback to RSS content
+    console.log('⚠️ All extraction methods failed, using RSS content fallback');
+    if (existingContent) {
+      const wordCount = this.countWords(existingContent);
+      return {
+        fullContent: existingContent,
+        wordCount,
+        readingTime: Math.ceil(wordCount / ARABIC_READING_SPEED),
+        cleanedContent: this.cleanText(existingContent),
+        isFullArticle: false,
+        extractionMethod: 'rss'
+      };
+    }
+
+    return {
+      fullContent: '',
+      wordCount: 0,
+      readingTime: 0,
+      cleanedContent: '',
+      isFullArticle: false,
+      extractionMethod: 'rss'
+    };
+  }
+
+  /**
+   * Extract content using Mozilla Readability
+   */
+  private async extractWithReadability(url: string): Promise<ExtractedContent | null> {
+    try {
+      console.log('📖 Attempting Readability extraction...');
+
       // Use different user agents for different domains
-      const userAgent = url.includes('rt.com') 
+      const userAgent = url.includes('rt.com')
         ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.1 Safari/605.1.15'
         : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-      
-      // Fetch the webpage
+
       const response = await axios.get(url, {
         headers: {
           'User-Agent': userAgent,
@@ -57,81 +313,102 @@ export class ContentExtractor {
         maxRedirects: 5,
       });
 
-      // First, try Mozilla Readability for best extraction
-      try {
-        const dom = new JSDOM(response.data, {
-          url: url,
-          contentType: "text/html",
-          includeNodeLocations: false,
-          storageQuota: 10000000
-        });
+      const dom = new JSDOM(response.data, {
+        url: url,
+        contentType: "text/html",
+        includeNodeLocations: false,
+        storageQuota: 10000000
+      });
 
-        const reader = new Readability(dom.window.document, {
-          debug: false,
-          maxElemsToParse: 0, // No limit
-          nbTopCandidates: 5,
-          charThreshold: 100, // Lowered threshold to capture more articles
-          keepClasses: false, // Remove all classes for cleaner content
-          disableJSONLD: false
-        });
+      const reader = new Readability(dom.window.document, {
+        debug: false,
+        maxElemsToParse: 0,
+        nbTopCandidates: 5,
+        charThreshold: 100,
+        keepClasses: false,
+        disableJSONLD: false
+      });
 
-        const article = reader.parse();
-        
-        if (article && article.content) {
-          // Clean up the content to be text-only (reader mode style)
-          const cleanContent = this.cleanReadabilityContent(article.content);
-          const cleanedText = this.cleanText(cleanContent);
-          const wordCount = this.countWords(cleanedText);
-          
-          console.log(`Readability extraction: wordCount=${wordCount}, content length=${cleanContent.length}`);
-          
-          // If Readability returns empty content, treat it as a failure
-          // This happens when all content was wrapped in removed tags
-          if (wordCount === 0 || cleanContent.length < 50) {
-            console.log('Readability returned empty content, falling back to custom extraction');
-            throw new Error('Empty Readability result');
-          }
-          
-          return {
-            fullContent: cleanContent,
-            wordCount,
-            readingTime: Math.ceil(wordCount / ARABIC_READING_SPEED),
-            featuredImage: this.extractFeaturedImageFromHTML(article.content),
-            featuredImageCaption: article.excerpt || undefined,
-            cleanedContent: cleanedText,
-            isFullArticle: true,
-            extractionMethod: 'readability'
-          };
-        } else {
-          console.log('Readability failed to parse article');
+      const article = reader.parse();
+
+      if (article && article.content) {
+        const cleanContent = this.cleanReadabilityContent(article.content);
+        const cleanedText = this.cleanText(cleanContent);
+        const wordCount = this.countWords(cleanedText);
+
+        console.log(`✅ Readability extraction: wordCount=${wordCount}, content length=${cleanContent.length}`);
+
+        if (wordCount < 100 || cleanContent.length < 200) {
+          console.log('⚠️ Readability returned insufficient content');
+          return null;
         }
-      } catch (readabilityError) {
-        console.error('Readability extraction failed, falling back to custom extraction:', readabilityError);
+
+        return {
+          fullContent: cleanContent,
+          wordCount,
+          readingTime: Math.ceil(wordCount / ARABIC_READING_SPEED),
+          featuredImage: this.extractFeaturedImageFromHTML(article.content),
+          featuredImageCaption: article.excerpt || undefined,
+          cleanedContent: cleanedText,
+          isFullArticle: true,
+          extractionMethod: 'readability'
+        };
       }
 
-      // Fallback to custom extraction if Readability fails
+      return null;
+    } catch (error: any) {
+      if (error.response?.status === 404) {
+        console.log(`Article not found (404) at ${url}`);
+      }
+      console.error('Readability extraction error:', error?.message || error);
+      return null;
+    }
+  }
+
+  /**
+   * Extract content using custom Cheerio selectors
+   */
+  private async extractWithCheerio(url: string): Promise<ExtractedContent | null> {
+    try {
+      console.log('🔧 Attempting custom Cheerio extraction...');
+
+      const userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
+      const response = await axios.get(url, {
+        headers: {
+          'User-Agent': userAgent,
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8',
+          'Accept-Language': 'ar,en;q=0.9',
+        },
+        timeout: 20000,
+        maxRedirects: 5,
+      });
+
       const $ = cheerio.load(response.data);
-      
+
       // Remove unwanted elements
       this.removeUnwantedElements($);
-      
+
       // Find the main content using our heuristics
       const content = this.findMainContent($);
-      
+
+      if (!content || content.length < 100) {
+        return null;
+      }
+
       // Extract featured image
       const featuredImage = this.extractFeaturedImage($);
       const featuredImageCaption = this.extractImageCaption($, featuredImage);
-      
+
       // Clean and format the content
       const cleanedContent = this.cleanText(content);
-      
+
       // Calculate metrics
       const wordCount = this.countWords(cleanedContent);
       const readingTime = Math.ceil(wordCount / ARABIC_READING_SPEED);
-      
-      // Log extraction details for debugging
-      console.log(`Fallback extraction: content length=${content.length}, wordCount=${wordCount}, cleanedContent length=${cleanedContent.length}`);
-      
+
+      console.log(`✅ Custom extraction: content length=${content.length}, wordCount=${wordCount}`);
+
       return {
         fullContent: content,
         wordCount,
@@ -139,39 +416,12 @@ export class ContentExtractor {
         featuredImage,
         featuredImageCaption,
         cleanedContent,
-        isFullArticle: wordCount > 50, // Lowered threshold for full article detection
+        isFullArticle: wordCount > 50,
         extractionMethod: 'fallback'
       };
-      
     } catch (error: any) {
-      // Log the error with more details
-      if (error.response?.status === 404) {
-        console.log(`Article not found (404) at ${url}`);
-      } else {
-        console.error(`Error extracting content from ${url}:`, error.message || error);
-      }
-      
-      // Fallback to existing content if extraction fails
-      if (existingContent) {
-        const wordCount = this.countWords(existingContent);
-        return {
-          fullContent: existingContent,
-          wordCount,
-          readingTime: Math.ceil(wordCount / ARABIC_READING_SPEED),
-          cleanedContent: this.cleanText(existingContent),
-          isFullArticle: false,
-          extractionMethod: 'rss'
-        };
-      }
-      
-      return {
-        fullContent: '',
-        wordCount: 0,
-        readingTime: 0,
-        cleanedContent: '',
-        isFullArticle: false,
-        extractionMethod: 'rss'
-      };
+      console.error('Custom Cheerio extraction error:', error?.message || error);
+      return null;
     }
   }
   
